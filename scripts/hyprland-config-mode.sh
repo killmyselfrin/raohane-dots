@@ -10,7 +10,7 @@ version_output="$1"
 lua_config="$2"
 legacy_config="$3"
 
-if [[ "$version_output" =~ ([0-9]+)\\.([0-9]+)\\.([0-9]+) ]]; then
+if [[ "$version_output" =~ ([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
   major="${BASH_REMATCH[1]}"
   minor="${BASH_REMATCH[2]}"
 else
@@ -18,14 +18,9 @@ else
   exit 2
 fi
 
-is_lua_only=0
 if ((major > 0 || minor >= 57)); then
-  is_lua_only=1
-fi
-
-if ((is_lua_only)); then
   if [[ -f "$lua_config" ]]; then
-    printf 'lua\\n'
+    printf 'lua\n'
     exit 0
   fi
   if [[ -f "$legacy_config" ]]; then
@@ -40,12 +35,12 @@ Your existing configuration and running shell were left untouched.
 MESSAGE
     exit 3
   fi
-  printf 'create-lua\\n'
+  printf 'create-lua\n'
   exit 0
 fi
 
 if [[ -f "$lua_config" ]]; then
-  printf 'lua\\n'
+  printf 'lua\n'
 else
-  printf 'legacy\\n'
+  printf 'legacy\n'
 fi
