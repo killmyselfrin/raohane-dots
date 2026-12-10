@@ -323,6 +323,15 @@ for spacing in (4, 7, 10, 16):
         assert height >= required and height > 154
 PY
 
+# Every Control Center surface shares the semantic Raohane type scale.
+# Numeric font literals tend to drift between cards as the panel evolves.
+for file in "$control" "$control_header" "$control_footer" "$control_status" \
+            "$control_actions" "$control_media" "$quick" "$quick_tile" "$notifications"; do
+  if rg -n 'font\.pixelSize:[[:space:]]*[0-9]+' "$file"; then
+    fail "Control Center surface bypasses shared typography roles: $file"
+  fi
+done
+
 # Responsive status chips should not squeeze four unreadable cells into a
 # narrow column; network/audio/Bluetooth actions remain coordinator-owned.
 rg -Fq 'readonly property bool compact: root.width < 480' "$control_status" \
