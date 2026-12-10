@@ -164,9 +164,8 @@ impl System {
     /// Reads aggregate CPU counters from procfs without holding the lease lock.
     pub(crate) fn read_cpu_times(&self) -> Result<CpuTimes, String> {
         let contents = fs::read_to_string("/proc/stat").map_err(|error| error.to_string())?;
-        parse_cpu_times(&contents).ok_or_else(|| {
-            "could not parse aggregate CPU counters from /proc/stat".to_owned()
-        })
+        parse_cpu_times(&contents)
+            .ok_or_else(|| "could not parse aggregate CPU counters from /proc/stat".to_owned())
     }
 
     /// Removes leases belonging to a D-Bus unique name that has disconnected.
