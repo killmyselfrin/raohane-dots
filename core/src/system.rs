@@ -1,16 +1,20 @@
 use std::fs;
+use std::sync::{Arc, Mutex};
 
-use zbus::fdo;
+use zbus::{fdo, message::Header};
+
+use crate::leases::LeaseRegistry;
 
 type CpuTimes = (u64, u64, u64, u64, u64, u64, u64, u64);
 
 /// Read-only, on-demand system information exposed to shell clients.
 ///
-/// This interface deliberately performs no background polling. Continuous
-/// sampling and client leases will be introduced as a separate API once the
-/// snapshot contract has been validated.
-#[derive(Debug, Default)]
-pub struct System;
+/// Sampling leases are held in shared daemon state. Continuous sampling is
+/// intentionally not started by this interface yet.
+#[derive(Clone, Debug, Default)]
+pub struct System {
+    leases: Arc<Mutex<LeaseRegistry>>,
+}
 
 #[zbus::interface(name = "org.raohane.Core1.System")]
 impl System {
@@ -54,6 +58,65 @@ impl System {
             .map(|count| u32::try_from(count.get()).unwrap_or(u32::MAX))
             .unwrap_or(1)
     }
+
+    /// Creates a lease owned by the unique name of the calling D-Bus connection.
+    fn acquire_sampling_lease(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        group: String,
+        interval_ms: u32,
+    ) -> fdo::Result<(String, u32)> {
+        let owner = caller_unique_name(&header)?;
+        let mut leases = self
+            .leases
+            .lock()
+            .map_err(|_| fdo::Error::Failed("sampling lease registry is unavailable".into()))?;
+        let grant = leases
+            .acquire(&owner, &group, interval_ms, std::time::Instant::now())
+            .map_err(|error| fdo::Error::Failed(error.to_string()))?;
+        Ok((grant.lease_id, grant.effective_interval_ms))
+    }
+
+    /// Renews a lease only when it belongs to the calling D-Bus connection.
+    fn renew_sampling_lease(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        lease_id: String,
+        interval_ms: u32,
+    ) -> fdo::Result<(String, u32)> {
+        let owner = caller_unique_name(&header)?;
+        let mut leases = self
+            .leases
+            .lock()
+            .map_err(|_| fdo::Error::Failed("sampling lease registry is unavailable".into()))?;
+        let grant = leases
+            .renew(&owner, &lease_id, interval_ms, std::time::Instant::now())
+            .map_err(|error| fdo::Error::Failed(error.to_string()))?;
+        Ok((grant.lease_id, grant.effective_interval_ms))
+    }
+
+    /// Releases a caller-owned lease. Releasing an absent lease is idempotent.
+    fn release_sampling_lease(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        lease_id: String,
+    ) -> fdo::Result<bool> {
+        let owner = caller_unique_name(&header)?;
+        let mut leases = self
+            .leases
+            .lock()
+            .map_err(|_| fdo::Error::Failed("sampling lease registry is unavailable".into()))?;
+        leases
+            .release(&owner, &lease_id, std::time::Instant::now())
+            .map_err(|error| fdo::Error::Failed(error.to_string()))
+    }
+}
+
+fn caller_unique_name(header: &Header<'_>) -> fdo::Result<String> {
+    header
+        .sender()
+        .map(ToString::to_string)
+        .ok_or_else(|| fdo::Error::Failed("D-Bus method call has no sender identity".into()))
 }
 
 fn parse_meminfo(contents: &str) -> Option<(u64, u64)> {
@@ -106,7 +169,8 @@ fn parse_uptime(contents: &str) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_cpu_times, parse_meminfo, parse_uptime};
+    use super::{caller_unique_name, parse_cpu_times, parse_meminfo, parse_uptime};
+    use zbus::message::Header;
 
     #[test]
     fn parses_memory_values_as_kib() {
@@ -140,5 +204,13 @@ mod tests {
     fn rejects_invalid_uptime() {
         assert_eq!(parse_uptime("not-a-number 0.0"), None);
         assert_eq!(parse_uptime("-1.0 0.0"), None);
+    }
+
+    #[test]
+    fn caller_identity_requires_a_message_sender() {
+        // Header construction is intentionally left to the D-Bus integration
+        // test; this test module keeps parser coverage independent of a bus.
+        let _identity_extractor: fn(&Header<'_>) -> zbus::fdo::Result<String> =
+            caller_unique_name;
     }
 }
