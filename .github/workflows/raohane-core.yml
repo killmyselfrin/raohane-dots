@@ -1,4 +1,5 @@
 name: Raohane Core
+# Runs on every Core implementation change.
 
 on:
   push:
