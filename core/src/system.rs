@@ -33,6 +33,18 @@ impl System {
             .ok_or_else(|| fdo::Error::Failed("could not parse /proc/uptime".into()))
     }
 
+    /// Returns cumulative aggregate CPU counters from /proc/stat.
+    ///
+    /// The tuple is user, nice, system, idle, iowait, irq, softirq and steal
+    /// ticks. Clients calculate utilization from deltas between snapshots;
+    /// the daemon does not run a background sampler.
+    fn get_cpu_times(&self) -> fdo::Result<(u64, u64, u64, u64, u64, u64, u64, u64)> {
+        let contents = fs::read_to_string("/proc/stat")
+            .map_err(|error| fdo::Error::Failed(error.to_string()))?;
+        parse_cpu_times(&contents)
+            .ok_or_else(|| fdo::Error::Failed("could not parse aggregate CPU counters from /proc/stat".into()))
+    }
+
     /// Returns the number of logical CPUs available to this process.
     fn get_cpu_count(&self) -> u32 {
         std::thread::available_parallelism()
@@ -60,6 +72,28 @@ fn parse_meminfo(contents: &str) -> Option<(u64, u64)> {
     Some((total?, available?))
 }
 
+fn parse_cpu_times(contents: &str) -> Option<(u64, u64, u64, u64, u64, u64, u64, u64)> {
+    let line = contents.lines().find(|line| line.starts_with("cpu "))?;
+    let mut fields = line.split_whitespace();
+    if fields.next()? != "cpu" {
+        return None;
+    }
+
+    let values = fields
+        .take(8)
+        .map(str::parse::<u64>)
+        .collect::<Result<Vec<_>, _>>()
+        .ok()?;
+    if values.len() != 8 {
+        return None;
+    }
+
+    Some((
+        values[0], values[1], values[2], values[3],
+        values[4], values[5], values[6], values[7],
+    ))
+}
+
 fn parse_uptime(contents: &str) -> Option<u64> {
     let seconds = contents.split_whitespace().next()?.parse::<f64>().ok()?;
     if !seconds.is_finite() || seconds < 0.0 {
@@ -70,7 +104,7 @@ fn parse_uptime(contents: &str) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_meminfo, parse_uptime};
+    use super::{parse_cpu_times, parse_meminfo, parse_uptime};
 
     #[test]
     fn parses_memory_values_as_kib() {
@@ -82,6 +116,17 @@ mod tests {
     #[test]
     fn rejects_incomplete_memory_snapshots() {
         assert_eq!(parse_meminfo("MemTotal: 16384 kB\n"), None);
+    }
+
+    #[test]
+    fn parses_aggregate_cpu_counters_and_ignores_per_core_lines() {
+        let input = "cpu  100 20 30 400 5 6 7 8 9 10\ncpu0 50 10 15 200 2 3 3 4\n";
+        assert_eq!(parse_cpu_times(input), Some((100, 20, 30, 400, 5, 6, 7, 8)));
+    }
+
+    #[test]
+    fn rejects_incomplete_cpu_counters() {
+        assert_eq!(parse_cpu_times("cpu 1 2 3 4 5\n"), None);
     }
 
     #[test]
