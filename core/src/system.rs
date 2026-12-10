@@ -112,7 +112,6 @@ impl System {
             .release(&owner, &lease_id, std::time::Instant::now())
             .map_err(|error| fdo::Error::Failed(error.to_string()))
     }
-
 }
 
 impl System {
