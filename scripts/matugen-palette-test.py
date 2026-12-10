@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Regression tests for the Matugen JSON adapter schema."""
+import runpy
+from pathlib import Path
+
+adapter = runpy.run_path(str(Path(__file__).with_name("matugen-palette.py")))
+extract_scheme = adapter["extract_scheme"]
+roles = adapter["ROLES"]
+
+# Matugen 4.x default JSON: role -> mode -> {"color": "#rrggbb"}.
+current = {
+    "colors": {
+        "primary": {
+            "dark": {"color": "#AABBCC"},
+            "light": {"color": "#112233"},
+        },
+        "surface": {
+            "dark": {"color": "#101218"},
+            "light": {"color": "#FAFAFC"},
+        },
+        "on_surface": {
+            "dark": {"color": "#E5E7EF"},
+            "light": {"color": "#20212A"},
+        },
+        "outline": {
+            "dark": {"color": "#777A86"},
+            "light": {"color": "#777A86"},
+        },
+        "source_color": {
+            "dark": {"color": "#AABBCC"},
+            "light": {"color": "#AABBCC"},
+        },
+    }
+}
+dark = extract_scheme(current, "dark")
+light = extract_scheme(current, "light")
+assert dark == {
+    "primary": "#aabbcc",
+    "surface": "#101218",
+    "on_surface": "#e5e7ef",
+    "outline": "#777a86",
+}
+assert light == {
+    "primary": "#112233",
+    "surface": "#fafafc",
+    "on_surface": "#20212a",
+    "outline": "#777a86",
+}
+assert "source_color" not in dark
+
+# Older mode-first JSON is still accepted as a compatibility path.
+legacy = {
+    "colors": {
+        "dark": {"primary": "#ABCDEF", "surface": "#101010"},
+        "light": {"primary": "#FEDCBA", "surface": "#FFFFFF"},
+    }
+}
+assert extract_scheme(legacy, "dark") == {
+    "primary": "#abcdef",
+    "surface": "#101010",
+}
+assert extract_scheme(legacy, "light") == {
+    "primary": "#fedcba",
+    "surface": "#ffffff",
+}
+
+# The old output flag keeps role-first structure but removes the color wrapper.
+old_output = {
+    "colors": {
+        "primary": {"dark": "#123456", "light": "#654321"},
+        "surface": {"dark": "#010203", "light": "#fefdfc"},
+    }
+}
+assert extract_scheme(old_output, "dark") == {
+    "primary": "#123456",
+    "surface": "#010203",
+}
+
+# Invalid and non-hex values must never enter the semantic palette.
+invalid = {
+    "colors": {
+        "primary": {"dark": {"color": "red"}},
+        "surface": {"dark": {"color": "#12345"}},
+        "on_surface": {"dark": {"color": "#12345678"}},
+        "outline": {"dark": {"color": 123}},
+    }
+}
+assert extract_scheme(invalid, "dark") == {}
+assert extract_scheme({"colors": []}, "dark") == {}
+assert extract_scheme(None, "dark") == {}
+
+print(f"matugen-palette-test: current, legacy, old-output and invalid-input cases pass ({len(roles)} supported roles)")
