@@ -119,6 +119,7 @@ rg -Fq 'RaohaneOnboardingState.startupAllowed = true' "$startup" || fail 'startu
 rg -Fq 'root.waitingForUnlock = true' "$startup" || fail 'startup does not defer while the session is locked'
 rg -Fq 'root.presentIntroOrContinue()' "$startup" || fail 'startup does not resume its intro decision after unlock'
 rg -Fq 'root.introSeen = true' "$startup" || fail 'intro completion is not persisted'
+rg -Fq 'root.stateFileMissing && RaohaneOnboardingState.completed' "$startup" || fail 'existing completed profiles are not migrated safely'
 rg -Fq 'root.persist()' "$startup" || fail 'intro preference changes are not persisted'
 rg -Fq 'if (!root.stateDirectoryReady)' "$startup" || fail 'startup state load can race directory creation'
 rg -Fq 'WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None' "$intro" || fail 'intro does not scope keyboard focus to its visible lifetime'
