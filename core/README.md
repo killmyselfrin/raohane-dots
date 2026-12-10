@@ -19,13 +19,13 @@ Implemented in this foundation:
 - D-Bus sampling lease methods with caller ownership derived from the incoming message header.
 - One demand-driven CPU sampler that follows the fastest active lease and emits aggregate counter snapshots through `CpuSampled`.
 - Automatic lease cleanup on unique-name disconnect and periodic monotonic TTL expiry.
+- A two-client D-Bus integration test covering shared sampler cadence, signal delivery, disconnect cleanup and final lease release.
 - Clean shutdown on SIGINT and SIGTERM.
 - A user systemd unit template.
 - An introspection XML contract.
 
 Not implemented yet:
 
-- Live multi-connection D-Bus integration coverage for sampler lifecycle and signal delivery.
 - Process enumeration or process control.
 - Clipboard, network, Bluetooth, audio or display backends.
 - Automatic installation, activation or migration from existing QML services.
@@ -33,13 +33,13 @@ Not implemented yet:
 
 ## Build
 
-Requirements: Rust 1.80 or newer, a working session D-Bus, and the system
+Requirements: Rust 1.80 or newer, `dbus-run-session`/`dbus-daemon` for the isolated integration test, a working session D-Bus for manual runs, and the system
 development libraries required by zbus on the target distribution.
 
 From the repository root:
 
 ```sh
-cargo test --manifest-path core/Cargo.toml
+dbus-run-session -- cargo test --manifest-path core/Cargo.toml
 cargo build --release --manifest-path core/Cargo.toml
 ```
 
