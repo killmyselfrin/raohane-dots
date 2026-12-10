@@ -2,6 +2,7 @@ use anyhow::Context;
 use tracing::info;
 use zbus::connection::Builder;
 
+mod leases;
 mod system;
 use system::System;
 
