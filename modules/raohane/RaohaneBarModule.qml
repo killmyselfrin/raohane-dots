@@ -420,7 +420,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatTime(verticalClock.now, "mm")
                     color: RaohaneTheme.text
-                    font.pixelSize: 10
+                    font.pixelSize: RaohaneTheme.typeCaption
                     font.weight: Font.DemiBold
                 }
 
