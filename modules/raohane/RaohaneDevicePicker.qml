@@ -34,7 +34,8 @@ Item {
         ? (RaohaneNetwork.wifiEnabled ? qsTr("Choose a network") : qsTr("Wi-Fi is turned off"))
         : bluetoothMode
             ? (RaohaneBluetooth.available
-                ? (RaohaneBluetooth.enabled ? qsTr("Available device") : qsTr("Off"))
+                ? (RaohaneBluetooth.blocked ? qsTr("Adapter blocked")
+                    : RaohaneBluetooth.enabled ? qsTr("Available device") : qsTr("Off"))
                 : qsTr("No adapter"))
             : outputMode
                 ? (RaohaneAudio.sinkName || qsTr("Choose an output device"))
