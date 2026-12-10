@@ -14,9 +14,16 @@ RaohaneSurface {
     signal pickerRequested(string mode)
 
     readonly property var definition: RaohaneQuickControlRegistry.definition(root.tileId)
-    readonly property bool available: root.tileId === "bluetooth" ? root.definition !== null
+    // A known tile remains visible even when its backing device/service is
+    // absent, so the user can distinguish "unavailable" from "not configured".
+    readonly property bool available: root.definition !== null
+    readonly property bool serviceAvailable: root.tileId === "bluetooth" ? RaohaneBluetooth.available
         : root.tileId === "easyEffects" ? RaohaneEasyEffects.available
-        : root.definition !== null
+        : true
+    readonly property string tileState: !root.serviceAvailable ? "unavailable"
+        : root.tileBusy ? "busy"
+        : root.tileError ? "error"
+        : root.tileActive ? "active" : "inactive"
     readonly property bool tileActive: root.tileId === "network" ? RaohaneNetwork.wifiStatus !== "disabled"
         : root.tileId === "bluetooth" ? RaohaneBluetooth.enabled
         : root.tileId === "nightLight" ? RaohaneDisplay.temperatureActive
@@ -67,15 +74,17 @@ RaohaneSurface {
                 ? qsTr("Hyprland rejected the change")
                 : RaohanePerformance.gameModeActive ? qsTr("Low latency") : qsTr("Desktop effects"))
         : root.tileId === "keepAwake" ? (RaohaneIdle.inhibit ? qsTr("Sleep blocked") : qsTr("Normal idle"))
-        : root.tileId === "easyEffects" ? (root.tileBusy
-            ? qsTr("Applying…")
-            : root.tileError
-                ? qsTr("EasyEffects action failed")
-                : RaohaneEasyEffects.active ? qsTr("Processing") : qsTr("Bypassed"))
+        : root.tileId === "easyEffects" ? (!root.serviceAvailable
+            ? qsTr("Unavailable")
+            : root.tileBusy
+                ? qsTr("Applying…")
+                : root.tileError
+                    ? qsTr("EasyEffects action failed")
+                    : RaohaneEasyEffects.active ? qsTr("Processing") : qsTr("Bypassed"))
         : ""
 
     visible: root.available
-    enabled: root.available && !root.tileBusy
+    enabled: root.available && root.serviceAvailable && !root.tileBusy
     Layout.preferredHeight: visible ? 58 : 0
     surfaceRadius: RaohaneTheme.radiusLarge
     active: root.tileActive
