@@ -98,6 +98,7 @@ impl System {
     }
 
     /// Releases a caller-owned lease. Releasing an absent lease is idempotent.
+    #[zbus(out_args("released"))]
     fn release_sampling_lease(
         &self,
         #[zbus(header)] header: Header<'_>,
