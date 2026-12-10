@@ -164,7 +164,7 @@ def main():
             palettes = matugen_palette(image)
             primary = palettes["dark"]["primary"]
             secondary = palettes["dark"].get("secondary") or palettes["dark"].get("tertiary") or primary
-        except (OSError, subprocess.SubprocessError, ValueError, json.JSONDecodeError) as error:
+        except (OSError, subprocess.SubprocessError, RuntimeError, ValueError, json.JSONDecodeError) as error:
             print(f"[Raohane] Matugen unavailable or failed; using built-in palette: {error}", file=sys.stderr)
             primary, secondary = builtin_pair(image, script)
     else:
