@@ -112,7 +112,7 @@ Scope {
             anchors.bottom: parent.bottom
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottomMargin: 30
-            text: qsTr("Press any key or click to continue")
+            text: qsTr("Click or press any key to continue")
             color: RaohaneTheme.textFaint
             font.pixelSize: 10
             opacity: window.wordmarkOpacity
