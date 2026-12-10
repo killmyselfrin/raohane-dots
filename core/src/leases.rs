@@ -26,7 +26,11 @@ impl MetricGroup {
         let valid = match self {
             Self::Cpu => (CPU_MIN_INTERVAL_MS..=CPU_MAX_INTERVAL_MS).contains(&interval_ms),
         };
-        if valid { Ok(()) } else { Err(LeaseError::InvalidInterval) }
+        if valid {
+            Ok(())
+        } else {
+            Err(LeaseError::InvalidInterval)
+        }
     }
 }
 
@@ -92,7 +96,10 @@ impl Default for LeaseRegistry {
 
 impl LeaseRegistry {
     pub fn new() -> Self {
-        Self { leases: HashMap::new(), next_id: 1 }
+        Self {
+            leases: HashMap::new(),
+            next_id: 1,
+        }
     }
 
     pub fn acquire(
