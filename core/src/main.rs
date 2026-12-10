@@ -275,7 +275,7 @@ mod tests {
 #[cfg(test)]
 mod dbus_tests {
     use super::*;
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
     use tokio::time::timeout;
     use zbus::{connection::Builder, Proxy};
 
@@ -392,6 +392,25 @@ mod dbus_tests {
             .expect("client A releases its lease");
         assert!(released);
         wait_for_plan(&mut plan, None).await;
+
+        let expiring_grant: (String, u32) = proxy_a
+            .call("AcquireSamplingLease", &("cpu", 500u32))
+            .await
+            .expect("client A acquires a lease for TTL expiry");
+        assert_eq!(expiring_grant.1, 500);
+        wait_for_plan(&mut plan, Some(500)).await;
+
+        let expired = system
+            .expire_leases_at(Instant::now() + crate::leases::LEASE_TTL)
+            .expect("expired leases are removed");
+        assert_eq!(expired, 1);
+        wait_for_plan(&mut plan, None).await;
+
+        let released_after_expiry: bool = proxy_a
+            .call("ReleaseSamplingLease", &(expiring_grant.0,))
+            .await
+            .expect("releasing an expired lease remains idempotent");
+        assert!(!released_after_expiry);
 
         owner_monitor.abort();
         sampler.abort();
