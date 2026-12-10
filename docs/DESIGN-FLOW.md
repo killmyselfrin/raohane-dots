@@ -162,9 +162,11 @@ effects. A transition should not delay input or prevent a panel from being dismi
   Game Mode; urgent workspaces retain the critical semantic color.
 - **Control Center:** a clear two-lane dashboard where available, with one owner for
   each network/audio/Bluetooth control and responsive single-column fallback.
-  Header, quick controls, media, action dock, notification rail and footer use the
-  shared `RaohaneTheme` type roles; dense controls must not introduce 7px labels or
-  hard-coded font sizes that drift from the global scale.
+  Header, quick controls, media, action dock, notification rail, device picker
+  and footer use shared `RaohaneTheme` type roles. Device names use the caption
+  role, supporting metadata uses the tiny role, and empty/error states remain
+  legible. Dense controls must not introduce 7px labels or hard-coded font sizes
+  that drift from the global scale.
 - **Settings:** application-style navigation and one animated page host. Keep
   configuration controls in their existing pages; do not duplicate them on Home.
 - **Wallpaper Studio:** a real current-wallpaper hero, compact directory control,
