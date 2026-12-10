@@ -2,9 +2,9 @@
 
 Status: the in-memory lease registry is implemented and unit-tested. The three
 lease methods are now wired to the D-Bus System interface and derive ownership
-from the incoming message header. Disconnect monitoring, a periodic expiry
-worker, the shared background sampler and its update signal are not connected;
-no sampling capability is advertised by the daemon.
+from the incoming message header. Disconnect monitoring through `NameOwnerChanged` and a periodic monotonic TTL
+expiry worker are implemented. The shared background sampler and its update
+signal are not connected; no sampling capability is advertised by the daemon.
 
 ## Goals
 
@@ -70,8 +70,8 @@ an explicit D-Bus failure.
 1. [x] Implement and unit-test the lease registry independently of D-Bus.
 2. [x] Wire caller identity and lease methods through zbus; ownership checks are
    enforced by the registry. A live multi-connection D-Bus test remains pending.
-3. [ ] Add disconnect cleanup through `NameOwnerChanged` and a periodic expiry
-   worker.
+3. [x] Remove leases when their unique D-Bus owner disconnects and periodically
+   expire leases using monotonic time.
 4. [ ] Implement one shared CPU sampler and a typed update signal.
 5. [ ] Add a D-Bus integration test that acquires two leases, verifies one
    effective sampler plan, releases one lease, then verifies shutdown after the
