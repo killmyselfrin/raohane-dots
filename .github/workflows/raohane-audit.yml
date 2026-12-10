@@ -130,6 +130,7 @@ jobs:
       - name: Validate Raohane-owned boundaries
         shell: bash
         run: |
+          set -x
           bash scripts/raohane-audit.sh
           bash scripts/service-boundary-audit.sh
           bash scripts/bar-boundary-audit.sh
