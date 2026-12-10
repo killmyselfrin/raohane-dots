@@ -122,6 +122,7 @@ rg -Fq 'root.introSeen = true' "$startup" || fail 'intro completion is not persi
 rg -Fq 'root.persist()' "$startup" || fail 'intro preference changes are not persisted'
 rg -Fq 'WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None' "$intro" || fail 'intro does not scope keyboard focus to its visible lifetime'
 rg -Fq '!root.startupAllowed' "$state" || fail 'Welcome can bypass startup coordinator'
+if rg -q 'RaohaneStartupState' "$state"; then fail 'onboarding state must not depend back on the startup coordinator'; fi
 rg -Fq 'root.ready = true' "$i18n" || fail 'localization readiness is not published'
 if rg -n 'introActive|introAnimation|finishIntro' "$welcome"; then
   fail 'Welcome still owns the shell startup intro'
