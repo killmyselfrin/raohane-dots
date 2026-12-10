@@ -281,7 +281,7 @@ Scope {
                                     Text {
                                         text: qsTr("Quick Controls")
                                         color: RaohaneTheme.text
-                                        font.pixelSize: 12
+                                        font.pixelSize: RaohaneTheme.typeClock
                                         font.weight: Font.DemiBold
                                     }
 
@@ -290,7 +290,7 @@ Scope {
                                     Text {
                                         text: RaohaneScenes.autoSceneActive ? qsTr("Automatic") : qsTr("Manual")
                                         color: RaohaneScenes.autoSceneActive ? RaohaneTheme.accent : RaohaneTheme.textFaint
-                                        font.pixelSize: 8
+                                        font.pixelSize: RaohaneTheme.typeTiny
                                         font.weight: Font.Medium
                                     }
                                 }
@@ -411,7 +411,7 @@ Scope {
             Text {
                 text: sectionLabel.label.toUpperCase()
                 color: RaohaneTheme.textFaint
-                font.pixelSize: 8
+                font.pixelSize: RaohaneTheme.typeTiny
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.7
             }
