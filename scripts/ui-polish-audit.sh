@@ -647,5 +647,11 @@ rg -Fq 'root.busy || root.statusError || root.visibleEntries.length === 0' "$dev
   || fail 'Device Picker hides loading or error feedback when list is empty'
 rg -Fq 'RaohaneBluetooth.blocked ? qsTr("Adapter blocked")' "$device_picker" \
   || fail 'Bluetooth picker no longer distinguishes blocked adapter state'
+rg -Fq 'qsTr("Saved · secured")' "$device_picker" \
+  || fail 'Wi-Fi picker lost saved-network status'
+rg -Fq 'qsTr("Paired · ready to connect")' "$device_picker" \
+  || fail 'Bluetooth picker lost paired-device status'
+rg -Fq 'qsTr("Disconnecting…")' "$device_picker" \
+  || fail 'Bluetooth picker lost disconnecting feedback'
 
 printf 'ui-polish-audit: animated glass Settings, dashboard Control Center, confirmed system transactions, priority-aware Context Island, shared controls and icon fallbacks are valid\n'
