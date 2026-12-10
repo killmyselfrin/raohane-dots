@@ -509,6 +509,24 @@ if rg -n '^import qs$|^import qs\.services$|^import qs\.modules\.common|^import 
   fail 'RaohaneVerticalBar regressed to inherited plumbing or migration-only presentation'
 fi
 
+# The dots workspace preset is a deliberate Raohane signature: a 16px
+# neutral surface marker grows into a 16x34 accent pill for the active desktop.
+# The spring is shared, finite and disabled under reduced motion/Game Mode.
+for contract in \
+  'readonly property bool indicatorMotionAllowed: RaohaneMotion.transformMotionEnabled' \
+  '&& !RaohanePerformance.gameModeActive' \
+  'readonly property bool dotStyle: root.workspaceStyle === "dots" && !verticalMode' \
+  'root.workspaceStyle === "dots" ? 22' \
+  'root.workspaceStyle === "dots" && !root.vertical ? 34' \
+  'workspaceButton.dotStyle ? 16' \
+  '(workspaceButton.selected ? 34 : 16)' \
+  'workspaceButton.dotStyle ? RaohaneTheme.surfaceSubtle' \
+  'SpringAnimation {' \
+  'spring: 3.2' \
+  'damping: 0.28' \
+  'enabled: root.indicatorMotionAllowed && workspaceButton.dotStyle'; do
+  rg -Fq -- "$contract" "$workspaces" || fail "workspace dot morph lost design contract: $contract"
+done
 # Workspace app badges reuse Hyprland's live model; avoid polling.
 for contract in 'representativeWindow' 'wayland?.appId' 'RaohaneAdaptiveIcon' 'Accessible.name' 'workspaceButton.workspaceId'; do
   rg -Fq -- "$contract" "$workspaces" || fail "native workspaces lost app identity/accessibility contract: $contract"
