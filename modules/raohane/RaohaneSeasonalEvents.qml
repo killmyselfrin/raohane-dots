@@ -6,6 +6,7 @@ import Quickshell.Io
 
 import qs.modules.raohane.config
 import qs.modules.raohane.services
+import "RaohaneSeasonalCalendar.js" as SeasonalCalendar
 
 // Calendar/event policy only. Existing shell services remain authoritative.
 Singleton {
@@ -45,7 +46,7 @@ Singleton {
     }
 
     function updateSeason(now: var): void {
-        const season = RaohaneSeasonalCalendar.seasonForMonth(now.getMonth(), "north")
+        const season = SeasonalCalendar.seasonForMonth(now.getMonth(), "north")
         const year = now.getFullYear()
         if (season.length === 0 || (season === root.currentSeason && year === root.currentSeasonYear))
             return
@@ -64,7 +65,7 @@ Singleton {
         root.updateSeason(now)
         if (root.celebrationVisible || root.presentationBlocked)
             return
-        const key = RaohaneSeasonalCalendar.newYearGreetingKey(
+        const key = SeasonalCalendar.newYearGreetingKey(
             now.getFullYear(), now.getMonth(), now.getDate(),
             now.getHours(), now.getMinutes(),
             root.lastPresentedKey, root.newYearGraceHours
