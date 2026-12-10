@@ -115,4 +115,32 @@ with tempfile.TemporaryDirectory() as directory:
     assert generated["dark"]["primary"] == "#aabbcc"
     assert generated["light"]["surface"] == "#fafafc"
 
+# A Matugen runtime failure must preserve the built-in palette fallback.
+main = adapter["main"]
+with tempfile.TemporaryDirectory() as directory:
+    image = Path(directory) / "wallpaper.png"
+    image.write_bytes(b"fixture")
+    original_matugen = adapter["matugen_palette"]
+    original_builtin = adapter["builtin_pair"]
+    original_argv = __import__("sys").argv
+    original_stdout = __import__("sys").stdout
+    import io
+    import sys
+    output = io.StringIO()
+    try:
+        adapter["matugen_palette"] = lambda _image: (_ for _ in ()).throw(RuntimeError("simulated Matugen failure"))
+        adapter["builtin_pair"] = lambda _image, _script: ("#123456", "#abcdef")
+        sys.argv = ["matugen-palette.py", "matugen", str(image)]
+        sys.stdout = output
+        assert main() == 0
+    finally:
+        adapter["matugen_palette"] = original_matugen
+        adapter["builtin_pair"] = original_builtin
+        sys.argv = original_argv
+        sys.stdout = original_stdout
+    fallback = json.loads(output.getvalue())
+    assert fallback["provider"] == "builtin"
+    assert fallback["primary"] == "#123456"
+    assert fallback["secondary"] == "#abcdef"
+
 print(f"matugen-palette-test: current, legacy, old-output and invalid-input cases pass ({len(roles)} supported roles)")
