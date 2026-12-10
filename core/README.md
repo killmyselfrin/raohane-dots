@@ -22,7 +22,7 @@ Implemented in this foundation:
 
 Not implemented yet:
 
-- Continuous CPU utilization sampling and client leases.
+- D-Bus sampling lease methods, client disconnect cleanup and continuous CPU utilization sampling (the isolated in-memory lease registry is implemented and unit-tested).
 - Process enumeration or process control.
 - Clipboard, network, Bluetooth, audio or display backends.
 - Automatic installation, activation or migration from existing QML services.
