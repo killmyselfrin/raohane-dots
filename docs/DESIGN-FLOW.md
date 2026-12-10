@@ -152,6 +152,8 @@ effects. A transition should not delay input or prevent a panel from being dismi
 - **Bar:** one recognizable horizontal/vertical product, consistent module rhythm,
   stable hit targets, restrained workspace state animation and clear priority for
   Context Island. Avoid making every module a floating card.
+  Halo zone dividers share the density-aware spacing scale (`spacingSmall` / `spacingLarge`)
+  so the left, center and right islands keep one visual rhythm across display density.
 - **Context Island:** one shared focal element for media, system events and privacy
   state. Privacy indicators always outrank decorative or seasonal content.
 - **Workspace dots:** inactive workspaces use a quiet 16px surface-variant circle;
