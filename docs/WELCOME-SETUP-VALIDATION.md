@@ -2,7 +2,9 @@
 
 Welcome now has five sequential pages: introduction, theme, wallpaper, bar and
 completion. Existing theme, wallpaper service and bar controls persist choices.
-The intro lasts 4 seconds and respects reduced motion. There is no setup timeout.
+The shell-level intro is a separate surface coordinated before language and
+Welcome setup; it no longer runs inside the Welcome window. Reduced motion and
+game mode bypass the intro. There is no setup timeout.
 Escape goes back; close/tour cannot complete setup before the final page.
 Completion flushes native settings before writing onboarding completion.
 
