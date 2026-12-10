@@ -12,8 +12,10 @@ Implemented in this foundation:
 - A standalone Rust executable.
 - A session D-Bus name: `org.raohane.Core1`.
 - An object path: `/org/raohane/Core1`.
-- A manager interface: `org.raohane.Core1.Manager`.\n- A read-only system interface for memory, uptime and available CPU count.
-- Health, version and capability methods.\n- On-demand memory, uptime and CPU-count snapshots from Linux procfs/runtime APIs.
+- A manager interface: `org.raohane.Core1.Manager`.
+- A read-only system interface for memory, uptime and available CPU count.
+- Health, version and capability methods.
+- On-demand memory, uptime and CPU-count snapshots from Linux procfs/runtime APIs.
 - Clean shutdown on SIGINT and SIGTERM.
 - A user systemd unit template.
 - An introspection XML contract.
@@ -58,7 +60,10 @@ In another terminal, inspect the service:
 busctl --user introspect org.raohane.Core1 /org/raohane/Core1
 busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manager Ping
 busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manager GetVersion
-busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manager GetCapabilities\nbusctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetMemorySnapshot\nbusctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetUptimeSeconds\nbusctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetCpuCount
+busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manager GetCapabilities
+busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetMemorySnapshot
+busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetUptimeSeconds
+busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetCpuCount
 ```
 
 Do not enable the supplied systemd unit yet. Its install path is a packaging
