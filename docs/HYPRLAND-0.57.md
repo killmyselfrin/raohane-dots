@@ -38,8 +38,13 @@ the installer must detect the compositor version and do one of the following:
 3. If neither config exists, create a minimal Lua entry point that loads the
    managed Raohane integration.
 
-The old hyprlang snippet should remain available only for explicitly supported
-pre-0.57 releases.
+The old hyprlang snippet remains available only for pre-0.57 releases. The installer
+runs a version/config preflight before stopping the shell or changing user files:
+
+- Existing Lua config: preserve its content and add the managed `require("raohane")` entry.
+- Only legacy `.conf` on 0.57+: abort with migration guidance; do not create a Lua file.
+- No config on 0.57+: create a minimal Lua entry point.
+- Pre-0.57 without Lua: retain the legacy hyprlang integration.
 
 ## Architectural implications
 
@@ -56,7 +61,7 @@ pre-0.57 releases.
 
 ## Work items
 
-- [ ] Fix the installer fallback for Hyprland 0.57+.
+- [x] Fix the installer fallback for Hyprland 0.57+ with a preflight resolver and regression tests.
 - [ ] Add a version/capability probe to `raohane doctor`.
 - [ ] Evaluate `hl.get_devices()` for Settings device inventory.
 - [ ] Evaluate minimize/state-update events for Overview and Task Manager.
