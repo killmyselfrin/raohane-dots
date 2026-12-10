@@ -75,8 +75,7 @@ async fn wait_for_shutdown() -> anyhow::Result<()> {
     {
         use tokio::signal::unix::{signal, SignalKind};
 
-        let mut terminate =
-            signal(SignalKind::terminate()).context("register SIGTERM handler")?;
+        let mut terminate = signal(SignalKind::terminate()).context("register SIGTERM handler")?;
 
         tokio::select! {
             result = tokio::signal::ctrl_c() => {
@@ -91,9 +90,7 @@ async fn wait_for_shutdown() -> anyhow::Result<()> {
 
     #[cfg(not(unix))]
     {
-        tokio::signal::ctrl_c()
-            .await
-            .context("wait for Ctrl+C")?;
+        tokio::signal::ctrl_c().await.context("wait for Ctrl+C")?;
     }
 
     Ok(())
