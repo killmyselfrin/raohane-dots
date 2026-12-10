@@ -125,6 +125,7 @@ Singleton {
         onLoaded: {
             if (!root.stateDirectoryReady)
                 return
+            root.stateFileMissing = false
             root.parseState(stateFile.text())
             root.ready = true
             root.tryStart()
