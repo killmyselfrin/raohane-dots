@@ -23,6 +23,15 @@ Singleton {
 
     signal seasonChanged(string season, int year)
 
+    onCelebrationVisibleChanged: {
+        if (root.celebrationVisible && root.activeEventKey.length > 0
+                && root.activeEventKey !== "preview"
+                && root.lastPresentedKey !== root.activeEventKey) {
+            root.lastPresentedKey = root.activeEventKey
+            root.persist()
+        }
+    }
+
     readonly property int newYearGraceHours: 6
     readonly property bool presentationBlocked: RaohaneState.screenLocked
         || RaohaneContext.recording
@@ -75,9 +84,8 @@ Singleton {
 
         root.activeEventKey = key
         root.activeYear = now.getFullYear()
-        // Persist before opening the surface: a crash/restart cannot replay it.
-        root.lastPresentedKey = key
-        root.persist()
+        // The presentation handler records the key only after the surface
+        // becomes visible; calendar eligibility alone must not consume it.
         root.celebrationVisible = true
     }
 
