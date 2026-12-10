@@ -121,7 +121,7 @@ Item {
                                 anchors.centerIn: parent
                                 spacing: 7
                                 RaohaneIcon { text: "wallpaper"; iconSize: 14; color: RaohaneTheme.text }
-                                Text { text: qsTr("Select wallpaper"); color: RaohaneTheme.text; font.pixelSize: 9; font.weight: Font.DemiBold }
+                                Text { text: qsTr("Select wallpaper"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeMicro; font.weight: Font.DemiBold }
                             }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.chooseWallpaper() }
                         }
@@ -135,7 +135,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: root.currentPath.length > 0 ? root.currentPath.split("/").pop() : qsTr("No wallpaper selected")
                                 color: "#ffffff"
-                                font.pixelSize: 10
+                                font.pixelSize: RaohaneTheme.typeCaption
                                 font.weight: Font.DemiBold
                                 horizontalAlignment: Text.AlignRight
                                 elide: Text.ElideMiddle
@@ -144,7 +144,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: root.currentPath
                                 color: "#c9cbd4"
-                                font.pixelSize: 7
+                                font.pixelSize: RaohaneTheme.typeTiny
                                 horizontalAlignment: Text.AlignRight
                                 elide: Text.ElideMiddle
                             }
@@ -156,7 +156,7 @@ Item {
                     anchors.centerIn: parent
                     visible: root.currentPreviewSource.length === 0
                     RaohaneIcon { Layout.alignment: Qt.AlignHCenter; text: "wallpaper"; iconSize: 28; color: RaohaneTheme.textMuted }
-                    Text { Layout.alignment: Qt.AlignHCenter; text: qsTr("Wallpaper preview unavailable"); color: RaohaneTheme.textMuted; font.pixelSize: 9 }
+                    Text { Layout.alignment: Qt.AlignHCenter; text: qsTr("Wallpaper preview unavailable"); color: RaohaneTheme.textMuted; font.pixelSize: RaohaneTheme.typeMicro }
                 }
             }
 
@@ -179,8 +179,8 @@ Item {
                     ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 2
-                        Text { text: qsTr("Wallpaper directory"); color: RaohaneTheme.text; font.pixelSize: 9; font.weight: Font.DemiBold }
-                        Text { Layout.fillWidth: true; text: RaohaneWallpapers.effectiveDirectory; color: RaohaneTheme.textMuted; font.pixelSize: 8; elide: Text.ElideMiddle }
+                        Text { text: qsTr("Wallpaper directory"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeMicro; font.weight: Font.DemiBold }
+                        Text { Layout.fillWidth: true; text: RaohaneWallpapers.effectiveDirectory; color: RaohaneTheme.textMuted; font.pixelSize: RaohaneTheme.typeTiny; elide: Text.ElideMiddle }
                     }
 
                     RaohaneSurface {
@@ -204,7 +204,7 @@ Item {
                             anchors.fill: parent
                             anchors.leftMargin: 9
                             anchors.rightMargin: 8
-                            Text { Layout.fillWidth: true; text: RaohaneWallpapers.effectiveDirectory.split("/").pop() || qsTr("Choose folder"); color: RaohaneTheme.text; font.pixelSize: 8; elide: Text.ElideMiddle }
+                            Text { Layout.fillWidth: true; text: RaohaneWallpapers.effectiveDirectory.split("/").pop() || qsTr("Choose folder"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeTiny; elide: Text.ElideMiddle }
                             RaohaneIcon { text: "expand_more"; iconSize: 14; color: RaohaneTheme.textMuted }
                         }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.chooseDirectory() }
@@ -220,8 +220,8 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-                    Text { text: qsTr("Transition"); color: RaohaneTheme.text; font.pixelSize: 10; font.weight: Font.DemiBold }
-                    Text { text: qsTr("Choose how the next wallpaper is revealed"); color: RaohaneTheme.textMuted; font.pixelSize: 8 }
+                    Text { text: qsTr("Transition"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeCaption; font.weight: Font.DemiBold }
+                    Text { text: qsTr("Choose how the next wallpaper is revealed"); color: RaohaneTheme.textMuted; font.pixelSize: RaohaneTheme.typeTiny }
                 }
 
                 RaohaneSurface {
@@ -250,7 +250,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData.title
                                     color: parent.active ? RaohaneTheme.onAccent : RaohaneTheme.textMuted
-                                    font.pixelSize: 8
+                                    font.pixelSize: RaohaneTheme.typeTiny
                                     font.weight: parent.active ? Font.DemiBold : Font.Normal
                                 }
                                 MouseArea {
@@ -321,8 +321,8 @@ Item {
                             anchors.bottom: parent.bottom
                             anchors.margins: 10
                             spacing: 2
-                            Text { text: effectCard.modelData.title; color: "#ffffff"; font.pixelSize: 9; font.weight: Font.DemiBold }
-                            Text { text: effectCard.modelData.detail; color: "#c7c9d2"; font.pixelSize: 7 }
+                            Text { text: effectCard.modelData.title; color: "#ffffff"; font.pixelSize: RaohaneTheme.typeMicro; font.weight: Font.DemiBold }
+                            Text { text: effectCard.modelData.detail; color: "#c7c9d2"; font.pixelSize: RaohaneTheme.typeTiny }
                         }
 
                         MouseArea {
@@ -355,7 +355,7 @@ Item {
                     Layout.fillWidth: true
                     text: qsTr("Transition duration")
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: 8
+                    font.pixelSize: RaohaneTheme.typeTiny
                 }
 
                 Slider {
@@ -370,7 +370,7 @@ Item {
                 Text {
                     text: qsTr("%1 ms").arg(RaohaneConfig.wallpaperTransitionDuration)
                     color: RaohaneTheme.text
-                    font.pixelSize: 8
+                    font.pixelSize: RaohaneTheme.typeTiny
                 }
             }
 
@@ -391,13 +391,13 @@ Item {
                         Text {
                             text: qsTr("Dynamic color engine")
                             color: RaohaneTheme.text
-                            font.pixelSize: 9
+                            font.pixelSize: RaohaneTheme.typeMicro
                             font.weight: Font.DemiBold
                         }
                         Text {
                             text: qsTr("Palette source for Adaptive Accent and Bar Chromatic Flow")
                             color: RaohaneTheme.textMuted
-                            font.pixelSize: 7
+                            font.pixelSize: RaohaneTheme.typeTiny
                         }
                     }
 
@@ -422,7 +422,7 @@ Item {
                                     anchors.centerIn: parent
                                     text: modelData.title
                                     color: parent.active ? RaohaneTheme.onAccent : RaohaneTheme.textMuted
-                                    font.pixelSize: 8
+                                    font.pixelSize: RaohaneTheme.typeTiny
                                     font.weight: parent.active ? Font.DemiBold : Font.Normal
                                 }
                                 MouseArea {
@@ -443,13 +443,13 @@ Item {
                             Text {
                                 text: qsTr("Apply full Material You palette")
                                 color: RaohaneTheme.text
-                                font.pixelSize: 8
+                                font.pixelSize: RaohaneTheme.typeTiny
                                 font.weight: Font.DemiBold
                             }
                             Text {
                                 text: qsTr("Recolor backgrounds, glass, borders and text")
                                 color: RaohaneTheme.textMuted
-                                font.pixelSize: 7
+                                font.pixelSize: RaohaneTheme.typeTiny
                             }
                         }
                         RaohaneSurface {
@@ -512,7 +512,7 @@ Item {
                         visible: RaohaneConfig.wallpaperAdaptiveTheme && !RaohaneTheme.wallpaperAdaptiveThemeActive
                         text: qsTr("Waiting for Matugen palette · install Matugen or choose another wallpaper")
                         color: RaohaneTheme.warning
-                        font.pixelSize: 7
+                        font.pixelSize: RaohaneTheme.typeTiny
                         wrapMode: Text.WordWrap
                     }
                 }
