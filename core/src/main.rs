@@ -7,7 +7,8 @@ use zbus::connection::Builder;
 
 mod leases;
 mod system;
-use system::{disconnected_unique_owner, System};
+use system::{disconnected_unique_owner, System, SystemSignals};
+use zbus::object_server::SignalEmitter;
 
 const BUS_NAME: &str = "org.raohane.Core1";
 const OBJECT_PATH: &str = "/org/raohane/Core1";
@@ -93,9 +94,18 @@ async fn main() -> anyhow::Result<()> {
         run_lease_expiry(expiry_system).await;
     });
 
+    let sampler_system = system.clone();
+    let sampler_connection = connection.clone();
+    let cpu_sampler = tokio::spawn(async move {
+        if let Err(error) = run_cpu_sampler(sampler_connection, sampler_system).await {
+            tracing::error!(%error, "CPU sampler stopped");
+        }
+    });
+
     wait_for_shutdown().await?;
     owner_monitor.abort();
     expiry_worker.abort();
+    cpu_sampler.abort();
 
     // Keep the connection alive until the shutdown signal is received.
     drop(connection);
@@ -154,6 +164,60 @@ async fn run_lease_expiry(system: System) {
             }
             Ok(_) => {}
             Err(error) => warn!(%error, "could not expire sampling leases"),
+        }
+    }
+}
+
+async fn run_cpu_sampler(
+    connection: zbus::Connection,
+    system: System,
+) -> anyhow::Result<()> {
+    let emitter = SignalEmitter::new(&connection, SYSTEM_OBJECT_PATH)
+        .context("create the CPU sampling signal emitter")?;
+    let mut plan = system.subscribe_sampling_plan();
+
+    loop {
+        let Some(interval_ms) = *plan.borrow_and_update() else {
+            if plan.changed().await.is_err() {
+                return Ok(());
+            }
+            continue;
+        };
+
+        let interval = Duration::from_millis(u64::from(interval_ms));
+        let start = tokio::time::Instant::now() + interval;
+        let mut ticks = tokio::time::interval_at(start, interval);
+        ticks.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+
+        loop {
+            tokio::select! {
+                changed = plan.changed() => {
+                    if changed.is_err() {
+                        return Ok(());
+                    }
+                    break;
+                }
+                _ = ticks.tick() => {
+                    match system.read_cpu_times() {
+                        Ok((user, nice, system_ticks, idle, iowait, irq, softirq, steal)) => {
+                            if let Err(error) = emitter.cpu_sampled(
+                                interval_ms,
+                                user,
+                                nice,
+                                system_ticks,
+                                idle,
+                                iowait,
+                                irq,
+                                softirq,
+                                steal,
+                            ).await {
+                                warn!(%error, "could not publish CPU sample");
+                            }
+                        }
+                        Err(error) => warn!(%error, "could not read CPU counters"),
+                    }
+                }
+            }
         }
     }
 }
