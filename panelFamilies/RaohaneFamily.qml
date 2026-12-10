@@ -41,6 +41,7 @@ Scope {
     RaohanePanelLoader { surfaceId: "displaySettings"; component: RaohaneDisplaySettings {} }
     RaohanePanelLoader { surfaceId: "welcome"; component: RaohaneWelcome {} }
     RaohanePanelLoader { component: RaohaneIntro {} }
+    RaohanePanelLoader { component: RaohaneNewYearCelebration {} }
     RaohanePanelLoader { component: RaohaneLanguageWelcome {} }
     RaohanePanelLoader { component: RaohaneOnboarding {} }
     RaohanePanelLoader { surfaceId: "mediaOverlay"; component: RaohaneMediaOverlay {} }
