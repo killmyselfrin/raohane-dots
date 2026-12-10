@@ -11,6 +11,8 @@ ICON_THEME_DIR="$DATA_HOME/icons/hicolor"
 APP_ICON_DIR="$ICON_THEME_DIR/scalable/apps"
 SYSTEMD_DIR="$CONFIG_HOME/systemd/user"
 HYPR_DIR="$CONFIG_HOME/hypr"
+HYPR_LUA_MAIN="$HYPR_DIR/hyprland.lua"
+HYPR_LEGACY_MAIN="$HYPR_DIR/hyprland.conf"
 HYPR_LEGACY_SNIPPET="$HYPR_DIR/raohane.conf"
 HYPR_LUA_SNIPPET="$HYPR_DIR/raohane.lua"
 HYPR_INTEGRATION="$HYPR_LEGACY_SNIPPET"
@@ -128,6 +130,7 @@ required_runtime=(
   "scripts/prune-runtime.sh"
   "scripts/validate-runtime-payload.sh"
   "scripts/wallpaper-palette.py"
+  "scripts/hyprland-config-mode.sh"
   "defaults/native.json"
   "install/arch/required.txt"
   "install/arch/features.txt"
@@ -151,6 +154,19 @@ if ((${#missing_runtime[@]})); then
   echo '[Raohane] Update/re-clone raohane-dots before installing.' >&2
   exit 1
 fi
+
+# Resolve the compositor configuration format before stopping the shell or
+# touching any user configuration. Hyprland 0.57+ only loads Lua configs.
+HYPRLAND_VERSION_OUTPUT="$(hyprctl version 2>&1)" || {
+  echo '[Raohane] Could not query the installed Hyprland version; refusing to guess the config format.' >&2
+  exit 1
+}
+if ! HYPRLAND_CONFIG_MODE="$(bash "$ROOT/scripts/hyprland-config-mode.sh" \
+  "$HYPRLAND_VERSION_OUTPUT" "$HYPR_LUA_MAIN" "$HYPR_LEGACY_MAIN")"; then
+  echo '[Raohane] Hyprland compatibility preflight failed; no shell or user config changes were made.' >&2
+  exit 1
+fi
+printf '[Raohane] Hyprland config mode: %s\n' "$HYPRLAND_CONFIG_MODE"
 
 if command -v rg >/dev/null 2>&1; then
   printf '[Raohane] Running static Raohane audit...\n'
@@ -450,12 +466,17 @@ for workspace = 1, 10 do
 end
 LUA
 
-HYPR_LUA_MAIN="$HYPR_DIR/hyprland.lua"
-HYPR_LEGACY_MAIN="$HYPR_DIR/hyprland.conf"
 SOURCE_LINE='source = ~/.config/hypr/raohane.conf'
 OLD_AUTOSTART_SOURCE='source = ~/.config/hypr/raohane-autostart.conf'
 
-if [[ -f "$HYPR_LUA_MAIN" ]]; then
+if [[ "$HYPRLAND_CONFIG_MODE" == "create-lua" ]]; then
+  # A fresh 0.57+ profile needs a Lua entry point; never create one over an
+  # existing legacy config because that would silently bypass user settings.
+  printf '%s\\n' 'require("raohane")' > "$HYPR_LUA_MAIN"
+  printf '[Raohane] Created a minimal Hyprland Lua entry point.\n'
+fi
+
+if [[ "$HYPRLAND_CONFIG_MODE" == "lua" || "$HYPRLAND_CONFIG_MODE" == "create-lua" ]]; then
   HYPR_INTEGRATION="$HYPR_LUA_SNIPPET"
   python3 - "$HYPR_LUA_MAIN" <<'PY'
 import pathlib
