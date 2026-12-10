@@ -109,6 +109,7 @@ RaohaneSurface {
     stateRailOpacity: root.tileError ? 0.92 : 0
     stateRailWidth: 3
     stateRailLength: 26
+    opacity: root.serviceAvailable ? 1 : 0.62
 
     Behavior on opacity { NumberAnimation { duration: RaohaneMotion.micro } }
 
