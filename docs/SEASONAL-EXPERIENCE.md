@@ -185,6 +185,13 @@ Dismissed events are marked seen and do not return.
 
 ## Current status
 
-Product and architecture contract only. The coordinator, celebration surface,
-audio cue, settings and seasonal assets are not yet implemented. Do not advertise
-the seasonal experience as available until the acceptance checks pass.
+- Product and architecture contract is documented.
+- Pure calendar helpers are implemented in `RaohaneSeasonalCalendar.js`:
+  meteorological season resolution for northern/southern hemispheres and
+  New Year greeting eligibility within a bounded local-time grace window.
+- Deterministic Node tests cover season mapping, invalid dates, year boundaries,
+  duplicate suppression and grace-window boundaries. The test is included in
+  the existing Raohane audit workflow.
+- The runtime coordinator, persisted event ledger, celebration surface, audio
+  cue, Settings controls and seasonal assets are not yet implemented. Do not
+  advertise the seasonal experience as available until the acceptance checks pass.
