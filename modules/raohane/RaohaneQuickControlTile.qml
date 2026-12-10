@@ -209,7 +209,7 @@ RaohaneSurface {
                 Layout.fillWidth: true
                 text: root.definition?.label ?? root.tileId
                 color: root.tileError ? RaohaneTheme.critical : RaohaneTheme.text
-                font.pixelSize: 10
+                font.pixelSize: RaohaneTheme.typeCaption
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -219,7 +219,7 @@ RaohaneSurface {
                 text: root.subtitle
                 color: root.tileError ? RaohaneTheme.critical
                     : root.tileActive ? RaohaneTheme.textMuted : RaohaneTheme.textFaint
-                font.pixelSize: 8
+                font.pixelSize: RaohaneTheme.typeTiny
                 elide: Text.ElideRight
             }
         }
