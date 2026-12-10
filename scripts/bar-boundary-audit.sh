@@ -509,6 +509,25 @@ if rg -n '^import qs$|^import qs\.services$|^import qs\.modules\.common|^import 
   fail 'RaohaneVerticalBar regressed to inherited plumbing or migration-only presentation'
 fi
 
+# Shared typography roles keep the Bar's small text consistent without
+# shrinking legibility when density presets change.
+for contract in \
+  'readonly property int typeTiny: 8' \
+  'readonly property int typeMicro: 9' \
+  'readonly property int typeLabel: 11' \
+  'readonly property int typeClock: 12' \
+  'readonly property int typeBody: 13' \
+  'readonly property int typeTitle: 16'; do
+  rg -Fq -- "$contract" modules/raohane/RaohaneTheme.qml || fail "shared typography role missing: $contract"
+done
+for contract in \
+  'font.pixelSize: RaohaneTheme.typeLabel' \
+  'font.pixelSize: RaohaneTheme.typeMicro'; do
+  rg -Fq -- "$contract" modules/raohane/RaohaneContextIsland.qml || fail "Context Island bypasses typography roles: $contract"
+done
+rg -Fq 'RaohaneTheme.typeTiny' "$workspaces" || fail 'workspace labels bypass shared typography roles'
+rg -Fq 'RaohaneTheme.typeClock' "$clock" || fail 'clock bypasses shared typography roles'
+
 # The dots workspace preset is a deliberate Raohane signature: a 16px
 # neutral surface marker grows into a 16x34 accent pill for the active desktop.
 # The spring is shared, finite and disabled under reduced motion/Game Mode.
