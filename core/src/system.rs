@@ -2,6 +2,8 @@ use std::fs;
 
 use zbus::fdo;
 
+type CpuTimes = (u64, u64, u64, u64, u64, u64, u64, u64);
+
 /// Read-only, on-demand system information exposed to shell clients.
 ///
 /// This interface deliberately performs no background polling. Continuous
@@ -38,7 +40,7 @@ impl System {
     /// The tuple is user, nice, system, idle, iowait, irq, softirq and steal
     /// ticks. Clients calculate utilization from deltas between snapshots;
     /// the daemon does not run a background sampler.
-    fn get_cpu_times(&self) -> fdo::Result<(u64, u64, u64, u64, u64, u64, u64, u64)> {
+    fn get_cpu_times(&self) -> fdo::Result<CpuTimes> {
         let contents = fs::read_to_string("/proc/stat")
             .map_err(|error| fdo::Error::Failed(error.to_string()))?;
         parse_cpu_times(&contents).ok_or_else(|| {
@@ -73,7 +75,7 @@ fn parse_meminfo(contents: &str) -> Option<(u64, u64)> {
     Some((total?, available?))
 }
 
-fn parse_cpu_times(contents: &str) -> Option<(u64, u64, u64, u64, u64, u64, u64, u64)> {
+fn parse_cpu_times(contents: &str) -> Option<CpuTimes> {
     let line = contents.lines().find(|line| line.starts_with("cpu "))?;
     let mut fields = line.split_whitespace();
     if fields.next()? != "cpu" {
