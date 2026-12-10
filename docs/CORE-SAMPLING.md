@@ -5,8 +5,7 @@ lease methods are now wired to the D-Bus System interface and derive ownership
 from the incoming message header. Disconnect monitoring through `NameOwnerChanged` and a periodic monotonic TTL
 expiry worker are implemented. The shared CPU sampler and typed `CpuSampled` signal are implemented. The
 sampler follows the fastest active CPU lease, stops when no lease remains, and
-keeps read/emission failures from terminating the daemon. A live multi-connection
-D-Bus integration test is still pending; no sampling capability is advertised.
+keeps read/emission failures from terminating the daemon. A live two-client D-Bus integration test now covers lease arbitration, signal delivery, disconnect cleanup and sampler shutdown. No sampling capability is advertised yet; QML integration remains gated on further verification.
 
 ## Goals
 
@@ -71,14 +70,14 @@ an explicit D-Bus failure.
 
 1. [x] Implement and unit-test the lease registry independently of D-Bus.
 2. [x] Wire caller identity and lease methods through zbus; ownership checks are
-   enforced by the registry. A live multi-connection D-Bus test remains pending.
+   enforced by the registry. The live two-client integration test exercises the D-Bus method path.
 3. [x] Remove leases when their unique D-Bus owner disconnects and periodically
    expire leases using monotonic time.
 4. [x] Implement one shared CPU sampler and a typed update signal.
-5. [ ] Add a D-Bus integration test that acquires two leases, verifies one
-   effective sampler plan and signal delivery, releases one lease, then verifies
-   shutdown after the last lease is removed.
-6. [ ] Only then advertise a sampling capability and begin QML client integration.
+5. [x] Add a two-client D-Bus integration test for lease arbitration, signal
+   delivery, disconnect cleanup and sampler shutdown.
+6. [ ] Add broader integration coverage for TTL expiry and only then advertise
+   a sampling capability and begin QML client integration.
 
 The existing `GetCpuTimes()` method remains an on-demand snapshot API. It is
 not continuous sampling.
