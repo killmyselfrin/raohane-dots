@@ -41,8 +41,9 @@ impl System {
     fn get_cpu_times(&self) -> fdo::Result<(u64, u64, u64, u64, u64, u64, u64, u64)> {
         let contents = fs::read_to_string("/proc/stat")
             .map_err(|error| fdo::Error::Failed(error.to_string()))?;
-        parse_cpu_times(&contents)
-            .ok_or_else(|| fdo::Error::Failed("could not parse aggregate CPU counters from /proc/stat".into()))
+        parse_cpu_times(&contents).ok_or_else(|| {
+            fdo::Error::Failed("could not parse aggregate CPU counters from /proc/stat".into())
+        })
     }
 
     /// Returns the number of logical CPUs available to this process.
@@ -89,8 +90,7 @@ fn parse_cpu_times(contents: &str) -> Option<(u64, u64, u64, u64, u64, u64, u64,
     }
 
     Some((
-        values[0], values[1], values[2], values[3],
-        values[4], values[5], values[6], values[7],
+        values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7],
     ))
 }
 
