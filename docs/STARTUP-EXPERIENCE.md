@@ -23,7 +23,9 @@ This coupling is the principal startup-architecture issue to resolve. The
 existing Welcome and language flows are already used by persistent settings
 and should not be replaced wholesale.
 
-## Implementation status (in progress)\n\n- Added a persistent startup coordinator and standalone shell-level intro.\n- Added localization readiness so startup does not race the language file.\n- Mounted the intro independently of the Welcome surface.\n- Gated automatic Welcome display on coordinator permission.\n- Removed the embedded intro animation from Welcome.\n- Static boundary checks and live QML runtime validation are still required;\n  this implementation is not yet declared runtime-verified.\n\n## Target lifecycle
+## Implementation status (in progress)
+
+- Added a persistent startup coordinator and standalone shell-level intro.\n- Added localization readiness so startup does not race the language file.\n- Mounted the intro independently of the Welcome surface.\n- Gated automatic Welcome display on coordinator permission.\n- Removed the embedded intro animation from Welcome.\n- Static boundary checks and live QML runtime validation are still required;\n  this implementation is not yet declared runtime-verified.\n\n## Target lifecycle
 
 1. **Shell bootstrap** — initialize configuration, localization, services and
    the existing Raohane family. Do not block shell readiness on artwork,
