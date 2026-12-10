@@ -335,10 +335,10 @@ rg -Fq 'rowSpacing: root.compact ? RaohaneTheme.spacingSmall : 0' "$control_stat
   || fail 'Control Center status strip lost compact row spacing'
 [[ "$(rg -Fc 'Layout.minimumWidth: 0' "$control_status")" == 4 ]] \
   || fail 'Control Center status cards can exceed allocated grid columns'
-rg -Fq 'font.pixelSize: 9' "$control_status" \
-  || fail 'Control Center status labels became unreadably small'
-rg -Fq 'font.pixelSize: 10' "$control_status" \
-  || fail 'Control Center status values became unreadably small'
+rg -Fq 'font.pixelSize: RaohaneTheme.typeMicro' "$control_status" \
+  || fail 'Control Center status labels bypass shared typography roles'
+rg -Fq 'font.pixelSize: RaohaneTheme.typeCaption' "$control_status" \
+  || fail 'Control Center status values bypass shared typography roles'
 for contract in \
   'onTriggered: root.networkRequested()' \
   'onTriggered: root.bluetoothRequested()' \
@@ -414,12 +414,12 @@ for contract in \
   rg -Fq "$contract" "$control_media" \
     || fail "Control Center media card lost the Raohane Flow contract: $contract"
 done
-[[ "$(rg -Fc 'font.pixelSize: 9' "$control_media")" == 4 ]] \
-  || fail 'Control Center media metadata lost readable 9px labels'
-rg -Fq 'font.pixelSize: 10' "$control_media" \
-  || fail 'Control Center media subtitle became unreadable'
-rg -Fq 'font.pixelSize: 13' "$control_media" \
-  || fail 'Control Center media title became unreadable'
+[[ "$(rg -Fc 'font.pixelSize: RaohaneTheme.typeMicro' "$control_media")" == 4 ]] \
+  || fail 'Control Center media metadata bypasses shared typography roles'
+rg -Fq 'font.pixelSize: RaohaneTheme.typeCaption' "$control_media" \
+  || fail 'Control Center media subtitle bypasses shared typography roles'
+rg -Fq 'font.pixelSize: RaohaneTheme.typeBody' "$control_media" \
+  || fail 'Control Center media title bypasses shared typography roles'
 
 
 # Notifications remain readable at rest, and entry fades honor the shared
@@ -427,8 +427,8 @@ rg -Fq 'font.pixelSize: 13' "$control_media" \
 for contract in \
   'surfaceRadius: RaohaneTheme.radiusHero' \
   'idleBorderColor: RaohaneTheme.borderFaint' \
-  'font.pixelSize: 11' \
-  'font.pixelSize: 9' \
+  'font.pixelSize: RaohaneTheme.typeLabel' \
+  'font.pixelSize: RaohaneTheme.typeMicro' \
   'opacity: entered || !RaohaneMotion.panelMotionEnabled || !root.visible ? 1 : 0' \
   'enabled: RaohaneMotion.panelMotionEnabled && root.visible' \
   'showSheen: true'; do
