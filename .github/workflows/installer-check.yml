@@ -1,0 +1,35 @@
+name: Raohane installer checks
+
+on:
+  push:
+    paths:
+      - "install-raohane.sh"
+      - "scripts/hyprland-config-mode.sh"
+      - "scripts/test-hyprland-config-mode.sh"
+      - ".github/workflows/installer-check.yml"
+  pull_request:
+    paths:
+      - "install-raohane.sh"
+      - "scripts/hyprland-config-mode.sh"
+      - "scripts/test-hyprland-config-mode.sh"
+      - ".github/workflows/installer-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    name: Installer compatibility
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check shell syntax
+        run: |
+          bash -n install-raohane.sh
+          bash -n scripts/hyprland-config-mode.sh
+          bash -n scripts/test-hyprland-config-mode.sh
+
+      - name: Test Hyprland config selection
+        run: bash scripts/test-hyprland-config-mode.sh
