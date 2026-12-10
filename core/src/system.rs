@@ -10,10 +10,10 @@ use crate::leases::LeaseRegistry;
 
 pub(crate) type CpuTimes = (u64, u64, u64, u64, u64, u64, u64, u64);
 
-/// Read-only, on-demand system information exposed to shell clients.
+/// System information and shared sampling lease state exposed to shell clients.
 ///
-/// Sampling leases are held in shared daemon state. Continuous sampling is
-/// intentionally not started by this interface yet.
+/// The daemon's CPU sampler observes the shared lease plan and publishes typed
+/// updates independently of on-demand snapshot calls.
 #[derive(Clone, Debug)]
 pub struct System {
     leases: Arc<Mutex<LeaseRegistry>>,
