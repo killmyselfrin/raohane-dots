@@ -82,8 +82,7 @@ async fn main() -> anyhow::Result<()> {
     let owner_monitor_connection = connection.clone();
     let owner_monitor_system = system.clone();
     let owner_monitor = tokio::spawn(async move {
-        if let Err(error) =
-            run_owner_monitor(owner_monitor_connection, owner_monitor_system).await
+        if let Err(error) = run_owner_monitor(owner_monitor_connection, owner_monitor_system).await
         {
             tracing::error!(%error, "sampling lease owner monitor stopped");
         }
@@ -113,10 +112,7 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn run_owner_monitor(
-    connection: zbus::Connection,
-    system: System,
-) -> anyhow::Result<()> {
+async fn run_owner_monitor(connection: zbus::Connection, system: System) -> anyhow::Result<()> {
     let proxy = zbus::fdo::DBusProxy::new(&connection)
         .await
         .context("create the D-Bus owner monitor")?;
@@ -168,10 +164,7 @@ async fn run_lease_expiry(system: System) {
     }
 }
 
-async fn run_cpu_sampler(
-    connection: zbus::Connection,
-    system: System,
-) -> anyhow::Result<()> {
+async fn run_cpu_sampler(connection: zbus::Connection, system: System) -> anyhow::Result<()> {
     let emitter = SignalEmitter::new(&connection, SYSTEM_OBJECT_PATH)
         .context("create the CPU sampling signal emitter")?;
     let mut plan = system.subscribe_sampling_plan();
