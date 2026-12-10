@@ -389,13 +389,13 @@ RaohaneSurface {
 
     TextMetrics {
         id: titleMetrics
-        font.pixelSize: 11
+        font.pixelSize: RaohaneTheme.typeLabel
         font.weight: root.priorityMode || RaohaneContext.mode === "event" || RaohaneContext.mode === "scene" ? Font.DemiBold : Font.Medium
         text: RaohaneContext.title
     }
     TextMetrics {
         id: detailMetrics
-        font.pixelSize: 9
+        font.pixelSize: RaohaneTheme.typeMicro
         text: RaohaneContext.detail
     }
 }
