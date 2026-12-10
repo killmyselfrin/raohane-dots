@@ -2,6 +2,8 @@ use anyhow::Context;
 use tracing::info;
 use zbus::connection::Builder;
 
+// The registry is unit-tested independently; D-Bus wiring is the next increment.
+#[allow(dead_code)]
 mod leases;
 mod system;
 use system::System;
