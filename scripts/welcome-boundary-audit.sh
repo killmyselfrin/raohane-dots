@@ -120,6 +120,7 @@ rg -Fq 'root.waitingForUnlock = true' "$startup" || fail 'startup does not defer
 rg -Fq 'root.presentIntroOrContinue()' "$startup" || fail 'startup does not resume its intro decision after unlock'
 rg -Fq 'root.introSeen = true' "$startup" || fail 'intro completion is not persisted'
 rg -Fq 'root.persist()' "$startup" || fail 'intro preference changes are not persisted'
+rg -Fq 'if (!root.stateDirectoryReady)' "$startup" || fail 'startup state load can race directory creation'
 rg -Fq 'WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None' "$intro" || fail 'intro does not scope keyboard focus to its visible lifetime'
 rg -Fq '!root.startupAllowed' "$state" || fail 'Welcome can bypass startup coordinator'
 if rg -q 'RaohaneStartupState' "$state"; then fail 'onboarding state must not depend back on the startup coordinator'; fi
