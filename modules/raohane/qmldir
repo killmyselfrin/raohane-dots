@@ -15,6 +15,8 @@ singleton RaohaneSettingsRouter 1.0 RaohaneSettingsRouter.qml
 singleton RaohaneState 1.0 RaohaneState.qml
 singleton RaohaneOnboardingState 1.0 RaohaneOnboardingState.qml
 singleton RaohaneStartupState 1.0 RaohaneStartupState.qml
+singleton RaohaneSeasonalEvents 1.0 RaohaneSeasonalEvents.qml
+singleton RaohaneSeasonalCalendar 1.0 RaohaneSeasonalCalendar.js
 singleton RaohanePrivacy 1.0 RaohanePrivacy.qml
 singleton RaohaneFocusGrab 1.0 RaohaneFocusGrab.qml
 singleton RaohaneIconResolver 1.0 RaohaneIconResolver.qml
@@ -74,6 +76,7 @@ RaohaneSettings 1.0 RaohaneSettings.qml
 RaohaneDisplaySettings 1.0 RaohaneDisplaySettings.qml
 RaohaneWelcome 1.0 RaohaneWelcome.qml
 RaohaneIntro 1.0 RaohaneIntro.qml
+RaohaneNewYearCelebration 1.0 RaohaneNewYearCelebration.qml
 RaohaneLanguageWelcome 1.0 RaohaneLanguageWelcome.qml
 RaohaneOnboarding 1.0 RaohaneOnboarding.qml
 RaohaneSettingsSearch 1.0 RaohaneSettingsSearch.qml
