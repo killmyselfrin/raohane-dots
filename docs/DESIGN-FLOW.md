@@ -160,6 +160,14 @@ effects. A transition should not delay input or prevent a panel from being dismi
   the active workspace becomes a 16×34px accent pill with a spring transition
   (spring 3.2, damping 0.28). The transition is disabled for reduced motion and
   Game Mode; urgent workspaces retain the critical semantic color.
+Quick Control tiles distinguish configured controls from runtime availability.
+A known tile stays visible when its backing adapter/service is absent, but is
+disabled and reports an explicit unavailable state; busy controls are disabled
+while applying changes, and errors retain the critical state rail. This avoids
+presenting an unavailable Bluetooth adapter or EasyEffects backend as an
+active, clickable control. Network, Bluetooth and audio actions remain owned by
+their existing service objects.
+
 - **Control Center:** a clear two-lane dashboard where available, with one owner for
   each network/audio/Bluetooth control and responsive single-column fallback.
   Header, quick controls, media, action dock, notification rail, device picker
