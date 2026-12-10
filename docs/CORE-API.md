@@ -60,5 +60,13 @@ Returns whole system uptime seconds from `/proc/uptime`.
 Returns the logical CPU count available to the daemon process, respecting its
 current CPU affinity.
 
-These calls do not start a polling loop. Continuous CPU utilization,
-subscriptions and sampling leases are future work.
+### `GetCpuTimes() -> (t, t, t, t, t, t, t, t)`
+
+Returns aggregate cumulative CPU counters from the first `cpu` row in
+`/proc/stat`, in this order: user, nice, system, idle, iowait, irq, softirq,
+steal. These are kernel ticks, not percentages. Clients calculate utilization
+from the delta between two snapshots and should handle counter resets or
+wraparound defensively.
+
+These calls do not start a polling loop. Continuous shared sampling,
+subscriptions and client-owned sampling leases are still future work.
