@@ -46,7 +46,7 @@
       <method name="RenewSamplingLease">
         <arg name="lease_id" type="s" direction="in"/>
         <arg name="interval_ms" type="u" direction="in"/>
-        <arg name="renewed_lease_id" type="s" direction="out"/>
+        <arg name="lease_id" type="s" direction="out"/>
         <arg name="effective_interval_ms" type="u" direction="out"/>
       </method>
       <method name="ReleaseSamplingLease">
