@@ -74,7 +74,8 @@ mod tests {
 
     #[test]
     fn parses_memory_values_as_kib() {
-        let input =\n            "MemTotal:       16384 kB\nMemFree:         4096 kB\nMemAvailable:    8192 kB\n";
+        let input =
+            "MemTotal:       16384 kB\nMemFree:         4096 kB\nMemAvailable:    8192 kB\n";
         assert_eq!(parse_meminfo(input), Some((16384, 8192)));
     }
 
