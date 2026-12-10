@@ -253,7 +253,7 @@ RaohaneSurface {
             width: parent.width
             text: RaohaneContext.title
             color: RaohaneTheme.text
-            font.pixelSize: 11
+            font.pixelSize: RaohaneTheme.typeLabel
             font.weight: root.priorityMode || RaohaneContext.mode === "event" || RaohaneContext.mode === "scene" ? Font.DemiBold : Font.Medium
             elide: Text.ElideRight
         }
@@ -266,7 +266,7 @@ RaohaneSurface {
                 ? root.modeColor
                 : RaohaneTheme.textMuted
             opacity: root.priorityMode ? 0.90 : RaohaneContext.mode === "event" || RaohaneContext.mode === "scene" ? 0.82 : 1
-            font.pixelSize: 9
+            font.pixelSize: RaohaneTheme.typeMicro
             elide: Text.ElideRight
 
             Behavior on color { enabled: root.morphMotionAllowed; ColorAnimation { duration: RaohaneMotion.micro } }
