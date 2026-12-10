@@ -19,7 +19,7 @@ Singleton {
     signal finished()
 
     function maybeShowWelcome(): void {
-        if (!root.ready || root.completed || root.active || RaohaneState.screenLocked)
+        if (!root.ready || root.completed || root.active || !RaohaneStartupState.welcomeAllowed || RaohaneState.screenLocked)
             return
         // Recheck when the callback runs: the user might start/finish the
         // tour, lock the session or explicitly dismiss Welcome meanwhile.
