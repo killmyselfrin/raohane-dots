@@ -32,7 +32,7 @@ Item {
             Layout.minimumWidth: 0
             text: root.privacyActive ? qsTr("Privacy activity") : qsTr("System ready")
             color: RaohaneTheme.textFaint
-            font.pixelSize: 9
+            font.pixelSize: RaohaneTheme.typeMicro
             font.weight: Font.Medium
             elide: Text.ElideRight
         }
@@ -43,7 +43,7 @@ Item {
             Layout.maximumWidth: root.width * 0.36
             text: root.systemIdentity
             color: RaohaneTheme.textFaint
-            font.pixelSize: 8
+            font.pixelSize: RaohaneTheme.typeTiny
             elide: Text.ElideRight
         }
 
