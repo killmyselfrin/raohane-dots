@@ -52,10 +52,15 @@ Scope {
         property real logoOpacity: 0
         property real wordmarkOpacity: 0
 
-        Rectangle {
+        FocusScope {
+            id: introFocus
             anchors.fill: parent
-            color: RaohaneTheme.background
-        }
+            focus: window.visible
+
+            Rectangle {
+                anchors.fill: parent
+                color: RaohaneTheme.background
+            }
 
         Rectangle {
             anchors.centerIn: parent
@@ -118,9 +123,10 @@ Scope {
             onClicked: root.finish()
         }
 
-        Keys.onPressed: event => {
-            root.finish()
-            event.accepted = true
+            Keys.onPressed: event => {
+                root.finish()
+                event.accepted = true
+            }
         }
 
         SequentialAnimation {
