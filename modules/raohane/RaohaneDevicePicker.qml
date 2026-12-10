@@ -200,7 +200,7 @@ Item {
                         Layout.fillWidth: true
                         text: root.title
                         color: RaohaneTheme.text
-                        font.pixelSize: 11
+                        font.pixelSize: RaohaneTheme.typeLabel
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -209,7 +209,7 @@ Item {
                         Layout.fillWidth: true
                         text: root.subtitle
                         color: RaohaneTheme.textFaint
-                        font.pixelSize: 8
+                        font.pixelSize: RaohaneTheme.typeTiny
                         elide: Text.ElideRight
                     }
                 }
@@ -321,7 +321,7 @@ Item {
                                         ? (RaohaneAudio.sinkName || qsTr("No output device"))
                                         : (RaohaneAudio.sourceName || qsTr("No input device"))
                             color: RaohaneTheme.text
-                            font.pixelSize: 9
+                            font.pixelSize: RaohaneTheme.typeCaption
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                         }
@@ -338,7 +338,7 @@ Item {
                                         ? qsTr("Default playback device")
                                         : qsTr("Default recording device")
                             color: RaohaneTheme.textFaint
-                            font.pixelSize: 7
+                            font.pixelSize: RaohaneTheme.typeTiny
                             elide: Text.ElideRight
                         }
                     }
@@ -376,7 +376,7 @@ Item {
                     visible: root.visibleEntries.length === 0 && !root.busy
                     text: root.wifiMode ? qsTr("No Wi-Fi networks found") : qsTr("No devices found")
                     color: RaohaneTheme.textFaint
-                    font.pixelSize: 8
+                    font.pixelSize: RaohaneTheme.typeMicro
                     horizontalAlignment: Text.AlignHCenter
                     Layout.topMargin: 9
                     Layout.bottomMargin: 9
@@ -407,7 +407,7 @@ Item {
                             Layout.fillWidth: true
                             text: qsTr("Password for %1").arg(root.selectedWifi)
                             color: RaohaneTheme.text
-                            font.pixelSize: 8
+                            font.pixelSize: RaohaneTheme.typeMicro
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
                         }
@@ -450,7 +450,7 @@ Item {
                                 color: RaohaneTheme.text
                                 selectionColor: RaohaneTheme.accentSoft
                                 selectedTextColor: RaohaneTheme.text
-                                font.pixelSize: 9
+                                font.pixelSize: RaohaneTheme.typeCaption
                                 clip: true
                                 onTextChanged: root.wifiPassword = text
                                 Keys.onReturnPressed: connectButton.trigger()
@@ -462,7 +462,7 @@ Item {
                                     visible: passwordField.text.length === 0 && !passwordField.activeFocus
                                     text: qsTr("Enter Wi-Fi password")
                                     color: RaohaneTheme.textFaint
-                                    font.pixelSize: 8
+                                    font.pixelSize: RaohaneTheme.typeTiny
                                 }
                             }
                         }
@@ -487,7 +487,7 @@ Item {
                 visible: root.wifiMode && RaohaneNetwork.lastActionError.length > 0
                 text: qsTr("Could not connect to this network")
                 color: RaohaneTheme.critical
-                font.pixelSize: 7
+                font.pixelSize: RaohaneTheme.typeTiny
                 horizontalAlignment: Text.AlignHCenter
             }
         }
@@ -579,7 +579,7 @@ Item {
                             ? RaohaneBluetooth.deviceLabel(row.entry)
                             : String(row.entry.name ?? "")
                     color: RaohaneTheme.text
-                    font.pixelSize: 8
+                    font.pixelSize: RaohaneTheme.typeCaption
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
@@ -594,7 +594,7 @@ Item {
                                 : (row.entry.paired || row.entry.bonded) ? qsTr("Available device") : String(row.entry.address ?? ""))
                             : (row.rowActive ? qsTr("Currently selected") : qsTr("Available device"))
                     color: RaohaneTheme.textFaint
-                    font.pixelSize: 7
+                    font.pixelSize: RaohaneTheme.typeTiny
                     elide: Text.ElideRight
                 }
             }
@@ -603,7 +603,7 @@ Item {
                 visible: root.wifiMode
                 text: String(Math.round(Number(row.entry.strength) || 0)) + "%"
                 color: row.rowActive ? RaohaneTheme.accent : RaohaneTheme.textFaint
-                font.pixelSize: 7
+                font.pixelSize: RaohaneTheme.typeTiny
                 font.weight: Font.DemiBold
             }
 
@@ -611,7 +611,7 @@ Item {
                 visible: root.bluetoothMode && row.bluetoothBattery >= 0
                 text: String(row.bluetoothBattery) + "%"
                 color: row.rowActive ? RaohaneTheme.accent : RaohaneTheme.textFaint
-                font.pixelSize: 7
+                font.pixelSize: RaohaneTheme.typeTiny
                 font.weight: Font.DemiBold
             }
 
@@ -682,7 +682,7 @@ Item {
                 anchors.centerIn: parent
                 spacing: 6
                 RaohaneIcon { text: action.icon; iconSize: 13; color: RaohaneTheme.accent }
-                Text { text: action.label; color: RaohaneTheme.text; font.pixelSize: 8; font.weight: Font.DemiBold }
+                Text { text: action.label; color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeMicro; font.weight: Font.DemiBold }
             }
         }
 
