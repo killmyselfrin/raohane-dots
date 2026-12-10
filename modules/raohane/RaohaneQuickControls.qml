@@ -226,7 +226,7 @@ Item {
                         Layout.fillWidth: true
                         text: control.title
                         color: control.pickerActive ? RaohaneTheme.accent : RaohaneTheme.textMuted
-                        font.pixelSize: 9
+                        font.pixelSize: RaohaneTheme.typeMicro
                         font.weight: Font.Medium
                         elide: Text.ElideRight
                     }
@@ -234,7 +234,7 @@ Item {
                     Text {
                         text: control.displayText
                         color: control.rowHovered || control.pickerActive ? RaohaneTheme.text : RaohaneTheme.textFaint
-                        font.pixelSize: 8
+                        font.pixelSize: RaohaneTheme.typeTiny
                         font.weight: Font.DemiBold
                     }
                 }
@@ -244,7 +244,7 @@ Item {
                     visible: control.contextText.length > 0
                     text: control.contextText
                     color: RaohaneTheme.textFaint
-                    font.pixelSize: 7
+                    font.pixelSize: RaohaneTheme.typeTiny
                     elide: Text.ElideRight
                 }
             }
