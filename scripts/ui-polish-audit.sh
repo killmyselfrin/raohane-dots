@@ -5,17 +5,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 fail() {
-  # Device picker rows, metadata, empty/error states and actions use shared
-# semantic typography; do not regress to tiny one-off pixel sizes.
-if rg -n 'font\.pixelSize:[[:space:]]*[0-9]+' "$device_picker"; then
-  fail 'Device Picker reintroduced hard-coded font sizes'
-fi
-for role in typeTiny typeMicro typeCaption typeLabel; do
-  rg -Fq "RaohaneTheme.$role" "$device_picker" \
-    || fail "Device Picker no longer consumes shared typography role: $role"
-done
-
-printf 'ui-polish-audit: %s\n' "$*" >&2
+  printf 'ui-polish-audit: %s\n' "$*" >&2
   exit 1
 }
 
@@ -632,5 +622,22 @@ if rg -n 'property bool active:[[:space:]]*false' \
   "$quick" "$quick_tile" "$notifications"; then
   fail 'reusable system surfaces reintroduced an active-property collision'
 fi
+
+# Device Picker and quick-control state semantics.
+if rg -n 'font\.pixelSize:[[:space:]]*[0-9]+' "$device_picker"; then
+  fail 'Device Picker reintroduced hard-coded font sizes'
+fi
+for role in typeTiny typeMicro typeCaption typeLabel; do
+  rg -Fq "RaohaneTheme.$role" "$device_picker" \
+    || fail "Device Picker no longer consumes shared typography role: $role"
+done
+rg -Fq 'readonly property bool serviceAvailable:' "$quick_tile" \
+  || fail 'Quick Control tile lost explicit backing-service availability'
+rg -Fq 'readonly property string tileState:' "$quick_tile" \
+  || fail 'Quick Control tile lost explicit state classification'
+rg -Fq 'enabled: root.available && root.serviceAvailable && !root.tileBusy' "$quick_tile" \
+  || fail 'Unavailable or busy Quick Control tile is still actionable'
+rg -Fq 'qsTr("Unavailable")' "$quick_tile" \
+  || fail 'Unavailable EasyEffects state has no honest status label'
 
 printf 'ui-polish-audit: animated glass Settings, dashboard Control Center, confirmed system transactions, priority-aware Context Island, shared controls and icon fallbacks are valid\n'
