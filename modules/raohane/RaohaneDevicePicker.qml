@@ -590,13 +590,21 @@ Item {
                 Text {
                     Layout.fillWidth: true
                     text: root.wifiMode
-                        ? (row.entry.secure ? qsTr("Secured network") : qsTr("Open network"))
+                        ? (row.rowActive ? qsTr("Connected")
+                            : row.entry.saved
+                                ? (row.entry.secure ? qsTr("Saved · secured") : qsTr("Saved · open"))
+                                : (row.entry.secure ? qsTr("Secured network") : qsTr("Open network")))
                         : root.bluetoothMode
-                            ? (row.rowActive
-                                ? qsTr("Currently selected")
-                                : (row.entry.paired || row.entry.bonded) ? qsTr("Available device") : String(row.entry.address ?? ""))
+                            ? (row.waiting
+                                ? (row.entry.pairing ? qsTr("Pairing…")
+                                    : row.entry.state === BluetoothDeviceState.Disconnecting
+                                        ? qsTr("Disconnecting…") : qsTr("Connecting…"))
+                                : row.rowActive ? qsTr("Connected")
+                                    : (row.entry.paired || row.entry.bonded)
+                                        ? qsTr("Paired · ready to connect")
+                                        : qsTr("Not paired"))
                             : (row.rowActive ? qsTr("Currently selected") : qsTr("Available device"))
-                    color: RaohaneTheme.textFaint
+                    color: row.rowActive ? RaohaneTheme.success : RaohaneTheme.textFaint
                     font.pixelSize: RaohaneTheme.typeTiny
                     elide: Text.ElideRight
                 }
