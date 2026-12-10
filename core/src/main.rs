@@ -78,17 +78,24 @@ async fn main() -> anyhow::Result<()> {
         "Raohane Core is ready"
     );
 
-    let maintenance_connection = connection.clone();
-    let maintenance_system = system.clone();
-    let maintenance = tokio::spawn(async move {
-        if let Err(error) = run_lease_maintenance(maintenance_connection, maintenance_system).await
+    let owner_monitor_connection = connection.clone();
+    let owner_monitor_system = system.clone();
+    let owner_monitor = tokio::spawn(async move {
+        if let Err(error) =
+            run_owner_monitor(owner_monitor_connection, owner_monitor_system).await
         {
-            tracing::error!(%error, "sampling lease maintenance stopped");
+            tracing::error!(%error, "sampling lease owner monitor stopped");
         }
     });
 
+    let expiry_system = system.clone();
+    let expiry_worker = tokio::spawn(async move {
+        run_lease_expiry(expiry_system).await;
+    });
+
     wait_for_shutdown().await?;
-    maintenance.abort();
+    owner_monitor.abort();
+    expiry_worker.abort();
 
     // Keep the connection alive until the shutdown signal is received.
     drop(connection);
@@ -96,7 +103,10 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn run_lease_maintenance(connection: zbus::Connection, system: System) -> anyhow::Result<()> {
+async fn run_owner_monitor(
+    connection: zbus::Connection,
+    system: System,
+) -> anyhow::Result<()> {
     let proxy = zbus::fdo::DBusProxy::new(&connection)
         .await
         .context("create the D-Bus owner monitor")?;
@@ -105,42 +115,45 @@ async fn run_lease_maintenance(connection: zbus::Connection, system: System) -> 
         .await
         .context("subscribe to D-Bus NameOwnerChanged")?;
 
+    loop {
+        let signal = owner_changes
+            .next()
+            .await
+            .context("D-Bus NameOwnerChanged stream ended")?;
+        let args = signal
+            .args()
+            .context("decode D-Bus NameOwnerChanged signal")?;
+        let name = args.name().to_string();
+        let owner = disconnected_unique_owner(
+            &name,
+            args.old_owner().as_ref().is_some(),
+            args.new_owner().as_ref().is_some(),
+        );
+
+        if let Some(owner) = owner {
+            match system.remove_disconnected_owner(owner) {
+                Ok(removed) if removed > 0 => {
+                    info!(owner, removed, "removed leases for disconnected client");
+                }
+                Ok(_) => {}
+                Err(error) => warn!(%error, owner, "could not clean up disconnected client leases"),
+            }
+        }
+    }
+}
+
+async fn run_lease_expiry(system: System) {
     let mut expiry_tick = tokio::time::interval(Duration::from_secs(5));
     expiry_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
 
     loop {
-        tokio::select! {
-            signal = owner_changes.next() => {
-                let signal = signal.context("D-Bus NameOwnerChanged stream ended")?;
-                let args = signal
-                    .args()
-                    .context("decode D-Bus NameOwnerChanged signal")?;
-                let name = args.name().to_string();
-                let owner = disconnected_unique_owner(
-                    &name,
-                    args.old_owner().as_ref().is_some(),
-                    args.new_owner().as_ref().is_some(),
-                );
-
-                if let Some(owner) = owner {
-                    match system.remove_disconnected_owner(owner) {
-                        Ok(removed) if removed > 0 => {
-                            info!(owner, removed, "removed leases for disconnected client");
-                        }
-                        Ok(_) => {}
-                        Err(error) => warn!(%error, owner, "could not clean up disconnected client leases"),
-                    }
-                }
+        expiry_tick.tick().await;
+        match system.expire_leases() {
+            Ok(expired) if expired > 0 => {
+                info!(expired, "expired inactive sampling leases");
             }
-            _ = expiry_tick.tick() => {
-                match system.expire_leases() {
-                    Ok(expired) if expired > 0 => {
-                        info!(expired, "expired inactive sampling leases");
-                    }
-                    Ok(_) => {}
-                    Err(error) => warn!(%error, "could not expire sampling leases"),
-                }
-            }
+            Ok(_) => {}
+            Err(error) => warn!(%error, "could not expire sampling leases"),
         }
     }
 }
