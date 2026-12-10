@@ -2,7 +2,7 @@ name: Raohane audit
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/raohane-core-foundation]
     paths:
       - 'shell.qml'
       - 'qmldir'
