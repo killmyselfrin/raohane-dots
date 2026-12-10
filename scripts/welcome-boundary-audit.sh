@@ -4,7 +4,27 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-fail() { printf 'welcome-boundary-audit: %s\n' "$*" >&2; exit 1; }
+fail() { 
+# Startup intro is a shell-level surface, not a Welcome animation. Keep the
+# ordering gate explicit so localization and persisted onboarding state settle
+# before the intro or first-run surfaces can take focus.
+startup='modules/raohane/RaohaneStartupState.qml'
+intro='modules/raohane/RaohaneIntro.qml'
+family='panelFamilies/RaohaneFamily.qml'
+i18n='modules/raohane/RaohaneI18n.qml'
+[[ -s "$startup" && -s "$intro" ]] || fail 'standalone startup intro files are missing'
+rg -Fq 'singleton RaohaneStartupState 1.0 RaohaneStartupState.qml' modules/raohane/qmldir || fail 'startup coordinator is not registered'
+rg -Fq 'RaohaneIntro 1.0 RaohaneIntro.qml' modules/raohane/qmldir || fail 'intro surface is not registered'
+rg -Fq 'RaohanePanelLoader { component: RaohaneIntro {} }' "$family" || fail 'intro is not mounted at shell level'
+rg -Fq '!RaohaneI18n.ready || !RaohaneOnboardingState.ready' "$startup" || fail 'intro does not wait for localization and setup state'
+rg -Fq 'root.welcomeAllowed = true' "$startup" || fail 'startup coordinator does not release Welcome'
+rg -Fq '!RaohaneStartupState.welcomeAllowed' "$state" || fail 'Welcome can bypass startup coordinator'
+rg -Fq 'root.ready = true' "$i18n" || fail 'localization readiness is not published'
+if rg -n 'introActive|introAnimation|finishIntro' "$welcome"; then
+  fail 'Welcome still owns the shell startup intro'
+fi
+
+printf 'welcome-boundary-audit: %s\n' "$*" >&2; exit 1; }
 
 welcome='modules/raohane/RaohaneWelcome.qml'
 state='modules/raohane/RaohaneOnboardingState.qml'
@@ -25,10 +45,8 @@ for expected in \
   'z: 150' \
   'preventStealing: true' \
   'activeFocusOnTab: true' \
-  'if (!panelWindow.visible || !RaohaneState.welcomeOpen || RaohaneOnboardingState.active)' \
   'if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)' \
   'RaohaneOnboardingState.start()' \
-  'if (setupStep !== 4 || panelWindow.introActive) return' \
   'root.compactLayout' \
   'RaohaneI18n.languageChosen' \
   '!RaohaneI18n.pickerOpen'; do
@@ -42,8 +60,8 @@ fi
 if rg -n 'id: shellPreview|component PreviewTile:|component PreviewPod:|Qt.formatTime\(new Date\(\)' "$welcome"; then
   fail 'Welcome still displays a fake dashboard or abandoned preview components'
 fi
-rg -Fq 'if (!root.ready || root.completed || root.active || RaohaneState.screenLocked)' "$state" \
-  || fail 'Welcome launch does not re-check completion/locked state inside deferred callback'
+rg -Fq 'if (!root.ready || root.completed || root.active || !RaohaneStartupState.welcomeAllowed || RaohaneState.screenLocked)' "$state" \
+  || fail 'Welcome launch does not re-check startup permission/completion/locked state inside deferred callback'
 rg -Fq 'RaohaneState.setPrimaryOpen("welcome", true)' "$state" \
   || fail 'Welcome open route was lost'
 
