@@ -126,4 +126,8 @@ rg -Fq 'root.ready = true' "$i18n" || fail 'localization readiness is not publis
 if rg -n 'introActive|introAnimation|finishIntro' "$welcome"; then
   fail 'Welcome still owns the shell startup intro'
 fi
+if rg -ni '<script\\b|ShaderEffect|Animation\\.Infinite|https?://' "$intro"; then
+  fail 'startup intro must stay local, finite and shader-free'
+fi
+rg -Fq 'Click or press any key to continue' "$intro" || fail 'intro skip hint is missing'
 printf 'welcome-boundary-audit: local mark, launch lifetime, compact layout, keyboard actions, provenance and translation contracts valid\n'
