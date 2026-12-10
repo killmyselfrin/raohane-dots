@@ -168,6 +168,12 @@ presenting an unavailable Bluetooth adapter or EasyEffects backend as an
 active, clickable control. Network, Bluetooth and audio actions remain owned by
 their existing service objects.
 
+Device Picker status feedback is explicit: Wi-Fi scanning/connecting, Bluetooth
+discovery, and audio refresh each expose a bounded loading message; empty results
+remain distinct from loading, while network/Bluetooth failures use the critical
+semantic color. A blocked Bluetooth adapter is reported separately from an
+ordinary powered-off adapter.
+
 - **Control Center:** a clear two-lane dashboard where available, with one owner for
   each network/audio/Bluetooth control and responsive single-column fallback.
   Header, quick controls, media, action dock, notification rail, device picker
