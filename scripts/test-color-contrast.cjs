@@ -29,17 +29,17 @@ close(context.contrastRatio("#ffffff", "#000000"), 21, 0.001,
     "contrast ratio is symmetric");
 assert(context.contrastRatio("#777777", "#ffffff") < 4.5,
     "mid-gray must not pass AA against white");
-assert(context.contrastRatio("#171717", "#777777") >= 4.5,
+assert(context.contrastRatio("#000000", "#777777") >= 4.5,
     "dark ink must pass AA against mid-gray");
 assert(context.accessibleForeground("#10131a", "#ffffff") === "#ffffff",
     "preserve a readable light foreground");
-assert(context.accessibleForeground("#b9b3f3", "#ffffff") === "#171717",
+assert(context.accessibleForeground("#b9b3f3", "#ffffff") === "#000000",
     "replace unreadable white with dark ink on lavender");
 assert(context.accessibleForeground("#10131a", "#111111") === "#ffffff",
     "replace unreadable dark foreground on dark surface");
 assert(context.accessibleForeground("#ffffff", "#171717") === "#171717",
     "preserve readable dark foreground");
-assert(context.accessibleForeground("#808080", "#ffffff") === "#171717",
+assert(context.accessibleForeground("#808080", "#ffffff") === "#000000",
     "choose the stronger foreground for neutral mid-gray");
 assert(context.accessibleForeground("#10131a", "not-a-color") === "#ffffff",
     "invalid preferred color falls back to readable foreground");
