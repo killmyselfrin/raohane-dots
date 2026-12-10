@@ -115,7 +115,7 @@ rg -Fq 'singleton RaohaneStartupState 1.0 RaohaneStartupState.qml' modules/raoha
 rg -Fq 'RaohaneIntro 1.0 RaohaneIntro.qml' modules/raohane/qmldir || fail 'intro surface is not registered'
 rg -Fq 'RaohanePanelLoader { component: RaohaneIntro {} }' "$family" || fail 'intro is not mounted at shell level'
 rg -Fq '!RaohaneI18n.ready || !RaohaneOnboardingState.ready' "$startup" || fail 'intro does not wait for localization and setup state'
-rg -Fq 'root.welcomeAllowed = true' "$startup" || fail 'startup coordinator does not release Welcome'
+rg -Fq 'RaohaneOnboardingState.startupAllowed = true' "$startup" || fail 'startup coordinator does not release Welcome'
 rg -Fq 'root.waitingForUnlock = true' "$startup" || fail 'startup does not defer while the session is locked'
 rg -Fq 'root.presentIntroOrContinue()' "$startup" || fail 'startup does not resume its intro decision after unlock'
 rg -Fq 'root.introSeen = true' "$startup" || fail 'intro completion is not persisted'
