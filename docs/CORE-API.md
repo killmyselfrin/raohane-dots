@@ -29,6 +29,10 @@ Returns the implemented capability identifiers. The first release advertises:
 - `manager.ping`
 - `manager.version`
 - `manager.capabilities`
+- `system.memory-snapshot`
+- `system.uptime`
+- `system.cpu-count`
+- `system.cpu-times`
 
 Clients must treat this list as authoritative. Planned functionality must not
 be advertised before it exists.
@@ -64,7 +68,7 @@ current CPU affinity.
 
 Returns aggregate cumulative CPU counters from the first `cpu` row in
 `/proc/stat`, in this order: user, nice, system, idle, iowait, irq, softirq,
-steal. These are kernel ticks, not percentages. Clients calculate utilization
+steal. These are cumulative USER_HZ ticks, not percentages. Clients calculate utilization
 from the delta between two snapshots and should handle counter resets or
 wraparound defensively.
 
