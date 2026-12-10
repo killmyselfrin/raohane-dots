@@ -13,7 +13,6 @@ Singleton {
 
     property bool ready: false
     property bool introVisible: false
-    property bool welcomeAllowed: false
     property bool introSeen: false
     property bool introEnabled: true
     property bool started: false
@@ -66,7 +65,6 @@ Singleton {
     function allowWelcome(): void {
         if (RaohaneState.screenLocked)
             return
-        root.welcomeAllowed = true
         RaohaneOnboardingState.startupAllowed = true
         RaohaneOnboardingState.maybeShowWelcome()
     }
@@ -85,7 +83,6 @@ Singleton {
     function replayIntro(): void {
         if (!root.started || RaohaneState.screenLocked)
             return
-        root.welcomeAllowed = false
         RaohaneOnboardingState.startupAllowed = false
         RaohaneState.setPrimaryOpen("welcome", false)
         root.introSeen = false
