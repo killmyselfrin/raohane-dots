@@ -65,7 +65,7 @@ RaohaneSurface {
                 Text {
                     text: qsTr("Notifications")
                     color: RaohaneTheme.text
-                    font.pixelSize: 12
+                    font.pixelSize: RaohaneTheme.typeClock
                     font.weight: Font.DemiBold
                     font.letterSpacing: -0.1
                 }
@@ -75,7 +75,7 @@ RaohaneSurface {
                         ? qsTr("%1 unread").arg(RaohaneNotifications.unread)
                         : qsTr("You're all caught up")
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: 9
+                    font.pixelSize: RaohaneTheme.typeMicro
                 }
             }
 
@@ -93,7 +93,7 @@ RaohaneSurface {
                     anchors.centerIn: parent
                     text: String(RaohaneNotifications.unread)
                     color: RaohaneTheme.accent
-                    font.pixelSize: 9
+                    font.pixelSize: RaohaneTheme.typeMicro
                     font.weight: Font.DemiBold
                 }
             }
@@ -195,7 +195,7 @@ RaohaneSurface {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: qsTr("No notifications")
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: 11
+                    font.pixelSize: RaohaneTheme.typeLabel
                     font.weight: Font.DemiBold
                 }
 
@@ -203,7 +203,7 @@ RaohaneSurface {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: qsTr("New activity will appear here")
                     color: RaohaneTheme.textFaint
-                    font.pixelSize: 9
+                    font.pixelSize: RaohaneTheme.typeMicro
                 }
             }
         }
