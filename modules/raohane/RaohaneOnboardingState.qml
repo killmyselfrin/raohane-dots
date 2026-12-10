@@ -10,6 +10,7 @@ Singleton {
     id: root
 
     property bool ready: false
+    property bool startupAllowed: false
     property bool stateDirectoryReady: false
     property bool completed: false
     property bool active: false
@@ -19,7 +20,7 @@ Singleton {
     signal finished()
 
     function maybeShowWelcome(): void {
-        if (!root.ready || root.completed || root.active || !RaohaneStartupState.welcomeAllowed || RaohaneState.screenLocked)
+        if (!root.ready || root.completed || root.active || !root.startupAllowed || RaohaneState.screenLocked)
             return
         // Recheck when the callback runs: the user might start/finish the
         // tour, lock the session or explicitly dismiss Welcome meanwhile.
