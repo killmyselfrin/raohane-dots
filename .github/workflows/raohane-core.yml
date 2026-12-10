@@ -30,8 +30,11 @@ jobs:
       - name: Check formatting
         run: cargo fmt --manifest-path core/Cargo.toml --all -- --check
 
+      - name: Install D-Bus test runtime
+        run: sudo apt-get update && sudo apt-get install --yes dbus-daemon
+
       - name: Run tests
-        run: cargo test --manifest-path core/Cargo.toml
+        run: dbus-run-session -- cargo test --manifest-path core/Cargo.toml
 
       - name: Run Clippy
         run: cargo clippy --manifest-path core/Cargo.toml --all-targets --locked -- -D warnings
