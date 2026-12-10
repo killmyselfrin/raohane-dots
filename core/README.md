@@ -64,6 +64,7 @@ busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manage
 busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetMemorySnapshot
 busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetUptimeSeconds
 busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetCpuCount
+busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetCpuTimes
 ```
 
 Do not enable the supplied systemd unit yet. Its install path is a packaging
