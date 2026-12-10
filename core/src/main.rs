@@ -400,4 +400,3 @@ mod dbus_tests {
         drop(service);
     }
 }
-
