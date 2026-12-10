@@ -172,7 +172,8 @@ Device Picker status feedback is explicit: Wi-Fi scanning/connecting, Bluetooth
 discovery, and audio refresh each expose a bounded loading message; empty results
 remain distinct from loading, while network/Bluetooth failures use the critical
 semantic color. A blocked Bluetooth adapter is reported separately from an
-ordinary powered-off adapter.
+ordinary powered-off adapter. Wi-Fi rows distinguish saved networks from new ones, and Bluetooth rows
+separate pairing, connection, disconnection, paired and connected states.
 
 - **Control Center:** a clear two-lane dashboard where available, with one owner for
   each network/audio/Bluetooth control and responsive single-column fallback.
