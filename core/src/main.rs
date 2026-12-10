@@ -271,3 +271,131 @@ mod tests {
         assert_eq!(Manager.ping(), "pong");
     }
 }
+
+#[cfg(test)]
+mod dbus_tests {
+    use super::*;
+    use std::time::Duration;
+    use tokio::time::timeout;
+    use zbus::{connection::Builder, Proxy};
+
+    async fn wait_for_plan(
+        plan: &mut tokio::sync::watch::Receiver<Option<u32>>,
+        expected: Option<u32>,
+    ) {
+        timeout(Duration::from_secs(4), async {
+            loop {
+                if *plan.borrow_and_update() == expected {
+                    break;
+                }
+                plan.changed().await.expect("sampling plan sender remains alive");
+            }
+        })
+        .await
+        .expect("sampling plan reaches expected interval");
+    }
+
+    #[tokio::test]
+    async fn dbus_clients_share_sampler_and_disconnect_releases_their_leases() {
+        let system = System::default();
+        let service = Builder::session()
+            .expect("session bus is available")
+            .name(BUS_NAME)
+            .expect("service name is available")
+            .serve_at(OBJECT_PATH, Manager)
+            .expect("manager object registers")
+            .serve_at(SYSTEM_OBJECT_PATH, system.clone())
+            .expect("system object registers")
+            .build()
+            .await
+            .expect("service connection starts");
+
+        let owner_monitor = {
+            let connection = service.clone();
+            let system = system.clone();
+            tokio::spawn(async move {
+                run_owner_monitor(connection, system)
+                    .await
+                    .expect("owner monitor remains active");
+            })
+        };
+        let sampler = {
+            let connection = service.clone();
+            let system = system.clone();
+            tokio::spawn(async move {
+                run_cpu_sampler(connection, system)
+                    .await
+                    .expect("CPU sampler remains active");
+            })
+        };
+
+        let client_a = Builder::session()
+            .expect("client A connects to session bus")
+            .build()
+            .await
+            .expect("client A connection starts");
+        let client_b = Builder::session()
+            .expect("client B connects to session bus")
+            .build()
+            .await
+            .expect("client B connection starts");
+        let proxy_a = Proxy::new(
+            &client_a,
+            BUS_NAME,
+            SYSTEM_OBJECT_PATH,
+            "org.raohane.Core1.System",
+        )
+        .await
+        .expect("client A creates system proxy");
+        let proxy_b = Proxy::new(
+            &client_b,
+            BUS_NAME,
+            SYSTEM_OBJECT_PATH,
+            "org.raohane.Core1.System",
+        )
+        .await
+        .expect("client B creates system proxy");
+        let mut samples = proxy_a
+            .receive_signal("CpuSampled")
+            .await
+            .expect("client A subscribes to CPU samples");
+        let mut plan = system.subscribe_sampling_plan();
+
+        let grant_a: (String, u32) = proxy_a
+            .call("AcquireSamplingLease", &("cpu", 1_000u32))
+            .await
+            .expect("client A acquires a sampling lease");
+        assert_eq!(grant_a.1, 1_000);
+        wait_for_plan(&mut plan, Some(1_000)).await;
+
+        let grant_b: (String, u32) = proxy_b
+            .call("AcquireSamplingLease", &("cpu", 250u32))
+            .await
+            .expect("client B acquires a faster sampling lease");
+        assert_eq!(grant_b.1, 250);
+        wait_for_plan(&mut plan, Some(250)).await;
+
+        let sample = timeout(Duration::from_secs(3), samples.next())
+            .await
+            .expect("sampler publishes within three seconds");
+        assert!(sample.is_some(), "CPU sample signal is delivered");
+
+        drop(proxy_b);
+        drop(client_b);
+        wait_for_plan(&mut plan, Some(1_000)).await;
+
+        let released: bool = proxy_a
+            .call("ReleaseSamplingLease", &(grant_a.0,))
+            .await
+            .expect("client A releases its lease");
+        assert!(released);
+        wait_for_plan(&mut plan, None).await;
+
+        owner_monitor.abort();
+        sampler.abort();
+        drop(proxy_a);
+        drop(client_a);
+        drop(service);
+    }
+}
+
