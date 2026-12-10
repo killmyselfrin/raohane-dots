@@ -50,7 +50,7 @@ function accessibleForeground(background, preferred) {
         return candidate
 
     const light = "#ffffff"
-    const dark = "#171717"
+    const dark = "#000000"
     return contrastRatio(light, background) >= contrastRatio(dark, background)
         ? light
         : dark
