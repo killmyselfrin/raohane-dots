@@ -77,7 +77,7 @@ changes require a new interface namespace or an explicit migration plan.
 
 | Domain | Proposed interface | First consumer |
 |---|---|---|
-| Manager | `org.raohane.Core1.Manager` | CLI, diagnostics, QML |
+| Manager | `org.raohane.Core1.Manager` | CLI, diagnostics, QML |\n| System | `org.raohane.Core1.System` | System information and widgets |
 | System | `org.raohane.Core1.System` | System monitor widgets |
 | Processes | `org.raohane.Core1.Processes` | Task Manager |
 | Clipboard | `org.raohane.Core1.Clipboard` | Clipboard surface |
