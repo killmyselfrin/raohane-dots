@@ -1,7 +1,8 @@
 # Demand-driven sampling contract
 
-Status: design specification only. No sampling lease API or background sampler is
-implemented or advertised by the daemon yet.
+Status: the in-memory lease registry is implemented and unit-tested. D-Bus methods,
+disconnect monitoring and the shared background sampler are not wired yet; no
+sampling capability is advertised by the daemon.
 
 ## Goals
 
@@ -68,14 +69,14 @@ must return a typed D-Bus error.
 
 ## Implementation order
 
-1. Implement and unit-test the lease registry independently of D-Bus.
-2. Wire caller identity and lease methods through zbus; test ownership isolation.
-3. Add disconnect cleanup through `NameOwnerChanged` and expiry tests.
-4. Implement one shared CPU sampler and a typed update signal.
-5. Add a small D-Bus integration test that acquires two leases, verifies one
+1. [x] Implement and unit-test the lease registry independently of D-Bus.
+2. [ ] Wire caller identity and lease methods through zbus; test ownership isolation.
+3. [ ] Add disconnect cleanup through `NameOwnerChanged` and expiry tests.
+4. [ ] Implement one shared CPU sampler and a typed update signal.
+5. [ ] Add a D-Bus integration test that acquires two leases, verifies one
    effective sampler plan, releases one lease, then verifies shutdown after the
    last lease is removed.
-6. Only then advertise a sampling capability and begin QML client integration.
+6. [ ] Only then advertise a sampling capability and begin QML client integration.
 
 The existing `GetCpuTimes()` method remains an on-demand snapshot API throughout
 this work. It must not be described as continuous sampling.
