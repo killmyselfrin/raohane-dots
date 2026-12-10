@@ -132,11 +132,7 @@ impl System {
     }
 }
 
-fn disconnected_unique_owner(
-    name: &str,
-    had_old_owner: bool,
-    has_new_owner: bool,
-) -> Option<&str> {
+fn disconnected_unique_owner(name: &str, had_old_owner: bool, has_new_owner: bool) -> Option<&str> {
     if name.starts_with(':') && had_old_owner && !has_new_owner {
         Some(name)
     } else {
@@ -202,8 +198,7 @@ fn parse_uptime(contents: &str) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::{
-        caller_unique_name, disconnected_unique_owner, parse_cpu_times, parse_meminfo,
-        parse_uptime,
+        caller_unique_name, disconnected_unique_owner, parse_cpu_times, parse_meminfo, parse_uptime,
     };
     use zbus::message::Header;
 
