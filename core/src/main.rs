@@ -81,7 +81,8 @@ async fn main() -> anyhow::Result<()> {
     let maintenance_connection = connection.clone();
     let maintenance_system = system.clone();
     let maintenance = tokio::spawn(async move {
-        if let Err(error) = run_lease_maintenance(maintenance_connection, maintenance_system).await {
+        if let Err(error) = run_lease_maintenance(maintenance_connection, maintenance_system).await
+        {
             tracing::error!(%error, "sampling lease maintenance stopped");
         }
     });
