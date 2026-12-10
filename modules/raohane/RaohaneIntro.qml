@@ -39,7 +39,7 @@ Scope {
             if (visible) {
                 logoOpacity = 0
                 wordmarkOpacity = 0
-                curtainOpacity = 1
+                opacity = 1
                 Qt.callLater(() => {
                     if (window.visible)
                         reveal.restart()
@@ -51,7 +51,6 @@ Scope {
 
         property real logoOpacity: 0
         property real wordmarkOpacity: 0
-        property real curtainOpacity: 1
 
         Rectangle {
             anchors.fill: parent
@@ -129,15 +128,9 @@ Scope {
             NumberAnimation { target: window; property: "logoOpacity"; from: 0; to: 1; duration: 720; easing.type: Easing.OutCubic }
             NumberAnimation { target: window; property: "wordmarkOpacity"; from: 0; to: 1; duration: 580; easing.type: Easing.OutCubic }
             PauseAnimation { duration: 1900 }
-            NumberAnimation { target: window; property: "curtainOpacity"; from: 1; to: 0; duration: 360 }
+            NumberAnimation { target: window; property: "opacity"; from: 1; to: 0; duration: 360 }
             onFinished: root.finish()
         }
 
-        Rectangle {
-            anchors.fill: parent
-            color: RaohaneTheme.background
-            opacity: 1 - window.curtainOpacity
-            visible: false
-        }
     }
 }
