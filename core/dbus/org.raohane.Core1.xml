@@ -27,6 +27,16 @@
       <method name="GetCpuCount">
         <arg name="count" type="u" direction="out"/>
       </method>
+      <method name="GetCpuTimes">
+        <arg name="user" type="t" direction="out"/>
+        <arg name="nice" type="t" direction="out"/>
+        <arg name="system" type="t" direction="out"/>
+        <arg name="idle" type="t" direction="out"/>
+        <arg name="iowait" type="t" direction="out"/>
+        <arg name="irq" type="t" direction="out"/>
+        <arg name="softirq" type="t" direction="out"/>
+        <arg name="steal" type="t" direction="out"/>
+      </method>
     </interface>
   </node>
 </node>
