@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import qs.modules.raohane.config
+import "RaohaneColor.js" as ColorUtils
 
 QtObject {
     id: root
@@ -189,15 +190,15 @@ QtObject {
     // container/fixed/inverse roles without bypassing the theme abstraction.
     readonly property color onBackground: root.materialColor("on_background", activePreset.text)
     readonly property color primaryContainer: root.materialColor("primary_container", accentSoft)
-    readonly property color onPrimaryContainer: root.materialColor("on_primary_container", onAccent)
+    readonly property color onPrimaryContainer: ColorUtils.accessibleForeground(primaryContainer, root.materialColor("on_primary_container", onAccent))
     readonly property color secondaryContainer: root.materialColor("secondary_container", accentSoft)
-    readonly property color onSecondaryContainer: root.materialColor("on_secondary_container", onAccentSecondary)
+    readonly property color onSecondaryContainer: ColorUtils.accessibleForeground(secondaryContainer, root.materialColor("on_secondary_container", onAccentSecondary))
     readonly property color tertiaryContainer: root.materialColor("tertiary_container", accentSoft)
-    readonly property color onTertiaryContainer: root.materialColor("on_tertiary_container", onAccentBlue)
+    readonly property color onTertiaryContainer: ColorUtils.accessibleForeground(tertiaryContainer, root.materialColor("on_tertiary_container", onAccentBlue))
     readonly property color error: root.materialColor("error", activePreset.critical)
-    readonly property color onError: root.materialColor("on_error", "#ffffff")
+    readonly property color onError: ColorUtils.accessibleForeground(error, root.materialColor("on_error", "#ffffff"))
     readonly property color errorContainer: root.materialColor("error_container", accentSoft)
-    readonly property color onErrorContainer: root.materialColor("on_error_container", text)
+    readonly property color onErrorContainer: ColorUtils.accessibleForeground(errorContainer, root.materialColor("on_error_container", text))
     readonly property color surfaceDim: root.materialColor("surface_dim", surfaceDeep)
     readonly property color surfaceBright: root.materialColor("surface_bright", surfaceRaised)
     readonly property color surfaceContainerLowest: root.materialColor("surface_container_lowest", surfaceDeep)
@@ -235,9 +236,9 @@ QtObject {
         : presetAccent
     readonly property color accentSecondary: root.wallpaperAdaptiveThemeActive ? root.materialColor("secondary", activePreset.accentSecondary) : root.adaptivePaletteActive ? accent : accentMode === "theme" ? activePreset.accentSecondary : accent
     readonly property color accentBlue: root.wallpaperAdaptiveThemeActive ? root.materialColor("tertiary", activePreset.accentBlue) : root.adaptivePaletteActive ? accent : accentMode === "theme" ? activePreset.accentBlue : accent
-    readonly property color onAccent: root.materialColor("on_primary", accent.hslLightness > 0.58 ? "#171717" : "#ffffff")
-    readonly property color onAccentSecondary: root.materialColor("on_secondary", accentSecondary.hslLightness > 0.58 ? "#171717" : "#ffffff")
-    readonly property color onAccentBlue: root.materialColor("on_tertiary", accentBlue.hslLightness > 0.58 ? "#171717" : "#ffffff")
+    readonly property color onAccent: ColorUtils.accessibleForeground(accent, root.materialColor("on_primary", accent.hslLightness > 0.58 ? "#171717" : "#ffffff"))
+    readonly property color onAccentSecondary: ColorUtils.accessibleForeground(accentSecondary, root.materialColor("on_secondary", accentSecondary.hslLightness > 0.58 ? "#171717" : "#ffffff"))
+    readonly property color onAccentBlue: ColorUtils.accessibleForeground(accentBlue, root.materialColor("on_tertiary", accentBlue.hslLightness > 0.58 ? "#171717" : "#ffffff"))
     readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, Math.min(0.46, (dark ? 0.15 : 0.10) * accentStrength))
     readonly property color accentHover: Qt.rgba(accent.r, accent.g, accent.b, Math.min(0.56, (dark ? 0.22 : 0.15) * accentStrength))
     readonly property color accentPressed: Qt.rgba(accent.r, accent.g, accent.b, Math.min(0.66, (dark ? 0.30 : 0.21) * accentStrength))
