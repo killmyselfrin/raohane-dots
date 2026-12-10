@@ -5,7 +5,17 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 fail() {
-  printf 'ui-polish-audit: %s\n' "$*" >&2
+  # Device picker rows, metadata, empty/error states and actions use shared
+# semantic typography; do not regress to tiny one-off pixel sizes.
+if rg -n 'font\.pixelSize:[[:space:]]*[0-9]+' "$device_picker"; then
+  fail 'Device Picker reintroduced hard-coded font sizes'
+fi
+for role in typeTiny typeMicro typeCaption typeLabel; do
+  rg -Fq "RaohaneTheme.$role" "$device_picker" \
+    || fail "Device Picker no longer consumes shared typography role: $role"
+done
+
+printf 'ui-polish-audit: %s\n' "$*" >&2
   exit 1
 }
 
