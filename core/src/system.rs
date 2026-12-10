@@ -1,3 +1,5 @@
+#![allow(clippy::too_many_arguments)] // D-Bus signal fields are intentionally flat API arguments.
+
 use std::fs;
 use std::sync::{Arc, Mutex};
 use tokio::sync::watch;
@@ -28,7 +30,6 @@ impl Default for System {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 #[zbus::interface(name = "org.raohane.Core1.System")]
 impl System {
     /// Returns total, available and used memory in bytes, in that order.
