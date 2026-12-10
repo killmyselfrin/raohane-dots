@@ -116,6 +116,11 @@ rg -Fq 'RaohaneIntro 1.0 RaohaneIntro.qml' modules/raohane/qmldir || fail 'intro
 rg -Fq 'RaohanePanelLoader { component: RaohaneIntro {} }' "$family" || fail 'intro is not mounted at shell level'
 rg -Fq '!RaohaneI18n.ready || !RaohaneOnboardingState.ready' "$startup" || fail 'intro does not wait for localization and setup state'
 rg -Fq 'root.welcomeAllowed = true' "$startup" || fail 'startup coordinator does not release Welcome'
+rg -Fq 'root.waitingForUnlock = true' "$startup" || fail 'startup does not defer while the session is locked'
+rg -Fq 'root.presentIntroOrContinue()' "$startup" || fail 'startup does not resume its intro decision after unlock'
+rg -Fq 'root.introSeen = true' "$startup" || fail 'intro completion is not persisted'
+rg -Fq 'root.persist()' "$startup" || fail 'intro preference changes are not persisted'
+rg -Fq 'WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None' "$intro" || fail 'intro does not scope keyboard focus to its visible lifetime'
 rg -Fq '!RaohaneStartupState.welcomeAllowed' "$state" || fail 'Welcome can bypass startup coordinator'
 rg -Fq 'root.ready = true' "$i18n" || fail 'localization readiness is not published'
 if rg -n 'introActive|introAnimation|finishIntro' "$welcome"; then
