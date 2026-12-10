@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Hyprland
 
 import qs.modules.raohane.config
+import qs.modules.raohane.services
 
 Item {
     id: root
@@ -15,6 +16,8 @@ Item {
     property bool minimalMode: false
 
     readonly property bool vertical: orientation === "vertical"
+    readonly property bool indicatorMotionAllowed: RaohaneMotion.transformMotionEnabled
+        && !RaohanePerformance.gameModeActive
     readonly property var monitor: root.screen ? Hyprland.monitorFor(root.screen) : Hyprland.focusedMonitor
     readonly property int activeWorkspaceId: Math.max(1, root.monitor?.activeWorkspace?.id ?? 1)
     readonly property int workspaceCount: Math.max(2, Math.min(10, RaohaneConfig.barWorkspaceCount))
@@ -134,8 +137,9 @@ Item {
             return ids.join(", ")
         }
 
-        implicitWidth: root.workspaceStyle === "minimal" ? 18 : (verticalMode ? 30 : 26)
-        implicitHeight: root.workspaceStyle === "minimal" ? 22 : 26
+        readonly property bool dotStyle: root.workspaceStyle === "dots" && !verticalMode
+        implicitWidth: root.workspaceStyle === "minimal" ? 18 : (root.vertical ? 30 : root.workspaceStyle === "dots" ? 22 : 26)
+        implicitHeight: root.workspaceStyle === "minimal" ? 22 : (root.workspaceStyle === "dots" && !root.vertical ? 34 : 26)
         Layout.alignment: Qt.AlignCenter
         Layout.preferredWidth: implicitWidth
         Layout.preferredHeight: implicitHeight
@@ -243,19 +247,40 @@ Item {
         Rectangle {
             visible: root.workspaceStyle === "dots" || root.workspaceStyle === "minimal"
             anchors.centerIn: parent
-            width: workspaceButton.selected ? (root.workspaceStyle === "minimal" ? 12 : 10) : 6
-            height: root.workspaceStyle === "minimal" ? 3 : 6
-            radius: height / 2
+            width: workspaceButton.dotStyle ? 16
+                : workspaceButton.selected ? (root.workspaceStyle === "minimal" ? 12 : 10) : 6
+            height: workspaceButton.dotStyle
+                ? (workspaceButton.selected ? 34 : 16)
+                : root.workspaceStyle === "minimal" ? 3 : 6
+            radius: workspaceButton.dotStyle ? width / 2 : height / 2
             color: workspaceButton.urgent ? RaohaneTheme.critical
                 : workspaceButton.selected ? RaohaneTheme.accent
+                : workspaceButton.dotStyle ? RaohaneTheme.surfaceSubtle
                 : workspaceButton.occupied ? RaohaneTheme.textMuted
                 : RaohaneTheme.textFaint
             opacity: workspaceButton.selected || workspaceButton.urgent ? 1
-                : workspaceButton.occupied ? 0.72 : 0.34
+                : workspaceButton.occupied ? 0.72 : 0.58
 
-            Behavior on width { enabled: RaohaneMotion.transformMotionEnabled; NumberAnimation { duration: RaohaneMotion.micro } }
-            Behavior on color { ColorAnimation { duration: RaohaneMotion.micro } }
-            Behavior on opacity { NumberAnimation { duration: RaohaneMotion.micro } }
+            Behavior on height {
+                enabled: root.indicatorMotionAllowed && workspaceButton.dotStyle
+                SpringAnimation {
+                    spring: 3.2
+                    damping: 0.28
+                    epsilon: 0.25
+                }
+            }
+            Behavior on width {
+                enabled: root.indicatorMotionAllowed
+                NumberAnimation { duration: RaohaneMotion.micro }
+            }
+            Behavior on color {
+                enabled: root.indicatorMotionAllowed
+                ColorAnimation { duration: RaohaneMotion.micro }
+            }
+            Behavior on opacity {
+                enabled: root.indicatorMotionAllowed
+                NumberAnimation { duration: RaohaneMotion.micro }
+            }
         }
 
         MouseArea {
