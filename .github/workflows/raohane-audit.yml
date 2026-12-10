@@ -98,6 +98,7 @@ jobs:
           python3 scripts/migrate-legacy-config.py --help >/dev/null
           python3 -m py_compile scripts/hyprland-sync.py scripts/hyprland-motion-audit.py
           python3 scripts/hyprland-motion-audit.py
+          node scripts/test-seasonal-calendar.cjs
 
       - name: Exercise non-invasive performance diagnostics
         shell: bash
