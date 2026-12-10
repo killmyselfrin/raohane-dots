@@ -217,4 +217,4 @@ Static CI verifies shell syntax, native QML parsing, registrations, package cont
 
 Release-level validation still requires a real Hyprland + Quickshell session for startup, multi-monitor behavior, fullscreen/game overlay behavior, focus/input, launcher execution, notifications, audio/display controls, networking/Bluetooth, media, Settings, wallpapers/thumbnails, capture/OCR/translation, OSK/ydotool, lock/PAM/fingerprint, Polkit, session actions and NVIDIA/AMD/Intel hardware paths.
 
-See [provenance](../NOTICE-UPSTREAM.md), the [roadmap](ROADMAP.md) and [release validation](RELEASE-VALIDATION.md) for attribution, remaining work and live checks.
+See [Hyprland 0.57 integration notes](HYPRLAND-0.57.md), [provenance](../NOTICE-UPSTREAM.md), the [roadmap](ROADMAP.md) and [release validation](RELEASE-VALIDATION.md) for compositor compatibility, attribution, remaining work and live checks.
