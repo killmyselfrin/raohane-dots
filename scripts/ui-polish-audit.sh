@@ -29,6 +29,7 @@ quick='modules/raohane/RaohaneQuickControls.qml'
 quick_tile='modules/raohane/RaohaneQuickControlTile.qml'
 device_picker='modules/raohane/RaohaneDevicePicker.qml'
 wallpaper_studio='modules/raohane/RaohaneWallpaperStudio.qml'
+wallpaper_selector='modules/raohane/RaohaneWallpaperSelector.qml'
 bluetooth='modules/raohane/services/RaohaneBluetooth.qml'
 context='modules/raohane/RaohaneContext.qml'
 context_island='modules/raohane/RaohaneContextIsland.qml'
@@ -42,6 +43,7 @@ workspaces='modules/raohane/RaohaneWorkspaces.qml'
 sidebar='modules/raohane/RaohaneSidebarLeft.qml'
 
 for file in \
+  "$wallpaper_studio" "$wallpaper_selector" \
   "$settings" "$settings_v3" "$settings_navigation" "$settings_header" \
   "$settings_section" "$settings_control" "$settings_search" "$settings_home" "$settings_about" "$settings_graphics" \
   "$control" "$control_header" "$control_footer" "$control_status" "$control_actions" "$control_media" \
@@ -624,7 +626,20 @@ if rg -n 'property bool active:[[:space:]]*false' \
   fail 'reusable system surfaces reintroduced an active-property collision'
 fi
 
-# Wallpaper Studio must use the shared typography scale.
+# Wallpaper Studio and Selector must use the shared typography scale.
+for wallpaper_ui in "$wallpaper_studio" "$wallpaper_selector"; do
+  if rg -n 'font\\.pixelSize:[[:space:]]*[0-9]+' "$wallpaper_ui"; then
+    fail "Wallpaper UI reintroduced hard-coded font sizes: $wallpaper_ui"
+  fi
+  for role in typeTiny typeMicro typeCaption; do
+    rg -Fq "RaohaneTheme.$role" "$wallpaper_ui" \
+      || fail "Wallpaper UI no longer consumes shared typography role $role: $wallpaper_ui"
+  done
+done
+rg -Fq 'RaohaneTheme.typeTitle' "$wallpaper_selector" \
+  || fail 'Wallpaper Selector lost its shared page-title role'
+
+
 if rg -n 'font\\.pixelSize:[[:space:]]*[0-9]+' "$wallpaper_studio"; then
   fail 'Wallpaper Studio reintroduced hard-coded font sizes'
 fi
