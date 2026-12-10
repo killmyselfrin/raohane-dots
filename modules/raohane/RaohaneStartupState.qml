@@ -118,11 +118,15 @@ Singleton {
         id: stateFile
         path: root.statePath
         onLoaded: {
+            if (!root.stateDirectoryReady)
+                return
             root.parseState(stateFile.text())
             root.ready = true
             root.tryStart()
         }
         onLoadFailed: error => {
+            if (!root.stateDirectoryReady)
+                return
             if (error !== FileViewError.FileNotFound)
                 console.warn("[RaohaneStartup] Could not read startup state:", error)
             root.parseState("")
