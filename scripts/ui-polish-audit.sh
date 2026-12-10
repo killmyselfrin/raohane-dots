@@ -641,5 +641,11 @@ rg -Fq 'opacity: root.serviceAvailable ? 1 : 0.62' "$quick_tile" \
   || fail 'Unavailable Quick Control tile lost its subdued visual state'
 rg -Fq 'qsTr("Unavailable")' "$quick_tile" \
   || fail 'Unavailable EasyEffects state has no honest status label'
+rg -Fq 'readonly property string statusMessage:' "$device_picker" \
+  || fail 'Device Picker lost explicit loading/empty/error messaging'
+rg -Fq 'root.busy || root.statusError || root.visibleEntries.length === 0' "$device_picker" \
+  || fail 'Device Picker hides loading or error feedback when list is empty'
+rg -Fq 'RaohaneBluetooth.blocked ? qsTr("Adapter blocked")' "$device_picker" \
+  || fail 'Bluetooth picker no longer distinguishes blocked adapter state'
 
 printf 'ui-polish-audit: animated glass Settings, dashboard Control Center, confirmed system transactions, priority-aware Context Island, shared controls and icon fallbacks are valid\n'
