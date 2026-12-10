@@ -113,6 +113,9 @@ impl System {
             .map_err(|error| fdo::Error::Failed(error.to_string()))
     }
 
+}
+
+impl System {
     /// Removes leases belonging to a D-Bus unique name that has disconnected.
     pub(crate) fn remove_disconnected_owner(&self, owner: &str) -> Result<usize, String> {
         let mut leases = self
