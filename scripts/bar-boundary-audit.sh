@@ -528,6 +528,14 @@ done
 rg -Fq 'RaohaneTheme.typeTiny' "$workspaces" || fail 'workspace labels bypass shared typography roles'
 rg -Fq 'RaohaneTheme.typeClock' "$clock" || fail 'clock bypasses shared typography roles'
 
+# Vertical bar clock and count badges use the same legible type scale.
+[[ "$(rg -Fc 'font.pixelSize: RaohaneTheme.typeCaption' "$module_host")" == 2 ]] \
+  || fail 'vertical clock hour/minute bypass shared typography roles'
+rg -Fq 'font.pixelSize: RaohaneTheme.typeTiny' "$module_host" \
+  || fail 'vertical date/badge labels bypass shared typography roles'
+rg -Fq 'width: 16' "$module_host" && rg -Fq 'height: 16' "$module_host" \
+  || fail 'vertical notification badge lost readable 16px geometry'
+
 # The dots workspace preset is a deliberate Raohane signature: a 16px
 # neutral surface marker grows into a 16x34 accent pill for the active desktop.
 # The spring is shared, finite and disabled under reduced motion/Game Mode.
