@@ -27,24 +27,22 @@ The current Raohane installer already has a Lua integration snippet for
 Hyprland 0.55+, but when `~/.config/hypr/hyprland.lua` is absent it falls back
 to writing and sourcing `hyprland.conf`.
 
-That fallback is no longer valid on 0.57. Before claiming full 0.57 support,
-the installer must detect the compositor version and do one of the following:
+This fallback has been corrected in the installer. A dedicated preflight
+resolver detects the installed version and selected config mode before the
+running shell is stopped or user files are changed:
 
-1. If a Lua config exists, add the managed `require("raohane")` entry without
-   overwriting user content.
-2. If only a legacy config exists, stop before changing the user's Hyprland
-   configuration and provide a clear migration instruction. Do not silently
-   create a Lua file that causes the user's existing config to be ignored.
-3. If neither config exists, create a minimal Lua entry point that loads the
-   managed Raohane integration.
+1. Existing Lua config: preserve its content and add the managed
+   `require("raohane")` entry.
+2. Only legacy config on 0.57+: abort with migration guidance. Do not create a
+   Lua file that would cause Hyprland to ignore the existing config.
+3. No config on 0.57+: create a minimal Lua entry point.
+4. Pre-0.57 without Lua: retain the legacy hyprlang integration.
 
-The old hyprlang snippet remains available only for pre-0.57 releases. The installer
-runs a version/config preflight before stopping the shell or changing user files:
+Regression tests cover the supported selection paths and malformed version
+output. A real Hyprland session is still required to validate the resulting
+Lua integration end-to-end.
 
-- Existing Lua config: preserve its content and add the managed `require("raohane")` entry.
-- Only legacy `.conf` on 0.57+: abort with migration guidance; do not create a Lua file.
-- No config on 0.57+: create a minimal Lua entry point.
-- Pre-0.57 without Lua: retain the legacy hyprlang integration.
+The old hyprlang snippet remains available only for pre-0.57 releases.
 
 ## Architectural implications
 
