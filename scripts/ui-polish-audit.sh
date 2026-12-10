@@ -556,9 +556,9 @@ rg -Fq 'surfaceRadius: Math.min(RaohaneTheme.radiusHero, height / 2)' "$context_
   || fail 'Context Island lost the shared rounded material'
 rg -Fq 'showSheen: root.priorityMode || (!root.haloStyle && !root.chromaticBackground && !root.integratedBackground)' "$context_island" \
   || fail 'Context Island lost its context-sensitive glass catch-light policy'
-[[ "$(rg -Fc 'font.pixelSize: 11' "$context_island")" == 2 ]] \
+[[ "$(rg -Fc 'font.pixelSize: RaohaneTheme.typeLabel' "$context_island")" == 2 ]] \
   || fail 'Context Island title font and metrics differ'
-[[ "$(rg -Fc 'font.pixelSize: 9' "$context_island")" == 2 ]] \
+[[ "$(rg -Fc 'font.pixelSize: RaohaneTheme.typeMicro' "$context_island")" == 2 ]] \
   || fail 'Context Island detail font and metrics differ'
 rg -Fq 'scale: root.morphMotionAllowed && recorderMouse.containsMouse' "$context_island" \
   || fail 'Context Island recorder icon animates during gaming/low-motion'
