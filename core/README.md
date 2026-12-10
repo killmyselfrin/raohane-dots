@@ -17,6 +17,7 @@ Implemented in this foundation:
 - Health, version and capability methods.
 - On-demand memory, uptime, CPU-count and cumulative CPU-time snapshots from Linux procfs/runtime APIs.
 - D-Bus sampling lease methods with caller ownership derived from the incoming message header.
+- One demand-driven CPU sampler that follows the fastest active lease and emits aggregate counter snapshots through `CpuSampled`.
 - Automatic lease cleanup on unique-name disconnect and periodic monotonic TTL expiry.
 - Clean shutdown on SIGINT and SIGTERM.
 - A user systemd unit template.
@@ -24,7 +25,7 @@ Implemented in this foundation:
 
 Not implemented yet:
 
-- Continuous CPU utilization sampling and update signals; leases are managed but do not yet start a sampler.
+- Live multi-connection D-Bus integration coverage for sampler lifecycle and signal delivery.
 - Process enumeration or process control.
 - Clipboard, network, Bluetooth, audio or display backends.
 - Automatic installation, activation or migration from existing QML services.
