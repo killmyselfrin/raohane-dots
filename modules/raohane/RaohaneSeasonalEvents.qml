@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 import qs.modules.raohane.config
+import qs.modules.raohane.services
 
 // Calendar/event policy only. Existing shell services remain authoritative.
 Singleton {
