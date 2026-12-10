@@ -14,4 +14,19 @@
       <arg name="capabilities" type="as" direction="out"/>
     </method>
   </interface>
+  <node name="System">
+    <interface name="org.raohane.Core1.System">
+      <method name="GetMemorySnapshot">
+        <arg name="total_bytes" type="t" direction="out"/>
+        <arg name="available_bytes" type="t" direction="out"/>
+        <arg name="used_bytes" type="t" direction="out"/>
+      </method>
+      <method name="GetUptimeSeconds">
+        <arg name="seconds" type="t" direction="out"/>
+      </method>
+      <method name="GetCpuCount">
+        <arg name="count" type="u" direction="out"/>
+      </method>
+    </interface>
+  </node>
 </node>
