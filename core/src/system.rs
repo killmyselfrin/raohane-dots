@@ -60,6 +60,7 @@ impl System {
     }
 
     /// Creates a lease owned by the unique name of the calling D-Bus connection.
+    #[zbus(out_args("lease_id", "effective_interval_ms"))]
     fn acquire_sampling_lease(
         &self,
         #[zbus(header)] header: Header<'_>,
@@ -78,6 +79,7 @@ impl System {
     }
 
     /// Renews a lease only when it belongs to the calling D-Bus connection.
+    #[zbus(out_args("lease_id", "effective_interval_ms"))]
     fn renew_sampling_lease(
         &self,
         #[zbus(header)] header: Header<'_>,
