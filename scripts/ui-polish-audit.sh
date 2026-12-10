@@ -28,6 +28,7 @@ control_media='modules/raohane/RaohaneControlCenterMediaCard.qml'
 quick='modules/raohane/RaohaneQuickControls.qml'
 quick_tile='modules/raohane/RaohaneQuickControlTile.qml'
 device_picker='modules/raohane/RaohaneDevicePicker.qml'
+wallpaper_studio='modules/raohane/RaohaneWallpaperStudio.qml'
 bluetooth='modules/raohane/services/RaohaneBluetooth.qml'
 context='modules/raohane/RaohaneContext.qml'
 context_island='modules/raohane/RaohaneContextIsland.qml'
@@ -622,6 +623,15 @@ if rg -n 'property bool active:[[:space:]]*false' \
   "$quick" "$quick_tile" "$notifications"; then
   fail 'reusable system surfaces reintroduced an active-property collision'
 fi
+
+# Wallpaper Studio must use the shared typography scale.
+if rg -n 'font\\.pixelSize:[[:space:]]*[0-9]+' "$wallpaper_studio"; then
+  fail 'Wallpaper Studio reintroduced hard-coded font sizes'
+fi
+for role in typeTiny typeMicro typeCaption; do
+  rg -Fq "RaohaneTheme.$role" "$wallpaper_studio" \
+    || fail "Wallpaper Studio no longer consumes shared typography role: $role"
+done
 
 # Device Picker and quick-control state semantics.
 if rg -n 'font\.pixelSize:[[:space:]]*[0-9]+' "$device_picker"; then
