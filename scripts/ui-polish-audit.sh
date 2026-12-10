@@ -637,6 +637,8 @@ rg -Fq 'readonly property string tileState:' "$quick_tile" \
   || fail 'Quick Control tile lost explicit state classification'
 rg -Fq 'enabled: root.available && root.serviceAvailable && !root.tileBusy' "$quick_tile" \
   || fail 'Unavailable or busy Quick Control tile is still actionable'
+rg -Fq 'opacity: root.serviceAvailable ? 1 : 0.62' "$quick_tile" \
+  || fail 'Unavailable Quick Control tile lost its subdued visual state'
 rg -Fq 'qsTr("Unavailable")' "$quick_tile" \
   || fail 'Unavailable EasyEffects state has no honest status label'
 
