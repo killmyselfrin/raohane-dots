@@ -53,6 +53,17 @@
         <arg name="lease_id" type="s" direction="in"/>
         <arg name="released" type="b" direction="out"/>
       </method>
+      <signal name="CpuSampled">
+        <arg name="interval_ms" type="u"/>
+        <arg name="user" type="t"/>
+        <arg name="nice" type="t"/>
+        <arg name="system" type="t"/>
+        <arg name="idle" type="t"/>
+        <arg name="iowait" type="t"/>
+        <arg name="irq" type="t"/>
+        <arg name="softirq" type="t"/>
+        <arg name="steal" type="t"/>
+      </signal>
     </interface>
   </node>
 </node>
