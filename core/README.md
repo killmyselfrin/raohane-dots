@@ -15,7 +15,7 @@ Implemented in this foundation:
 - A manager interface: `org.raohane.Core1.Manager`.
 - A read-only system interface for memory, uptime and available CPU count.
 - Health, version and capability methods.
-- On-demand memory, uptime and CPU-count snapshots from Linux procfs/runtime APIs.
+- On-demand memory, uptime, CPU-count and cumulative CPU-time snapshots from Linux procfs/runtime APIs.
 - Clean shutdown on SIGINT and SIGTERM.
 - A user systemd unit template.
 - An introspection XML contract.
