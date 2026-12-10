@@ -1,0 +1,76 @@
+# Raohane Core
+
+Raohane Core is the system-service layer planned for the Raohane desktop shell.
+This first increment establishes the daemon boundary and a small, versioned
+D-Bus manager interface. It intentionally does not replace existing QML
+services yet.
+
+## Current status
+
+Implemented in this foundation:
+
+- A standalone Rust executable.
+- A session D-Bus name: `org.raohane.Core1`.
+- An object path: `/org/raohane/Core1`.
+- A manager interface: `org.raohane.Core1.Manager`.
+- Health, version and capability methods.
+- Clean shutdown on SIGINT and SIGTERM.
+- A user systemd unit template.
+- An introspection XML contract.
+
+Not implemented yet:
+
+- System monitoring and sampling leases.
+- Process enumeration or process control.
+- Clipboard, network, Bluetooth, audio or display backends.
+- Automatic installation, activation or migration from existing QML services.
+- A stable public API guarantee.
+
+## Build
+
+Requirements: Rust 1.80 or newer, a working session D-Bus, and the system
+development libraries required by zbus on the target distribution.
+
+From the repository root:
+
+```sh
+cargo test --manifest-path core/Cargo.toml
+cargo build --release --manifest-path core/Cargo.toml
+```
+
+The executable is produced at:
+
+```text
+core/target/release/raohane-core
+```
+
+## Run manually
+
+Run the daemon from a graphical user session:
+
+```sh
+RUST_LOG=info cargo run --manifest-path core/Cargo.toml
+```
+
+In another terminal, inspect the service:
+
+```sh
+busctl --user introspect org.raohane.Core1 /org/raohane/Core1
+busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manager Ping
+busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manager GetVersion
+busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manager GetCapabilities
+```
+
+Do not enable the supplied systemd unit yet. Its install path is a packaging
+contract placeholder until the installer and Nix package are updated together.
+
+## Design constraints
+
+- The daemon runs as the logged-in user; it must not require root.
+- D-Bus is the process boundary. QML remains a client, not a second owner of
+  the same system state.
+- Capabilities are negotiated explicitly rather than inferred from versions.
+- Expensive sampling must be demand-driven and shared between clients.
+- A failed optional backend must not take down the shell or unrelated services.
+- Every API added after this bootstrap needs documented ownership, units,
+  error behavior, cancellation and compatibility expectations.
