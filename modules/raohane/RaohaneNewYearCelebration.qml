@@ -29,21 +29,11 @@ Scope {
         }
 
         Rectangle {
-            anchors.fill: parent
-            color: "#99070A12"
-            opacity: window.visible ? 1 : 0
-            Behavior on opacity {
-                enabled: RaohaneMotion.enabled
-                NumberAnimation { duration: RaohaneMotion.standard; easing.type: Easing.OutCubic }
-            }
-        }
-
-        Rectangle {
             id: card
             anchors.centerIn: parent
-            width: Math.min(540, parent.width - 40)
-            height: Math.min(430, parent.height - 48)
-            radius: 28
+            width: Math.min(480, parent.width - 40)
+            height: Math.min(350, parent.height - 48)
+            radius: 24
             color: RaohaneTheme.surfaceRaised
             border.width: 1
             border.color: RaohaneTheme.accentBorder
@@ -71,7 +61,7 @@ Scope {
             Column {
                 anchors.centerIn: parent
                 width: parent.width - 64
-                spacing: 18
+                spacing: 14
 
                 Item {
                     width: 116
