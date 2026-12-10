@@ -16,13 +16,15 @@ Implemented in this foundation:
 - A read-only system interface for memory, uptime and available CPU count.
 - Health, version and capability methods.
 - On-demand memory, uptime, CPU-count and cumulative CPU-time snapshots from Linux procfs/runtime APIs.
+- D-Bus sampling lease methods with caller ownership derived from the incoming message header.
+- Automatic lease cleanup on unique-name disconnect and periodic monotonic TTL expiry.
 - Clean shutdown on SIGINT and SIGTERM.
 - A user systemd unit template.
 - An introspection XML contract.
 
 Not implemented yet:
 
-- D-Bus sampling lease methods, client disconnect cleanup and continuous CPU utilization sampling (the isolated in-memory lease registry is implemented and unit-tested).
+- Continuous CPU utilization sampling and update signals; leases are managed but do not yet start a sampler.
 - Process enumeration or process control.
 - Clipboard, network, Bluetooth, audio or display backends.
 - Automatic installation, activation or migration from existing QML services.
@@ -65,6 +67,7 @@ busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1
 busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetUptimeSeconds
 busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetCpuCount
 busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetCpuTimes
+busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System AcquireSamplingLease su cpu 1000
 ```
 
 Do not enable the supplied systemd unit yet. Its install path is a packaging
