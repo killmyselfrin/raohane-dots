@@ -1,12 +1,13 @@
 use anyhow::Context;
-use tracing::info;
+use std::time::Duration;
+
+use futures_util::StreamExt;
+use tracing::{info, warn};
 use zbus::connection::Builder;
 
-// The registry is unit-tested independently; D-Bus wiring is the next increment.
-#[allow(dead_code)]
 mod leases;
 mod system;
-use system::System;
+use system::{disconnected_unique_owner, System};
 
 const BUS_NAME: &str = "org.raohane.Core1";
 const OBJECT_PATH: &str = "/org/raohane/Core1";
@@ -55,13 +56,14 @@ async fn main() -> anyhow::Result<()> {
         .with_target(false)
         .init();
 
+    let system = System::default();
     let connection = Builder::session()
         .context("connect to the user D-Bus session")?
         .name(BUS_NAME)
         .context("request the Raohane Core D-Bus name")?
         .serve_at(OBJECT_PATH, Manager)
         .context("register the Raohane Core manager object")?
-        .serve_at(SYSTEM_OBJECT_PATH, System)
+        .serve_at(SYSTEM_OBJECT_PATH, system.clone())
         .context("register the Raohane Core system object")?
         .build()
         .await
@@ -76,12 +78,75 @@ async fn main() -> anyhow::Result<()> {
         "Raohane Core is ready"
     );
 
+    let maintenance_connection = connection.clone();
+    let maintenance_system = system.clone();
+    let maintenance = tokio::spawn(async move {
+        if let Err(error) =
+            run_lease_maintenance(maintenance_connection, maintenance_system).await
+        {
+            tracing::error!(%error, "sampling lease maintenance stopped");
+        }
+    });
+
     wait_for_shutdown().await?;
+    maintenance.abort();
 
     // Keep the connection alive until the shutdown signal is received.
     drop(connection);
     info!("Raohane Core stopped cleanly");
     Ok(())
+}
+
+async fn run_lease_maintenance(
+    connection: zbus::Connection,
+    system: System,
+) -> anyhow::Result<()> {
+    let proxy = zbus::fdo::DBusProxy::new(&connection)
+        .await
+        .context("create the D-Bus owner monitor")?;
+    let mut owner_changes = proxy
+        .receive_name_owner_changed()
+        .await
+        .context("subscribe to D-Bus NameOwnerChanged")?;
+
+    let mut expiry_tick = tokio::time::interval(Duration::from_secs(5));
+    expiry_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+
+    loop {
+        tokio::select! {
+            signal = owner_changes.next() => {
+                let signal = signal.context("D-Bus NameOwnerChanged stream ended")?;
+                let args = signal
+                    .args()
+                    .context("decode D-Bus NameOwnerChanged signal")?;
+                let name = args.name().to_string();
+                let owner = disconnected_unique_owner(
+                    &name,
+                    args.old_owner().as_ref().is_some(),
+                    args.new_owner().as_ref().is_some(),
+                );
+
+                if let Some(owner) = owner {
+                    match system.remove_disconnected_owner(owner) {
+                        Ok(removed) if removed > 0 => {
+                            info!(owner, removed, "removed leases for disconnected client");
+                        }
+                        Ok(_) => {}
+                        Err(error) => warn!(%error, owner, "could not clean up disconnected client leases"),
+                    }
+                }
+            }
+            _ = expiry_tick.tick() => {
+                match system.expire_leases() {
+                    Ok(expired) if expired > 0 => {
+                        info!(expired, "expired inactive sampling leases");
+                    }
+                    Ok(_) => {}
+                    Err(error) => warn!(%error, "could not expire sampling leases"),
+                }
+            }
+        }
+    }
 }
 
 async fn wait_for_shutdown() -> anyhow::Result<()> {
