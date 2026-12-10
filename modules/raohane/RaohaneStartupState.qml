@@ -67,6 +67,7 @@ Singleton {
         if (RaohaneState.screenLocked)
             return
         root.welcomeAllowed = true
+        RaohaneOnboardingState.startupAllowed = true
         RaohaneOnboardingState.maybeShowWelcome()
     }
 
@@ -85,6 +86,7 @@ Singleton {
         if (!root.started || RaohaneState.screenLocked)
             return
         root.welcomeAllowed = false
+        RaohaneOnboardingState.startupAllowed = false
         RaohaneState.setPrimaryOpen("welcome", false)
         root.introSeen = false
         root.persist()
