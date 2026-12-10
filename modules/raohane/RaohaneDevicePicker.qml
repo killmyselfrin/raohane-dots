@@ -48,6 +48,16 @@ Item {
     readonly property bool busy: wifiMode ? (RaohaneNetwork.scanning || RaohaneNetwork.connectingSsid.length > 0)
         : bluetoothMode ? RaohaneBluetooth.discovering
         : RaohaneAudio.devicesRefreshing
+    readonly property bool statusError: wifiMode
+        ? RaohaneNetwork.lastActionError.length > 0
+        : bluetoothMode ? RaohaneBluetooth.lastError.length > 0 : false
+    readonly property string statusMessage: statusError
+        ? (wifiMode ? qsTr("Network action failed") : qsTr("Bluetooth action failed"))
+        : busy
+            ? wifiMode
+                ? (RaohaneNetwork.connectingSsid.length > 0 ? qsTr("Connecting…") : qsTr("Searching for networks…"))
+                : bluetoothMode ? qsTr("Searching for devices…") : qsTr("Refreshing devices…")
+            : wifiMode ? qsTr("No Wi-Fi networks found") : qsTr("No devices found")
 
     implicitHeight: mode.length > 0 ? pickerContent.implicitHeight + 26 : 0
     visible: mode.length > 0
@@ -373,10 +383,10 @@ Item {
 
                 Text {
                     Layout.fillWidth: true
-                    visible: root.visibleEntries.length === 0 && !root.busy
-                    text: root.wifiMode ? qsTr("No Wi-Fi networks found") : qsTr("No devices found")
-                    color: RaohaneTheme.textFaint
-                    font.pixelSize: RaohaneTheme.typeMicro
+                    visible: root.busy || root.statusError || root.visibleEntries.length === 0
+                    text: root.statusMessage
+                    color: root.statusError ? RaohaneTheme.critical : RaohaneTheme.textFaint
+                    font.pixelSize: RaohaneTheme.typeCaption
                     horizontalAlignment: Text.AlignHCenter
                     Layout.topMargin: 9
                     Layout.bottomMargin: 9
@@ -482,14 +492,6 @@ Item {
                 }
             }
 
-            Text {
-                Layout.fillWidth: true
-                visible: root.wifiMode && RaohaneNetwork.lastActionError.length > 0
-                text: qsTr("Could not connect to this network")
-                color: RaohaneTheme.critical
-                font.pixelSize: RaohaneTheme.typeTiny
-                horizontalAlignment: Text.AlignHCenter
-            }
         }
     }
 
