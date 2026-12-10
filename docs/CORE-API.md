@@ -38,3 +38,27 @@ be advertised before it exists.
 The `Core1` namespace identifies the first API generation. The API is
 experimental and may change before the first stable release. Consumers should
 check capabilities instead of comparing version strings.
+
+## System interface
+
+Object path: `/org/raohane/Core1/System`
+
+Interface: `org.raohane.Core1.System`
+
+### `GetMemorySnapshot() -> (t, t, t)`
+
+Returns total, available and used memory in bytes. Values are read from
+`/proc/meminfo` on demand. The used value is calculated as total minus
+available, not total minus free.
+
+### `GetUptimeSeconds() -> t`
+
+Returns whole system uptime seconds from `/proc/uptime`.
+
+### `GetCpuCount() -> u`
+
+Returns the logical CPU count available to the daemon process, respecting its
+current CPU affinity.
+
+These calls do not start a polling loop. Continuous CPU utilization,
+subscriptions and sampling leases are future work.
