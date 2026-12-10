@@ -102,9 +102,12 @@ with tempfile.TemporaryDirectory() as directory:
     image.write_bytes(b"fixture")
     fake = bin_dir / "matugen"
     fake.write_text(
-        "#!/usr/bin/env python3\\n"
-        "import json\\n"
-        "print(json.dumps(" + repr(current) + "))\\n",
+        "\\n".join([
+            "#!/usr/bin/env python3",
+            "import json",
+            "print(json.dumps(" + repr(current) + "))",
+            "",
+        ]),
         encoding="utf-8",
     )
     fake.chmod(0o755)
