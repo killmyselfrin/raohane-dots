@@ -134,7 +134,11 @@ impl System {
     }
 }
 
-pub(crate) fn disconnected_unique_owner(name: &str, had_old_owner: bool, has_new_owner: bool) -> Option<&str> {
+pub(crate) fn disconnected_unique_owner(
+    name: &str,
+    had_old_owner: bool,
+    has_new_owner: bool,
+) -> Option<&str> {
     if name.starts_with(':') && had_old_owner && !has_new_owner {
         Some(name)
     } else {
