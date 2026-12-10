@@ -88,7 +88,10 @@ The wallpaper palette path is:
 
 1. A confirmed wallpaper change queues one bounded palette probe.
 2. `scripts/matugen-palette.py` invokes Matugen in an isolated temporary config
-   with `--dry-run`; user templates and hooks are not executed.
+   with `--dry-run`; user templates and hooks are not executed. The parser
+   accepts Matugen 4.x role-first JSON (`colors.primary.dark.color`) as well as
+   older mode-first and unwrapped role-first output; `scripts/matugen-palette-test.py`
+   locks these schemas in CI.
 3. The adapter validates and returns dark/light Material roles. If Matugen is
    missing or fails, the existing built-in extractor remains the fallback.
 4. `RaohaneConfig.sanitizeWallpaperPalette()` accepts only known semantic roles
