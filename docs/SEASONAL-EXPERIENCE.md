@@ -203,9 +203,10 @@ Dismissed events are marked seen and do not return.
 - Celebration audio is intentionally absent and remains opt-in work for a
   later stage. Settings controls, a preview entry point in Settings, seasonal
   wallpaper collections and seasonal Bar accents are also not implemented.
-- QML parsing and live Quickshell behavior have not yet been verified on a
-  Linux desktop. The calendar's 20 deterministic assertions pass locally; CI
-  coverage is wired into the Raohane audit workflow, but no workflow run has
-  yet been returned for the current branch head.
+- The calendar's 20 deterministic assertions pass locally. GitHub Actions
+  parsed all Raohane QML files successfully on commit
+  `c15cb3705650728f8e497e1e2aa4977a00af455a`; the broader boundary-audit step
+  then failed without a specific failing-script diagnostic. Live Quickshell
+  behavior has not been verified on a Linux desktop.
 - Do not advertise the seasonal experience as release-ready until the runtime,
   preference and acceptance checks pass.
