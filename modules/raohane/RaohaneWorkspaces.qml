@@ -205,7 +205,7 @@ Item {
                     : RaohaneTheme.textFaint
                 opacity: workspaceButton.selected || workspaceButton.urgent ? 1
                     : workspaceButton.occupied ? 0.86 : 0.62
-                font.pixelSize: workspaceButton.selected ? 9 : 8
+                font.pixelSize: workspaceButton.selected ? RaohaneTheme.typeMicro : RaohaneTheme.typeTiny
                 font.weight: workspaceButton.selected ? Font.DemiBold : Font.Medium
 
                 Behavior on color { ColorAnimation { duration: RaohaneMotion.micro } }
