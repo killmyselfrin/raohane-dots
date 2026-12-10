@@ -78,10 +78,16 @@ struct Lease {
 ///
 /// IDs are opaque API handles, not authentication tokens. Every operation
 /// still verifies the D-Bus unique name that owns the lease.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct LeaseRegistry {
     leases: HashMap<String, Lease>,
     next_id: u64,
+}
+
+impl Default for LeaseRegistry {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl LeaseRegistry {
