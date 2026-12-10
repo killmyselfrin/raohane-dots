@@ -112,6 +112,36 @@ impl System {
             .release(&owner, &lease_id, std::time::Instant::now())
             .map_err(|error| fdo::Error::Failed(error.to_string()))
     }
+
+    /// Removes leases belonging to a D-Bus unique name that has disconnected.
+    pub(crate) fn remove_disconnected_owner(&self, owner: &str) -> Result<usize, String> {
+        let mut leases = self
+            .leases
+            .lock()
+            .map_err(|_| "sampling lease registry is unavailable".to_owned())?;
+        Ok(leases.remove_owner(owner))
+    }
+
+    /// Periodically expires leases whose monotonic TTL has elapsed.
+    pub(crate) fn expire_leases(&self) -> Result<usize, String> {
+        let mut leases = self
+            .leases
+            .lock()
+            .map_err(|_| "sampling lease registry is unavailable".to_owned())?;
+        Ok(leases.expire(std::time::Instant::now()))
+    }
+}
+
+fn disconnected_unique_owner(
+    name: &str,
+    had_old_owner: bool,
+    has_new_owner: bool,
+) -> Option<&str> {
+    if name.starts_with(':') && had_old_owner && !has_new_owner {
+        Some(name)
+    } else {
+        None
+    }
 }
 
 fn caller_unique_name(header: &Header<'_>) -> fdo::Result<String> {
@@ -171,7 +201,10 @@ fn parse_uptime(contents: &str) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-    use super::{caller_unique_name, parse_cpu_times, parse_meminfo, parse_uptime};
+    use super::{
+        caller_unique_name, disconnected_unique_owner, parse_cpu_times, parse_meminfo,
+        parse_uptime,
+    };
     use zbus::message::Header;
 
     #[test]
@@ -209,10 +242,21 @@ mod tests {
     }
 
     #[test]
-    fn caller_identity_requires_a_message_sender() {
-        // Header construction is intentionally left to the D-Bus integration
-        // test; this test module keeps parser coverage independent of a bus.
-        let _identity_extractor: fn(&Header<'_>) -> zbus::fdo::Result<String> =
-            caller_unique_name;
+    fn only_disconnected_unique_names_are_removed() {
+        assert_eq!(
+            disconnected_unique_owner(":1.42", true, false),
+            Some(":1.42")
+        );
+        assert_eq!(disconnected_unique_owner(":1.42", true, true), None);
+        assert_eq!(disconnected_unique_owner(":1.42", false, false), None);
+        assert_eq!(
+            disconnected_unique_owner("org.example.Client", true, false),
+            None
+        );
+    }
+
+    #[test]
+    fn caller_identity_extractor_uses_zbus_message_header() {
+        let _identity_extractor: fn(&Header<'_>) -> zbus::fdo::Result<String> = caller_unique_name;
     }
 }
