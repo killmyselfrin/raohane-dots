@@ -3,8 +3,10 @@
 Status: the in-memory lease registry is implemented and unit-tested. The three
 lease methods are now wired to the D-Bus System interface and derive ownership
 from the incoming message header. Disconnect monitoring through `NameOwnerChanged` and a periodic monotonic TTL
-expiry worker are implemented. The shared background sampler and its update
-signal are not connected; no sampling capability is advertised by the daemon.
+expiry worker are implemented. The shared CPU sampler and typed `CpuSampled` signal are implemented. The
+sampler follows the fastest active CPU lease, stops when no lease remains, and
+keeps read/emission failures from terminating the daemon. A live multi-connection
+D-Bus integration test is still pending; no sampling capability is advertised.
 
 ## Goals
 
@@ -72,10 +74,10 @@ an explicit D-Bus failure.
    enforced by the registry. A live multi-connection D-Bus test remains pending.
 3. [x] Remove leases when their unique D-Bus owner disconnects and periodically
    expire leases using monotonic time.
-4. [ ] Implement one shared CPU sampler and a typed update signal.
+4. [x] Implement one shared CPU sampler and a typed update signal.
 5. [ ] Add a D-Bus integration test that acquires two leases, verifies one
-   effective sampler plan, releases one lease, then verifies shutdown after the
-   last lease is removed.
+   effective sampler plan and signal delivery, releases one lease, then verifies
+   shutdown after the last lease is removed.
 6. [ ] Only then advertise a sampling capability and begin QML client integration.
 
 The existing `GetCpuTimes()` method remains an on-demand snapshot API. It is
