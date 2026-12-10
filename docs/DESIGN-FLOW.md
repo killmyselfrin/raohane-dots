@@ -151,6 +151,10 @@ effects. A transition should not delay input or prevent a panel from being dismi
   Context Island. Avoid making every module a floating card.
 - **Context Island:** one shared focal element for media, system events and privacy
   state. Privacy indicators always outrank decorative or seasonal content.
+- **Workspace dots:** inactive workspaces use a quiet 16px surface-variant circle;
+  the active workspace becomes a 16×34px accent pill with a spring transition
+  (spring 3.2, damping 0.28). The transition is disabled for reduced motion and
+  Game Mode; urgent workspaces retain the critical semantic color.
 - **Control Center:** a clear two-lane dashboard where available, with one owner for
   each network/audio/Bluetooth control and responsive single-column fallback.
 - **Settings:** application-style navigation and one animated page host. Keep
