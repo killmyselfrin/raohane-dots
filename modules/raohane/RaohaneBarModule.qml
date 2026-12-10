@@ -412,7 +412,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatTime(verticalClock.now, "HH")
                     color: RaohaneTheme.text
-                    font.pixelSize: 10
+                    font.pixelSize: RaohaneTheme.typeCaption
                     font.weight: Font.DemiBold
                 }
 
@@ -429,7 +429,7 @@ Item {
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatDate(verticalClock.now, "dd")
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: 7
+                    font.pixelSize: RaohaneTheme.typeTiny
                 }
             }
         }
@@ -506,9 +506,9 @@ Item {
                 rightMargin: 1
                 topMargin: 1
             }
-            width: 14
-            height: 14
-            radius: 7
+            width: 16
+            height: 16
+            radius: 8
             color: RaohaneTheme.accent
             opacity: button.badgeCount > 0 ? 1 : 0
             scale: button.badgeCount > 0 ? 1 : 0.45
@@ -517,7 +517,7 @@ Item {
                 anchors.centerIn: parent
                 text: Math.min(9, button.badgeCount) + (button.badgeCount > 9 ? "+" : "")
                 color: RaohaneTheme.background
-                font.pixelSize: 6
+                font.pixelSize: RaohaneTheme.typeTiny
                 font.weight: Font.Bold
             }
 
