@@ -135,6 +135,9 @@ required where wallpaper is visible behind text.
   intentionally quieter, but must remain readable at normal desktop scaling.
 - Use installed system fonts and existing icon resolution. Do not vendor fonts or
   rely on emoji/uncontrolled glyphs for core controls.
+- Shared type roles live in `RaohaneTheme` (`typeTiny` through `typeDisplay`).
+  Density presets adjust spacing and geometry, not font sizes; compact mode must
+  preserve legibility rather than silently shrinking text.
 
 ### Motion contract
 
