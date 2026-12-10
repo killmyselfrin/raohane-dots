@@ -57,7 +57,7 @@ impl System {
     ///
     /// The tuple is user, nice, system, idle, iowait, irq, softirq and steal
     /// ticks. Clients calculate utilization from deltas between snapshots;
-    /// the daemon does not run a background sampler.
+    /// continuous updates are delivered separately through the `CpuSampled` signal.
     fn get_cpu_times(&self) -> fdo::Result<CpuTimes> {
         let contents = fs::read_to_string("/proc/stat")
             .map_err(|error| fdo::Error::Failed(error.to_string()))?;
@@ -185,11 +185,15 @@ impl System {
 
     /// Periodically expires leases whose monotonic TTL has elapsed.
     pub(crate) fn expire_leases(&self) -> Result<usize, String> {
+        self.expire_leases_at(std::time::Instant::now())
+    }
+
+    pub(crate) fn expire_leases_at(&self, now: std::time::Instant) -> Result<usize, String> {
         let mut leases = self
             .leases
             .lock()
             .map_err(|_| "sampling lease registry is unavailable".to_owned())?;
-        let expired = leases.expire(std::time::Instant::now());
+        let expired = leases.expire(now);
         let interval = leases.effective_interval(crate::leases::MetricGroup::Cpu);
         drop(leases);
         self.publish_sampling_plan(interval);
