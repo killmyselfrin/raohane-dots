@@ -19,7 +19,7 @@ Implemented in this foundation:
 - D-Bus sampling lease methods with caller ownership derived from the incoming message header.
 - One demand-driven CPU sampler that follows the fastest active lease and emits aggregate counter snapshots through `CpuSampled`.
 - Automatic lease cleanup on unique-name disconnect and periodic monotonic TTL expiry.
-- A two-client D-Bus integration test covering shared sampler cadence, signal delivery, disconnect cleanup and final lease release.
+- A two-client D-Bus integration test covering shared sampler cadence, signal delivery, disconnect cleanup, final lease release and deterministic TTL expiry.
 - Clean shutdown on SIGINT and SIGTERM.
 - A user systemd unit template.
 - An introspection XML contract.
