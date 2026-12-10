@@ -33,4 +33,4 @@ assert.equal(calendar.newYearGreetingKey(2027, 0, 1, 1, 0, "", 0), "");
 assert.equal(calendar.newYearGreetingKey(2027, 0, 1, 1, 0, "", 48), "new-year:2027");
 assert.equal(calendar.newYearGreetingKey(1969, 0, 1, 1, 0, "", 6), "");
 
-console.log("Seasonal calendar tests passed (18 assertions).");
+console.log("Seasonal calendar tests passed (20 assertions).");
