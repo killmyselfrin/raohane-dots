@@ -6,7 +6,7 @@ use zbus::{fdo, message::Header, object_server::SignalEmitter};
 
 use crate::leases::LeaseRegistry;
 
-type CpuTimes = (u64, u64, u64, u64, u64, u64, u64, u64);
+pub(crate) type CpuTimes = (u64, u64, u64, u64, u64, u64, u64, u64);
 
 /// Read-only, on-demand system information exposed to shell clients.
 ///
