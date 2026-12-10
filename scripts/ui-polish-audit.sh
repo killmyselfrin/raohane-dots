@@ -240,7 +240,7 @@ for contract in \
   'visible: !root.compactFooter && root.systemIdentity.length > 0' \
   'Layout.maximumWidth: root.width * 0.36' \
   'Layout.minimumWidth: 0' \
-  'font.pixelSize: 9'; do
+  'font.pixelSize: RaohaneTheme.typeMicro'; do
   rg -Fq "$contract" "$control_footer" \
     || fail "Control Center footer lost bounded compact layout: $contract"
 done
@@ -303,7 +303,7 @@ for contract in \
   'Layout.preferredHeight: action.actionHeight' \
   'showInnerRim: true' \
   'hoverBorderColor: RaohaneTheme.borderStrong' \
-  'font.pixelSize: 9'; do
+  'font.pixelSize: RaohaneTheme.typeMicro'; do
   rg -Fq "$contract" "$control_actions" \
     || fail "Control Center action dock lost adaptive layout/material: $contract"
 done
