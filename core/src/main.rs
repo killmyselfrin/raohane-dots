@@ -1,7 +1,5 @@
-use std::time::Duration;
-
 use anyhow::Context;
-use tracing::{info, warn};
+use tracing::info;
 use zbus::connection::Builder;
 
 const BUS_NAME: &str = "org.raohane.Core1";
@@ -14,13 +12,13 @@ struct Manager;
 #[zbus::interface(name = "org.raohane.Core1.Manager")]
 impl Manager {
     /// A lightweight health check for clients and diagnostics.
-    fn ping(&self) -> &'static str {
-        "pong"
+    fn ping(&self) -> String {
+        "pong".to_owned()
     }
 
     /// Returns the semantic version of the running Core daemon.
-    fn get_version(&self) -> &'static str {
-        env!("CARGO_PKG_VERSION")
+    fn get_version(&self) -> String {
+        env!("CARGO_PKG_VERSION").to_owned()
     }
 
     /// Returns the API capabilities implemented by this daemon.
@@ -98,9 +96,6 @@ async fn wait_for_shutdown() -> anyhow::Result<()> {
             .context("wait for Ctrl+C")?;
     }
 
-    // Give D-Bus clients a short, deterministic window to observe shutdown
-    // through the disappearing well-known name.
-    tokio::time::sleep(Duration::from_millis(50)).await;
     Ok(())
 }
 
