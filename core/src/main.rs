@@ -2,8 +2,12 @@ use anyhow::Context;
 use tracing::info;
 use zbus::connection::Builder;
 
+mod system;
+use system::System;
+
 const BUS_NAME: &str = "org.raohane.Core1";
 const OBJECT_PATH: &str = "/org/raohane/Core1";
+const SYSTEM_OBJECT_PATH: &str = "/org/raohane/Core1/System";
 const INTERFACE_NAME: &str = "org.raohane.Core1.Manager";
 
 #[derive(Debug, Default)]
@@ -30,6 +34,9 @@ impl Manager {
             "manager.ping".to_owned(),
             "manager.version".to_owned(),
             "manager.capabilities".to_owned(),
+            "system.memory-snapshot".to_owned(),
+            "system.uptime".to_owned(),
+            "system.cpu-count".to_owned(),
         ]
     }
 }
@@ -50,6 +57,8 @@ async fn main() -> anyhow::Result<()> {
         .context("request the Raohane Core D-Bus name")?
         .serve_at(OBJECT_PATH, Manager)
         .context("register the Raohane Core manager object")?
+        .serve_at(SYSTEM_OBJECT_PATH, System)
+        .context("register the Raohane Core system object")?
         .build()
         .await
         .context("start the Raohane Core D-Bus service")?;
@@ -57,6 +66,7 @@ async fn main() -> anyhow::Result<()> {
     info!(
         bus_name = BUS_NAME,
         object_path = OBJECT_PATH,
+        system_object_path = SYSTEM_OBJECT_PATH,
         interface = INTERFACE_NAME,
         version = env!("CARGO_PKG_VERSION"),
         "Raohane Core is ready"
@@ -114,7 +124,10 @@ mod tests {
         assert!(capabilities.contains(&"manager.ping".to_owned()));
         assert!(capabilities.contains(&"manager.version".to_owned()));
         assert!(capabilities.contains(&"manager.capabilities".to_owned()));
-        assert_eq!(capabilities.len(), 3);
+        assert!(capabilities.contains(&"system.memory-snapshot".to_owned()));
+        assert!(capabilities.contains(&"system.uptime".to_owned()));
+        assert!(capabilities.contains(&"system.cpu-count".to_owned()));
+        assert_eq!(capabilities.len(), 6);
     }
 
     #[test]
