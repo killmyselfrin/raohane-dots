@@ -8,8 +8,6 @@ use crate::leases::LeaseRegistry;
 
 type CpuTimes = (u64, u64, u64, u64, u64, u64, u64, u64);
 
-const SYSTEM_OBJECT_PATH: &str = "/org/raohane/Core1/System";
-
 /// Read-only, on-demand system information exposed to shell clients.
 ///
 /// Sampling leases are held in shared daemon state. Continuous sampling is
