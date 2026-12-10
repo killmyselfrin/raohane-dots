@@ -109,6 +109,8 @@ Scope {
             readonly property int horizontalPadding: Math.max(2, Math.round(RaohaneConfig.barHorizontalPadding))
             readonly property int effectivePadding: ultraNarrow ? 3
                 : narrowWidth ? Math.min(6, horizontalPadding) : horizontalPadding
+            readonly property int zoneDividerInset: Math.max(6, RaohaneTheme.spacingSmall + 2)
+            readonly property int zoneDividerHeight: Math.max(12, RaohaneTheme.spacingLarge - 1)
             readonly property bool zoneBackgroundVisible: RaohaneConfig.barShowBackground
                 && !haloPreset
                 && surfaceStyle !== "panel"
@@ -288,9 +290,9 @@ Scope {
                         && centerIsland.visible && leftIsland.visible
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: centerIsland.left
-                    anchors.rightMargin: 9
+                    anchors.rightMargin: barWindow.zoneDividerInset
                     width: 1
-                    height: 15
+                    height: barWindow.zoneDividerHeight
                     radius: 1
                     color: RaohaneTheme.borderStrong
                     opacity: 0.52
@@ -301,9 +303,9 @@ Scope {
                         && centerIsland.visible && rightIsland.visible
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.left: centerIsland.right
-                    anchors.leftMargin: 9
+                    anchors.leftMargin: barWindow.zoneDividerInset
                     width: 1
-                    height: 15
+                    height: barWindow.zoneDividerHeight
                     radius: 1
                     color: RaohaneTheme.borderStrong
                     opacity: 0.52
