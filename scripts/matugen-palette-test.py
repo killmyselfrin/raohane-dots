@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Regression tests for the Matugen JSON adapter schema."""
+import json
+import os
 import runpy
+import tempfile
 from pathlib import Path
 
 adapter = runpy.run_path(str(Path(__file__).with_name("matugen-palette.py")))
@@ -88,5 +91,30 @@ invalid = {
 assert extract_scheme(invalid, "dark") == {}
 assert extract_scheme({"colors": []}, "dark") == {}
 assert extract_scheme(None, "dark") == {}
+
+# Exercise the adapter's real subprocess path with a deterministic fake Matugen.
+matugen_palette = adapter["matugen_palette"]
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    bin_dir = root / "bin"
+    bin_dir.mkdir()
+    image = root / "wallpaper.png"
+    image.write_bytes(b"fixture")
+    fake = bin_dir / "matugen"
+    fake.write_text(
+        "#!/usr/bin/env python3\\n"
+        "import json\\n"
+        "print(json.dumps(" + repr(current) + "))\\n",
+        encoding="utf-8",
+    )
+    fake.chmod(0o755)
+    previous_path = os.environ.get("PATH", "")
+    try:
+        os.environ["PATH"] = str(bin_dir) + os.pathsep + previous_path
+        generated = matugen_palette(image)
+    finally:
+        os.environ["PATH"] = previous_path
+    assert generated["dark"]["primary"] == "#aabbcc"
+    assert generated["light"]["surface"] == "#fafafc"
 
 print(f"matugen-palette-test: current, legacy, old-output and invalid-input cases pass ({len(roles)} supported roles)")
