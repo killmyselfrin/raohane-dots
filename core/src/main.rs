@@ -288,7 +288,9 @@ mod dbus_tests {
                 if *plan.borrow_and_update() == expected {
                     break;
                 }
-                plan.changed().await.expect("sampling plan sender remains alive");
+                plan.changed()
+                    .await
+                    .expect("sampling plan sender remains alive");
             }
         })
         .await
