@@ -1,0 +1,149 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+import qs.modules.raohane.config
+
+// Calendar/event policy only. Existing shell services remain authoritative.
+Singleton {
+    id: root
+
+    property bool ready: false
+    property bool stateDirectoryReady: false
+    property bool celebrationVisible: false
+    property string lastPresentedKey: ""
+    property string activeEventKey: ""
+    property int activeYear: 0
+
+    readonly property int newYearGraceHours: 6
+    readonly property bool presentationBlocked: RaohaneState.screenLocked
+        || RaohaneContext.recording
+        || RaohaneContext.camera
+        || RaohaneContext.microphone
+        || RaohanePerformance.gameModeActive
+
+    readonly property string statePath: RaohanePaths.join(
+        RaohanePaths.stateDirectory, "seasonal-v1.state")
+
+    function parseState(contents: string): void {
+        const lines = String(contents ?? "").split("\n")
+        const entry = lines.find(line => line.startsWith("last-presented=")) ?? ""
+        root.lastPresentedKey = entry.substring("last-presented=".length).trim()
+    }
+
+    function persist(): void {
+        if (!root.stateDirectoryReady)
+            return
+        stateFile.setText("last-presented=" + root.lastPresentedKey + "\n")
+    }
+
+    function checkNow(): void {
+        if (!root.ready || !RaohaneConfig.ready || !RaohaneI18n.ready
+                || root.celebrationVisible || root.presentationBlocked)
+            return
+
+        const now = new Date()
+        const key = RaohaneSeasonalCalendar.newYearGreetingKey(
+            now.getFullYear(), now.getMonth(), now.getDate(),
+            now.getHours(), now.getMinutes(),
+            root.lastPresentedKey, root.newYearGraceHours
+        )
+        if (key.length === 0)
+            return
+
+        root.activeEventKey = key
+        root.activeYear = now.getFullYear()
+        // Persist before opening the surface: a crash/restart cannot replay it.
+        root.lastPresentedKey = key
+        root.persist()
+        root.celebrationVisible = true
+    }
+
+    function dismissCelebration(): void {
+        root.celebrationVisible = false
+        root.activeEventKey = ""
+    }
+
+    function previewCelebration(): void {
+        if (root.presentationBlocked || root.celebrationVisible)
+            return
+        root.activeYear = new Date().getFullYear() + 1
+        root.activeEventKey = "preview"
+        root.celebrationVisible = true
+    }
+
+    Process {
+        id: ensureDirectory
+        command: ["mkdir", "-p", RaohanePaths.stateDirectory]
+        onExited: (exitCode, exitStatus) => {
+            root.stateDirectoryReady = exitCode === 0
+            if (!root.stateDirectoryReady) {
+                console.warn("[RaohaneSeasonal] Could not prepare state directory; seasonal events remain disabled")
+                root.ready = true
+                return
+            }
+            stateFile.reload()
+        }
+    }
+
+    FileView {
+        id: stateFile
+        path: root.statePath
+        onLoaded: {
+            if (!root.stateDirectoryReady)
+                return
+            root.parseState(stateFile.text())
+            root.ready = true
+            root.checkNow()
+        }
+        onLoadFailed: error => {
+            if (!root.stateDirectoryReady)
+                return
+            if (error !== FileViewError.FileNotFound)
+                console.warn("[RaohaneSeasonal] Could not read seasonal state:", error)
+            root.parseState("")
+            root.ready = true
+            root.checkNow()
+        }
+    }
+
+    Timer {
+        interval: 30000
+        repeat: true
+        running: root.ready
+        triggeredOnStart: true
+        onTriggered: root.checkNow()
+    }
+
+    Connections {
+        target: RaohaneState
+        function onScreenLockedChanged(): void {
+            if (!RaohaneState.screenLocked)
+                root.checkNow()
+            else
+                root.dismissCelebration()
+        }
+    }
+    Connections {
+        target: RaohaneContext
+        function onRecordingChanged(): void { root.checkNow() }
+        function onCameraChanged(): void { root.checkNow() }
+        function onMicrophoneChanged(): void { root.checkNow() }
+    }
+    Connections {
+        target: RaohanePerformance
+        function onGameModeActiveChanged(): void { root.checkNow() }
+    }
+    Connections {
+        target: RaohaneConfig
+        function onReadyChanged(): void { root.checkNow() }
+    }
+    Connections {
+        target: RaohaneI18n
+        function onReadyChanged(): void { root.checkNow() }
+    }
+
+    Component.onCompleted: ensureDirectory.running = true
+}
