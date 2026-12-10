@@ -110,19 +110,26 @@ impl LeaseRegistry {
         if self.leases.len() >= MAX_TOTAL_LEASES {
             return Err(LeaseError::TooManyLeases);
         }
-        if self.leases.values().filter(|lease| lease.owner == owner).count()
+        if self
+            .leases
+            .values()
+            .filter(|lease| lease.owner == owner)
+            .count()
             >= MAX_LEASES_PER_OWNER
         {
             return Err(LeaseError::OwnerLimitReached);
         }
 
         let lease_id = self.allocate_id()?;
-        self.leases.insert(lease_id.clone(), Lease {
-            owner: owner.to_owned(),
-            group,
-            interval_ms,
-            expires_at: now + LEASE_TTL,
-        });
+        self.leases.insert(
+            lease_id.clone(),
+            Lease {
+                owner: owner.to_owned(),
+                group,
+                interval_ms,
+                expires_at: now + LEASE_TTL,
+            },
+        );
 
         Ok(LeaseGrant {
             lease_id,
@@ -140,7 +147,9 @@ impl LeaseRegistry {
         self.expire(now);
         validate_owner(owner)?;
 
-        let (group, lease_owner) = self.leases.get(lease_id)
+        let (group, lease_owner) = self
+            .leases
+            .get(lease_id)
             .map(|lease| (lease.group, lease.owner.clone()))
             .ok_or(LeaseError::UnknownLease)?;
         if lease_owner != owner {
@@ -148,7 +157,10 @@ impl LeaseRegistry {
         }
         group.validate_interval(interval_ms)?;
 
-        let lease = self.leases.get_mut(lease_id).ok_or(LeaseError::UnknownLease)?;
+        let lease = self
+            .leases
+            .get_mut(lease_id)
+            .ok_or(LeaseError::UnknownLease)?;
         lease.interval_ms = interval_ms;
         lease.expires_at = now + LEASE_TTL;
 
@@ -193,7 +205,8 @@ impl LeaseRegistry {
     }
 
     pub fn effective_interval(&self, group: MetricGroup) -> Option<u32> {
-        self.leases.values()
+        self.leases
+            .values()
             .filter(|lease| lease.group == group)
             .map(|lease| lease.interval_ms)
             .min()
@@ -205,7 +218,9 @@ impl LeaseRegistry {
 
     fn allocate_id(&mut self) -> Result<String, LeaseError> {
         let id = self.next_id;
-        self.next_id = self.next_id.checked_add(1)
+        self.next_id = self
+            .next_id
+            .checked_add(1)
             .ok_or(LeaseError::IdentifierExhausted)?;
         Ok(format!("cpu-{id:016x}"))
     }
@@ -222,8 +237,7 @@ fn validate_owner(owner: &str) -> Result<(), LeaseError> {
 #[cfg(test)]
 mod tests {
     use super::{
-        LeaseError, LeaseRegistry, MetricGroup, CPU_MAX_INTERVAL_MS, CPU_MIN_INTERVAL_MS,
-        LEASE_TTL,
+        LeaseError, LeaseRegistry, MetricGroup, CPU_MAX_INTERVAL_MS, CPU_MIN_INTERVAL_MS, LEASE_TTL,
     };
     use std::time::{Duration, Instant};
 
@@ -250,10 +264,22 @@ mod tests {
         let now = Instant::now();
         let mut registry = LeaseRegistry::new();
 
-        assert_eq!(registry.acquire("not-a-unique-name", "cpu", 500, now), Err(LeaseError::InvalidOwner));
-        assert_eq!(registry.acquire(OWNER_A, "memory", 500, now), Err(LeaseError::UnsupportedGroup));
-        assert_eq!(registry.acquire(OWNER_A, "cpu", CPU_MIN_INTERVAL_MS - 1, now), Err(LeaseError::InvalidInterval));
-        assert_eq!(registry.acquire(OWNER_A, "cpu", CPU_MAX_INTERVAL_MS + 1, now), Err(LeaseError::InvalidInterval));
+        assert_eq!(
+            registry.acquire("not-a-unique-name", "cpu", 500, now),
+            Err(LeaseError::InvalidOwner)
+        );
+        assert_eq!(
+            registry.acquire(OWNER_A, "memory", 500, now),
+            Err(LeaseError::UnsupportedGroup)
+        );
+        assert_eq!(
+            registry.acquire(OWNER_A, "cpu", CPU_MIN_INTERVAL_MS - 1, now),
+            Err(LeaseError::InvalidInterval)
+        );
+        assert_eq!(
+            registry.acquire(OWNER_A, "cpu", CPU_MAX_INTERVAL_MS + 1, now),
+            Err(LeaseError::InvalidInterval)
+        );
     }
 
     #[test]
@@ -262,8 +288,14 @@ mod tests {
         let mut registry = LeaseRegistry::new();
         let grant = registry.acquire(OWNER_A, "cpu", 500, now).unwrap();
 
-        assert_eq!(registry.renew(OWNER_B, &grant.lease_id, 750, now), Err(LeaseError::OwnershipMismatch));
-        assert_eq!(registry.release(OWNER_B, &grant.lease_id, now), Err(LeaseError::OwnershipMismatch));
+        assert_eq!(
+            registry.renew(OWNER_B, &grant.lease_id, 750, now),
+            Err(LeaseError::OwnershipMismatch)
+        );
+        assert_eq!(
+            registry.release(OWNER_B, &grant.lease_id, now),
+            Err(LeaseError::OwnershipMismatch)
+        );
         assert_eq!(registry.lease_count(), 1);
     }
 
@@ -273,7 +305,10 @@ mod tests {
         let mut registry = LeaseRegistry::new();
         registry.acquire(OWNER_A, "cpu", 500, now).unwrap();
 
-        assert_eq!(registry.expire(now + LEASE_TTL - Duration::from_millis(1)), 0);
+        assert_eq!(
+            registry.expire(now + LEASE_TTL - Duration::from_millis(1)),
+            0
+        );
         assert_eq!(registry.expire(now + LEASE_TTL), 1);
         assert_eq!(registry.lease_count(), 0);
     }
@@ -285,7 +320,9 @@ mod tests {
         let grant = registry.acquire(OWNER_A, "cpu", 1_000, now).unwrap();
         let renewed_at = now + Duration::from_secs(20);
 
-        let renewed = registry.renew(OWNER_A, &grant.lease_id, 750, renewed_at).unwrap();
+        let renewed = registry
+            .renew(OWNER_A, &grant.lease_id, 750, renewed_at)
+            .unwrap();
         assert_eq!(renewed.effective_interval_ms, 750);
         assert_eq!(registry.expire(now + LEASE_TTL + Duration::from_secs(1)), 0);
         assert_eq!(registry.expire(renewed_at + LEASE_TTL), 1);
@@ -311,7 +348,10 @@ mod tests {
         for _ in 0..16 {
             registry.acquire(OWNER_A, "cpu", 500, now).unwrap();
         }
-        assert_eq!(registry.acquire(OWNER_A, "cpu", 500, now), Err(LeaseError::OwnerLimitReached));
+        assert_eq!(
+            registry.acquire(OWNER_A, "cpu", 500, now),
+            Err(LeaseError::OwnerLimitReached)
+        );
         assert_eq!(registry.lease_count(), 16);
     }
 
@@ -323,7 +363,10 @@ mod tests {
             let owner = format!(":1.{}", index + 1);
             registry.acquire(&owner, "cpu", 500, now).unwrap();
         }
-        assert_eq!(registry.acquire(":1.999", "cpu", 500, now), Err(LeaseError::TooManyLeases));
+        assert_eq!(
+            registry.acquire(":1.999", "cpu", 500, now),
+            Err(LeaseError::TooManyLeases)
+        );
         assert_eq!(registry.lease_count(), 128);
     }
 
