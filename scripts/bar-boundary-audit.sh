@@ -383,6 +383,19 @@ if rg -n '\bDateTime\.|^import qs\.services$|^import qs\.modules\.common' "$cloc
   fail 'RaohaneClock regressed to inherited DateTime plumbing'
 fi
 
+# Halo zone dividers use the shared density-aware spacing scale rather
+# than fixed pixel offsets, keeping the three islands balanced as density changes.
+for contract in \
+  'readonly property int zoneDividerInset: Math.max(6, RaohaneTheme.spacingSmall + 2)' \
+  'readonly property int zoneDividerHeight: Math.max(12, RaohaneTheme.spacingLarge - 1)' \
+  'anchors.rightMargin: barWindow.zoneDividerInset' \
+  'anchors.leftMargin: barWindow.zoneDividerInset' \
+  'height: barWindow.zoneDividerHeight'; do
+  rg -Fq -- "$contract" "$bar" || fail "Bar zone-divider spacing contract missing: $contract"
+done
+[[ "$(rg -Fc 'height: barWindow.zoneDividerHeight' "$bar")" == 2 ]] \
+  || fail 'both Halo zone dividers must share the same vertical rhythm'
+
 # Every preset shares a collision-free three-zone geometry and never
 # hides clock/system under a long media title. Width budgets depend only on
 # the physical viewport, not a circular width->implicitWidth dependency.
