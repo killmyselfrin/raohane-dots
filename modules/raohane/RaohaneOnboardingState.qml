@@ -24,7 +24,7 @@ Singleton {
         // Recheck when the callback runs: the user might start/finish the
         // tour, lock the session or explicitly dismiss Welcome meanwhile.
         Qt.callLater(() => {
-            if (!root.ready || root.completed || root.active || RaohaneState.screenLocked)
+            if (!root.ready || root.completed || root.active || !RaohaneStartupState.welcomeAllowed || RaohaneState.screenLocked)
                 return
             RaohaneState.setPrimaryOpen("welcome", true)
         })
