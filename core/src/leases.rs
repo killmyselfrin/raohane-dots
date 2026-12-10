@@ -219,6 +219,7 @@ impl LeaseRegistry {
             .min()
     }
 
+    #[cfg(test)]
     pub fn lease_count(&self) -> usize {
         self.leases.len()
     }
