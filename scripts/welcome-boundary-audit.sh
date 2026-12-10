@@ -4,27 +4,7 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-fail() { 
-# Startup intro is a shell-level surface, not a Welcome animation. Keep the
-# ordering gate explicit so localization and persisted onboarding state settle
-# before the intro or first-run surfaces can take focus.
-startup='modules/raohane/RaohaneStartupState.qml'
-intro='modules/raohane/RaohaneIntro.qml'
-family='panelFamilies/RaohaneFamily.qml'
-i18n='modules/raohane/RaohaneI18n.qml'
-[[ -s "$startup" && -s "$intro" ]] || fail 'standalone startup intro files are missing'
-rg -Fq 'singleton RaohaneStartupState 1.0 RaohaneStartupState.qml' modules/raohane/qmldir || fail 'startup coordinator is not registered'
-rg -Fq 'RaohaneIntro 1.0 RaohaneIntro.qml' modules/raohane/qmldir || fail 'intro surface is not registered'
-rg -Fq 'RaohanePanelLoader { component: RaohaneIntro {} }' "$family" || fail 'intro is not mounted at shell level'
-rg -Fq '!RaohaneI18n.ready || !RaohaneOnboardingState.ready' "$startup" || fail 'intro does not wait for localization and setup state'
-rg -Fq 'root.welcomeAllowed = true' "$startup" || fail 'startup coordinator does not release Welcome'
-rg -Fq '!RaohaneStartupState.welcomeAllowed' "$state" || fail 'Welcome can bypass startup coordinator'
-rg -Fq 'root.ready = true' "$i18n" || fail 'localization readiness is not published'
-if rg -n 'introActive|introAnimation|finishIntro' "$welcome"; then
-  fail 'Welcome still owns the shell startup intro'
-fi
-
-printf 'welcome-boundary-audit: %s\n' "$*" >&2; exit 1; }
+fail() { printf 'welcome-boundary-audit: %s\n' "$*" >&2; exit 1; }
 
 welcome='modules/raohane/RaohaneWelcome.qml'
 state='modules/raohane/RaohaneOnboardingState.qml'
@@ -123,4 +103,22 @@ for key in (
     assert d.get(key), f"Missing translation for {key}"
 PY
 
+# Startup intro is a shell-level surface, not a Welcome animation. Keep the
+# ordering gate explicit so localization and persisted onboarding state settle
+# before the intro or first-run surfaces can take focus.
+startup='modules/raohane/RaohaneStartupState.qml'
+intro='modules/raohane/RaohaneIntro.qml'
+family='panelFamilies/RaohaneFamily.qml'
+i18n='modules/raohane/RaohaneI18n.qml'
+[[ -s "$startup" && -s "$intro" ]] || fail 'standalone startup intro files are missing'
+rg -Fq 'singleton RaohaneStartupState 1.0 RaohaneStartupState.qml' modules/raohane/qmldir || fail 'startup coordinator is not registered'
+rg -Fq 'RaohaneIntro 1.0 RaohaneIntro.qml' modules/raohane/qmldir || fail 'intro surface is not registered'
+rg -Fq 'RaohanePanelLoader { component: RaohaneIntro {} }' "$family" || fail 'intro is not mounted at shell level'
+rg -Fq '!RaohaneI18n.ready || !RaohaneOnboardingState.ready' "$startup" || fail 'intro does not wait for localization and setup state'
+rg -Fq 'root.welcomeAllowed = true' "$startup" || fail 'startup coordinator does not release Welcome'
+rg -Fq '!RaohaneStartupState.welcomeAllowed' "$state" || fail 'Welcome can bypass startup coordinator'
+rg -Fq 'root.ready = true' "$i18n" || fail 'localization readiness is not published'
+if rg -n 'introActive|introAnimation|finishIntro' "$welcome"; then
+  fail 'Welcome still owns the shell startup intro'
+fi
 printf 'welcome-boundary-audit: local mark, launch lifetime, compact layout, keyboard actions, provenance and translation contracts valid\n'
