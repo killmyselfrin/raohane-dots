@@ -28,6 +28,7 @@ impl Default for System {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 #[zbus::interface(name = "org.raohane.Core1.System")]
 impl System {
     /// Returns total, available and used memory in bytes, in that order.
