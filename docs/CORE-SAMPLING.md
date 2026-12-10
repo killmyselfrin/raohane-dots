@@ -5,7 +5,7 @@ lease methods are now wired to the D-Bus System interface and derive ownership
 from the incoming message header. Disconnect monitoring through `NameOwnerChanged` and a periodic monotonic TTL
 expiry worker are implemented. The shared CPU sampler and typed `CpuSampled` signal are implemented. The
 sampler follows the fastest active CPU lease, stops when no lease remains, and
-keeps read/emission failures from terminating the daemon. A live two-client D-Bus integration test now covers lease arbitration, signal delivery, disconnect cleanup and sampler shutdown. No sampling capability is advertised yet; QML integration remains gated on further verification.
+keeps read/emission failures from terminating the daemon. A live two-client D-Bus integration test covers lease arbitration, signal delivery, disconnect cleanup and sampler shutdown. It also exercises deterministic TTL expiry through the same lease-expiry path used by the periodic worker. No sampling capability is advertised yet; QML integration remains gated on further verification.
 
 ## Goals
 
@@ -76,8 +76,10 @@ an explicit D-Bus failure.
 4. [x] Implement one shared CPU sampler and a typed update signal.
 5. [x] Add a two-client D-Bus integration test for lease arbitration, signal
    delivery, disconnect cleanup and sampler shutdown.
-6. [ ] Add broader integration coverage for TTL expiry and only then advertise
-   a sampling capability and begin QML client integration.
+6. [x] Exercise TTL expiry through the deterministic monotonic-expiry path and
+   verify that it stops the sampler and makes later release idempotent.
+7. [ ] Add a wall-clock integration test for the periodic five-second expiry
+   worker before advertising a sampling capability and beginning QML integration.
 
 The existing `GetCpuTimes()` method remains an on-demand snapshot API. It is
 not continuous sampling.
