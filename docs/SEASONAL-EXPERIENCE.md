@@ -192,6 +192,20 @@ Dismissed events are marked seen and do not return.
 - Deterministic Node tests cover season mapping, invalid dates, year boundaries,
   duplicate suppression and grace-window boundaries. The test is included in
   the existing Raohane audit workflow.
-- The runtime coordinator, persisted event ledger, celebration surface, audio
-  cue, Settings controls and seasonal assets are not yet implemented. Do not
-  advertise the seasonal experience as available until the acceptance checks pass.
+- `RaohaneSeasonalEvents.qml` now owns local-date evaluation, the active
+  meteorological season, New Year eligibility, runtime suppression and a
+  versioned state-file key preventing repeat greetings.
+- `RaohaneNewYearCelebration.qml` is mounted as a dedicated shell overlay on
+  the focused output. It does not take keyboard focus and uses finite,
+  reduced-motion-aware transitions. Russian and English copy is present.
+- The seasonal coordinator currently defaults to the northern-hemisphere
+  calendar. A user-selectable hemisphere/region profile is not implemented.
+- Celebration audio is intentionally absent and remains opt-in work for a
+  later stage. Settings controls, a preview entry point in Settings, seasonal
+  wallpaper collections and seasonal Bar accents are also not implemented.
+- QML parsing and live Quickshell behavior have not yet been verified on a
+  Linux desktop. The calendar's 20 deterministic assertions pass locally; CI
+  coverage is wired into the Raohane audit workflow, but no workflow run has
+  yet been returned for the current branch head.
+- Do not advertise the seasonal experience as release-ready until the runtime,
+  preference and acceptance checks pass.
