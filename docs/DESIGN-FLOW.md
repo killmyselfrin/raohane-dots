@@ -52,3 +52,127 @@ Keyboard/Mouse focus, contrast, accessibility, notification timing, panel
 recovery, CPU/RSS during an extended session, GPU load and QML diagnostics.
 Compare real screenshots against the desired Raohane Flow composition.
 Static CI is necessary, but not a substitute for these tests.
+
+## Raohane Design System — implementation contract
+
+The visual identity is owned by Raohane. Reference shells may inform the quality bar
+for composition, motion and finish, but their layouts, component silhouettes, assets,
+copy and interaction patterns are not copied. The target is a coherent desktop
+environment, not a reskin of another shell.
+
+### Visual identity
+
+- **Base:** graphite / charcoal surfaces with a restrained plum undertone.
+- **Accent:** lavender is the default identity accent; wallpaper-derived colors are
+  allowed to shift the accent, but do not replace status semantics or text contrast.
+- **Materials:** layered translucent surfaces with clear depth steps. Use opacity,
+  a fine outline and a subtle inner highlight to define glass; blur is optional and
+  never required for readability.
+- **Silhouette:** floating modular islands, generous negative space around primary
+  surfaces, consistent corner families and deliberate alignment. Avoid turning every
+  control into a separate pill.
+- **Density:** compact operational controls in Bar and Control Center; calmer,
+  larger spacing in Settings and Wallpaper Studio. Density is a layout decision,
+  not a global reduction of all text and hit targets.
+- **Decoration:** gradients, glow and animated accents are supporting details. They
+  must not compete with labels, artwork, focus, status or primary actions.
+
+### Ownership and palette pipeline
+
+There is one persisted settings owner: `RaohaneConfig` and its existing
+`native.json` schema. Theme rendering belongs to `RaohaneTheme`; motion belongs
+to `RaohaneMotion`; shared materials belong to `RaohaneSurface`. Components must
+not introduce private theme stores or shadow copies of user preferences.
+
+The wallpaper palette path is:
+
+1. A confirmed wallpaper change queues one bounded palette probe.
+2. `scripts/matugen-palette.py` invokes Matugen in an isolated temporary config
+   with `--dry-run`; user templates and hooks are not executed.
+3. The adapter validates and returns dark/light Material roles. If Matugen is
+   missing or fails, the existing built-in extractor remains the fallback.
+4. `RaohaneConfig.sanitizeWallpaperPalette()` accepts only known semantic roles
+   and valid hexadecimal colors before persistence.
+5. `RaohaneTheme` resolves the selected light/dark scheme and exposes semantic
+   roles to the shell. Matugen is a palette provider, not a second theme engine.
+
+No additional palette generator should be introduced alongside Matugen and the
+built-in fallback. A provider failure must leave the current preset usable and
+must never make a wallpaper change fail.
+
+### Semantic color contract
+
+Prefer semantic roles over literal colors:
+
+- **Canvas:** `background`, `backgroundElevated`.
+- **Surfaces:** `surface`, `surfaceRaised`, `surfaceDeep`, `surfaceSubtle`,
+  `surfaceHover`, `surfacePressed`, and the Material container roles.
+- **Text:** `text`, `textMuted`, `textFaint`, plus `on_*` roles for colored
+  containers.
+- **Accents:** `accent`, `accentSecondary`, `accentBlue`, container and fixed
+  roles.
+- **Status:** `success`, `warning`, `critical`, `info`. These retain their
+  meaning even when the wallpaper palette changes.
+- **Edges:** `border`, `borderStrong`, `borderFaint`, `highlight`.
+
+Use `on_primary`, `on_secondary`, `on_tertiary` and their container equivalents
+for foregrounds on colored surfaces. The Raohane color helper applies a WCAG 2.x
+4.5:1 contrast guard to those solid foreground/background pairs. It preserves a
+provider-supplied foreground when it passes; otherwise it chooses the stronger
+black/white fallback. This guard does not claim to measure translucent text over
+arbitrary wallpaper pixels, so opaque or sufficiently dimmed text backplates remain
+required where wallpaper is visible behind text.
+
+### Shape, spacing and typography
+
+- Use the existing `radiusTiny`, `radiusSmall`, `radius`, `radiusLarge` and
+  `radiusHero` family. Do not introduce a new arbitrary radius for one component.
+- Use `spacingTiny`, `spacingSmall`, `spacing`, `spacingLarge` and
+  `panelPadding` for component rhythm.
+- Preserve the existing Bar and panel geometry settings; a theme preset must not
+  silently change the user's layout, widget positions or module arrangement.
+- Primary headings should be distinct from labels and metadata. Secondary text is
+  intentionally quieter, but must remain readable at normal desktop scaling.
+- Use installed system fonts and existing icon resolution. Do not vendor fonts or
+  rely on emoji/uncontrolled glyphs for core controls.
+
+### Motion contract
+
+All new transitions use `RaohaneMotion` durations and easing. Respect its
+reduced-motion and Game Mode gates. Animate state changes, not decoration for its
+own sake. Avoid infinite loops except for an explicitly enabled, bounded-by-policy
+ambient feature such as Bar Chromatic Flow; hidden surfaces must stop expensive
+effects. A transition should not delay input or prevent a panel from being dismissed.
+
+### Surface composition contract
+
+- **Bar:** one recognizable horizontal/vertical product, consistent module rhythm,
+  stable hit targets, restrained workspace state animation and clear priority for
+  Context Island. Avoid making every module a floating card.
+- **Context Island:** one shared focal element for media, system events and privacy
+  state. Privacy indicators always outrank decorative or seasonal content.
+- **Control Center:** a clear two-lane dashboard where available, with one owner for
+  each network/audio/Bluetooth control and responsive single-column fallback.
+- **Settings:** application-style navigation and one animated page host. Keep
+  configuration controls in their existing pages; do not duplicate them on Home.
+- **Wallpaper Studio:** a real current-wallpaper hero, compact directory control,
+  preview gallery and explicit apply action. Previewing must not mutate persisted
+  state; palette extraction starts only after a confirmed change.
+- **Desktop widgets:** consistent surfaces and type hierarchy, with per-widget
+  faces and layout managed by the existing registry and Studio.
+
+### Acceptance gates
+
+Before a visual change is considered complete:
+
+1. QML parses and all relevant boundary audits pass.
+2. Semantic roles remain valid for dark and light presets, Matugen output and
+   built-in fallback.
+3. Colored controls retain at least 4.5:1 foreground contrast where measurable.
+4. Reduced motion, Game Mode, keyboard focus and compact logical outputs remain
+   correct.
+5. Existing settings serialize through `native.json` without schema churn unless
+   a migration is explicitly added and tested.
+6. Capture genuine screenshots at Full HD and a compact output after running the
+   shell on Hyprland. Static QML parsing is not visual runtime validation.
+
