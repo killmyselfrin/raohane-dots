@@ -472,7 +472,7 @@ OLD_AUTOSTART_SOURCE='source = ~/.config/hypr/raohane-autostart.conf'
 if [[ "$HYPRLAND_CONFIG_MODE" == "create-lua" ]]; then
   # A fresh 0.57+ profile needs a Lua entry point; never create one over an
   # existing legacy config because that would silently bypass user settings.
-  printf '%s\\n' 'require("raohane")' > "$HYPR_LUA_MAIN"
+  printf '%s\n' 'require("raohane")' > "$HYPR_LUA_MAIN"
   printf '[Raohane] Created a minimal Hyprland Lua entry point.\n'
 fi
 
