@@ -40,7 +40,7 @@ fi
 if rg -n 'id: shellPreview|component PreviewTile:|component PreviewPod:|Qt.formatTime\(new Date\(\)' "$welcome"; then
   fail 'Welcome still displays a fake dashboard or abandoned preview components'
 fi
-rg -Fq 'if (!root.ready || root.completed || root.active || !RaohaneStartupState.welcomeAllowed || RaohaneState.screenLocked)' "$state" \
+rg -Fq 'if (!root.ready || root.completed || root.active || !root.startupAllowed || RaohaneState.screenLocked)' "$state" \
   || fail 'Welcome launch does not re-check startup permission/completion/locked state inside deferred callback'
 rg -Fq 'RaohaneState.setPrimaryOpen("welcome", true)' "$state" \
   || fail 'Welcome open route was lost'
