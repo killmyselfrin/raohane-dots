@@ -1,19 +1,33 @@
 use std::fs;
 use std::sync::{Arc, Mutex};
+use tokio::sync::watch;
 
-use zbus::{fdo, message::Header};
+use zbus::{fdo, message::Header, object_server::SignalEmitter};
 
 use crate::leases::LeaseRegistry;
 
 type CpuTimes = (u64, u64, u64, u64, u64, u64, u64, u64);
 
+const SYSTEM_OBJECT_PATH: &str = "/org/raohane/Core1/System";
+
 /// Read-only, on-demand system information exposed to shell clients.
 ///
 /// Sampling leases are held in shared daemon state. Continuous sampling is
 /// intentionally not started by this interface yet.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct System {
     leases: Arc<Mutex<LeaseRegistry>>,
+    sampling_plan: watch::Sender<Option<u32>>,
+}
+
+impl Default for System {
+    fn default() -> Self {
+        let (sampling_plan, _) = watch::channel(None);
+        Self {
+            leases: Arc::new(Mutex::new(LeaseRegistry::new())),
+            sampling_plan,
+        }
+    }
 }
 
 #[zbus::interface(name = "org.raohane.Core1.System")]
@@ -75,6 +89,9 @@ impl System {
         let grant = leases
             .acquire(&owner, &group, interval_ms, std::time::Instant::now())
             .map_err(|error| fdo::Error::Failed(error.to_string()))?;
+        let effective_interval_ms = leases.effective_interval(crate::leases::MetricGroup::Cpu);
+        drop(leases);
+        self.publish_sampling_plan(effective_interval_ms);
         Ok((grant.lease_id, grant.effective_interval_ms))
     }
 
@@ -94,6 +111,9 @@ impl System {
         let grant = leases
             .renew(&owner, &lease_id, interval_ms, std::time::Instant::now())
             .map_err(|error| fdo::Error::Failed(error.to_string()))?;
+        let effective_interval_ms = leases.effective_interval(crate::leases::MetricGroup::Cpu);
+        drop(leases);
+        self.publish_sampling_plan(effective_interval_ms);
         Ok((grant.lease_id, grant.effective_interval_ms))
     }
 
@@ -109,20 +129,59 @@ impl System {
             .leases
             .lock()
             .map_err(|_| fdo::Error::Failed("sampling lease registry is unavailable".into()))?;
-        leases
+        let released = leases
             .release(&owner, &lease_id, std::time::Instant::now())
-            .map_err(|error| fdo::Error::Failed(error.to_string()))
+            .map_err(|error| fdo::Error::Failed(error.to_string()))?;
+        let effective_interval_ms = leases.effective_interval(crate::leases::MetricGroup::Cpu);
+        drop(leases);
+        self.publish_sampling_plan(effective_interval_ms);
+        Ok(released)
     }
+
+    /// Emits one aggregate CPU counter snapshot to all subscribed clients.
+    #[zbus(signal)]
+    async fn cpu_sampled(
+        emitter: &SignalEmitter<'_>,
+        interval_ms: u32,
+        user: u64,
+        nice: u64,
+        system: u64,
+        idle: u64,
+        iowait: u64,
+        irq: u64,
+        softirq: u64,
+        steal: u64,
+    ) -> zbus::Result<()>;
 }
 
 impl System {
+    pub(crate) fn subscribe_sampling_plan(&self) -> watch::Receiver<Option<u32>> {
+        self.sampling_plan.subscribe()
+    }
+
+    fn publish_sampling_plan(&self, interval_ms: Option<u32>) {
+        self.sampling_plan.send_replace(interval_ms);
+    }
+
+    /// Reads aggregate CPU counters from procfs without holding the lease lock.
+    pub(crate) fn read_cpu_times(&self) -> Result<CpuTimes, String> {
+        let contents = fs::read_to_string("/proc/stat").map_err(|error| error.to_string())?;
+        parse_cpu_times(&contents).ok_or_else(|| {
+            "could not parse aggregate CPU counters from /proc/stat".to_owned()
+        })
+    }
+
     /// Removes leases belonging to a D-Bus unique name that has disconnected.
     pub(crate) fn remove_disconnected_owner(&self, owner: &str) -> Result<usize, String> {
         let mut leases = self
             .leases
             .lock()
             .map_err(|_| "sampling lease registry is unavailable".to_owned())?;
-        Ok(leases.remove_owner(owner))
+        let removed = leases.remove_owner(owner);
+        let interval = leases.effective_interval(crate::leases::MetricGroup::Cpu);
+        drop(leases);
+        self.publish_sampling_plan(interval);
+        Ok(removed)
     }
 
     /// Periodically expires leases whose monotonic TTL has elapsed.
@@ -131,7 +190,11 @@ impl System {
             .leases
             .lock()
             .map_err(|_| "sampling lease registry is unavailable".to_owned())?;
-        Ok(leases.expire(std::time::Instant::now()))
+        let expired = leases.expire(std::time::Instant::now());
+        let interval = leases.effective_interval(crate::leases::MetricGroup::Cpu);
+        drop(leases);
+        self.publish_sampling_plan(interval);
+        Ok(expired)
     }
 }
 
