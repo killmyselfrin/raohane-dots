@@ -17,6 +17,10 @@ Singleton {
     property string lastPresentedKey: ""
     property string activeEventKey: ""
     property int activeYear: 0
+    property string currentSeason: ""
+    property int currentSeasonYear: 0
+
+    signal seasonChanged(string season, int year)
 
     readonly property int newYearGraceHours: 6
     readonly property bool presentationBlocked: RaohaneState.screenLocked
@@ -40,12 +44,26 @@ Singleton {
         stateFile.setText("last-presented=" + root.lastPresentedKey + "\n")
     }
 
+    function updateSeason(now: var): void {
+        const season = RaohaneSeasonalCalendar.seasonForMonth(now.getMonth(), "north")
+        const year = now.getFullYear()
+        if (season.length === 0 || (season === root.currentSeason && year === root.currentSeasonYear))
+            return
+        const changed = root.currentSeason.length > 0
+        root.currentSeason = season
+        root.currentSeasonYear = year
+        if (changed)
+            root.seasonChanged(season, year)
+    }
+
     function checkNow(): void {
-        if (!root.ready || !RaohaneConfig.ready || !RaohaneI18n.ready
-                || root.celebrationVisible || root.presentationBlocked)
+        if (!root.ready || !RaohaneConfig.ready || !RaohaneI18n.ready)
             return
 
         const now = new Date()
+        root.updateSeason(now)
+        if (root.celebrationVisible || root.presentationBlocked)
+            return
         const key = RaohaneSeasonalCalendar.newYearGreetingKey(
             now.getFullYear(), now.getMonth(), now.getDate(),
             now.getHours(), now.getMinutes(),
