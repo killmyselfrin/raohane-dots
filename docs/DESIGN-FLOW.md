@@ -184,9 +184,9 @@ separate pairing, connection, disconnection, paired and connected states.
   that drift from the global scale.
 - **Settings:** application-style navigation and one animated page host. Keep
   configuration controls in their existing pages; do not duplicate them on Home.
-Wallpaper Studio typography follows shared semantic roles from
-RaohaneTheme; compact metadata uses the smallest legible token rather than
-one-off 7px labels, while density changes remain spacing-only.
+Wallpaper Studio and Wallpaper Selector typography follow shared semantic
+roles from RaohaneTheme; compact metadata uses the smallest legible token
+rather than one-off 7px labels, while density changes remain spacing-only.
 
 - **Wallpaper Studio:** a real current-wallpaper hero, compact directory control,
   preview gallery and explicit apply action. Previewing must not mutate persisted
