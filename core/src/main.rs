@@ -81,9 +81,7 @@ async fn main() -> anyhow::Result<()> {
     let maintenance_connection = connection.clone();
     let maintenance_system = system.clone();
     let maintenance = tokio::spawn(async move {
-        if let Err(error) =
-            run_lease_maintenance(maintenance_connection, maintenance_system).await
-        {
+        if let Err(error) = run_lease_maintenance(maintenance_connection, maintenance_system).await {
             tracing::error!(%error, "sampling lease maintenance stopped");
         }
     });
@@ -97,10 +95,7 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn run_lease_maintenance(
-    connection: zbus::Connection,
-    system: System,
-) -> anyhow::Result<()> {
+async fn run_lease_maintenance(connection: zbus::Connection, system: System) -> anyhow::Result<()> {
     let proxy = zbus::fdo::DBusProxy::new(&connection)
         .await
         .context("create the D-Bus owner monitor")?;
