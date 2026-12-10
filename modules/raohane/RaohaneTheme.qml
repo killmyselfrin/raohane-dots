@@ -267,6 +267,17 @@ QtObject {
     readonly property int spacingLarge: Math.max(9, Math.round(16 * densityScale))
     readonly property int panelPadding: Math.max(10, Math.round(14 * densityScale))
 
+    // Shared typography roles. Keep these independent from density scaling:
+    // compact layouts change spacing, not the legibility of text.
+    readonly property int typeTiny: 8
+    readonly property int typeMicro: 9
+    readonly property int typeCaption: 10
+    readonly property int typeLabel: 11
+    readonly property int typeClock: 12
+    readonly property int typeBody: 13
+    readonly property int typeTitle: 16
+    readonly property int typeDisplay: 20
+
     readonly property int animationFast: Math.max(0, Math.round(100 * motionScale))
     readonly property int animationDuration: Math.max(0, Math.round(160 * motionScale))
     readonly property int animationSlow: Math.max(0, Math.round(210 * motionScale))
