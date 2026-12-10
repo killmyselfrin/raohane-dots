@@ -67,6 +67,14 @@ Singleton {
         root.activeEventKey = ""
     }
 
+    function applyRuntimeGates(): void {
+        if (root.presentationBlocked) {
+            root.dismissCelebration()
+            return
+        }
+        root.checkNow()
+    }
+
     function previewCelebration(): void {
         if (root.presentationBlocked || root.celebrationVisible)
             return
@@ -129,13 +137,13 @@ Singleton {
     }
     Connections {
         target: RaohaneContext
-        function onRecordingChanged(): void { root.checkNow() }
-        function onCameraChanged(): void { root.checkNow() }
-        function onMicrophoneChanged(): void { root.checkNow() }
+        function onRecordingChanged(): void { root.applyRuntimeGates() }
+        function onCameraChanged(): void { root.applyRuntimeGates() }
+        function onMicrophoneChanged(): void { root.applyRuntimeGates() }
     }
     Connections {
         target: RaohanePerformance
-        function onGameModeActiveChanged(): void { root.checkNow() }
+        function onGameModeActiveChanged(): void { root.applyRuntimeGates() }
     }
     Connections {
         target: RaohaneConfig
