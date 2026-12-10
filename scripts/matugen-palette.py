@@ -39,26 +39,38 @@ def valid_hex(value):
 
 
 def extract_scheme(payload, scheme):
-    """Read Matugen v4's colors.dark/light schema; tolerate older nested output."""
+    """Read Matugen 4.x role-first JSON and tolerate legacy mode-first output."""
     colors = payload.get("colors", payload) if isinstance(payload, dict) else {}
-    candidates = []
-    if isinstance(colors, dict):
-        selected = colors.get(scheme)
-        if isinstance(selected, dict):
-            candidates.append(selected)
-        # Older releases can nest palettes under mode names or scheme labels.
-        for key in ("default", "amoled"):
-            value = colors.get(key)
-            if scheme == "dark" and isinstance(value, dict):
-                candidates.append(value)
-        if not candidates and all(isinstance(v, str) for v in colors.values()):
-            candidates.append(colors)
+    if not isinstance(colors, dict):
+        return {}
+
     result = {}
-    for candidate in candidates:
+
+    def color_value(value):
+        # Matugen 4.x keeps each color wrapped as {"color": "#rrggbb"};
+        # --old-json-output and older releases can return a plain string.
+        if isinstance(value, dict):
+            value = value.get("color")
+        return value.lower() if valid_hex(value) else None
+
+    # Current Matugen JSON: colors.primary.dark.color / colors.surface.light.color.
+    for role in ROLES:
+        role_data = colors.get(role)
+        if isinstance(role_data, dict):
+            value = color_value(role_data.get(scheme))
+            if value:
+                result[role] = value
+
+    # Compatibility with older/transitional mode-first payloads:
+    # colors.dark.primary and colors.light.surface.
+    mode_data = colors.get(scheme)
+    if isinstance(mode_data, dict):
         for role in ROLES:
-            value = candidate.get(role)
-            if valid_hex(value):
-                result[role] = value.lower()
+            if role not in result:
+                value = color_value(mode_data.get(role))
+                if value:
+                    result[role] = value
+
     return result
 
 
