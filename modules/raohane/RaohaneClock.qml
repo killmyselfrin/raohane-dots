@@ -52,7 +52,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             text: root.timeText
             color: RaohaneTheme.text
-            font.pixelSize: root.compactMode ? 11 : 12
+            font.pixelSize: root.compactMode ? RaohaneTheme.typeLabel : RaohaneTheme.typeClock
             font.weight: Font.DemiBold
             font.letterSpacing: -0.15
         }
@@ -70,7 +70,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             text: root.dateText
             color: RaohaneTheme.textMuted
-            font.pixelSize: 8
+            font.pixelSize: RaohaneTheme.typeTiny
             font.weight: Font.Medium
         }
     }
