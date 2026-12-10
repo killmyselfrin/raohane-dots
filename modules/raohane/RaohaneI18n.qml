@@ -100,13 +100,13 @@ Singleton {
         }
         onFileChanged: reload()
         onLoadFailed: error => {
-            if (error === FileViewError.FileNotFound) {
-                root.language = "en_US"
-                root.languageChosen = false
-                root.ready = true
-                Qt.uiLanguage = root.language
-                root.revision++
-            }
+            if (error !== FileViewError.FileNotFound)
+                console.warn("[RaohaneI18n] Could not read language preference:", error)
+            root.language = "en_US"
+            root.languageChosen = false
+            root.ready = true
+            Qt.uiLanguage = root.language
+            root.revision++
         }
     }
 
