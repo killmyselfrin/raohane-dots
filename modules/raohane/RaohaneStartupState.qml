@@ -16,6 +16,7 @@ Singleton {
     property bool introSeen: false
     property bool introEnabled: true
     property bool started: false
+    property bool stateFileMissing: false
 
     readonly property string statePath: RaohanePaths.join(RaohanePaths.stateDirectory, "startup-v1.state")
 
@@ -29,6 +30,10 @@ Singleton {
         if (!root.ready || root.started || !RaohaneConfig.ready
                 || !RaohaneI18n.ready || !RaohaneOnboardingState.ready)
             return
+        if (root.stateFileMissing && RaohaneOnboardingState.completed) {
+            root.introSeen = true
+            root.persist()
+        }
         root.started = true
         if (RaohaneState.screenLocked) {
             root.waitingForUnlock = true
@@ -127,7 +132,9 @@ Singleton {
         onLoadFailed: error => {
             if (!root.stateDirectoryReady)
                 return
-            if (error !== FileViewError.FileNotFound)
+            if (error === FileViewError.FileNotFound)
+                root.stateFileMissing = true
+            else
                 console.warn("[RaohaneStartup] Could not read startup state:", error)
             root.parseState("")
             root.ready = true
