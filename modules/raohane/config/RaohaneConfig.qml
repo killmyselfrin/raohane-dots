@@ -30,11 +30,9 @@ Singleton {
     property var wallpaperCollections: []
     property var wallpaperMonitors: ({})
     property string wallpaperAutoSource: "folder"
-    property bool wallpaperAdaptiveAccent: false
     property string wallpaperPaletteProvider: "matugen"
     property bool wallpaperAdaptiveTheme: true
     property var wallpaperAdaptivePalette: ({})
-    property string wallpaperAdaptiveColor: "#94b5e5"
     // Cached output of the one-shot wallpaper palette probe.
     property string wallpaperFlowColorA: "#9067b3"
     property string wallpaperFlowColorB: "#ca7e67"
@@ -661,11 +659,9 @@ Singleton {
                 collections: root.sanitizeWallpaperCollections(root.wallpaperCollections),
                 monitors: root.sanitizeWallpaperMonitors(root.wallpaperMonitors),
                 autoSource: root.wallpaperAutoSource,
-                adaptiveAccent: root.wallpaperAdaptiveAccent,
                 paletteProvider: root.wallpaperPaletteProvider,
                 adaptiveTheme: root.wallpaperAdaptiveTheme,
                 adaptivePalette: root.sanitizeWallpaperPalette(root.wallpaperAdaptivePalette),
-                adaptiveColor: root.wallpaperAdaptiveColor,
                 flowColorA: root.wallpaperFlowColorA,
                 flowColorB: root.wallpaperFlowColorB,
                 hideWhenFullscreen: root.wallpaperHideWhenFullscreen,
@@ -845,8 +841,7 @@ Singleton {
         root.assignIfPresent(wallpaper, "collections", value => root.wallpaperCollections = root.sanitizeWallpaperCollections(value))
         root.assignIfPresent(wallpaper, "monitors", value => root.wallpaperMonitors = root.sanitizeWallpaperMonitors(value))
         root.assignIfPresent(wallpaper, "autoSource", value => root.wallpaperAutoSource = value === "favorites" ? "favorites" : "folder")
-        root.assignIfPresent(wallpaper, "adaptiveAccent", value => root.wallpaperAdaptiveAccent = Boolean(value))
-        root.assignIfPresent(wallpaper, "paletteProvider", value => root.wallpaperPaletteProvider = value === "matugen" ? "matugen" : "builtin")
+        root.assignIfPresent(wallpaper, "paletteProvider", value => root.wallpaperPaletteProvider = "matugen")
         root.assignIfPresent(wallpaper, "adaptiveTheme", value => root.wallpaperAdaptiveTheme = Boolean(value))
         root.assignIfPresent(wallpaper, "adaptivePalette", value => root.wallpaperAdaptivePalette = root.sanitizeWallpaperPalette(value))
         root.assignIfPresent(wallpaper, "adaptiveColor", value => {
@@ -1060,11 +1055,9 @@ Singleton {
     onWallpaperCollectionsChanged: scheduleSave()
     onWallpaperMonitorsChanged: scheduleSave()
     onWallpaperAutoSourceChanged: scheduleSave()
-    onWallpaperAdaptiveAccentChanged: scheduleSave()
     onWallpaperPaletteProviderChanged: scheduleSave()
     onWallpaperAdaptiveThemeChanged: scheduleSave()
     onWallpaperAdaptivePaletteChanged: scheduleSave()
-    onWallpaperAdaptiveColorChanged: scheduleSave()
     onWallpaperFlowColorAChanged: scheduleSave()
     onWallpaperFlowColorBChanged: scheduleSave()
     onWallpaperHideWhenFullscreenChanged: scheduleSave()
