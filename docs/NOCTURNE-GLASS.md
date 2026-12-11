@@ -24,6 +24,41 @@ slider. It is carefully scoped compositor backdrop blur, a documented
 surface-role contract for the large floating panels, and measured fallbacks.
 Preserve the existing theme/config ownership and evolve it in place.
 
+## Verified layer-surface inventory
+
+The current `main` QML sources declare these exact layer-shell namespaces:
+
+| Surface | Namespace | Glass decision |
+| --- | --- | --- |
+| Control Center | `quickshell:raohane-control-center` | First blur pilot candidate |
+| Launcher | `quickshell:raohane-launcher` | Floating blur candidate after pilot |
+| Overview | `quickshell:raohane-overview` | Floating blur candidate after pilot |
+| Wallpaper Selector | `quickshell:raohane-wallpaper-selector` | Keep conservative: its cinematic mode intentionally exposes the wallpaper |
+| Settings | `quickshell:raohane-settings` | Keep mostly opaque for dense, text-heavy content |
+| Bar | `quickshell:raohane-bar` | Do not blur by default; Context Island is composed inside this Bar surface |
+
+Context Island is a QML child of the Bar, not an independently declared
+`PanelWindow` layer surface. It therefore has no separate layer namespace and
+must not be targeted by a guessed namespace rule. Its ambient treatment belongs
+to the existing QML surface and Bar styling.
+
+This inventory is source-verified against the QML declarations. It is not a
+substitute for checking the live output of `hyprctl layers` on a running
+session; the runtime namespace must still be confirmed before enabling a rule.
+Other surfaces remain out of scope until their actual layer declarations are
+inspected.
+
+## Hyprland compatibility boundary
+
+The repository installer recognizes the Hyprland 0.55+ Lua integration path.
+For that path, the documented layer-rule API is `hl.layer_rule({ match = {
+namespace = "..." }, blur = true })`; do not inject legacy hyprlang syntax into
+the Lua configuration. Older installations must use only syntax supported by
+their installed Hyprland version and the integration already owned by the
+installer. The 0.56+ background-effect protocol and Quickshell client support
+must be evaluated separately before relying on it; a version number alone does
+not prove that a given layer advertises the protocol.
+
 ## Intent
 
 Give Raohane a recognizable depth language: Material You color roles from the
