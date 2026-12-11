@@ -161,7 +161,7 @@ with tempfile.TemporaryDirectory() as directory:
     video.write_bytes(b"video-fixture")
     fake_ffmpeg = bin_dir / "ffmpeg"
     fake_ffmpeg.write_text(
-        "#!/bin/sh\\nfor output do :; done\\nprintf frame > \"$output\"\\n",
+        "#!/bin/sh\nfor output do :; done\nprintf frame > \"$output\"\n",
         encoding="utf-8",
     )
     fake_ffmpeg.chmod(0o755)
