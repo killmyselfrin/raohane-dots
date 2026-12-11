@@ -45,7 +45,7 @@ Singleton {
     readonly property string magickThumbnailScriptPath: Quickshell.shellPath("scripts/thumbnails/generate-thumbnails-magick.sh")
     readonly property string paletteScriptPath: Quickshell.shellPath("scripts/wallpaper-palette.py")
     readonly property string matugenPaletteScriptPath: Quickshell.shellPath("scripts/matugen-palette.py")
-    property string accentProbePath: ""
+    property string paletteProbePath: ""
     readonly property bool thumbnailGenerationRunning: thumbnailProcess.running
     property real thumbnailGenerationProgress: 0
 
@@ -90,7 +90,7 @@ Singleton {
         updated[key] = file
         root.generatedVideoPosters = updated
         if (key === RaohaneConfig.wallpaperPath && (RaohaneConfig.wallpaperAdaptiveTheme || RaohaneConfig.barChromaticFlow))
-            root.queueAdaptiveAccent()
+            root.queueWallpaperPalette()
     }
 
     function parentDirectory(path: string): string {
@@ -381,38 +381,38 @@ Singleton {
         onAccepted: root.apply(selectedFile.toString(), darkMode)
     }
 
-    // Extract an accent once when a confirmed wallpaper changes, never
+    // Extract one wallpaper palette after a confirmed wallpaper change, never
     // when hovering a carousel item or during video playback.
-    function queueAdaptiveAccent(): void {
+    function queueWallpaperPalette(): void {
         if (!RaohaneConfig.ready
                 || (!RaohaneConfig.barChromaticFlow && !RaohaneConfig.wallpaperAdaptiveTheme)) {
-            accentDebounce.stop()
+            paletteDebounce.stop()
             return
         }
         // Extract one representative frame directly from a video when its
         // poster has not been requested by the picker. This also works at
         // login and for wallpapers applied by another entry point.
-        root.accentProbePath = root.cleanPath(RaohaneConfig.wallpaperPath)
-        if (root.accentProbePath.length > 0)
-            accentDebounce.restart()
+        root.paletteProbePath = root.cleanPath(RaohaneConfig.wallpaperPath)
+        if (root.paletteProbePath.length > 0)
+            paletteDebounce.restart()
     }
 
     Timer {
-        id: accentDebounce
+        id: paletteDebounce
         interval: 350
         repeat: false
         onTriggered: {
-            if (accentProcess.running || !root.accentProbePath.length)
+            if (paletteProcess.running || !root.paletteProbePath.length)
                 return
-            accentProcess.sourcePath = root.accentProbePath
-            accentProcess.paletteProvider = "matugen"
-            accentProcess.command = ["python3", "-E", root.matugenPaletteScriptPath, accentProcess.paletteProvider, accentProcess.sourcePath]
-            accentProcess.running = true
+            paletteProcess.sourcePath = root.paletteProbePath
+            paletteProcess.paletteProvider = "matugen"
+            paletteProcess.command = ["python3", "-E", root.matugenPaletteScriptPath, paletteProcess.paletteProvider, paletteProcess.sourcePath]
+            paletteProcess.running = true
         }
     }
 
     Process {
-        id: accentProcess
+        id: paletteProcess
         property string sourcePath: ""
         property string paletteProvider: "matugen"
         stdout: SplitParser {
@@ -428,12 +428,12 @@ Singleton {
                 const secondary = String(result?.secondary ?? "")
                 if (!/^#[0-9a-fA-F]{6}$/.test(primary) || !/^#[0-9a-fA-F]{6}$/.test(secondary)
                         || !RaohaneConfig.ready
-                        || (!RaohaneConfig.wallpaperAdaptiveAccent && !RaohaneConfig.barChromaticFlow && !RaohaneConfig.wallpaperAdaptiveTheme)
-                        || accentProcess.sourcePath !== root.cleanPath(RaohaneConfig.wallpaperPath)
-                        || accentProcess.paletteProvider !== RaohaneConfig.wallpaperPaletteProvider)
+                        || (!RaohaneConfig.barChromaticFlow && !RaohaneConfig.wallpaperAdaptiveTheme)
+                        || paletteProcess.sourcePath !== root.cleanPath(RaohaneConfig.wallpaperPath)
+                        || paletteProcess.paletteProvider !== RaohaneConfig.wallpaperPaletteProvider)
                     return
-                // Persist the accent pair for Bar Chromatic Flow and the
-                // complete Material You role maps for the opt-in dynamic theme.
+                // Persist the two-color Bar Chromatic Flow pair and the complete
+                // Material You role maps consumed by the shared theme resolver.
                 RaohaneConfig.wallpaperFlowColorA = primary.toLowerCase()
                 RaohaneConfig.wallpaperFlowColorB = secondary.toLowerCase()
                 RaohaneConfig.wallpaperAdaptivePalette = RaohaneConfig.sanitizeWallpaperPalette(result?.palettes ?? {})
@@ -443,9 +443,9 @@ Singleton {
             // An old sampling process may finish after the user applies a
             // new wallpaper. Ignore stale stdout and sample the new source.
             if ((RaohaneConfig.barChromaticFlow || RaohaneConfig.wallpaperAdaptiveTheme)
-                    && (accentProcess.sourcePath !== root.cleanPath(RaohaneConfig.wallpaperPath)
-                        || accentProcess.paletteProvider !== RaohaneConfig.wallpaperPaletteProvider))
-                root.queueAdaptiveAccent()
+                    && (paletteProcess.sourcePath !== root.cleanPath(RaohaneConfig.wallpaperPath)
+                        || paletteProcess.paletteProvider !== RaohaneConfig.wallpaperPaletteProvider))
+                root.queueWallpaperPalette()
         }
     }
 
@@ -453,11 +453,11 @@ Singleton {
         target: RaohaneConfig
         function onWallpaperPaletteProviderChanged(): void {
             if (RaohaneConfig.ready)
-                root.queueAdaptiveAccent()
+                root.queueWallpaperPalette()
         }
         function onWallpaperAdaptiveThemeChanged(): void {
             if (RaohaneConfig.ready)
-                root.queueAdaptiveAccent()
+                root.queueWallpaperPalette()
         }
     }
 
@@ -489,11 +489,10 @@ Singleton {
         target: RaohaneConfig
         function onWallpaperPathChanged(): void {
             root.confirmedPath = RaohaneConfig.wallpaperPath
-            root.queueAdaptiveAccent()
+            root.queueWallpaperPalette()
         }
-        function onWallpaperAdaptiveAccentChanged(): void { root.queueAdaptiveAccent() }
-        function onBarChromaticFlowChanged(): void { root.queueAdaptiveAccent() }
-        function onReadyChanged(): void { root.queueAdaptiveAccent() }
+        function onBarChromaticFlowChanged(): void { root.queueWallpaperPalette() }
+        function onReadyChanged(): void { root.queueWallpaperPalette() }
         function onWallpaperMonitorsChanged(): void { root.changed() }
         function onWallpaperDirectoryChanged(): void {
             const configured = RaohaneConfig.wallpaperDirectory
