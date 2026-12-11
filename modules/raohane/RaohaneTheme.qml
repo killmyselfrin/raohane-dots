@@ -242,18 +242,11 @@ QtObject {
 
     readonly property color presetAccent: activePreset.accent
     readonly property color accent: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("primary"))
-        ? root.materialColor("primary", presetAccent)
-        : RaohaneConfig.wallpaperAdaptiveAccent
-        ? root.wallpaperTint
-        : accentMode === "ink" ? (dark ? "#eeeae2" : "#2b2a27")
-        : accentMode === "rose" ? "#9a7077"
-        : accentMode === "sage" ? "#667866"
-        : accentMode === "slate" ? "#657987"
-        : accentMode === "sand" ? "#806f59"
-        : accentMode === "custom" ? customAccent
-        : presetAccent
-    readonly property color accentSecondary: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("secondary")) ? root.materialColor("secondary", activePreset.accentSecondary) : root.adaptivePaletteActive ? accent : accentMode === "theme" ? activePreset.accentSecondary : accent
-    readonly property color accentBlue: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("tertiary")) ? root.materialColor("tertiary", activePreset.accentBlue) : root.adaptivePaletteActive ? accent : accentMode === "theme" ? activePreset.accentBlue : accent
+        ? root.materialColor("primary", presetAccent) : presetAccent
+    readonly property color accentSecondary: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("secondary"))
+        ? root.materialColor("secondary", activePreset.accentSecondary) : activePreset.accentSecondary
+    readonly property color accentBlue: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("tertiary"))
+        ? root.materialColor("tertiary", activePreset.accentBlue) : activePreset.accentBlue
     readonly property color onAccent: ColorUtils.accessibleForeground(accent, root.materialColor("on_primary", accent.hslLightness > 0.58 ? "#171717" : "#ffffff"))
     readonly property color onAccentSecondary: ColorUtils.accessibleForeground(accentSecondary, root.materialColor("on_secondary", accentSecondary.hslLightness > 0.58 ? "#171717" : "#ffffff"))
     readonly property color onAccentBlue: ColorUtils.accessibleForeground(accentBlue, root.materialColor("on_tertiary", accentBlue.hslLightness > 0.58 ? "#171717" : "#ffffff"))
