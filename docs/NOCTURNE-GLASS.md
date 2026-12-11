@@ -4,6 +4,26 @@ Status: design/implementation specification. This file does not claim that the
 effects below are already shipped. Runtime work must be validated in a real
 Hyprland + Quickshell session before being enabled by default.
 
+## Current baseline discovered in the repository
+
+Raohane already has part of this visual language; this proposal is an extension,
+not a replacement:
+
+- `RaohaneTheme.qml` exposes `glass`, `glassStrong`, `glassDeep`,
+  `surfacePanel`, `surfaceCard`, `surfaceMuted`, Matugen-backed semantic
+  surface roles, and the persisted `glassOpacity` style value.
+- `RaohaneSurface.qml` is already the shared stateful surface primitive. It
+  supplies translucent fills, a restrained inner rim, a one-pixel sheen,
+  state borders and motion-aware interaction feedback.
+- Control Center is already a transparent `PanelWindow` with the explicit
+  layer-shell namespace `quickshell:raohane-control-center`; its main panel
+  uses the shared `RaohaneSurface`.
+
+The missing layer is not another glass card component or another opacity
+slider. It is carefully scoped compositor backdrop blur, a documented
+surface-role contract for the large floating panels, and measured fallbacks.
+Preserve the existing theme/config ownership and evolve it in place.
+
 ## Intent
 
 Give Raohane a recognizable depth language: Material You color roles from the
