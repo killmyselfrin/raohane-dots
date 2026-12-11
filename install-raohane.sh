@@ -425,6 +425,33 @@ bind = SUPER SHIFT, 9, movetoworkspace, 9
 bind = SUPER SHIFT, 0, movetoworkspace, 10
 HYPR
 
+# Blur only the three large floating Raohane surfaces. The namespace strings
+# are source-verified in their PanelWindow declarations; Bar, Settings and the
+# wallpaper-focused selector intentionally remain outside this rule set.
+if [[ "$HYPRLAND_VERSION_OUTPUT" =~ ([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+  HYPRLAND_MAJOR="${BASH_REMATCH[1]}"
+  HYPRLAND_MINOR="${BASH_REMATCH[2]}"
+else
+  echo '[Raohane] Could not parse Hyprland version before writing layer rules.' >&2
+  exit 1
+fi
+
+if ((HYPRLAND_MAJOR > 0 || HYPRLAND_MINOR >= 55)); then
+  cat >> "$HYPR_LEGACY_SNIPPET" <<'HYPR_BLUR'
+# Raohane Nocturne Glass — scoped layer blur (Hyprland 0.55–0.56).
+layerrule = blur on, match:namespace ^quickshell:raohane-control-center$
+layerrule = blur on, match:namespace ^quickshell:raohane-launcher$
+layerrule = blur on, match:namespace ^quickshell:raohane-overview$
+HYPR_BLUR
+else
+  cat >> "$HYPR_LEGACY_SNIPPET" <<'HYPR_BLUR'
+# Raohane Nocturne Glass — scoped layer blur (Hyprland <=0.54).
+layerrule = blur, quickshell:raohane-control-center
+layerrule = blur, quickshell:raohane-launcher
+layerrule = blur, quickshell:raohane-overview
+HYPR_BLUR
+fi
+
 # Hyprland 0.55+ integration.
 cat > "$HYPR_LUA_SNIPPET" <<'LUA'
 -- Raohane shell integration for Hyprland 0.55+
@@ -437,6 +464,24 @@ hl.config({
         kb_layout = "us,ru",
         kb_options = "grp:alt_shift_toggle",
     },
+})
+
+-- Nocturne Glass: only large floating surfaces own compositor backdrop blur.
+-- Dense Settings, the Bar, and the wallpaper-focused selector stay unblurred.
+hl.layer_rule({
+    name = "raohane-control-center-glass",
+    match = { namespace = "^quickshell:raohane-control-center$" },
+    blur = true,
+})
+hl.layer_rule({
+    name = "raohane-launcher-glass",
+    match = { namespace = "^quickshell:raohane-launcher$" },
+    blur = true,
+})
+hl.layer_rule({
+    name = "raohane-overview-glass",
+    match = { namespace = "^quickshell:raohane-overview$" },
+    blur = true,
 })
 
 hl.unbind("SUPER + SUPER_L")

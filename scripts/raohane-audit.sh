@@ -268,6 +268,21 @@ rg -q 'migrate-legacy-config\.py' install-raohane.sh \
 rg -q 'scripts/install-deps\.sh' install-raohane.sh \
   || fail 'main installer is not using the Raohane dependency installer'
 
+# Nocturne Glass rules must stay scoped to the three floating layer surfaces.
+for namespace in raohane-control-center raohane-launcher raohane-overview; do
+  rg -Fq "quickshell:$namespace" install-raohane.sh \
+    || fail "Nocturne Glass layer rule missing for $namespace"
+done
+rg -q 'hl\.layer_rule\(' install-raohane.sh \
+  || fail 'Hyprland Lua integration lost the scoped layer blur rules'
+rg -q 'layerrule = blur on, match:namespace' install-raohane.sh \
+  || fail 'Hyprland 0.55–0.56 layer-rule syntax is missing'
+rg -q 'layerrule = blur, quickshell:raohane-control-center' install-raohane.sh \
+  || fail 'Hyprland <=0.54 layer-rule compatibility is missing'
+if rg -n 'quickshell:raohane-(bar|settings|wallpaper-selector)' install-raohane.sh; then
+  fail 'Nocturne Glass must not blur Bar, Settings or Wallpaper Selector'
+fi
+
 if rg -n '^[[:space:]]+"(modules/common|modules/ii|services|panelFamilies/IllogicalImpulseFamily\.qml)"' install-raohane.sh; then
   fail 'installer still requires inherited runtime trees'
 fi
