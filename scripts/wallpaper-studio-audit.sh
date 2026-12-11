@@ -48,6 +48,7 @@ for contract in \
   rg -Fq "$contract" "$wallpapers" || fail "missing wallpaper service contract: $contract"
 done
 
+! rg -Fq 'wallpaperAdaptiveAccent' "$selector" || fail 'Wallpaper Selector still exposes a duplicate accent toggle'
 for contract in \
   'property bool studioExpanded: false' \
   'RaohaneWallpapers.toggleFavorite' \
@@ -189,7 +190,7 @@ for token in background backgroundElevated surface surfaceRaised surfaceDeep sur
 done
 rg -Fq 'function materialColor' "$theme" || fail 'Material You role resolver is missing'
 rg -Fq 'function materialSurface' "$theme" || fail 'Material You glass surface resolver is missing'
-rg -Fq 'root.accentProbePath =' "$wallpapers" \
+rg -Fq 'root.paletteProbePath =' "$wallpapers" \
   || fail 'applied video cannot be sampled without a pre-existing gallery poster'
 rg -Fq 'paletteProcess.sourcePath !== root.' "$wallpapers" \
   || fail 'stale palette subprocess may recolor newer wallpaper'
