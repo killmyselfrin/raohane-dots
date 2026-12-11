@@ -1,8 +1,9 @@
 # Raohane roadmap — stabilization and design polish
 
-This document tracks work **after the 1.2.1 baseline**. `VERSION` is the
-authoritative installed version; see [CHANGELOG](../CHANGELOG.md) for shipped
-features. The pending 1.3 release candidate is not a validated stable release.
+This document tracks stabilization and product work for the current `1.3.0-dev`
+development line. `VERSION` is authoritative; see [CHANGELOG](../CHANGELOG.md)
+for the committed feature history. The development build is not a validated
+stable release.
 
 ## P0 — Make daily use predictable
 
@@ -37,31 +38,37 @@ heavy background tasks. CI syntax/boundary checks alone are not sufficient.
 
 ## P1 — Consistent Raohane Nocturne UI
 
-- [ ] Apply the existing shared surface, spacing, typography, accent and motion
-  tokens consistently across Bar, Context Island, Settings, Control Center,
-  Launcher, Overview, Wallpaper Selector, Media and Notifications.
-- [ ] Keep one clearly owned control for every system function. Avoid duplicate
-  volume/microphone/Wi-Fi tiles or copies of the same autohide/date setting.
-- [ ] Make Settings navigation fast and compact, with responsive layouts,
-  accessible contrast, clear focus, meaningful previews and no duplicate rails.
+- [ ] Validate the current Material You Studio and Matugen-only palette workflow
+  on a real Quickshell session, including dark/light role changes, manual role
+  overrides, reset behavior, restart persistence and fallback when Matugen is
+  missing or returns invalid data.
+- [ ] Validate the three-lane Control Center at compact, medium and wide widths;
+  check that device pickers span the dashboard cleanly and no lane clips or
+  overlaps another.
+- [ ] Apply shared surface, spacing, typography, contrast and motion tokens
+  consistently across Bar, Context Island, Settings, Control Center, Launcher,
+  Overview, Wallpaper Selector, Media and Notifications.
+- [ ] Keep one clearly owned control for every system function. Do not restore
+  duplicate accent pickers, palette providers, adaptive-theme toggles, or copies
+  of the same auto-hide/date/system setting.
 - [ ] Tune the floating Bar and Context Island for crowded layouts and smaller
   displays. Preserve vertical mode, keyboard/screen-reader affordances, and
   user-customizable module ordering.
 - [ ] Tune animations for responsiveness and respect reduced-motion and Gaming
   policies. Favor quiet borders and translucent surfaces over heavy glow layers.
-- [ ] Validate all visual changes with screenshots from a real session at 1080p,
+- [ ] Validate visual changes with screenshots from a real session at 1080p,
   a smaller resolution and one high-DPI/multi-monitor setup.
 
-Avoid competing edits to in-progress Settings ownership work until its open
-pull requests are resolved.
+## P2 — Architecture and product evolution
 
-## P2 — Features worth adding, after P0/P1
+These are **future work**, not claimed shipped capabilities. Check existing
+Settings and service contracts before adding any new control.
 
-These are **ideas**, not claimed shipped capabilities. Check existing Settings
-and service contracts before adding any new control.
-
-- Wallpaper palette extraction integrated with the existing central theme and
-  matugen configuration, with preview/revert and user-preset preservation.
+- Expand Raohane Core through one independently testable D-Bus capability at a
+  time. Keep it experimental until installer/Nix packaging, lifecycle recovery,
+  capability negotiation, resource limits and a real shell client are validated.
+  Do not migrate an existing QML provider until the replacement passes parity
+  and failure-isolation tests.
 - Workspace labels/app icons and clearer window identity within Overview and Bar,
   without continuous screenshot capture or extra background polling.
 - Context Island transient feedback for device connections, screen sharing,
@@ -83,8 +90,11 @@ The following require live evidence and remain **open** until tested:
 - [ ] NVIDIA and AMD/Intel rendering.
 - [ ] Lock/PAM, optional fingerprint, Polkit, suspend and logout.
 - [ ] Network, Bluetooth, audio, microphones and display changes.
-- [ ] Wallpapers (including videos), notifications, thumbnails and MPRIS/lyrics.
+- [ ] Wallpapers (including videos), Matugen role generation, notifications,
+  thumbnails and MPRIS/lyrics.
 - [ ] Recording, OCR/translation, clipboard, OSK and DropShelf.
 - [ ] Update check/manual install/explicit automatic install and recovery.
+- [ ] Raohane Core packaging and opt-in startup remain isolated from the default
+  shell until a separate runtime acceptance decision is made.
 
 Use [release validation](RELEASE-VALIDATION.md) for the exercise procedure.
