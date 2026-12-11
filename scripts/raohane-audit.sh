@@ -273,7 +273,7 @@ for namespace in raohane-control-center raohane-launcher raohane-overview; do
   rg -Fq "quickshell:$namespace" install-raohane.sh \
     || fail "Nocturne Glass layer rule missing for $namespace"
 done
-rg -q 'hl\\.layer_rule\\(' install-raohane.sh \
+rg -q 'hl\.layer_rule\(' install-raohane.sh \
   || fail 'Hyprland Lua integration lost the scoped layer blur rules'
 rg -q 'layerrule = blur on, match:namespace' install-raohane.sh \
   || fail 'Hyprland 0.55–0.56 layer-rule syntax is missing'
