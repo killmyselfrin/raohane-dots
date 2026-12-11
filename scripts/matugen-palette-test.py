@@ -24,6 +24,15 @@ assert config_roles == tuple(roles), (
     "Matugen adapter roles and native.json sanitizer roles must match exactly"
 )
 
+# Every explicitly consumed theme role must survive both adapter and config filtering.
+theme_path = Path(__file__).parents[1] / "modules/raohane/RaohaneTheme.qml"
+theme_source = theme_path.read_text(encoding="utf-8")
+theme_roles = set(re.findall(r'material(?:Color|Surface)\("([a-z_]+)"', theme_source))
+assert theme_roles.issubset(set(roles)), (
+    "RaohaneTheme references Material roles that the palette adapter cannot emit: "
+    + ", ".join(sorted(theme_roles - set(roles)))
+)
+
 # Matugen 4.x default JSON: role -> mode -> {"color": "#rrggbb"}.
 current = {
     "colors": {
