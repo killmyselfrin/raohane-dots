@@ -2,6 +2,7 @@
 """Regression tests for the Matugen JSON adapter schema."""
 import json
 import os
+import re
 import runpy
 import tempfile
 from pathlib import Path
@@ -9,6 +10,19 @@ from pathlib import Path
 adapter = runpy.run_path(str(Path(__file__).with_name("matugen-palette.py")))
 extract_scheme = adapter["extract_scheme"]
 roles = adapter["ROLES"]
+
+# Keep the adapter parser and native.json sanitizer on one semantic role set.
+config_path = Path(__file__).parents[1] / "modules/raohane/config/RaohaneConfig.qml"
+config_source = config_path.read_text(encoding="utf-8")
+config_match = re.search(
+    r"function sanitizeWallpaperPalette\\(value\\): var \\{[\\s\\S]*?const roles = \\[([\\s\\S]*?)\\n        \\]",
+    config_source,
+)
+assert config_match, "RaohaneConfig wallpaper palette role list was not found"
+config_roles = tuple(re.findall(r'"([a-z_]+)"', config_match.group(1)))
+assert config_roles == tuple(roles), (
+    "Matugen adapter roles and native.json sanitizer roles must match exactly"
+)
 
 # Matugen 4.x default JSON: role -> mode -> {"color": "#rrggbb"}.
 current = {
