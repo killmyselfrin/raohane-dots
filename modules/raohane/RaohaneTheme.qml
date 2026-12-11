@@ -93,8 +93,6 @@ QtObject {
     readonly property real densityScale: Number(styleValue("densityScale", 1.0))
     readonly property real motionScale: Number(styleValue("motionScale", 1.0))
     readonly property real accentStrength: Number(styleValue("accentStrength", 1.0))
-    readonly property string accentMode: String(styleValue("accentMode", "theme"))
-    readonly property color customAccent: String(styleValue("customAccent", "#657987"))
     readonly property bool sheenEnabled: Boolean(styleValue("sheenEnabled", true))
 
     readonly property var activePreset: presetFor(RaohaneConfig.themePreset)
@@ -145,40 +143,14 @@ QtObject {
         return Qt.rgba(value.r, value.g, value.b, Math.max(0, Math.min(1, alpha * root.glassOpacity)))
     }
 
-    // A wallpaper accent used to recolor only the glass material, borders
-    // and highlights. Keep preset text colors and light/dark contrast intact.
-    // All Bar/desktop widget surfaces already consume these shared tokens.
-    readonly property bool adaptivePaletteActive: RaohaneConfig.wallpaperAdaptiveAccent
-    property color wallpaperTint: RaohaneConfig.wallpaperAdaptiveColor
-    Behavior on wallpaperTint {
-        enabled: RaohaneConfig.ready && RaohaneMotion.panelMotionEnabled
-        ColorAnimation {
-            duration: Math.round(RaohaneConfig.wallpaperTransitionDuration * root.motionScale)
-            easing.type: Easing.InOutCubic
-        }
-    }
-
-    function tintedMaterial(base, mix) {
-        if (!root.adaptivePaletteActive)
-            return base
-        // Preserve the detected hue instead of mixing it with the preset's
-        // blue/violet RGB channels. Keep tonal depth and alpha for readability.
-        const tint = root.wallpaperTint
-        const lightness = dark
-            ? Math.min(0.28, base.hslLightness + mix * 0.12)
-            : Math.max(0.80, base.hslLightness - mix * 0.12)
-        return Qt.hsla(Math.max(0, tint.hslHue), tint.hslSaturation,
-                       lightness, base.a)
-    }
-
-    readonly property color background: root.materialColor("background", root.tintedMaterial(presetBackground, dark ? 0.16 : 0.07))
-    readonly property color backgroundElevated: root.materialColor("surface_container", root.tintedMaterial(presetBackgroundElevated, dark ? 0.27 : 0.10))
-    readonly property color surface: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface")) ? root.materialSurface("surface", presetSurface, presetSurface.a) : root.tintedMaterial(Qt.rgba(presetSurface.r, presetSurface.g, presetSurface.b, Math.min(1, presetSurface.a * glassOpacity)), dark ? 0.42 : 0.15)
-    readonly property color surfaceRaised: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface_container")) ? root.materialSurface("surface_container", presetSurfaceRaised, presetSurfaceRaised.a) : root.tintedMaterial(Qt.rgba(presetSurfaceRaised.r, presetSurfaceRaised.g, presetSurfaceRaised.b, Math.min(1, presetSurfaceRaised.a * glassOpacity)), dark ? 0.45 : 0.18)
-    readonly property color surfaceDeep: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface_container_lowest")) ? root.materialSurface("surface_container_lowest", presetSurfaceDeep, presetSurfaceDeep.a) : root.tintedMaterial(Qt.rgba(presetSurfaceDeep.r, presetSurfaceDeep.g, presetSurfaceDeep.b, Math.min(1, presetSurfaceDeep.a * glassOpacity)), dark ? 0.32 : 0.13)
-    readonly property color surfaceSubtle: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface_variant")) ? root.materialSurface("surface_variant", presetSurfaceSubtle, presetSurfaceSubtle.a) : root.tintedMaterial(Qt.rgba(presetSurfaceSubtle.r, presetSurfaceSubtle.g, presetSurfaceSubtle.b, Math.min(1, presetSurfaceSubtle.a * glassOpacity)), dark ? 0.40 : 0.14)
-    readonly property color surfaceHover: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface_container_high")) ? root.materialSurface("surface_container_high", presetSurfaceHover, presetSurfaceHover.a) : root.tintedMaterial(Qt.rgba(presetSurfaceHover.r, presetSurfaceHover.g, presetSurfaceHover.b, Math.min(1, presetSurfaceHover.a * glassOpacity)), dark ? 0.48 : 0.18)
-    readonly property color surfacePressed: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface_container_highest")) ? root.materialSurface("surface_container_highest", presetSurfacePressed, presetSurfacePressed.a) : root.tintedMaterial(Qt.rgba(presetSurfacePressed.r, presetSurfacePressed.g, presetSurfacePressed.b, Math.min(1, presetSurfacePressed.a * glassOpacity)), dark ? 0.52 : 0.22)
+    readonly property color background: root.materialColor("background", presetBackground)
+    readonly property color backgroundElevated: root.materialColor("surface_container", presetBackgroundElevated)
+    readonly property color surface: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface")) ? root.materialSurface("surface", presetSurface, presetSurface.a) : Qt.rgba(presetSurface.r, presetSurface.g, presetSurface.b, Math.min(1, presetSurface.a * glassOpacity))
+    readonly property color surfaceRaised: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface_container")) ? root.materialSurface("surface_container", presetSurfaceRaised, presetSurfaceRaised.a) : Qt.rgba(presetSurfaceRaised.r, presetSurfaceRaised.g, presetSurfaceRaised.b, Math.min(1, presetSurfaceRaised.a * glassOpacity))
+    readonly property color surfaceDeep: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface_container_lowest")) ? root.materialSurface("surface_container_lowest", presetSurfaceDeep, presetSurfaceDeep.a) : Qt.rgba(presetSurfaceDeep.r, presetSurfaceDeep.g, presetSurfaceDeep.b, Math.min(1, presetSurfaceDeep.a * glassOpacity))
+    readonly property color surfaceSubtle: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface_variant")) ? root.materialSurface("surface_variant", presetSurfaceSubtle, presetSurfaceSubtle.a) : Qt.rgba(presetSurfaceSubtle.r, presetSurfaceSubtle.g, presetSurfaceSubtle.b, Math.min(1, presetSurfaceSubtle.a * glassOpacity))
+    readonly property color surfaceHover: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface_container_high")) ? root.materialSurface("surface_container_high", presetSurfaceHover, presetSurfaceHover.a) : Qt.rgba(presetSurfaceHover.r, presetSurfaceHover.g, presetSurfaceHover.b, Math.min(1, presetSurfaceHover.a * glassOpacity))
+    readonly property color surfacePressed: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("surface_container_highest")) ? root.materialSurface("surface_container_highest", presetSurfacePressed, presetSurfacePressed.a) : Qt.rgba(presetSurfacePressed.r, presetSurfacePressed.g, presetSurfacePressed.b, Math.min(1, presetSurfacePressed.a * glassOpacity))
 
     readonly property color glass: surface
     readonly property color glassStrong: surfaceRaised
@@ -187,9 +159,9 @@ QtObject {
     readonly property color surfaceCard: surface
     readonly property color surfaceMuted: surfaceSubtle
 
-    readonly property color border: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("outline_variant")) ? root.materialSurface("outline_variant", presetBorder, presetBorder.a * borderStrength) : root.tintedMaterial(Qt.rgba(presetBorder.r, presetBorder.g, presetBorder.b, Math.min(1, presetBorder.a * borderStrength)), dark ? 0.56 : 0.24)
-    readonly property color borderStrong: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("outline")) ? root.materialSurface("outline", presetBorderStrong, presetBorderStrong.a * borderStrength) : root.tintedMaterial(Qt.rgba(presetBorderStrong.r, presetBorderStrong.g, presetBorderStrong.b, Math.min(1, presetBorderStrong.a * borderStrength)), dark ? 0.55 : 0.22)
-    readonly property color borderFaint: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("outline_variant")) ? root.materialSurface("outline_variant", presetBorderFaint, presetBorderFaint.a * borderStrength * 0.65) : root.tintedMaterial(Qt.rgba(presetBorderFaint.r, presetBorderFaint.g, presetBorderFaint.b, Math.min(1, presetBorderFaint.a * borderStrength)), dark ? 0.54 : 0.20)
+    readonly property color border: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("outline_variant")) ? root.materialSurface("outline_variant", presetBorder, presetBorder.a * borderStrength) : Qt.rgba(presetBorder.r, presetBorder.g, presetBorder.b, Math.min(1, presetBorder.a * borderStrength))
+    readonly property color borderStrong: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("outline")) ? root.materialSurface("outline", presetBorderStrong, presetBorderStrong.a * borderStrength) : Qt.rgba(presetBorderStrong.r, presetBorderStrong.g, presetBorderStrong.b, Math.min(1, presetBorderStrong.a * borderStrength))
+    readonly property color borderFaint: (root.wallpaperAdaptiveThemeActive || root.hasMaterialOverride("outline_variant")) ? root.materialSurface("outline_variant", presetBorderFaint, presetBorderFaint.a * borderStrength * 0.65) : Qt.rgba(presetBorderFaint.r, presetBorderFaint.g, presetBorderFaint.b, Math.min(1, presetBorderFaint.a * borderStrength))
     readonly property color highlight: root.wallpaperAdaptiveThemeActive ? Qt.rgba(root.materialColor("surface_tint", presetAccent).r, root.materialColor("surface_tint", presetAccent).g, root.materialColor("surface_tint", presetAccent).b, 0.12) : presetHighlight
     readonly property color divider: borderFaint
 
