@@ -56,7 +56,9 @@ const themeSource = fs.readFileSync(
 );
 for (const role of ["on_surface", "on_surface_variant", "outline"]) {
     assert(
-        new RegExp("ColorUtils\\\\.accessibleForeground\\\\(\\\\s*background,\\\\s*root\\\\.materialColor\\\\(\\\\\"" + role + "\\\\\"").test(themeSource),
+        themeSource.includes(
+            'ColorUtils.accessibleForeground(\n        background, root.materialColor("' + role + '")'
+        ),
         "theme " + role + " text role must be contrast-guarded against the preset background"
     );
 }
