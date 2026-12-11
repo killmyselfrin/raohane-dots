@@ -520,6 +520,16 @@ Singleton {
         return ["off", "gentle", "expressive"].includes(requested) ? requested : "gentle"
     }
 
+    function sanitizeMaterialOverrides(value): var {
+        const roles = ["primary", "on_primary", "primary_container", "on_primary_container", "secondary", "on_secondary", "secondary_container", "on_secondary_container", "tertiary", "on_tertiary", "tertiary_container", "on_tertiary_container", "error", "on_error", "error_container", "on_error_container", "background", "on_background", "surface", "on_surface", "surface_variant", "on_surface_variant", "surface_dim", "surface_bright", "surface_container_lowest", "surface_container_low", "surface_container", "surface_container_high", "surface_container_highest", "outline", "outline_variant", "inverse_surface", "inverse_on_surface", "inverse_primary", "scrim", "shadow", "surface_tint", "primary_fixed", "primary_fixed_dim", "on_primary_fixed", "on_primary_fixed_variant", "secondary_fixed", "secondary_fixed_dim", "on_secondary_fixed", "on_secondary_fixed_variant", "tertiary_fixed", "tertiary_fixed_dim", "on_tertiary_fixed", "on_tertiary_fixed_variant"]
+        const result = {}
+        if (!value || typeof value !== "object" || Array.isArray(value)) return result
+        for (const role of roles) {
+            const color = String(value[role] ?? "")
+            if (/^#[0-9a-fA-F]{6}$/.test(color)) result[role] = color.toLowerCase()
+        }
+        return result
+    }
     function sanitizeStyle(value): var {
         const input = value && typeof value === "object" ? value : {}
         const allowedModes = ["theme", "ink", "rose", "sage", "slate", "sand", "custom"]
@@ -541,7 +551,8 @@ Singleton {
             contextIslandIndicators: input.contextIslandIndicators === undefined ? true : Boolean(input.contextIslandIndicators),
             notificationScale: root.clampNumber(input.notificationScale, 0.85, 1.15, 1.0),
             notificationCompact: input.notificationCompact === undefined ? false : Boolean(input.notificationCompact),
-            notificationBodyLines: Math.round(root.clampNumber(input.notificationBodyLines, 1, 6, 4))
+            notificationBodyLines: Math.round(root.clampNumber(input.notificationBodyLines, 1, 6, 4)),
+            materialOverrides: root.sanitizeMaterialOverrides(input.materialOverrides)
         }
     }
 
