@@ -179,15 +179,17 @@ rg -Fq 'root.screenHeight - 32' "$control" \
   || fail 'Control Center height can exceed the output again'
 rg -Fq 'Flickable {' "$control" \
   || fail 'Control Center lost overflow scrolling'
-rg -Fq 'columns: root.compactPanel ? 1 : 3' "$control" \
-  || fail 'Control Center lost responsive three-lane dashboard'
+rg -Fq 'columns: root.dashboardColumns' "$control" \
+  || fail 'Control Center lost responsive one/two/three-lane dashboard'
+rg -Fq 'readonly property int dashboardColumns: root.panelWidth < 1080 ? 1 : root.panelWidth < 1220 ? 2 : 3' "$control" \
+  || fail 'Control Center dashboard breakpoints drifted from its content widths'
 # On wide displays Quick Controls, media/actions and notifications each own
 # a deliberate lane. Device pickers expand across all three lanes.
 for contract in \
-  'Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? 3 : 1' \
+  'Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? root.dashboardColumns : 1' \
   'Layout.preferredWidth: root.compactPanel ? -1 : 380' \
   'Layout.preferredWidth: root.compactPanel ? -1 : (visible ? 300 : 0)' \
-  'Layout.columnSpan: 1' \
+  'Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1' \
   'Layout.preferredWidth: root.compactPanel ? -1 : 280' \
   'Layout.preferredHeight: root.compactPanel ? 320 : 520' \
   'idleColor: RaohaneTheme.surfaceRaised' \
