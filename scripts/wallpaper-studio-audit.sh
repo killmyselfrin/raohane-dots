@@ -22,13 +22,13 @@ for path in "$config" "$wallpapers" "$selector" "$background" "$theme" "$palette
   [[ -f "$path" ]] || fail "missing $path"
 done
 
-for key in wallpaperFavorites wallpaperCollections wallpaperMonitors wallpaperAutoSource wallpaperAdaptiveAccent wallpaperAdaptiveTheme wallpaperAdaptivePalette wallpaperAdaptiveColor; do
+for key in wallpaperFavorites wallpaperCollections wallpaperMonitors wallpaperAutoSource wallpaperAdaptiveTheme wallpaperAdaptivePalette; do
   rg -q "property (var|string|bool) $key:" "$config" || fail "missing native property $key"
 done
 for fn in sanitizeWallpaperPaths sanitizeWallpaperCollections sanitizeWallpaperMonitors sanitizeWallpaperPalette wallpaperPathForScreen setWallpaperForScreen; do
   rg -Fq "function $fn" "$config" || fail "missing sanitizer/API $fn"
 done
-for name in favorites collections monitors autoSource adaptiveAccent adaptiveTheme adaptivePalette adaptiveColor; do
+for name in favorites collections monitors autoSource adaptiveTheme adaptivePalette; do
   rg -Fq "$name: " "$config" || fail "wallpaper preferences not serialized: $name"
   rg -Fq "assignIfPresent(wallpaper, \"$name\"" "$config" || fail "wallpaper preferences not restored: $name"
 done
@@ -40,20 +40,20 @@ for contract in \
   'function removeCollection' \
   'function autoAdvance' \
   'function generatedVideoPosterUrl' \
-  'function queueAdaptiveAccent' \
-  'id: accentProcess' \
-  'id: accentDebounce' \
+  'function queueWallpaperPalette' \
+  'id: paletteProcess' \
+  'id: paletteDebounce' \
   'id: fileProbe' \
   'fileProbe.exec'; do
   rg -Fq "$contract" "$wallpapers" || fail "missing wallpaper service contract: $contract"
 done
 
+! rg -Fq 'wallpaperAdaptiveAccent' "$selector" || fail 'Wallpaper Selector still exposes a duplicate accent toggle'
 for contract in \
   'property bool studioExpanded: false' \
   'RaohaneWallpapers.toggleFavorite' \
   'RaohaneWallpapers.saveCurrentCollection' \
   'RaohaneWallpapers.removeCollection' \
-  'RaohaneConfig.wallpaperAdaptiveAccent =' \
   'root.targetScreenName = index > 0' \
   'RaohaneConfig.wallpaperChangeInterval = intervals[index]' \
   'RaohaneConfig.wallpaperAutoSource =' \
@@ -96,8 +96,8 @@ rg -Fq 'transitionEffect: root.wallpaperTransitionEffect' "$config" || fail 'tra
 rg -Fq 'wallpaper, "transitionMode"' "$config" || fail 'transition mode is not restored'
 rg -Fq 'wallpaper, "transitionEffect"' "$config" || fail 'transition effect is not restored'
 
-# Optional Matugen palette provider; built-in extraction remains the default/fallback.
-rg -Fq 'property string wallpaperPaletteProvider: "builtin"' "$config" || fail 'palette provider default is missing'
+# Matugen is the only selectable palette provider; the adapter retains a safe fallback when unavailable.
+rg -Fq 'property string wallpaperPaletteProvider: "matugen"' "$config" || fail 'Matugen is not the palette provider default'
 rg -Fq 'paletteProvider: root.wallpaperPaletteProvider' "$config" || fail 'palette provider is not serialized'
 rg -Fq 'wallpaper, "paletteProvider"' "$config" || fail 'palette provider is not restored'
 rg -Fq 'onWallpaperPaletteProviderChanged:' "$config" || fail 'palette provider is not autosaved'
@@ -113,12 +113,12 @@ rg -Fq 'ffmpeg' "$matugen_adapter" || fail 'Matugen video frame extraction is mi
 rg -Fq 'binary, "image"' "$matugen_adapter" || fail 'Matugen image generation command is missing'
 rg -Fq 'shutil.which("matugen")' "$matugen_adapter" || fail 'Matugen availability must be checked before video sampling'
 rg -Fq 'builtin_pair' "$matugen_adapter" || fail 'built-in palette fallback is missing'
-rg -Fq 'Matugen · Material You' "$studio" || fail 'Matugen provider is not selectable in Wallpaper Studio'
-rg -Fq 'property bool wallpaperAdaptiveTheme: false' "$config" || fail 'full Material You theme toggle is missing'
+! rg -Fq 'Matugen · Material You' "$studio" || fail 'Wallpaper Studio still exposes a duplicate palette provider selector'
+rg -Fq 'property bool wallpaperAdaptiveTheme: true' "$config" || fail 'full Material You theme toggle is missing'
 rg -Fq 'property var wallpaperAdaptivePalette:' "$config" || fail 'Material You palette cache is missing'
 rg -Fq 'onWallpaperAdaptiveThemeChanged:' "$config" || fail 'full palette toggle is not autosaved'
 rg -Fq 'onWallpaperAdaptivePaletteChanged:' "$config" || fail 'Material You roles are not autosaved'
-rg -Fq 'Apply full Material You palette' "$studio" || fail 'full Material You theme toggle is missing from Wallpaper Studio'
+! rg -Fq 'Apply full Material You palette' "$studio" || fail 'Wallpaper Studio still exposes a duplicate Material You toggle'
 rg -Fq 'wallpaperAdaptiveThemeActive' "$theme" || fail 'RaohaneTheme does not expose full dynamic palette mode'
 for role in background on_background surface surface_variant surface_dim surface_bright surface_container_lowest surface_container_low surface_container surface_container_high surface_container_highest on_surface on_surface_variant primary on_primary primary_container on_primary_container primary_fixed primary_fixed_dim on_primary_fixed on_primary_fixed_variant secondary on_secondary secondary_container on_secondary_container secondary_fixed secondary_fixed_dim on_secondary_fixed on_secondary_fixed_variant tertiary on_tertiary tertiary_container on_tertiary_container tertiary_fixed tertiary_fixed_dim on_tertiary_fixed on_tertiary_fixed_variant error on_error error_container on_error_container outline outline_variant inverse_surface inverse_on_surface inverse_primary surface_tint; do
   rg -Fq "\"$role\"" "$theme" || fail "RaohaneTheme does not map Material role: $role"
@@ -184,28 +184,23 @@ for player in re.finditer(r'\bMediaPlayer\s*\{', source):
     if depth or re.search(r'\bConnections\s*\{', source[player.end():cursor-1]):
         raise SystemExit("MediaPlayer illegally contains a Connections child or unclosed block")
 PY
-rg -Fq 'RaohaneConfig.wallpaperAdaptiveAccent' "$theme" \
-  || fail 'adaptive accent is not wired to native theme'
 for token in background backgroundElevated surface surfaceRaised surfaceDeep surfaceSubtle surfaceHover surfacePressed border borderStrong borderFaint; do
   rg -Fq "readonly property color $token:" "$theme" \
     || fail "shared wallpaper material token is missing: $token"
 done
-rg -Fq 'function tintedMaterial' "$theme" || fail 'built-in adaptive accent material fallback is missing'
 rg -Fq 'function materialColor' "$theme" || fail 'Material You role resolver is missing'
 rg -Fq 'function materialSurface' "$theme" || fail 'Material You glass surface resolver is missing'
-rg -Fq 'readonly property bool adaptivePaletteActive: RaohaneConfig.wallpaperAdaptiveAccent' "$theme" \
-  || fail 'adaptive material tint cannot be disabled independently'
-rg -Fq 'root.accentProbePath =' "$wallpapers" \
+rg -Fq 'root.paletteProbePath =' "$wallpapers" \
   || fail 'applied video cannot be sampled without a pre-existing gallery poster'
-rg -Fq 'accentProcess.sourcePath !== root.' "$wallpapers" \
+rg -Fq 'paletteProcess.sourcePath !== root.' "$wallpapers" \
   || fail 'stale palette subprocess may recolor newer wallpaper'
 rg -Fq 'VIDEO_SUFFIXES' "$palette" \
   || fail 'wallpaper palette extractor lost video wallpaper support'
 rg -Fq 'RaohaneConfig.barChromaticFlow' "$wallpapers" \
   || fail 'two-color Bar glow cannot run with adaptive accent disabled'
-rg -Fq 'root.queueAdaptiveAccent' "$wallpapers" \
+rg -Fq 'root.queueWallpaperPalette' "$wallpapers" \
   || fail 'native wallpaper color probe was disconnected'
-rg -Fq 'root.matugenPaletteScriptPath, accentProcess.paletteProvider, accentProcess.sourcePath' "$wallpapers" \
+rg -Fq 'root.matugenPaletteScriptPath, paletteProcess.paletteProvider, paletteProcess.sourcePath' "$wallpapers" \
   || fail 'one-shot wallpaper sampler is not routed through the palette provider adapter'
 rg -Fq 'RaohaneConfig.wallpaperFlowColorA =' "$wallpapers" \
   || fail 'first wallpaper chromatic color is not persisted'
@@ -228,7 +223,7 @@ ast.parse(script.read_text(encoding="utf-8"), filename=str(script))
 data = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))
 wallpaper = data["wallpaper"]
 expected = dict(favorites=[], collections=[], monitors={}, autoSource="folder",
-                adaptiveAccent=False, adaptiveTheme=False, adaptivePalette={"dark": {}, "light": {}}, paletteProvider="builtin", adaptiveColor="#94b5e5", transitionMode="random", transitionEffect="fade")
+                adaptiveTheme=True, adaptivePalette={"dark": {}, "light": {}}, paletteProvider="matugen", transitionMode="random", transitionEffect="fade")
 for key, expected_value in expected.items():
     assert wallpaper.get(key) == expected_value, f"unsafe default: {key}"
 assert wallpaper["changeInterval"] == 0, "automatic changes must remain opt-in"

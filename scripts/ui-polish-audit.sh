@@ -179,22 +179,24 @@ rg -Fq 'root.screenHeight - 32' "$control" \
   || fail 'Control Center height can exceed the output again'
 rg -Fq 'Flickable {' "$control" \
   || fail 'Control Center lost overflow scrolling'
-rg -Fq 'columns: root.compactPanel ? 1 : 2' "$control" \
-  || fail 'Control Center lost responsive two-lane dashboard'
-# On wide displays two hero lanes replace three narrow cards; the
-# notification activity rail spans both lanes, and device pickers can expand
-# across the full row without a second state owner.
+rg -Fq 'columns: root.dashboardColumns' "$control" \
+  || fail 'Control Center lost responsive one/two/three-lane dashboard'
+rg -Fq 'readonly property int dashboardColumns: root.panelWidth < 1080 ? 1 : root.panelWidth < 1220 ? 2 : 3' "$control" \
+  || fail 'Control Center dashboard breakpoints drifted from its content widths'
+# On wide displays Quick Controls, media/actions and notifications each own
+# a deliberate lane. Device pickers expand across all three lanes.
 for contract in \
-  'Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? 2 : 1' \
-  'Layout.preferredWidth: root.compactPanel ? -1 : 470' \
-  'Layout.preferredWidth: root.compactPanel ? -1 : (visible ? 470 : 0)' \
-  'Layout.columnSpan: root.compactPanel ? 1 : 2' \
-  'Layout.preferredHeight: root.compactPanel ? 320 : 264' \
+  'Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? root.dashboardColumns : 1' \
+  'Layout.preferredWidth: root.compactPanel ? -1 : 380' \
+  'Layout.preferredWidth: root.compactPanel ? -1 : (visible ? 300 : 0)' \
+  'Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1' \
+  'Layout.preferredWidth: root.compactPanel ? -1 : 280' \
+  'Layout.preferredHeight: root.compactPanel ? 320 : 520' \
   'idleColor: RaohaneTheme.surfaceRaised' \
   'showSheen: true' \
   'showInnerRim: true'; do
   rg -Fq "$contract" "$control" \
-    || fail "Control Center lost two-lane visual architecture: $contract"
+    || fail "Control Center lost three-lane visual architecture: $contract"
 done
 
 [[ "$(rg -Fc 'RaohaneQuickControls {' "$control")" == 1 ]] \

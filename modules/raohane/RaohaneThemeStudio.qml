@@ -1,16 +1,7 @@
 import QtQuick
-import QtQuick.Layouts
 
 Item {
-    id: root
-
-    ColumnLayout {
+    RaohaneMaterialYouEditor {
         anchors.fill: parent
-        spacing: 12
-
-        RaohaneThemeCatalog {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-        }
     }
 }

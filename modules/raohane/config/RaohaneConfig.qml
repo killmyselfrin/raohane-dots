@@ -30,11 +30,9 @@ Singleton {
     property var wallpaperCollections: []
     property var wallpaperMonitors: ({})
     property string wallpaperAutoSource: "folder"
-    property bool wallpaperAdaptiveAccent: false
-    property string wallpaperPaletteProvider: "builtin"
-    property bool wallpaperAdaptiveTheme: false
+    property string wallpaperPaletteProvider: "matugen"
+    property bool wallpaperAdaptiveTheme: true
     property var wallpaperAdaptivePalette: ({})
-    property string wallpaperAdaptiveColor: "#94b5e5"
     // Cached output of the one-shot wallpaper palette probe.
     property string wallpaperFlowColorA: "#9067b3"
     property string wallpaperFlowColorB: "#ca7e67"
@@ -167,8 +165,6 @@ Singleton {
         densityScale: 1.0,
         motionScale: 0.92,
         accentStrength: 1.0,
-        accentMode: "theme",
-        customAccent: "#657987",
         sheenEnabled: true,
         dockHoverScale: 1.04,
         contextIslandScale: 1.0,
@@ -483,8 +479,6 @@ Singleton {
             densityScale: 1.0,
             motionScale: 0.92,
             accentStrength: 1.0,
-            accentMode: "theme",
-            customAccent: "#657987",
             sheenEnabled: true,
             dockHoverScale: 1.04,
             contextIslandScale: 1.0,
@@ -520,11 +514,18 @@ Singleton {
         return ["off", "gentle", "expressive"].includes(requested) ? requested : "gentle"
     }
 
+    function sanitizeMaterialOverrides(value): var {
+        const roles = ["primary", "on_primary", "primary_container", "on_primary_container", "secondary", "on_secondary", "secondary_container", "on_secondary_container", "tertiary", "on_tertiary", "tertiary_container", "on_tertiary_container", "error", "on_error", "error_container", "on_error_container", "background", "on_background", "surface", "on_surface", "surface_variant", "on_surface_variant", "surface_dim", "surface_bright", "surface_container_lowest", "surface_container_low", "surface_container", "surface_container_high", "surface_container_highest", "outline", "outline_variant", "inverse_surface", "inverse_on_surface", "inverse_primary", "scrim", "shadow", "surface_tint", "primary_fixed", "primary_fixed_dim", "on_primary_fixed", "on_primary_fixed_variant", "secondary_fixed", "secondary_fixed_dim", "on_secondary_fixed", "on_secondary_fixed_variant", "tertiary_fixed", "tertiary_fixed_dim", "on_tertiary_fixed", "on_tertiary_fixed_variant"]
+        const result = {}
+        if (!value || typeof value !== "object" || Array.isArray(value)) return result
+        for (const role of roles) {
+            const color = String(value[role] ?? "")
+            if (/^#[0-9a-fA-F]{6}$/.test(color)) result[role] = color.toLowerCase()
+        }
+        return result
+    }
     function sanitizeStyle(value): var {
         const input = value && typeof value === "object" ? value : {}
-        const allowedModes = ["theme", "ink", "rose", "sage", "slate", "sand", "custom"]
-        const requestedMode = String(input.accentMode ?? "theme")
-        const requestedAccent = String(input.customAccent ?? "#657987")
         return {
             glassOpacity: root.clampNumber(input.glassOpacity, 0.55, 1.0, 1.0),
             borderStrength: root.clampNumber(input.borderStrength, 0.45, 1.5, 1.0),
@@ -532,8 +533,6 @@ Singleton {
             densityScale: root.clampNumber(input.densityScale, 0.82, 1.18, 1.0),
             motionScale: root.clampNumber(input.motionScale, 0.0, 1.4, 0.92),
             accentStrength: root.clampNumber(input.accentStrength, 0.45, 1.5, 1.0),
-            accentMode: allowedModes.indexOf(requestedMode) >= 0 ? requestedMode : "theme",
-            customAccent: /^#[0-9a-fA-F]{6}$/.test(requestedAccent) ? requestedAccent : "#657987",
             sheenEnabled: input.sheenEnabled === undefined ? true : Boolean(input.sheenEnabled),
             dockHoverScale: root.clampNumber(input.dockHoverScale, 1.0, 1.12, 1.04),
             contextIslandScale: root.clampNumber(input.contextIslandScale, 0.8, 1.25, 1.0),
@@ -541,7 +540,8 @@ Singleton {
             contextIslandIndicators: input.contextIslandIndicators === undefined ? true : Boolean(input.contextIslandIndicators),
             notificationScale: root.clampNumber(input.notificationScale, 0.85, 1.15, 1.0),
             notificationCompact: input.notificationCompact === undefined ? false : Boolean(input.notificationCompact),
-            notificationBodyLines: Math.round(root.clampNumber(input.notificationBodyLines, 1, 6, 4))
+            notificationBodyLines: Math.round(root.clampNumber(input.notificationBodyLines, 1, 6, 4)),
+            materialOverrides: root.sanitizeMaterialOverrides(input.materialOverrides)
         }
     }
 
@@ -659,11 +659,9 @@ Singleton {
                 collections: root.sanitizeWallpaperCollections(root.wallpaperCollections),
                 monitors: root.sanitizeWallpaperMonitors(root.wallpaperMonitors),
                 autoSource: root.wallpaperAutoSource,
-                adaptiveAccent: root.wallpaperAdaptiveAccent,
                 paletteProvider: root.wallpaperPaletteProvider,
                 adaptiveTheme: root.wallpaperAdaptiveTheme,
                 adaptivePalette: root.sanitizeWallpaperPalette(root.wallpaperAdaptivePalette),
-                adaptiveColor: root.wallpaperAdaptiveColor,
                 flowColorA: root.wallpaperFlowColorA,
                 flowColorB: root.wallpaperFlowColorB,
                 hideWhenFullscreen: root.wallpaperHideWhenFullscreen,
@@ -843,8 +841,7 @@ Singleton {
         root.assignIfPresent(wallpaper, "collections", value => root.wallpaperCollections = root.sanitizeWallpaperCollections(value))
         root.assignIfPresent(wallpaper, "monitors", value => root.wallpaperMonitors = root.sanitizeWallpaperMonitors(value))
         root.assignIfPresent(wallpaper, "autoSource", value => root.wallpaperAutoSource = value === "favorites" ? "favorites" : "folder")
-        root.assignIfPresent(wallpaper, "adaptiveAccent", value => root.wallpaperAdaptiveAccent = Boolean(value))
-        root.assignIfPresent(wallpaper, "paletteProvider", value => root.wallpaperPaletteProvider = value === "matugen" ? "matugen" : "builtin")
+        root.assignIfPresent(wallpaper, "paletteProvider", value => root.wallpaperPaletteProvider = "matugen")
         root.assignIfPresent(wallpaper, "adaptiveTheme", value => root.wallpaperAdaptiveTheme = Boolean(value))
         root.assignIfPresent(wallpaper, "adaptivePalette", value => root.wallpaperAdaptivePalette = root.sanitizeWallpaperPalette(value))
         root.assignIfPresent(wallpaper, "adaptiveColor", value => {
@@ -1058,11 +1055,9 @@ Singleton {
     onWallpaperCollectionsChanged: scheduleSave()
     onWallpaperMonitorsChanged: scheduleSave()
     onWallpaperAutoSourceChanged: scheduleSave()
-    onWallpaperAdaptiveAccentChanged: scheduleSave()
     onWallpaperPaletteProviderChanged: scheduleSave()
     onWallpaperAdaptiveThemeChanged: scheduleSave()
     onWallpaperAdaptivePaletteChanged: scheduleSave()
-    onWallpaperAdaptiveColorChanged: scheduleSave()
     onWallpaperFlowColorAChanged: scheduleSave()
     onWallpaperFlowColorBChanged: scheduleSave()
     onWallpaperHideWhenFullscreenChanged: scheduleSave()
