@@ -57,7 +57,6 @@ Scope {
                 if (firstPresentation)
                     panelSurface.entered = false
                 root.now = new Date()
-                RaohaneNotifications.markAllRead()
                 RaohaneFocusGrab.addDismissable(panelWindow)
                 Qt.callLater(() => {
                     if (!RaohaneState.controlCenterOpen)
