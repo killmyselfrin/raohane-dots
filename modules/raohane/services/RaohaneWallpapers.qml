@@ -89,7 +89,7 @@ Singleton {
         const updated = Object.assign({}, root.generatedVideoPosters)
         updated[key] = file
         root.generatedVideoPosters = updated
-        if (key === RaohaneConfig.wallpaperPath && RaohaneConfig.wallpaperAdaptiveAccent)
+        if (key === RaohaneConfig.wallpaperPath && (RaohaneConfig.wallpaperAdaptiveTheme || RaohaneConfig.barChromaticFlow))
             root.queueAdaptiveAccent()
     }
 
@@ -385,7 +385,7 @@ Singleton {
     // when hovering a carousel item or during video playback.
     function queueAdaptiveAccent(): void {
         if (!RaohaneConfig.ready
-                || (!RaohaneConfig.wallpaperAdaptiveAccent && !RaohaneConfig.barChromaticFlow && !RaohaneConfig.wallpaperAdaptiveTheme)) {
+                || (!RaohaneConfig.barChromaticFlow && !RaohaneConfig.wallpaperAdaptiveTheme)) {
             accentDebounce.stop()
             return
         }
@@ -405,7 +405,7 @@ Singleton {
             if (accentProcess.running || !root.accentProbePath.length)
                 return
             accentProcess.sourcePath = root.accentProbePath
-            accentProcess.paletteProvider = RaohaneConfig.wallpaperPaletteProvider
+            accentProcess.paletteProvider = "matugen"
             accentProcess.command = ["python3", "-E", root.matugenPaletteScriptPath, accentProcess.paletteProvider, accentProcess.sourcePath]
             accentProcess.running = true
         }
@@ -414,7 +414,7 @@ Singleton {
     Process {
         id: accentProcess
         property string sourcePath: ""
-        property string paletteProvider: "builtin"
+        property string paletteProvider: "matugen"
         stdout: SplitParser {
             onRead: data => {
                 const value = String(data).trim()
@@ -432,8 +432,6 @@ Singleton {
                         || accentProcess.sourcePath !== root.cleanPath(RaohaneConfig.wallpaperPath)
                         || accentProcess.paletteProvider !== RaohaneConfig.wallpaperPaletteProvider)
                     return
-                if (RaohaneConfig.wallpaperAdaptiveAccent)
-                    RaohaneConfig.wallpaperAdaptiveColor = primary.toLowerCase()
                 // Persist the accent pair for Bar Chromatic Flow and the
                 // complete Material You role maps for the opt-in dynamic theme.
                 RaohaneConfig.wallpaperFlowColorA = primary.toLowerCase()
@@ -444,7 +442,7 @@ Singleton {
         onExited: (code, status) => {
             // An old sampling process may finish after the user applies a
             // new wallpaper. Ignore stale stdout and sample the new source.
-            if ((RaohaneConfig.wallpaperAdaptiveAccent || RaohaneConfig.barChromaticFlow || RaohaneConfig.wallpaperAdaptiveTheme)
+            if ((RaohaneConfig.barChromaticFlow || RaohaneConfig.wallpaperAdaptiveTheme)
                     && (accentProcess.sourcePath !== root.cleanPath(RaohaneConfig.wallpaperPath)
                         || accentProcess.paletteProvider !== RaohaneConfig.wallpaperPaletteProvider))
                 root.queueAdaptiveAccent()
