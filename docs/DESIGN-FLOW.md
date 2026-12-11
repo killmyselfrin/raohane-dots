@@ -90,9 +90,11 @@ The wallpaper palette path is:
 2. `scripts/matugen-palette.py` invokes Matugen in an isolated temporary config
    with `--dry-run`; user templates and hooks are not executed. The parser
    accepts Matugen 4.x role-first JSON (`colors.primary.dark.color`) as well as
-   older mode-first and unwrapped role-first output. The CI test locks these
-   schemas and checks that all 49 supported roles stay aligned between the
-   adapter, the native.json sanitizer and the roles consumed by RaohaneTheme.
+   older mode-first and unwrapped role-first output. Video wallpapers are
+   sampled through one bounded FFmpeg still frame rather than a looping decoder.
+   The CI test locks the JSON schemas, exercises that frame path and checks that
+   all 49 supported roles stay aligned between the adapter, the native.json
+   sanitizer and the roles consumed by RaohaneTheme.
 3. The adapter validates and returns dark/light Material roles. If Matugen is
    missing or fails, the existing built-in extractor remains the fallback.
 4. `RaohaneConfig.sanitizeWallpaperPalette()` accepts only known semantic roles
