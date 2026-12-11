@@ -182,9 +182,16 @@ QtObject {
     readonly property color highlight: root.wallpaperAdaptiveThemeActive ? Qt.rgba(root.materialColor("surface_tint", presetAccent).r, root.materialColor("surface_tint", presetAccent).g, root.materialColor("surface_tint", presetAccent).b, 0.12) : presetHighlight
     readonly property color divider: borderFaint
 
-    readonly property color text: root.materialColor("on_surface", activePreset.text)
-    readonly property color textMuted: root.materialColor("on_surface_variant", activePreset.textMuted)
-    readonly property color textFaint: root.materialColor("outline", activePreset.textFaint)
+    // Wallpaper-derived roles are untrusted presentation input: preserve a
+    // generated foreground only when it remains readable against the opaque
+    // preset background. Translucent glass surfaces cannot be measured here,
+    // so components keep their existing local surface/overlay treatment.
+    readonly property color text: ColorUtils.accessibleForeground(
+        background, root.materialColor("on_surface", activePreset.text))
+    readonly property color textMuted: ColorUtils.accessibleForeground(
+        background, root.materialColor("on_surface_variant", activePreset.textMuted))
+    readonly property color textFaint: ColorUtils.accessibleForeground(
+        background, root.materialColor("outline", activePreset.textFaint))
 
     // Complete Material You semantic roles. Components can opt into
     // container/fixed/inverse roles without bypassing the theme abstraction.
