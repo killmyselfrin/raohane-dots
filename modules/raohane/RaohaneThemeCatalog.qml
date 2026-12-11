@@ -12,6 +12,7 @@ Item {
     id: root
 
     property string themeQuery: ""
+    property bool appearanceOnly: false
     readonly property string animeCollectionPath: RaohaneConfig.wallpaperCollections.find(item => item.name === "Raohane Anime")?.path ?? ""
     readonly property var starterWallpapers: [
         {file: root.animeCollectionPath.length ? "01-girl-stars.png" : "anime/01-lantern-girl.svg", directory: root.animeCollectionPath, folder: "anime", title: qsTr("Anime · 20")},
@@ -121,6 +122,7 @@ Item {
             spacing: 16
 
             Rectangle {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -156,6 +158,7 @@ Item {
                 }
             }
             RowLayout {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16; Layout.rightMargin: 16
                 spacing: 10
@@ -190,6 +193,7 @@ Item {
                 RaohaneIconButton { icon: "folder_open"; Accessible.name: qsTr("Choose folder"); onClicked: folderPicker.open() }
             }
             RowLayout {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -311,6 +315,7 @@ Item {
             }
 
             GridLayout {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -448,6 +453,7 @@ Item {
             }
 
             RaohaneSurface {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -706,6 +712,7 @@ Item {
             }
 
             RaohaneThemePresetManager {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -716,7 +723,7 @@ Item {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
                 Layout.bottomMargin: 16
-                text: qsTr("Theme, Style Studio, custom accent and Advanced Surfaces are saved in ~/.config/raohane/native.json.")
+                text: qsTr("Appearance, geometry and motion settings are saved in ~/.config/raohane/native.json.")
                 color: RaohaneTheme.textFaint
                 font.pixelSize: 9
                 wrapMode: Text.WordWrap
