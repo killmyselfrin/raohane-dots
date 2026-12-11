@@ -186,7 +186,7 @@ Item {
                         }
                         Item { Layout.fillWidth: true }
                         Controls.ComboBox {
-                            model: [{value:"matugen",label:qsTr("Matugen")},{value:"builtin",label:qsTr("Built-in")}]
+                            model: [{value:"matugen",label:qsTr("Matugen · full palette")},{value:"builtin",label:qsTr("Built-in · accent only")}]
                             textRole: "label"
                             valueRole: "value"
                             currentIndex: RaohaneConfig.wallpaperPaletteProvider === "matugen" ? 0 : 1
@@ -195,9 +195,11 @@ Item {
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: RaohaneConfig.wallpaperAdaptiveTheme
-                            ? qsTr("Generated palette is active. Manual role overrides have priority.")
-                            : qsTr("Adaptive Material You is off. Enable it to apply generated wallpaper colors across Raohane.")
+                        text: !RaohaneConfig.wallpaperAdaptiveTheme
+                            ? qsTr("Adaptive Material You is off. Enable it to apply wallpaper-derived semantic roles across Raohane.")
+                            : RaohaneConfig.wallpaperPaletteProvider === "matugen"
+                                ? qsTr("Matugen generates the full dark and light Material You schemes. Manual role overrides have priority.")
+                                : qsTr("Built-in mode extracts accent colors only. Choose Matugen for the complete semantic Material You palette.")
                         color: RaohaneTheme.textMuted
                         font.pixelSize: 11
                         wrapMode: Text.WordWrap
