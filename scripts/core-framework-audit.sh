@@ -140,7 +140,14 @@ for surface in "$launcher" "$settings" "$control_center"; do
 done
 for symbol in \
   'RaohaneState\.controlCenterOpen' 'RaohaneState\.setPrimaryOpen\("controlCenter"' \
-  'RaohaneNotifications\.markAllRead' 'RaohaneConfig\.profileDisplayName' 'RaohaneSystemInfo\.'; do
+  'RaohaneConfig\\.profileDisplayName' 'RaohaneSystemInfo\\.'; do
+  rg -q "$symbol" "$control_center" || fail "RaohaneControlCenter lost native symbol: $symbol"
+done
+if rg -n 'RaohaneNotifications\\.markAllRead' "$control_center"; then
+  fail 'opening Control Center must not silently mark notifications as read'
+fi
+rg -q 'RaohaneNotifications\\.markAllRead\\(\\)' 'modules/raohane/RaohaneNotificationCenter.qml' \
+  || fail 'notification center lost its explicit mark-all-read action'
   rg -q "$symbol" "$control_center" || fail "RaohaneControlCenter lost native symbol: $symbol"
 done
 for symbol in 'RaohaneState\.osdOpen' 'RaohaneAudio\.' 'RaohaneDisplay\.' 'RaohaneConfig\.osdTimeout'; do
