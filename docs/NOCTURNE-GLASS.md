@@ -1,8 +1,9 @@
 # Nocturne Glass — surface and depth system
 
-Status: design/implementation specification. This file does not claim that the
-effects below are already shipped. Runtime work must be validated in a real
-Hyprland + Quickshell session before being enabled by default.
+Status: scoped installer implementation is in place; live visual validation is
+still required before treating the effect as release-ready. The installer adds
+backdrop blur only to the verified Control Center, Launcher and Overview
+namespaces, using the syntax for the detected Hyprland configuration path.
 
 ## Current baseline discovered in the repository
 
@@ -19,10 +20,10 @@ not a replacement:
   layer-shell namespace `quickshell:raohane-control-center`; its main panel
   uses the shared `RaohaneSurface`.
 
-The missing layer is not another glass card component or another opacity
-slider. It is carefully scoped compositor backdrop blur, a documented
-surface-role contract for the large floating panels, and measured fallbacks.
-Preserve the existing theme/config ownership and evolve it in place.
+The missing layer was not another glass card component or another opacity
+slider. The installer now adds carefully scoped compositor backdrop blur for
+the three large floating surfaces, while preserving the existing theme/config
+ownership. The effect still requires validation in a real Hyprland session.
 
 ## Verified layer-surface inventory
 
@@ -152,7 +153,9 @@ as a pretend backdrop blur.
 
 ### 3. Performance and capability policy
 
-- Backdrop blur is opt-in per surface and disabled in Gaming/performance mode.
+- Backdrop blur is declared only for Control Center, Launcher and
+  Overview. The existing Gaming mode disables Hyprland decoration blur globally;
+  leaving Gaming mode reloads the user's config and restores the layer rules.
 - Provide a user-level Glass intensity setting only if it can be implemented as
   one global policy with clear values (Off / Subtle / Balanced). Do not add
   separate blur sliders to individual widgets.
@@ -167,11 +170,11 @@ as a pretend backdrop blur.
 
 ## Rollout order
 
-1. Inventory all Quickshell layer surfaces and their exact namespaces.
-2. Establish semantic surface tokens and a shared QML surface primitive.
-3. Apply the primitive to one pilot surface: Control Center.
-4. Validate contrast, focus, clipping, touch targets and performance.
-5. Extend to Launcher and Overview, then Context Island and Bar accents.
+1. Inventory all Quickshell layer surfaces and their exact namespaces. (Source inventory complete; live `hyprctl layers` confirmation remains.)
+2. Reuse the existing semantic surface tokens and shared `RaohaneSurface` primitive.
+3. Add scoped compositor blur rules for Control Center, Launcher and Overview in the installer.
+4. Validate contrast, focus, clipping, touch targets and performance on real Hyprland hardware.
+5. Refine Context Island and Bar accents in QML only; do not blur the entire Bar layer.
 6. Apply selectively to Settings and Wallpaper Studio; keep dense content
    surfaces readable and mostly opaque.
 7. Add one global Glass policy only after the fallback and performance paths
@@ -179,7 +182,8 @@ as a pretend backdrop blur.
 
 ## Acceptance checklist
 
-- [ ] No blur rule is global or based on an unverified namespace.
+- [x] No blur rule is global; installer rules target source-verified namespaces.
+- [ ] Confirm those namespaces in live `hyprctl layers` before release.
 - [ ] No duplicate palette/accent/theme controls are introduced.
 - [ ] Off / unsupported / reduced-transparency paths remain legible and usable.
 - [ ] Material roles update live when Matugen regenerates the palette.
@@ -187,6 +191,8 @@ as a pretend backdrop blur.
 - [ ] Keyboard focus, popover stacking, clipping and pointer input remain correct.
 - [ ] No accidental blur of nested surfaces or unrelated windows.
 - [ ] CPU/GPU and frame pacing are measured on supported hardware.
+- [ ] Confirm Gaming mode disables blur and normal mode restores it on both
+  Lua and legacy configuration paths.
 - [ ] Screenshots are captured from a real Hyprland session at 1080p and a
   smaller logical resolution before enabling the treatment by default.
 
