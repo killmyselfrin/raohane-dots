@@ -240,5 +240,10 @@
   "Desktop active": "Активен рабочий стол",
   "Gaming active": "Активен игровой режим",
   "Hide on fullscreen": "Скрывать в полноэкранном режиме",
-  "Position used automatically while Gaming Scene is active": "Положение, автоматически используемое во время игровой сцены"
+  "Position used automatically while Gaming Scene is active": "Положение, автоматически используемое во время игровой сцены",
+  "Appearance, geometry and motion settings are saved in ~/.config/raohane/native.json.": "Настройки внешнего вида, геометрии и анимации сохраняются в ~/.config/raohane/native.json.",
+  "Enable adaptive colors to let Matugen apply wallpaper-derived semantic roles across Raohane.": "Включите адаптивные цвета, чтобы Matugen применял палитру обоев ко всей Raohane.",
+  "MATUGEN": "MATUGEN",
+  "Material, geometry and motion": "Материалы, геометрия и анимация",
+  "Matugen generates the full dark and light Material You schemes from your wallpaper. Manual role overrides have priority.": "Matugen создаёт полные тёмную и светлую палитры Material You из обоев. Ручные цвета имеют приоритет."
 }
