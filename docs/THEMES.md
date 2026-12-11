@@ -2,7 +2,7 @@
 
 Raohane themes are data-only JSON palettes. They do not load QML, shell code, commands, services, or runtime files from another desktop shell.
 
-The Settings **Themes** page can save the current effective palette as a user preset, import a JSON theme, export the selected theme, and remove user-owned presets. User presets are stored in:
+The Settings **Material You** page is the single interactive palette workspace. It uses Matugen for wallpaper-derived dark/light semantic roles and allows per-role manual overrides. The older native JSON theme catalog remains available to the CLI for compatibility and migration; it is no longer presented as a second visual theme or accent picker. User presets, when managed through the CLI, are stored in:
 
 ```text
 ~/.config/raohane/themes.json
@@ -96,7 +96,7 @@ Each entry is validated with the same native token rules as a single-theme file.
 
 ## CLI
 
-The Settings UI and CLI share `scripts/theme-catalog.py`, so they use the same validation and atomic catalog writes.
+The CLI uses `scripts/theme-catalog.py` for backward-compatible import/export and atomic catalog writes. New visual customization is managed through Material You Studio and the shared semantic role resolver.
 
 ```bash
 raohane theme list
@@ -114,7 +114,7 @@ The stable theme importer accepts Raohane's native single-theme format or a Raoh
 
 ## Material You Studio
 
-The Settings > Material You page is the editing surface for the shared semantic palette.
+The Settings > Material You page is the only editing surface for the shared semantic palette.
 Wallpaper-derived Matugen/built-in roles remain the generated baseline; validated manual
 role overrides are stored inside the existing Style Studio object in native.json and take
 priority in RaohaneTheme.materialColor(). The editor exposes primary, secondary, tertiary,
