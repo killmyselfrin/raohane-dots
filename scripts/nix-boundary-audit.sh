@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 fail() {
@@ -34,7 +34,7 @@ for marker in \
   polkit xdg-desktop-portal-hyprland brightnessctl ddcutil grim slurp cliphist \
   ffmpeg imagemagick hyprsunset wf-recorder ydotool easyeffects fprintd libqalculate pciutils \
   tesseract translate-shell ripgrep jq libnotify wl-clipboard; do
-  rg -q "\\b\${marker}\\b" nix/package.nix || fail "Nix runtime dependency missing: $marker"
+  rg -q "\\b${marker}\\b" nix/package.nix || fail "Nix runtime dependency missing: $marker"
 done
 
 rg -q 'QML2_IMPORT_PATH' nix/package.nix || fail 'Nix wrapper does not expose Qt QML imports'
