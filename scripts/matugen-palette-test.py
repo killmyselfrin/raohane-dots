@@ -151,6 +151,29 @@ with tempfile.TemporaryDirectory() as directory:
     assert generated["dark"]["primary"] == "#aabbcc"
     assert generated["light"]["surface"] == "#fafafc"
 
+# Video wallpapers are sampled through one bounded FFmpeg still frame.
+matugen_source_image = adapter["matugen_source_image"]
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    bin_dir = root / "bin"
+    bin_dir.mkdir()
+    video = root / "wallpaper.mp4"
+    video.write_bytes(b"video-fixture")
+    fake_ffmpeg = bin_dir / "ffmpeg"
+    fake_ffmpeg.write_text(
+        "#!/bin/sh\\nfor output do :; done\\nprintf frame > \"$output\"\\n",
+        encoding="utf-8",
+    )
+    fake_ffmpeg.chmod(0o755)
+    previous_path = os.environ.get("PATH", "")
+    try:
+        os.environ["PATH"] = str(bin_dir) + os.pathsep + previous_path
+        frame = matugen_source_image(video, root)
+    finally:
+        os.environ["PATH"] = previous_path
+    assert frame == root / "wallpaper-frame.png"
+    assert frame.read_bytes() == b"frame"
+
 # A Matugen runtime failure must preserve the built-in palette fallback.
 main = adapter["main"]
 with tempfile.TemporaryDirectory() as directory:
