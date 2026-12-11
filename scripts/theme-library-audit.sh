@@ -148,8 +148,12 @@ fi
 
 printf 'theme-library-audit: native loader, searchable UI, user preset write paths and CLI are valid\n'
 
+rg -q 'StackLayout' modules/raohane/RaohaneThemeStudio.qml \
+  || fail 'Theme Studio no longer separates Material You and preset workspaces'
 rg -q 'RaohaneMaterialYouEditor' modules/raohane/RaohaneThemeStudio.qml \
   || fail 'Material You Studio does not load the dedicated role editor'
+rg -q 'RaohaneThemeCatalog' modules/raohane/RaohaneThemeStudio.qml \
+  || fail 'Material You Studio displaced the searchable user preset catalog'
 rg -q 'RaohaneMaterialYouEditor 1.0 RaohaneMaterialYouEditor.qml' modules/raohane/qmldir \
   || fail 'Material You role editor is not registered in qmldir'
 rg -q 'function sanitizeMaterialOverrides' modules/raohane/config/RaohaneConfig.qml \
