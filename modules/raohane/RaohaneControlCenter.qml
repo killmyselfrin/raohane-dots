@@ -31,10 +31,11 @@ Scope {
     readonly property int screenWidth: Math.max(1, Math.round(root.focusedScreen?.width ?? 1600))
     readonly property int screenHeight: Math.max(1, Math.round(root.focusedScreen?.height ?? 900))
     readonly property int panelWidth: Math.max(1, Math.min(root.screenWidth - 32,
-        Math.min(1040, Math.max(820, Math.round(root.screenWidth * 0.74)))))
+        Math.min(1240, Math.max(820, Math.round(root.screenWidth * 0.74)))))
     readonly property int panelHeight: Math.max(1, Math.min(root.screenHeight - 32,
         Math.min(760, Math.max(650, root.screenHeight - 64))))
-    readonly property bool compactPanel: root.panelWidth < 990
+    readonly property int dashboardColumns: root.panelWidth < 1080 ? 1 : root.panelWidth < 1220 ? 2 : 3
+    readonly property bool compactPanel: root.dashboardColumns === 1
     property date now: new Date()
 
     Timer {
@@ -246,11 +247,10 @@ Scope {
                     GridLayout {
                         Layout.fillWidth: true
                         Layout.fillHeight: !root.compactPanel
-                        // Two principal lanes give media the same visual
-                        // importance as Quick Controls. Notifications have a
-                        // full-width activity rail beneath them on desktop.
-                        // Three purposeful lanes replace the old two-column quick-toggle dashboard.
-                        columns: root.compactPanel ? 1 : 3
+                        // One column on compact outputs, two balanced lanes on
+                        // medium displays, and a dedicated activity lane when
+                        // the output can support three cards without squeezing.
+                        columns: root.dashboardColumns
                         rowSpacing: RaohaneTheme.spacing
                         columnSpacing: RaohaneTheme.spacing
 
@@ -259,7 +259,7 @@ Scope {
                             Layout.fillWidth: true
                             // A Bluetooth/Wi-Fi picker needs the whole row;
                             // there is still only one live Quick Controls tree.
-                            Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? 3 : 1
+                            Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? root.dashboardColumns : 1
                             Layout.fillHeight: !root.compactPanel
                             Layout.preferredHeight: Math.max(520, quickControls.implicitHeight + 68)
                             surfaceRadius: RaohaneTheme.radiusHero
@@ -363,8 +363,7 @@ Scope {
                         RaohaneNotificationCenter {
                             visible: !quickControls.pickerOpen
                             Layout.fillWidth: true
-                            Layout.columnSpan: 1
-                            Layout.fillHeight: false
+                            Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1
                             Layout.preferredWidth: root.compactPanel ? -1 : 280
                             Layout.fillHeight: !root.compactPanel
                             Layout.preferredHeight: root.compactPanel ? 320 : 520
