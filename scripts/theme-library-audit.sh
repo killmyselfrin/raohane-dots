@@ -147,3 +147,22 @@ if rg -ni 'serpantinum' \
 fi
 
 printf 'theme-library-audit: native loader, searchable UI, user preset write paths and CLI are valid\n'
+
+rg -q 'RaohaneMaterialYouEditor' modules/raohane/RaohaneThemeStudio.qml \
+  || fail 'Material You Studio does not load the dedicated role editor'
+rg -q 'RaohaneMaterialYouEditor 1.0 RaohaneMaterialYouEditor.qml' modules/raohane/qmldir \
+  || fail 'Material You role editor is not registered in qmldir'
+rg -q 'function sanitizeMaterialOverrides' modules/raohane/config/RaohaneConfig.qml \
+  || fail 'Material You role overrides are not schema-sanitized'
+rg -q 'materialOverrides: root.sanitizeMaterialOverrides' modules/raohane/config/RaohaneConfig.qml \
+  || fail 'Material You role overrides are not persisted with Style Studio'
+rg -q 'const manual = overrides' modules/raohane/RaohaneTheme.qml \
+  || fail 'manual Material You roles do not feed the shared theme token resolver'
+rg -q 'ColorDialog' modules/raohane/RaohaneMaterialYouEditor.qml \
+  || fail 'Material You Studio lost direct color editing'
+rg -q 'Reset overrides' modules/raohane/RaohaneMaterialYouEditor.qml \
+  || fail 'Material You Studio lost reset-all control'
+rg -q 'wallpaperAdaptiveTheme' modules/raohane/RaohaneMaterialYouEditor.qml \
+  || fail 'Material You Studio lost adaptive theme enable control'
+rg -q 'wallpaperPaletteProvider' modules/raohane/RaohaneMaterialYouEditor.qml \
+  || fail 'Material You Studio lost palette provider selection'
