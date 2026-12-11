@@ -428,7 +428,7 @@ HYPR
 # Blur only the three large floating Raohane surfaces. The namespace strings
 # are source-verified in their PanelWindow declarations; Bar, Settings and the
 # wallpaper-focused selector intentionally remain outside this rule set.
-if [[ "$HYPRLAND_VERSION_OUTPUT" =~ ([0-9]+)\\.([0-9]+)\\.([0-9]+) ]]; then
+if [[ "$HYPRLAND_VERSION_OUTPUT" =~ ([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
   HYPRLAND_MAJOR="${BASH_REMATCH[1]}"
   HYPRLAND_MINOR="${BASH_REMATCH[2]}"
 else
