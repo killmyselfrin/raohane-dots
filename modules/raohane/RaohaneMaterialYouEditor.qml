@@ -47,6 +47,11 @@ Item {
         root.writeOverrides(next)
     }
 
+    Component.onCompleted: {
+        if (RaohaneConfig.wallpaperPaletteProvider !== "matugen")
+            RaohaneConfig.wallpaperPaletteProvider = "matugen"
+    }
+
     ColorDialog {
         id: picker
         title: qsTr("Edit Material You color")
@@ -185,21 +190,18 @@ Item {
                             onToggled: RaohaneConfig.wallpaperAdaptiveTheme = checked
                         }
                         Item { Layout.fillWidth: true }
-                        Controls.ComboBox {
-                            model: [{value:"matugen",label:qsTr("Matugen · full palette")},{value:"builtin",label:qsTr("Built-in · accent only")}]
-                            textRole: "label"
-                            valueRole: "value"
-                            currentIndex: RaohaneConfig.wallpaperPaletteProvider === "matugen" ? 0 : 1
-                            onActivated: index => RaohaneConfig.wallpaperPaletteProvider = index === 0 ? "matugen" : "builtin"
+                        Text {
+                            text: qsTr("MATUGEN")
+                            color: RaohaneTheme.accent
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
                         }
                     }
                     Text {
                         Layout.fillWidth: true
-                        text: !RaohaneConfig.wallpaperAdaptiveTheme
-                            ? qsTr("Adaptive Material You is off. Enable it to apply wallpaper-derived semantic roles across Raohane.")
-                            : RaohaneConfig.wallpaperPaletteProvider === "matugen"
-                                ? qsTr("Matugen generates the full dark and light Material You schemes. Manual role overrides have priority.")
-                                : qsTr("Built-in mode extracts accent colors only. Choose Matugen for the complete semantic Material You palette.")
+                        text: RaohaneConfig.wallpaperAdaptiveTheme
+                            ? qsTr("Matugen generates the full dark and light Material You schemes from your wallpaper. Manual role overrides have priority.")
+                            : qsTr("Enable adaptive colors to let Matugen apply wallpaper-derived semantic roles across Raohane.")
                         color: RaohaneTheme.textMuted
                         font.pixelSize: 11
                         wrapMode: Text.WordWrap
