@@ -123,6 +123,11 @@ QtObject {
         && Boolean(wallpaperPalette.surface)
 
     function materialColor(role: string, fallback: color): color {
+        const overrides = root.styleValue("materialOverrides", ({}))
+        const manual = overrides && Object.prototype.hasOwnProperty.call(overrides, role)
+            ? String(overrides[role]) : ""
+        if (/^#[0-9a-fA-F]{6}$/.test(manual))
+            return manual
         if (!root.wallpaperAdaptiveThemeActive)
             return fallback
         const value = root.wallpaperPalette && root.wallpaperPalette[role] !== undefined ? String(root.wallpaperPalette[role]) : ""
