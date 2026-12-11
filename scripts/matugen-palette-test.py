@@ -15,7 +15,7 @@ roles = adapter["ROLES"]
 config_path = Path(__file__).parents[1] / "modules/raohane/config/RaohaneConfig.qml"
 config_source = config_path.read_text(encoding="utf-8")
 config_match = re.search(
-    r"function sanitizeWallpaperPalette\\(value\\): var \\{[\\s\\S]*?const roles = \\[([\\s\\S]*?)\\n        \\]",
+    r"function sanitizeWallpaperPalette\(value\): var \{[\s\S]*?const roles = \[([\s\S]*?)\n        \]",
     config_source,
 )
 assert config_match, "RaohaneConfig wallpaper palette role list was not found"
