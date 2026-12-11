@@ -110,3 +110,14 @@ The UI additionally uses internal `upsert-json` and `export-json` tool commands 
 ## Import boundary
 
 The stable theme importer accepts Raohane's native single-theme format or a Raohane catalog. It does not contain converters or runtime integration for other desktop shells. This keeps the stable theme path deterministic, self-contained, and easy to validate.
+
+
+## Material You Studio
+
+The Settings > Material You page is the editing surface for the shared semantic palette.
+Wallpaper-derived Matugen/built-in roles remain the generated baseline; validated manual
+role overrides are stored inside the existing Style Studio object in native.json and take
+priority in RaohaneTheme.materialColor(). The editor exposes primary, secondary, tertiary,
+surface, status and outline roles, separate dark/light inspection, a live component preview,
+per-role reset and reset-all. It does not run Matugen itself or duplicate the wallpaper
+palette extraction pipeline. Generated palette production remains owned by Wallpaper Studio.
