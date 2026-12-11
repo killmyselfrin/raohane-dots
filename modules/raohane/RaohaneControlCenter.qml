@@ -249,18 +249,19 @@ Scope {
                         // Two principal lanes give media the same visual
                         // importance as Quick Controls. Notifications have a
                         // full-width activity rail beneath them on desktop.
-                        columns: root.compactPanel ? 1 : 2
+                        // Three purposeful lanes replace the old two-column quick-toggle dashboard.
+                        columns: root.compactPanel ? 1 : 3
                         rowSpacing: RaohaneTheme.spacing
                         columnSpacing: RaohaneTheme.spacing
 
                         RaohaneSurface {
-                            Layout.preferredWidth: root.compactPanel ? -1 : 470
+                            Layout.preferredWidth: root.compactPanel ? -1 : 380
                             Layout.fillWidth: true
                             // A Bluetooth/Wi-Fi picker needs the whole row;
                             // there is still only one live Quick Controls tree.
                             Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? 2 : 1
                             Layout.fillHeight: !root.compactPanel
-                            Layout.preferredHeight: Math.max(360, quickControls.implicitHeight + 68)
+                            Layout.preferredHeight: Math.max(520, quickControls.implicitHeight + 68)
                             surfaceRadius: RaohaneTheme.radiusHero
                             raised: true
                             showSheen: true
@@ -309,7 +310,7 @@ Scope {
 
                         ColumnLayout {
                             visible: !quickControls.pickerOpen
-                            Layout.preferredWidth: root.compactPanel ? -1 : (visible ? 470 : 0)
+                            Layout.preferredWidth: root.compactPanel ? -1 : (visible ? 300 : 0)
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             Layout.fillHeight: !root.compactPanel
@@ -362,9 +363,11 @@ Scope {
                         RaohaneNotificationCenter {
                             visible: !quickControls.pickerOpen
                             Layout.fillWidth: true
-                            Layout.columnSpan: root.compactPanel ? 1 : 2
+                            Layout.columnSpan: 1
                             Layout.fillHeight: false
-                            Layout.preferredHeight: root.compactPanel ? 320 : 264
+                            Layout.preferredWidth: root.compactPanel ? -1 : 280
+                            Layout.fillHeight: !root.compactPanel
+                            Layout.preferredHeight: root.compactPanel ? 320 : 520
                             Layout.minimumWidth: 0
                         }
                     }
