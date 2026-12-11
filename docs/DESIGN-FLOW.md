@@ -123,11 +123,14 @@ Prefer semantic roles over literal colors:
 
 Use `on_primary`, `on_secondary`, `on_tertiary` and their container equivalents
 for foregrounds on colored surfaces. The Raohane color helper applies a WCAG 2.x
-4.5:1 contrast guard to those solid foreground/background pairs. It preserves a
-provider-supplied foreground when it passes; otherwise it chooses the stronger
-black/white fallback. This guard does not claim to measure translucent text over
-arbitrary wallpaper pixels, so opaque or sufficiently dimmed text backplates remain
-required where wallpaper is visible behind text.
+4.5:1 contrast guard to those solid foreground/background pairs. The shared
+`text`, `textMuted` and `textFaint` roles also validate Matugen's
+`on_surface`, `on_surface_variant` and `outline` colors against the opaque
+preset background before exposing them to components. It preserves a provider-
+supplied foreground when it passes; otherwise it chooses the stronger black/white
+fallback. This guard does not claim to measure translucent text over arbitrary
+wallpaper pixels, so opaque or sufficiently dimmed text backplates remain required
+where wallpaper is visible behind text.
 
 ### Shape, spacing and typography
 
