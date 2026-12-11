@@ -55,7 +55,7 @@ The installer has two configuration paths: a legacy hyprlang snippet and a
 Lua snippet. It selects Lua when the user's `hyprland.lua` already exists;
 Hyprland 0.57+ requires Lua and the installer refuses to silently replace an
 existing legacy-only setup. The Lua snippet uses the `hl.*` API (including
-`hl.layer_rule({...}))); legacy installations must use the exact
+`hl.layer_rule({...})`; legacy installations must use the exact
 `layerrule` syntax supported by their installed Hyprland version. Never put
 Lua calls in a hyprlang file or legacy keywords in a Lua file.
 
