@@ -796,5 +796,10 @@
   "Custom override": "Custom override",
   "Generated / preset": "Generated / preset",
   "Edit Material You color": "Edit Material You color",
-  "Theme presets": "Theme presets"
+  "Theme presets": "Theme presets",
+  "Matugen · full palette": "Matugen · full palette",
+  "Built-in · accent only": "Built-in · accent only",
+  "Adaptive Material You is off. Enable it to apply wallpaper-derived semantic roles across Raohane.": "Adaptive Material You is off. Enable it to apply wallpaper-derived semantic roles across Raohane.",
+  "Matugen generates the full dark and light Material You schemes. Manual role overrides have priority.": "Matugen generates the full dark and light Material You schemes. Manual role overrides have priority.",
+  "Built-in mode extracts accent colors only. Choose Matugen for the complete semantic Material You palette.": "Built-in mode extracts accent colors only. Choose Matugen for the complete semantic Material You palette."
 }
