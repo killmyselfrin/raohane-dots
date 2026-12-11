@@ -799,5 +799,10 @@
   "Custom override": "Пользовательский цвет",
   "Generated / preset": "Сгенерировано / пресет",
   "Edit Material You color": "Изменение цвета Material You",
-  "Theme presets": "Пресеты темы"
+  "Theme presets": "Пресеты темы",
+  "Matugen · full palette": "Matugen · полная палитра",
+  "Built-in · accent only": "Встроенный · только акцент",
+  "Adaptive Material You is off. Enable it to apply wallpaper-derived semantic roles across Raohane.": "Адаптивный Material You выключен. Включите его, чтобы применять семантические цвета обоев во всей Raohane.",
+  "Matugen generates the full dark and light Material You schemes. Manual role overrides have priority.": "Matugen создаёт полные тёмную и светлую схемы Material You. Ручные цвета имеют приоритет.",
+  "Built-in mode extracts accent colors only. Choose Matugen for the complete semantic Material You palette.": "Встроенный режим извлекает только акцентные цвета. Для полной семантической палитры Material You выберите Matugen."
 }
