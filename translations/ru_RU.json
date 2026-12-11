@@ -759,5 +759,18 @@
   "Unpin": "Откреп",
   "Happy New Year!": "С Новым годом!",
   "May the year ahead bring you new ideas, bright moments and beautiful things to create.": "Пусть новый год принесёт новые идеи, яркие моменты и вдохновение для прекрасных вещей.",
-  "Continue": "Продолжить"
+  "Continue": "Продолжить",
+  "Adapter blocked": "Адаптер заблокирован",
+  "Connecting…": "Подключение…",
+  "Disconnecting…": "Отключение…",
+  "Network action failed": "Не удалось выполнить сетевое действие",
+  "Not paired": "Не сопряжено",
+  "Paired · ready to connect": "Сопряжено · готово к подключению",
+  "Pairing…": "Сопряжение…",
+  "Refreshing devices…": "Обновление устройств…",
+  "Saved · open": "Сохранено · открытая сеть",
+  "Saved · secured": "Сохранено · защищённая сеть",
+  "Searching for devices…": "Поиск устройств…",
+  "Searching for networks…": "Поиск сетей…",
+  "Unavailable": "Недоступно"
 }
