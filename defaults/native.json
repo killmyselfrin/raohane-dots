@@ -238,8 +238,6 @@
     "densityScale": 1,
     "motionScale": 0.92,
     "accentStrength": 1,
-    "accentMode": "theme",
-    "customAccent": "#657987",
     "sheenEnabled": true,
     "dockHoverScale": 1.04,
     "contextIslandScale": 1,
