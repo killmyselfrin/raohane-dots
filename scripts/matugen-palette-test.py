@@ -74,6 +74,19 @@ assert light == {
 }
 assert "source_color" not in dark
 
+# Exercise every supported semantic role in both schemes, not only core accents.
+all_roles_payload = {
+    "colors": {
+        role: {
+            "dark": {"color": "#102030"},
+            "light": {"color": "#f0e0d0"},
+        }
+        for role in roles
+    }
+}
+assert set(extract_scheme(all_roles_payload, "dark")) == set(roles)
+assert set(extract_scheme(all_roles_payload, "light")) == set(roles)
+
 # Older mode-first JSON is still accepted as a compatibility path.
 legacy = {
     "colors": {
