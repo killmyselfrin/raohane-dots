@@ -50,14 +50,24 @@ inspected.
 
 ## Hyprland compatibility boundary
 
-The repository installer recognizes the Hyprland 0.55+ Lua integration path.
-For that path, the documented layer-rule API is `hl.layer_rule({ match = {
-namespace = "..." }, blur = true })`; do not inject legacy hyprlang syntax into
-the Lua configuration. Older installations must use only syntax supported by
-their installed Hyprland version and the integration already owned by the
-installer. The 0.56+ background-effect protocol and Quickshell client support
-must be evaluated separately before relying on it; a version number alone does
-not prove that a given layer advertises the protocol.
+The installer has two configuration paths: a legacy hyprlang snippet and a
+Lua snippet. It selects Lua when the user's `hyprland.lua` already exists;
+Hyprland 0.57+ requires Lua and the installer refuses to silently replace an
+existing legacy-only setup. The Lua snippet uses the `hl.*` API (including
+`hl.layer_rule({...}))); legacy installations must use the exact
+`layerrule` syntax supported by their installed Hyprland version. Never put
+Lua calls in a hyprlang file or legacy keywords in a Lua file.
+
+For Lua mode, the documented rule shape is
+`hl.layer_rule({ match = { namespace = "..." }, blur = true })`. For modern
+hyprlang mode, current layer-rule documentation uses
+`layerrule = blur on, match:namespace <namespace>`. The implementation must
+branch on the installer's actual configuration mode, not merely a guessed
+version threshold.
+
+The 0.56+ background-effect protocol and Quickshell client support must be
+evaluated separately before relying on it; a version number alone does not
+prove that a given layer advertises the protocol.
 
 ## Intent
 
