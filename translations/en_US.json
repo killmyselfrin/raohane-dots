@@ -801,5 +801,10 @@
   "Built-in · accent only": "Built-in · accent only",
   "Adaptive Material You is off. Enable it to apply wallpaper-derived semantic roles across Raohane.": "Adaptive Material You is off. Enable it to apply wallpaper-derived semantic roles across Raohane.",
   "Matugen generates the full dark and light Material You schemes. Manual role overrides have priority.": "Matugen generates the full dark and light Material You schemes. Manual role overrides have priority.",
-  "Built-in mode extracts accent colors only. Choose Matugen for the complete semantic Material You palette.": "Built-in mode extracts accent colors only. Choose Matugen for the complete semantic Material You palette."
+  "Built-in mode extracts accent colors only. Choose Matugen for the complete semantic Material You palette.": "Built-in mode extracts accent colors only. Choose Matugen for the complete semantic Material You palette.",
+  "MATUGEN": "MATUGEN",
+  "Matugen generates the full dark and light Material You schemes from your wallpaper. Manual role overrides have priority.": "Matugen generates the full dark and light Material You schemes from your wallpaper. Manual role overrides have priority.",
+  "Enable adaptive colors to let Matugen apply wallpaper-derived semantic roles across Raohane.": "Enable adaptive colors to let Matugen apply wallpaper-derived semantic roles across Raohane.",
+  "Material, geometry and motion": "Material, geometry and motion",
+  "Appearance, geometry and motion settings are saved in native.json.": "Appearance, geometry and motion settings are saved in native.json."
 }
