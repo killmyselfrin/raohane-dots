@@ -10,6 +10,7 @@ Item {
     id: root
     property string selectedMode: "dark"
     property string selectedRole: "primary"
+    property string roleFilter: ""
 
     readonly property var groups: [
         { title: qsTr("Primary"), roles: ["primary", "on_primary", "primary_container", "on_primary_container", "primary_fixed", "primary_fixed_dim", "on_primary_fixed", "on_primary_fixed_variant"] },
@@ -21,6 +22,12 @@ Item {
 
     function overrides(): var {
         return RaohaneConfig.sanitizeStyle(RaohaneConfig.style).materialOverrides
+    }
+    function filteredRoles(roles: var): var {
+        const query = root.roleFilter.trim().toLowerCase()
+        return query.length === 0
+            ? roles
+            : roles.filter(role => role.replaceAll("_", " ").toLowerCase().includes(query))
     }
     function colorFor(role: string): color {
         const manual = root.overrides()[role]
@@ -220,11 +227,29 @@ Item {
                     Item { Layout.fillWidth: true }
                     Text { text: qsTr("%1 custom").arg(Object.keys(root.overrides()).length); color: RaohaneTheme.textMuted; font.pixelSize: 11 }
                 }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Controls.TextField {
+                        id: roleSearch
+                        Layout.fillWidth: true
+                        placeholderText: qsTr("Search semantic roles")
+                        text: root.roleFilter
+                        selectByMouse: true
+                        onTextChanged: root.roleFilter = text
+                    }
+                    Controls.ToolButton {
+                        visible: root.roleFilter.length > 0
+                        text: qsTr("Clear")
+                        onClicked: { roleSearch.clear(); roleSearch.forceActiveFocus() }
+                    }
+                }
                 Repeater {
                     model: root.groups
                     delegate: ColumnLayout {
                         required property var modelData
                         Layout.fillWidth: true
+                        visible: root.filteredRoles(modelData.roles).length > 0
                         spacing: 8
                         Text { text: modelData.title; color: RaohaneTheme.textMuted; font.pixelSize: 11; font.weight: Font.DemiBold }
                         GridLayout {
@@ -233,7 +258,7 @@ Item {
                             columnSpacing: 10
                             rowSpacing: 8
                             Repeater {
-                                model: modelData.roles
+                                model: root.filteredRoles(modelData.roles)
                                 delegate: Rectangle {
                                     required property string modelData
                                     Layout.fillWidth: true
