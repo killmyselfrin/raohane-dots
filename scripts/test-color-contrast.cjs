@@ -48,4 +48,17 @@ assert(context.rgbChannels("#ffb9b3f3").length === 3,
 assert(context.contrastRatio("invalid", "#ffffff") === 0,
     "invalid colors do not produce a false passing ratio");
 
+// Theme text roles must pass through the same contrast guard when
+// Matugen supplies wallpaper-derived foreground colors.
+const themeSource = fs.readFileSync(
+    path.join(__dirname, "../modules/raohane/RaohaneTheme.qml"),
+    "utf8"
+);
+for (const role of ["on_surface", "on_surface_variant", "outline"]) {
+    assert(
+        new RegExp("ColorUtils\\\\.accessibleForeground\\\\(\\\\s*background,\\\\s*root\\\\.materialColor\\\\(\\\\\"" + role + "\\\\\"").test(themeSource),
+        "theme " + role + " text role must be contrast-guarded against the preset background"
+    );
+}
+
 console.log("Raohane color contrast tests passed (" + assertions + " assertions).");
