@@ -276,4 +276,4 @@ done
 rg -q 'hl\.bind\("SUPER \+ R"' "$installer" || fail 'installer lost SUPER+R launcher bind'
 rg -q 'hl\.bind\("SUPER \+ Escape"' "$installer" || fail 'installer lost SUPER+Escape settings bind'
 
-printf 'core-framework-audit: native paths/config/state/focus, animated registry-routed Settings workspace, primary coordinator and boot boundaries are valid\n'
+printf 'core-framework-audit: native paths/config/state/focus, Settings routing, explicit notification read action and boot boundaries are valid\n'
