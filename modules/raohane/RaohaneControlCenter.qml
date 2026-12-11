@@ -259,7 +259,7 @@ Scope {
                             Layout.fillWidth: true
                             // A Bluetooth/Wi-Fi picker needs the whole row;
                             // there is still only one live Quick Controls tree.
-                            Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? 2 : 1
+                            Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? 3 : 1
                             Layout.fillHeight: !root.compactPanel
                             Layout.preferredHeight: Math.max(520, quickControls.implicitHeight + 68)
                             surfaceRadius: RaohaneTheme.radiusHero
