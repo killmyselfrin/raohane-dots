@@ -110,7 +110,7 @@ RaohaneSurface {
                             Layout.fillWidth: true
                             text: root.mediaAvailable ? qsTr("Now playing") : qsTr("Media")
                             color: RaohaneTheme.textFaint
-                            font.pixelSize: 9
+                            font.pixelSize: RaohaneTheme.typeMicro
                             font.weight: Font.DemiBold
                             font.letterSpacing: 0.7
                             elide: Text.ElideRight
@@ -122,7 +122,7 @@ RaohaneSurface {
                             Layout.maximumWidth: root.width * 0.36
                             text: root.playerName
                             color: RaohaneTheme.textFaint
-                            font.pixelSize: 9
+                            font.pixelSize: RaohaneTheme.typeMicro
                             elide: Text.ElideRight
                         }
                     }
@@ -131,7 +131,7 @@ RaohaneSurface {
                         Layout.fillWidth: true
                         text: root.title
                         color: RaohaneTheme.text
-                        font.pixelSize: 13
+                        font.pixelSize: RaohaneTheme.typeBody
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -140,7 +140,7 @@ RaohaneSurface {
                         Layout.fillWidth: true
                         text: root.subtitle
                         color: RaohaneTheme.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: RaohaneTheme.typeCaption
                         elide: Text.ElideRight
                     }
 
@@ -170,13 +170,13 @@ RaohaneSurface {
                         Text {
                             text: root.elapsedText
                             color: RaohaneTheme.textFaint
-                            font.pixelSize: 9
+                            font.pixelSize: RaohaneTheme.typeMicro
                         }
                         Item { Layout.fillWidth: true }
                         Text {
                             text: root.totalText
                             color: RaohaneTheme.textFaint
-                            font.pixelSize: 9
+                            font.pixelSize: RaohaneTheme.typeMicro
                         }
                     }
                 }

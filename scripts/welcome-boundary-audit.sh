@@ -25,10 +25,8 @@ for expected in \
   'z: 150' \
   'preventStealing: true' \
   'activeFocusOnTab: true' \
-  'if (!panelWindow.visible || !RaohaneState.welcomeOpen || RaohaneOnboardingState.active)' \
   'if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)' \
   'RaohaneOnboardingState.start()' \
-  'if (setupStep !== 4 || panelWindow.introActive) return' \
   'root.compactLayout' \
   'RaohaneI18n.languageChosen' \
   '!RaohaneI18n.pickerOpen'; do
@@ -42,8 +40,8 @@ fi
 if rg -n 'id: shellPreview|component PreviewTile:|component PreviewPod:|Qt.formatTime\(new Date\(\)' "$welcome"; then
   fail 'Welcome still displays a fake dashboard or abandoned preview components'
 fi
-rg -Fq 'if (!root.ready || root.completed || root.active || RaohaneState.screenLocked)' "$state" \
-  || fail 'Welcome launch does not re-check completion/locked state inside deferred callback'
+rg -Fq 'if (!root.ready || root.completed || root.active || !root.startupAllowed || RaohaneState.screenLocked)' "$state" \
+  || fail 'Welcome launch does not re-check startup permission/completion/locked state inside deferred callback'
 rg -Fq 'RaohaneState.setPrimaryOpen("welcome", true)' "$state" \
   || fail 'Welcome open route was lost'
 
@@ -105,4 +103,35 @@ for key in (
     assert d.get(key), f"Missing translation for {key}"
 PY
 
+# Startup intro is a shell-level surface, not a Welcome animation. Keep the
+# ordering gate explicit so localization and persisted onboarding state settle
+# before the intro or first-run surfaces can take focus.
+startup='modules/raohane/RaohaneStartupState.qml'
+intro='modules/raohane/RaohaneIntro.qml'
+family='panelFamilies/RaohaneFamily.qml'
+i18n='modules/raohane/RaohaneI18n.qml'
+[[ -s "$startup" && -s "$intro" ]] || fail 'standalone startup intro files are missing'
+rg -Fq 'singleton RaohaneStartupState 1.0 RaohaneStartupState.qml' modules/raohane/qmldir || fail 'startup coordinator is not registered'
+rg -Fq 'RaohaneIntro 1.0 RaohaneIntro.qml' modules/raohane/qmldir || fail 'intro surface is not registered'
+rg -Fq 'RaohanePanelLoader { component: RaohaneIntro {} }' "$family" || fail 'intro is not mounted at shell level'
+rg -Fq '!RaohaneI18n.ready || !RaohaneOnboardingState.ready' "$startup" || fail 'intro does not wait for localization and setup state'
+rg -Fq 'RaohaneOnboardingState.startupAllowed = true' "$startup" || fail 'startup coordinator does not release Welcome'
+rg -Fq 'root.waitingForUnlock = true' "$startup" || fail 'startup does not defer while the session is locked'
+rg -Fq 'root.presentIntroOrContinue()' "$startup" || fail 'startup does not resume its intro decision after unlock'
+rg -Fq 'root.introSeen = true' "$startup" || fail 'intro completion is not persisted'
+rg -Fq 'root.stateFileMissing && RaohaneOnboardingState.completed' "$startup" || fail 'existing completed profiles are not migrated safely'
+rg -Fq 'root.persist()' "$startup" || fail 'intro preference changes are not persisted'
+rg -Fq 'if (!root.stateDirectoryReady)' "$startup" || fail 'startup state load can race directory creation'
+rg -Fq 'WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None' "$intro" || fail 'intro does not scope keyboard focus to its visible lifetime'
+rg -Fq '!RaohaneStartupState.introVisible' modules/raohane/RaohaneLanguageWelcome.qml || fail 'language picker can compete with startup intro'
+rg -Fq '!root.startupAllowed' "$state" || fail 'Welcome can bypass startup coordinator'
+if rg -q 'RaohaneStartupState' "$state"; then fail 'onboarding state must not depend back on the startup coordinator'; fi
+rg -Fq 'root.ready = true' "$i18n" || fail 'localization readiness is not published'
+if rg -n 'introActive|introAnimation|finishIntro' "$welcome"; then
+  fail 'Welcome still owns the shell startup intro'
+fi
+if rg -ni '(<script|ShaderEffect|Infinite|https?://)' "$intro"; then
+  fail 'startup intro must stay local, finite and shader-free'
+fi
+rg -Fq 'Click or press any key to continue' "$intro" || fail 'intro skip hint is missing'
 printf 'welcome-boundary-audit: local mark, launch lifetime, compact layout, keyboard actions, provenance and translation contracts valid\n'

@@ -28,6 +28,8 @@ control_media='modules/raohane/RaohaneControlCenterMediaCard.qml'
 quick='modules/raohane/RaohaneQuickControls.qml'
 quick_tile='modules/raohane/RaohaneQuickControlTile.qml'
 device_picker='modules/raohane/RaohaneDevicePicker.qml'
+wallpaper_studio='modules/raohane/RaohaneWallpaperStudio.qml'
+wallpaper_selector='modules/raohane/RaohaneWallpaperSelector.qml'
 bluetooth='modules/raohane/services/RaohaneBluetooth.qml'
 context='modules/raohane/RaohaneContext.qml'
 context_island='modules/raohane/RaohaneContextIsland.qml'
@@ -41,6 +43,7 @@ workspaces='modules/raohane/RaohaneWorkspaces.qml'
 sidebar='modules/raohane/RaohaneSidebarLeft.qml'
 
 for file in \
+  "$wallpaper_studio" "$wallpaper_selector" \
   "$settings" "$settings_v3" "$settings_navigation" "$settings_header" \
   "$settings_section" "$settings_control" "$settings_search" "$settings_home" "$settings_about" "$settings_graphics" \
   "$control" "$control_header" "$control_footer" "$control_status" "$control_actions" "$control_media" \
@@ -240,7 +243,7 @@ for contract in \
   'visible: !root.compactFooter && root.systemIdentity.length > 0' \
   'Layout.maximumWidth: root.width * 0.36' \
   'Layout.minimumWidth: 0' \
-  'font.pixelSize: 9'; do
+  'font.pixelSize: RaohaneTheme.typeMicro'; do
   rg -Fq "$contract" "$control_footer" \
     || fail "Control Center footer lost bounded compact layout: $contract"
 done
@@ -303,7 +306,7 @@ for contract in \
   'Layout.preferredHeight: action.actionHeight' \
   'showInnerRim: true' \
   'hoverBorderColor: RaohaneTheme.borderStrong' \
-  'font.pixelSize: 9'; do
+  'font.pixelSize: RaohaneTheme.typeMicro'; do
   rg -Fq "$contract" "$control_actions" \
     || fail "Control Center action dock lost adaptive layout/material: $contract"
 done
@@ -323,6 +326,15 @@ for spacing in (4, 7, 10, 16):
         assert height >= required and height > 154
 PY
 
+# Every Control Center surface shares the semantic Raohane type scale.
+# Numeric font literals tend to drift between cards as the panel evolves.
+for file in "$control" "$control_header" "$control_footer" "$control_status" \
+            "$control_actions" "$control_media" "$quick" "$quick_tile" "$notifications"; do
+  if rg -n 'font\.pixelSize:[[:space:]]*[0-9]+' "$file"; then
+    fail "Control Center surface bypasses shared typography roles: $file"
+  fi
+done
+
 # Responsive status chips should not squeeze four unreadable cells into a
 # narrow column; network/audio/Bluetooth actions remain coordinator-owned.
 rg -Fq 'readonly property bool compact: root.width < 480' "$control_status" \
@@ -335,10 +347,10 @@ rg -Fq 'rowSpacing: root.compact ? RaohaneTheme.spacingSmall : 0' "$control_stat
   || fail 'Control Center status strip lost compact row spacing'
 [[ "$(rg -Fc 'Layout.minimumWidth: 0' "$control_status")" == 4 ]] \
   || fail 'Control Center status cards can exceed allocated grid columns'
-rg -Fq 'font.pixelSize: 9' "$control_status" \
-  || fail 'Control Center status labels became unreadably small'
-rg -Fq 'font.pixelSize: 10' "$control_status" \
-  || fail 'Control Center status values became unreadably small'
+rg -Fq 'font.pixelSize: RaohaneTheme.typeMicro' "$control_status" \
+  || fail 'Control Center status labels bypass shared typography roles'
+rg -Fq 'font.pixelSize: RaohaneTheme.typeCaption' "$control_status" \
+  || fail 'Control Center status values bypass shared typography roles'
 for contract in \
   'onTriggered: root.networkRequested()' \
   'onTriggered: root.bluetoothRequested()' \
@@ -414,12 +426,12 @@ for contract in \
   rg -Fq "$contract" "$control_media" \
     || fail "Control Center media card lost the Raohane Flow contract: $contract"
 done
-[[ "$(rg -Fc 'font.pixelSize: 9' "$control_media")" == 4 ]] \
-  || fail 'Control Center media metadata lost readable 9px labels'
-rg -Fq 'font.pixelSize: 10' "$control_media" \
-  || fail 'Control Center media subtitle became unreadable'
-rg -Fq 'font.pixelSize: 13' "$control_media" \
-  || fail 'Control Center media title became unreadable'
+[[ "$(rg -Fc 'font.pixelSize: RaohaneTheme.typeMicro' "$control_media")" == 4 ]] \
+  || fail 'Control Center media metadata bypasses shared typography roles'
+rg -Fq 'font.pixelSize: RaohaneTheme.typeCaption' "$control_media" \
+  || fail 'Control Center media subtitle bypasses shared typography roles'
+rg -Fq 'font.pixelSize: RaohaneTheme.typeBody' "$control_media" \
+  || fail 'Control Center media title bypasses shared typography roles'
 
 
 # Notifications remain readable at rest, and entry fades honor the shared
@@ -427,8 +439,8 @@ rg -Fq 'font.pixelSize: 13' "$control_media" \
 for contract in \
   'surfaceRadius: RaohaneTheme.radiusHero' \
   'idleBorderColor: RaohaneTheme.borderFaint' \
-  'font.pixelSize: 11' \
-  'font.pixelSize: 9' \
+  'font.pixelSize: RaohaneTheme.typeLabel' \
+  'font.pixelSize: RaohaneTheme.typeMicro' \
   'opacity: entered || !RaohaneMotion.panelMotionEnabled || !root.visible ? 1 : 0' \
   'enabled: RaohaneMotion.panelMotionEnabled && root.visible' \
   'showSheen: true'; do
@@ -556,9 +568,9 @@ rg -Fq 'surfaceRadius: Math.min(RaohaneTheme.radiusHero, height / 2)' "$context_
   || fail 'Context Island lost the shared rounded material'
 rg -Fq 'showSheen: root.priorityMode || (!root.haloStyle && !root.chromaticBackground && !root.integratedBackground)' "$context_island" \
   || fail 'Context Island lost its context-sensitive glass catch-light policy'
-[[ "$(rg -Fc 'font.pixelSize: 11' "$context_island")" == 2 ]] \
+[[ "$(rg -Fc 'font.pixelSize: RaohaneTheme.typeLabel' "$context_island")" == 2 ]] \
   || fail 'Context Island title font and metrics differ'
-[[ "$(rg -Fc 'font.pixelSize: 9' "$context_island")" == 2 ]] \
+[[ "$(rg -Fc 'font.pixelSize: RaohaneTheme.typeMicro' "$context_island")" == 2 ]] \
   || fail 'Context Island detail font and metrics differ'
 rg -Fq 'scale: root.morphMotionAllowed && recorderMouse.containsMouse' "$context_island" \
   || fail 'Context Island recorder icon animates during gaming/low-motion'
@@ -613,5 +625,58 @@ if rg -n 'property bool active:[[:space:]]*false' \
   "$quick" "$quick_tile" "$notifications"; then
   fail 'reusable system surfaces reintroduced an active-property collision'
 fi
+
+# Wallpaper Studio and Selector must use the shared typography scale.
+for wallpaper_ui in "$wallpaper_studio" "$wallpaper_selector"; do
+  if rg -n 'font\\.pixelSize:[[:space:]]*[0-9]+' "$wallpaper_ui"; then
+    fail "Wallpaper UI reintroduced hard-coded font sizes: $wallpaper_ui"
+  fi
+  for role in typeTiny typeMicro typeCaption; do
+    rg -Fq "RaohaneTheme.$role" "$wallpaper_ui" \
+      || fail "Wallpaper UI no longer consumes shared typography role $role: $wallpaper_ui"
+  done
+done
+rg -Fq 'RaohaneTheme.typeTitle' "$wallpaper_selector" \
+  || fail 'Wallpaper Selector lost its shared page-title role'
+
+
+if rg -n 'font\\.pixelSize:[[:space:]]*[0-9]+' "$wallpaper_studio"; then
+  fail 'Wallpaper Studio reintroduced hard-coded font sizes'
+fi
+for role in typeTiny typeMicro typeCaption; do
+  rg -Fq "RaohaneTheme.$role" "$wallpaper_studio" \
+    || fail "Wallpaper Studio no longer consumes shared typography role: $role"
+done
+
+# Device Picker and quick-control state semantics.
+if rg -n 'font\.pixelSize:[[:space:]]*[0-9]+' "$device_picker"; then
+  fail 'Device Picker reintroduced hard-coded font sizes'
+fi
+for role in typeTiny typeMicro typeCaption typeLabel; do
+  rg -Fq "RaohaneTheme.$role" "$device_picker" \
+    || fail "Device Picker no longer consumes shared typography role: $role"
+done
+rg -Fq 'readonly property bool serviceAvailable:' "$quick_tile" \
+  || fail 'Quick Control tile lost explicit backing-service availability'
+rg -Fq 'readonly property string tileState:' "$quick_tile" \
+  || fail 'Quick Control tile lost explicit state classification'
+rg -Fq 'enabled: root.available && root.serviceAvailable && !root.tileBusy' "$quick_tile" \
+  || fail 'Unavailable or busy Quick Control tile is still actionable'
+rg -Fq 'opacity: root.serviceAvailable ? 1 : 0.62' "$quick_tile" \
+  || fail 'Unavailable Quick Control tile lost its subdued visual state'
+rg -Fq 'qsTr("Unavailable")' "$quick_tile" \
+  || fail 'Unavailable EasyEffects state has no honest status label'
+rg -Fq 'readonly property string statusMessage:' "$device_picker" \
+  || fail 'Device Picker lost explicit loading/empty/error messaging'
+rg -Fq 'root.busy || root.statusError || root.visibleEntries.length === 0' "$device_picker" \
+  || fail 'Device Picker hides loading or error feedback when list is empty'
+rg -Fq 'RaohaneBluetooth.blocked ? qsTr("Adapter blocked")' "$device_picker" \
+  || fail 'Bluetooth picker no longer distinguishes blocked adapter state'
+rg -Fq 'qsTr("Saved · secured")' "$device_picker" \
+  || fail 'Wi-Fi picker lost saved-network status'
+rg -Fq 'qsTr("Paired · ready to connect")' "$device_picker" \
+  || fail 'Bluetooth picker lost paired-device status'
+rg -Fq 'qsTr("Disconnecting…")' "$device_picker" \
+  || fail 'Bluetooth picker lost disconnecting feedback'
 
 printf 'ui-polish-audit: animated glass Settings, dashboard Control Center, confirmed system transactions, priority-aware Context Island, shared controls and icon fallbacks are valid\n'

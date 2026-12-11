@@ -43,7 +43,7 @@ RaohaneSurface {
             Text {
                 text: qsTr("Shortcuts")
                 color: RaohaneTheme.text
-                font.pixelSize: 11
+                font.pixelSize: RaohaneTheme.typeLabel
                 font.weight: Font.DemiBold
             }
 
@@ -158,7 +158,7 @@ RaohaneSurface {
                 Layout.fillWidth: true
                 text: action.label
                 color: action.accent || action.hovered ? RaohaneTheme.text : RaohaneTheme.textMuted
-                font.pixelSize: 9
+                font.pixelSize: RaohaneTheme.typeMicro
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }

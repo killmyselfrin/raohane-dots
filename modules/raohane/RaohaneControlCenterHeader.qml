@@ -55,7 +55,7 @@ Item {
             Text {
                 text: "Raohane"
                 color: RaohaneTheme.text
-                font.pixelSize: 12
+                font.pixelSize: RaohaneTheme.typeClock
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.2
             }
@@ -64,7 +64,7 @@ Item {
                 Layout.fillWidth: true
                 text: root.identityText
                 color: RaohaneTheme.textFaint
-                font.pixelSize: 9
+                font.pixelSize: RaohaneTheme.typeMicro
                 elide: Text.ElideRight
             }
         }
@@ -106,14 +106,14 @@ Item {
                     Layout.fillWidth: true
                     text: qsTr("Search")
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: 9
+                    font.pixelSize: RaohaneTheme.typeMicro
                 }
 
                 Text {
                     visible: !root.compactHeader
                     text: "SUPER + R"
                     color: RaohaneTheme.textFaint
-                    font.pixelSize: 8
+                    font.pixelSize: RaohaneTheme.typeTiny
                 }
             }
 
@@ -141,7 +141,7 @@ Item {
                 Layout.alignment: Qt.AlignRight
                 text: root.timeText
                 color: RaohaneTheme.text
-                font.pixelSize: 13
+                font.pixelSize: RaohaneTheme.typeBody
                 font.weight: Font.DemiBold
             }
 
@@ -150,7 +150,7 @@ Item {
                 Layout.alignment: Qt.AlignRight
                 text: root.dateText
                 color: RaohaneTheme.textFaint
-                font.pixelSize: 9
+                font.pixelSize: RaohaneTheme.typeMicro
             }
         }
 

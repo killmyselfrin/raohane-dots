@@ -383,6 +383,19 @@ if rg -n '\bDateTime\.|^import qs\.services$|^import qs\.modules\.common' "$cloc
   fail 'RaohaneClock regressed to inherited DateTime plumbing'
 fi
 
+# Halo zone dividers use the shared density-aware spacing scale rather
+# than fixed pixel offsets, keeping the three islands balanced as density changes.
+for contract in \
+  'readonly property int zoneDividerInset: Math.max(6, RaohaneTheme.spacingSmall + 2)' \
+  'readonly property int zoneDividerHeight: Math.max(12, RaohaneTheme.spacingLarge - 1)' \
+  'anchors.rightMargin: barWindow.zoneDividerInset' \
+  'anchors.leftMargin: barWindow.zoneDividerInset' \
+  'height: barWindow.zoneDividerHeight'; do
+  rg -Fq -- "$contract" "$bar" || fail "Bar zone-divider spacing contract missing: $contract"
+done
+[[ "$(rg -Fc 'height: barWindow.zoneDividerHeight' "$bar")" == 2 ]] \
+  || fail 'both Halo zone dividers must share the same vertical rhythm'
+
 # Every preset shares a collision-free three-zone geometry and never
 # hides clock/system under a long media title. Width budgets depend only on
 # the physical viewport, not a circular width->implicitWidth dependency.
@@ -509,6 +522,51 @@ if rg -n '^import qs$|^import qs\.services$|^import qs\.modules\.common|^import 
   fail 'RaohaneVerticalBar regressed to inherited plumbing or migration-only presentation'
 fi
 
+# Shared typography roles keep the Bar's small text consistent without
+# shrinking legibility when density presets change.
+for contract in \
+  'readonly property int typeTiny: 8' \
+  'readonly property int typeMicro: 9' \
+  'readonly property int typeLabel: 11' \
+  'readonly property int typeClock: 12' \
+  'readonly property int typeBody: 13' \
+  'readonly property int typeTitle: 16'; do
+  rg -Fq -- "$contract" modules/raohane/RaohaneTheme.qml || fail "shared typography role missing: $contract"
+done
+for contract in \
+  'font.pixelSize: RaohaneTheme.typeLabel' \
+  'font.pixelSize: RaohaneTheme.typeMicro'; do
+  rg -Fq -- "$contract" modules/raohane/RaohaneContextIsland.qml || fail "Context Island bypasses typography roles: $contract"
+done
+rg -Fq 'RaohaneTheme.typeTiny' "$workspaces" || fail 'workspace labels bypass shared typography roles'
+rg -Fq 'RaohaneTheme.typeClock' "$clock" || fail 'clock bypasses shared typography roles'
+
+# Vertical bar clock and count badges use the same legible type scale.
+[[ "$(rg -Fc 'font.pixelSize: RaohaneTheme.typeCaption' "$module_host")" == 2 ]] \
+  || fail 'vertical clock hour/minute bypass shared typography roles'
+rg -Fq 'font.pixelSize: RaohaneTheme.typeTiny' "$module_host" \
+  || fail 'vertical date/badge labels bypass shared typography roles'
+rg -Fq 'width: 16' "$module_host" && rg -Fq 'height: 16' "$module_host" \
+  || fail 'vertical notification badge lost readable 16px geometry'
+
+# The dots workspace preset is a deliberate Raohane signature: a 16px
+# neutral surface marker grows into a 16x34 accent pill for the active desktop.
+# The spring is shared, finite and disabled under reduced motion/Game Mode.
+for contract in \
+  'readonly property bool indicatorMotionAllowed: RaohaneMotion.transformMotionEnabled' \
+  '&& !RaohanePerformance.gameModeActive' \
+  'readonly property bool dotStyle: root.workspaceStyle === "dots" && !verticalMode' \
+  'root.workspaceStyle === "dots" ? 22' \
+  'root.workspaceStyle === "dots" && !root.vertical ? 34' \
+  'workspaceButton.dotStyle ? 16' \
+  '(workspaceButton.selected ? 34 : 16)' \
+  'workspaceButton.dotStyle ? RaohaneTheme.surfaceSubtle' \
+  'SpringAnimation {' \
+  'spring: 3.2' \
+  'damping: 0.28' \
+  'enabled: root.indicatorMotionAllowed && workspaceButton.dotStyle'; do
+  rg -Fq -- "$contract" "$workspaces" || fail "workspace dot morph lost design contract: $contract"
+done
 # Workspace app badges reuse Hyprland's live model; avoid polling.
 for contract in 'representativeWindow' 'wayland?.appId' 'RaohaneAdaptiveIcon' 'Accessible.name' 'workspaceButton.workspaceId'; do
   rg -Fq -- "$contract" "$workspaces" || fail "native workspaces lost app identity/accessibility contract: $contract"

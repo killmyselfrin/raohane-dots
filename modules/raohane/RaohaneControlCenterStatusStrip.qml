@@ -150,7 +150,7 @@ RaohaneSurface {
                     Layout.fillWidth: true
                     text: status.label
                     color: status.statusActive || status.hovered ? RaohaneTheme.textMuted : RaohaneTheme.textFaint
-                    font.pixelSize: 9
+                    font.pixelSize: RaohaneTheme.typeMicro
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
@@ -160,7 +160,7 @@ RaohaneSurface {
                 Layout.fillWidth: true
                 text: status.value
                 color: status.critical ? RaohaneTheme.critical : RaohaneTheme.text
-                font.pixelSize: 10
+                font.pixelSize: RaohaneTheme.typeCaption
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }

@@ -18,7 +18,8 @@ Scope {
 
         property bool entered: false
 
-        visible: (RaohaneState.welcomeOpen && !RaohaneI18n.languageChosen) || RaohaneI18n.pickerOpen
+        visible: !RaohaneStartupState.introVisible
+            && ((RaohaneState.welcomeOpen && !RaohaneI18n.languageChosen) || RaohaneI18n.pickerOpen)
         screen: root.focusedScreen
         color: "transparent"
         exclusiveZone: 0

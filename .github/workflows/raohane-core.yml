@@ -1,0 +1,40 @@
+name: Raohane Core
+# Runs on every Core implementation change.
+
+on:
+  push:
+    paths:
+      - "core/**"
+      - ".github/workflows/raohane-core.yml"
+  pull_request:
+    paths:
+      - "core/**"
+      - ".github/workflows/raohane-core.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path core/Cargo.toml --all -- --check
+
+      - name: Install D-Bus test runtime
+        run: sudo apt-get update && sudo apt-get install --yes dbus-daemon
+
+      - name: Run tests
+        run: dbus-run-session -- cargo test --manifest-path core/Cargo.toml
+
+      - name: Run Clippy
+        run: cargo clippy --manifest-path core/Cargo.toml --all-targets --locked -- -D warnings

@@ -250,14 +250,14 @@ Scope {
                                         ? qsTr("Lock screen wallpaper")
                                         : qsTr("Wallpaper")
                                     color: RaohaneTheme.text
-                                    font.pixelSize: 14
+                                    font.pixelSize: RaohaneTheme.typeTitle
                                     font.weight: Font.DemiBold
                                 }
 
                                 Text {
                                     text: qsTr("Browse, preview and apply")
                                     color: RaohaneTheme.textMuted
-                                    font.pixelSize: 8
+                                    font.pixelSize: RaohaneTheme.typeTiny
                                 }
                             }
 
@@ -301,7 +301,7 @@ Scope {
                                         color: RaohaneTheme.text
                                         placeholderText: qsTr("Search wallpapers")
                                         placeholderTextColor: RaohaneTheme.textFaint
-                                        font.pixelSize: 9
+                                        font.pixelSize: RaohaneTheme.typeMicro
                                         selectByMouse: true
                                         onTextChanged: RaohaneWallpapers.searchQuery = text
                                     }
@@ -379,7 +379,7 @@ Scope {
                             Text {
                                 text: qsTr("Monitor")
                                 color: RaohaneTheme.textMuted
-                                font.pixelSize: 10
+                                font.pixelSize: RaohaneTheme.typeCaption
                             }
                             ComboBox {
                                 id: targetMonitorChoice
@@ -401,7 +401,7 @@ Scope {
                             Text {
                                 text: qsTr("Auto")
                                 color: RaohaneTheme.textMuted
-                                font.pixelSize: 10
+                                font.pixelSize: RaohaneTheme.typeCaption
                             }
                             ComboBox {
                                 Layout.preferredWidth: 112
@@ -464,7 +464,7 @@ Scope {
                                         && RaohaneConfig.wallpaperFavorites.length === 0
                                     text: qsTr("Star an image or save a folder to build your library")
                                     color: RaohaneTheme.textFaint
-                                    font.pixelSize: 10
+                                    font.pixelSize: RaohaneTheme.typeCaption
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
                             }
@@ -499,7 +499,7 @@ Scope {
                                     Layout.leftMargin: RaohaneTheme.spacingSmall + 2
                                     text: qsTr("Wallpapers")
                                     color: RaohaneTheme.textFaint
-                                    font.pixelSize: 7
+                                    font.pixelSize: RaohaneTheme.typeTiny
                                     font.weight: Font.DemiBold
                                     font.letterSpacing: 0.8
                                 }
@@ -564,7 +564,7 @@ Scope {
                                     Layout.leftMargin: RaohaneTheme.spacingSmall + 2
                                     text: qsTr("%1 items").arg(RaohaneWallpapers.folderModel.count)
                                     color: RaohaneTheme.textFaint
-                                    font.pixelSize: 7
+                                    font.pixelSize: RaohaneTheme.typeTiny
                                 }
                             }
                         }
@@ -597,7 +597,7 @@ Scope {
                                     Layout.fillWidth: true
                                     text: RaohaneWallpapers.effectiveDirectory
                                     color: RaohaneTheme.textFaint
-                                    font.pixelSize: 8
+                                    font.pixelSize: RaohaneTheme.typeTiny
                                     elide: Text.ElideMiddle
                                 }
 
@@ -614,7 +614,7 @@ Scope {
                                         anchors.centerIn: parent
                                         text: qsTr("%1 items").arg(RaohaneWallpapers.folderModel.count)
                                         color: RaohaneTheme.textFaint
-                                        font.pixelSize: 7
+                                        font.pixelSize: RaohaneTheme.typeTiny
                                     }
                                 }
                             }
@@ -841,7 +841,7 @@ Scope {
                                                         width: Math.min(190, card.width - 26)
                                                         text: cell.fileName
                                                         color: RaohaneTheme.textMuted
-                                                        font.pixelSize: 8
+                                                        font.pixelSize: RaohaneTheme.typeTiny
                                                         horizontalAlignment: Text.AlignHCenter
                                                         elide: Text.ElideMiddle
                                                     }
@@ -871,7 +871,7 @@ Scope {
                                                         width: Math.min(180, card.width - 26)
                                                         text: cell.fileName
                                                         color: RaohaneTheme.text
-                                                        font.pixelSize: 8
+                                                        font.pixelSize: RaohaneTheme.typeTiny
                                                         font.weight: Font.Medium
                                                         horizontalAlignment: Text.AlignHCenter
                                                         elide: Text.ElideMiddle
@@ -942,7 +942,7 @@ Scope {
                                                     Layout.fillWidth: true
                                                     text: cell.fileName
                                                     color: RaohaneTheme.text
-                                                    font.pixelSize: 8
+                                                    font.pixelSize: RaohaneTheme.typeTiny
                                                     font.weight: Font.DemiBold
                                                     elide: Text.ElideMiddle
                                                 }
@@ -1002,7 +1002,7 @@ Scope {
                                         anchors.horizontalCenter: parent.horizontalCenter
                                         text: qsTr("No wallpapers found")
                                         color: RaohaneTheme.textMuted
-                                        font.pixelSize: 9
+                                        font.pixelSize: RaohaneTheme.typeMicro
                                     }
                                 }
                             }
@@ -1024,7 +1024,7 @@ Scope {
                                         ? root.pendingPath.split("/").pop()
                                         : qsTr("Select a wallpaper")
                                     color: RaohaneTheme.textMuted
-                                    font.pixelSize: 8
+                                    font.pixelSize: RaohaneTheme.typeTiny
                                     elide: Text.ElideMiddle
                                 }
 
@@ -1104,7 +1104,7 @@ Scope {
                 id: chipLabel
                 text: chip.title
                 color: RaohaneTheme.text
-                font.pixelSize: 10
+                font.pixelSize: RaohaneTheme.typeCaption
                 elide: Text.ElideRight
                 width: Math.min(155, implicitWidth)
             }
@@ -1183,7 +1183,7 @@ Scope {
                 color: library.selected || library.hovered
                     ? RaohaneTheme.text
                     : RaohaneTheme.textMuted
-                font.pixelSize: 8
+                font.pixelSize: RaohaneTheme.typeTiny
                 font.weight: library.selected ? Font.DemiBold : Font.Medium
                 elide: Text.ElideRight
             }
@@ -1251,7 +1251,7 @@ Scope {
                 color: footer.accent || footer.hovered
                     ? RaohaneTheme.text
                     : RaohaneTheme.textMuted
-                font.pixelSize: 8
+                font.pixelSize: RaohaneTheme.typeTiny
                 font.weight: Font.Medium
             }
         }

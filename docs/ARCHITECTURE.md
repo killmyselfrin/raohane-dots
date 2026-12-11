@@ -16,6 +16,7 @@ Production code must not import `modules/common`, `modules/ii`, root `services/`
 | `modules/raohane/` | UI, configuration, services, models and helpers |
 | `defaults/`, `assets/`, `translations/` | Configuration defaults and runtime resources |
 | `scripts/` | CLI, backend helpers, diagnostics and checks |
+| `core/` | Experimental Rust daemon, D-Bus contract and user service template |
 | `install/arch/`, `install-raohane.sh` | Arch dependency manifests and installer |
 | `nix/`, `flake.nix` | Nix package and modules |
 | `display-manager/`, `login/` | Login themes and session setup |
@@ -61,7 +62,7 @@ Visible hosts consume these registries instead of hard-coding product compositio
 
 ## Persistent state and product schema
 
-Raohane owns native schema v15 in:
+Raohane owns native schema v18 in:
 
 ```text
 ~/.config/raohane/native.json
@@ -69,7 +70,7 @@ Raohane owns native schema v15 in:
 
 `RaohaneConfig.qml` owns runtime serialization and reload behavior. The current persisted product contract covers wallpaper/lock wallpaper, Overview, Dock, horizontal/vertical Bar composition, Quick Controls composition, desktop widgets and widget layout, Theme Library selection, screen frame/corners, hot-corner behavior, OSK, OSD, display/night-light behavior, helper application commands, profile identity and current feature flags. Settings controls resolve into `RaohaneConfig` properties rather than writing files directly from visible UI.
 
-The installer seeds `defaults/native.json`. During upgrades, `scripts/prune-runtime.sh` deep-merges an older native document with current defaults before Quickshell starts, preserving existing values and forward-compatible unknown keys while normalizing the document to schema v15.
+The installer seeds `defaults/native.json`. During upgrades, `scripts/prune-runtime.sh` deep-merges an older native document with current defaults before Quickshell starts, preserving existing values and forward-compatible unknown keys while normalizing the document to schema v18.
 
 The optional `scripts/migrate-legacy-config.py` exists only as an install-time importer for users explicitly migrating supported values from an older shell configuration; it is removed from the installed runtime and is not a runtime dependency.
 
@@ -147,7 +148,7 @@ Privacy state is derived directly from the PipeWire graph in `RaohanePrivacy.qml
 
 Visible QML should consume these service APIs rather than directly shelling out to compositor/network/audio commands.
 
-## Capture and translation
+## Raohane Core foundation (experimental)\n\n`core/` contains the first standalone Rust daemon foundation. It currently\nregisters `org.raohane.Core1` on the user session bus and exposes only the\nManager health/version/capability contract. It is not yet installed or started\nby the main installer or Nix package. Existing QML services remain the active\nproduction providers until each replacement API is implemented, validated and\nmigrated independently.\n\nSee [Core architecture](CORE-ARCHITECTURE.md), [Core API](CORE-API.md) and\n[Core development notes](../core/README.md).\n\n## Capture and translation
 
 Raohane-owned scripts provide:
 
@@ -216,4 +217,4 @@ Static CI verifies shell syntax, native QML parsing, registrations, package cont
 
 Release-level validation still requires a real Hyprland + Quickshell session for startup, multi-monitor behavior, fullscreen/game overlay behavior, focus/input, launcher execution, notifications, audio/display controls, networking/Bluetooth, media, Settings, wallpapers/thumbnails, capture/OCR/translation, OSK/ydotool, lock/PAM/fingerprint, Polkit, session actions and NVIDIA/AMD/Intel hardware paths.
 
-See [provenance](../NOTICE-UPSTREAM.md), the [roadmap](ROADMAP.md) and [release validation](RELEASE-VALIDATION.md) for attribution, remaining work and live checks.
+See [Hyprland 0.57 integration notes](HYPRLAND-0.57.md), [provenance](../NOTICE-UPSTREAM.md), the [roadmap](ROADMAP.md) and [release validation](RELEASE-VALIDATION.md) for compositor compatibility, attribution, remaining work and live checks.

@@ -12,6 +12,7 @@ Singleton {
 
     property string language: "en_US"
     property bool languageChosen: false
+    property bool ready: false
     property bool pickerOpen: false
     property bool restartAfterLocalization: false
     property int revision: 0
@@ -93,17 +94,19 @@ Singleton {
         onLoaded: {
             root.language = root.normalizeLanguage(languageFile.text())
             root.languageChosen = true
+            root.ready = true
             Qt.uiLanguage = root.language
             root.revision++
         }
         onFileChanged: reload()
         onLoadFailed: error => {
-            if (error === FileViewError.FileNotFound) {
-                root.language = "en_US"
-                root.languageChosen = false
-                Qt.uiLanguage = root.language
-                root.revision++
-            }
+            if (error !== FileViewError.FileNotFound)
+                console.warn("[RaohaneI18n] Could not read language preference:", error)
+            root.language = "en_US"
+            root.languageChosen = false
+            root.ready = true
+            Qt.uiLanguage = root.language
+            root.revision++
         }
     }
 

@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import qs.modules.raohane.config
+import "RaohaneColor.js" as ColorUtils
 
 QtObject {
     id: root
@@ -181,23 +182,30 @@ QtObject {
     readonly property color highlight: root.wallpaperAdaptiveThemeActive ? Qt.rgba(root.materialColor("surface_tint", presetAccent).r, root.materialColor("surface_tint", presetAccent).g, root.materialColor("surface_tint", presetAccent).b, 0.12) : presetHighlight
     readonly property color divider: borderFaint
 
-    readonly property color text: root.materialColor("on_surface", activePreset.text)
-    readonly property color textMuted: root.materialColor("on_surface_variant", activePreset.textMuted)
-    readonly property color textFaint: root.materialColor("outline", activePreset.textFaint)
+    // Wallpaper-derived roles are untrusted presentation input: preserve a
+    // generated foreground only when it remains readable against the opaque
+    // preset background. Translucent glass surfaces cannot be measured here,
+    // so components keep their existing local surface/overlay treatment.
+    readonly property color text: ColorUtils.accessibleForeground(
+        background, root.materialColor("on_surface", activePreset.text))
+    readonly property color textMuted: ColorUtils.accessibleForeground(
+        background, root.materialColor("on_surface_variant", activePreset.textMuted))
+    readonly property color textFaint: ColorUtils.accessibleForeground(
+        background, root.materialColor("outline", activePreset.textFaint))
 
     // Complete Material You semantic roles. Components can opt into
     // container/fixed/inverse roles without bypassing the theme abstraction.
     readonly property color onBackground: root.materialColor("on_background", activePreset.text)
     readonly property color primaryContainer: root.materialColor("primary_container", accentSoft)
-    readonly property color onPrimaryContainer: root.materialColor("on_primary_container", onAccent)
+    readonly property color onPrimaryContainer: ColorUtils.accessibleForeground(primaryContainer, root.materialColor("on_primary_container", onAccent))
     readonly property color secondaryContainer: root.materialColor("secondary_container", accentSoft)
-    readonly property color onSecondaryContainer: root.materialColor("on_secondary_container", onAccentSecondary)
+    readonly property color onSecondaryContainer: ColorUtils.accessibleForeground(secondaryContainer, root.materialColor("on_secondary_container", onAccentSecondary))
     readonly property color tertiaryContainer: root.materialColor("tertiary_container", accentSoft)
-    readonly property color onTertiaryContainer: root.materialColor("on_tertiary_container", onAccentBlue)
+    readonly property color onTertiaryContainer: ColorUtils.accessibleForeground(tertiaryContainer, root.materialColor("on_tertiary_container", onAccentBlue))
     readonly property color error: root.materialColor("error", activePreset.critical)
-    readonly property color onError: root.materialColor("on_error", "#ffffff")
+    readonly property color onError: ColorUtils.accessibleForeground(error, root.materialColor("on_error", "#ffffff"))
     readonly property color errorContainer: root.materialColor("error_container", accentSoft)
-    readonly property color onErrorContainer: root.materialColor("on_error_container", text)
+    readonly property color onErrorContainer: ColorUtils.accessibleForeground(errorContainer, root.materialColor("on_error_container", text))
     readonly property color surfaceDim: root.materialColor("surface_dim", surfaceDeep)
     readonly property color surfaceBright: root.materialColor("surface_bright", surfaceRaised)
     readonly property color surfaceContainerLowest: root.materialColor("surface_container_lowest", surfaceDeep)
@@ -235,9 +243,9 @@ QtObject {
         : presetAccent
     readonly property color accentSecondary: root.wallpaperAdaptiveThemeActive ? root.materialColor("secondary", activePreset.accentSecondary) : root.adaptivePaletteActive ? accent : accentMode === "theme" ? activePreset.accentSecondary : accent
     readonly property color accentBlue: root.wallpaperAdaptiveThemeActive ? root.materialColor("tertiary", activePreset.accentBlue) : root.adaptivePaletteActive ? accent : accentMode === "theme" ? activePreset.accentBlue : accent
-    readonly property color onAccent: root.materialColor("on_primary", accent.hslLightness > 0.58 ? "#171717" : "#ffffff")
-    readonly property color onAccentSecondary: root.materialColor("on_secondary", accentSecondary.hslLightness > 0.58 ? "#171717" : "#ffffff")
-    readonly property color onAccentBlue: root.materialColor("on_tertiary", accentBlue.hslLightness > 0.58 ? "#171717" : "#ffffff")
+    readonly property color onAccent: ColorUtils.accessibleForeground(accent, root.materialColor("on_primary", accent.hslLightness > 0.58 ? "#171717" : "#ffffff"))
+    readonly property color onAccentSecondary: ColorUtils.accessibleForeground(accentSecondary, root.materialColor("on_secondary", accentSecondary.hslLightness > 0.58 ? "#171717" : "#ffffff"))
+    readonly property color onAccentBlue: ColorUtils.accessibleForeground(accentBlue, root.materialColor("on_tertiary", accentBlue.hslLightness > 0.58 ? "#171717" : "#ffffff"))
     readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, Math.min(0.46, (dark ? 0.15 : 0.10) * accentStrength))
     readonly property color accentHover: Qt.rgba(accent.r, accent.g, accent.b, Math.min(0.56, (dark ? 0.22 : 0.15) * accentStrength))
     readonly property color accentPressed: Qt.rgba(accent.r, accent.g, accent.b, Math.min(0.66, (dark ? 0.30 : 0.21) * accentStrength))
@@ -265,6 +273,17 @@ QtObject {
     readonly property int spacing: Math.max(6, Math.round(10 * densityScale))
     readonly property int spacingLarge: Math.max(9, Math.round(16 * densityScale))
     readonly property int panelPadding: Math.max(10, Math.round(14 * densityScale))
+
+    // Shared typography roles. Keep these independent from density scaling:
+    // compact layouts change spacing, not the legibility of text.
+    readonly property int typeTiny: 8
+    readonly property int typeMicro: 9
+    readonly property int typeCaption: 10
+    readonly property int typeLabel: 11
+    readonly property int typeClock: 12
+    readonly property int typeBody: 13
+    readonly property int typeTitle: 16
+    readonly property int typeDisplay: 20
 
     readonly property int animationFast: Math.max(0, Math.round(100 * motionScale))
     readonly property int animationDuration: Math.max(0, Math.round(160 * motionScale))
