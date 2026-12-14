@@ -11,6 +11,7 @@ ColumnLayout {
 
     signal pinnedRequested(var entry)
     signal actionRequested(var action)
+    signal focusRevealRequested(Item item)
 
     spacing: RaohaneTheme.spacing + 1
 
@@ -36,9 +37,11 @@ ColumnLayout {
         }
     }
 
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
-        spacing: RaohaneTheme.spacingSmall + 2
+        columns: root.width < 430 ? 3 : 6
+        columnSpacing: RaohaneTheme.spacingSmall + 2
+        rowSpacing: RaohaneTheme.spacingSmall + 2
 
         Repeater {
             model: root.pinnedApps
@@ -113,6 +116,7 @@ ColumnLayout {
         hoverScale: 1
         pressedScale: 1
         activeFocusOnTab: true
+        onActiveFocusChanged: if (activeFocus) root.focusRevealRequested(app)
         idleBorderColor: "transparent"
         hoverBorderColor: RaohaneTheme.borderStrong
         pressedBorderColor: RaohaneTheme.borderStrong
@@ -183,6 +187,7 @@ ColumnLayout {
         hoverScale: 1
         pressedScale: 1
         activeFocusOnTab: true
+        onActiveFocusChanged: if (activeFocus) root.focusRevealRequested(actionCard)
         idleBorderColor: RaohaneTheme.borderFaint
         hoverBorderColor: RaohaneTheme.borderStrong
         pressedBorderColor: RaohaneTheme.borderStrong
