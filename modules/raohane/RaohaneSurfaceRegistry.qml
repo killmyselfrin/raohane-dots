@@ -61,7 +61,8 @@ QtObject {
             role: "picker",
             layer: "overlay",
             placement: "bar-adjacent",
-            loadPolicy: "on-demand"
+            loadPolicy: "on-demand",
+            deferredUnload: true
         },
         "leftSidebar": {
             stateProperty: "leftSidebarOpen",

@@ -268,8 +268,8 @@ rg -q 'migrate-legacy-config\.py' install-raohane.sh \
 rg -q 'scripts/install-deps\.sh' install-raohane.sh \
   || fail 'main installer is not using the Raohane dependency installer'
 
-# Nocturne Glass rules must stay scoped to the three floating layer surfaces.
-for namespace in raohane-control-center raohane-launcher raohane-overview; do
+# Nocturne Glass rules must stay scoped to designated floating layer surfaces.
+for namespace in raohane-control-center raohane-launcher raohane-overview raohane-radio-panel; do
   rg -Fq "quickshell:$namespace" install-raohane.sh \
     || fail "Nocturne Glass layer rule missing for $namespace"
 done
@@ -279,6 +279,12 @@ rg -q 'layerrule = blur on, match:namespace' install-raohane.sh \
   || fail 'Hyprland 0.55–0.56 layer-rule syntax is missing'
 rg -q 'layerrule = blur, quickshell:raohane-control-center' install-raohane.sh \
   || fail 'Hyprland <=0.54 layer-rule compatibility is missing'
+for contract in \
+  'layerrule = blur on, match:namespace ^quickshell:raohane-radio-panel$' \
+  'layerrule = blur, quickshell:raohane-radio-panel' \
+  'match = { namespace = "^quickshell:raohane-radio-panel$" }'; do
+  rg -Fq "$contract" install-raohane.sh || fail "radio panel glass missing version-specific rule: $contract"
+done
 if rg -n 'quickshell:raohane-(bar|settings|wallpaper-selector)' install-raohane.sh; then
   fail 'Nocturne Glass must not blur Bar, Settings or Wallpaper Selector'
 fi

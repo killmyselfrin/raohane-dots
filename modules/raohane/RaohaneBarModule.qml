@@ -275,6 +275,8 @@ Item {
 
         RaohaneSystemIcons {
             compact: root.densityMode !== "full" || root.compactWorkspaces
+            openRadio: RaohaneState.radioPanelOpen && RaohaneState.radioPanelOutput === root.screen?.name
+                ? RaohaneState.radioPanelMode : ""
             onRadioRequested: mode => root.requestRadioPanel(mode)
             onActivated: root.requestControlCenter()
         }

@@ -11,6 +11,7 @@ Item {
     signal modeRequested(string mode)
     signal powerRequested()
     property bool roomy: false
+    property bool motionActive: true
     property bool showRadioPower: false
     property bool radioPowerAvailable: false
     property bool radioPowerOn: false
@@ -36,7 +37,7 @@ Item {
     // Paint the entrance once, then transform the small blossom textures
     // without repainting the branch artwork or the card labels.
     property real bloomProgress: 1
-    readonly property bool bloomAllowed: visible && connected && RaohaneMotion.panelMotionEnabled
+    readonly property bool bloomAllowed: visible && motionActive && connected && RaohaneMotion.panelMotionEnabled
     readonly property bool bloomAnimating: bloomEntrance.running
     readonly property bool swayRunning: bloomAllowed && !bloomAnimating
         && RaohaneMotion.panelTransformEnabled && bloomProgress === 1

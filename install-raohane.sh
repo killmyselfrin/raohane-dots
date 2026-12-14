@@ -425,7 +425,7 @@ bind = SUPER SHIFT, 9, movetoworkspace, 9
 bind = SUPER SHIFT, 0, movetoworkspace, 10
 HYPR
 
-# Blur only the three large floating Raohane surfaces. The namespace strings
+# Blur only the listed large floating Raohane surfaces. The namespace strings
 # are source-verified in their PanelWindow declarations; Bar, Settings and the
 # wallpaper-focused selector intentionally remain outside this rule set.
 if [[ "$HYPRLAND_VERSION_OUTPUT" =~ ([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
@@ -440,6 +440,7 @@ if ((HYPRLAND_MAJOR > 0 || HYPRLAND_MINOR >= 55)); then
   cat >> "$HYPR_LEGACY_SNIPPET" <<'HYPR_BLUR'
 # Raohane Nocturne Glass — scoped layer blur (Hyprland 0.55–0.56).
 layerrule = blur on, match:namespace ^quickshell:raohane-control-center$
+layerrule = blur on, match:namespace ^quickshell:raohane-radio-panel$
 layerrule = blur on, match:namespace ^quickshell:raohane-launcher$
 layerrule = blur on, match:namespace ^quickshell:raohane-overview$
 HYPR_BLUR
@@ -447,6 +448,7 @@ else
   cat >> "$HYPR_LEGACY_SNIPPET" <<'HYPR_BLUR'
 # Raohane Nocturne Glass — scoped layer blur (Hyprland <=0.54).
 layerrule = blur, quickshell:raohane-control-center
+layerrule = blur, quickshell:raohane-radio-panel
 layerrule = blur, quickshell:raohane-launcher
 layerrule = blur, quickshell:raohane-overview
 HYPR_BLUR
@@ -471,6 +473,11 @@ hl.config({
 hl.layer_rule({
     name = "raohane-control-center-glass",
     match = { namespace = "^quickshell:raohane-control-center$" },
+    blur = true,
+})
+hl.layer_rule({
+    name = "raohane-radio-panel-glass",
+    match = { namespace = "^quickshell:raohane-radio-panel$" },
     blur = true,
 })
 hl.layer_rule({

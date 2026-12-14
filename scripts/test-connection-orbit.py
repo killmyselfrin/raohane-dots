@@ -32,6 +32,13 @@ Window {
         visible: false
     }
 
+    RaohaneDevicePicker {
+        id: coldPicker
+        mode: "wifi"
+        standalone: true
+        visible: false
+    }
+
     function check(ok, label) {
         if (!ok) {
             probe.stop()
@@ -115,6 +122,7 @@ Window {
             case 0:
                 win.check(map.bloomAnimating && win.items(map, "connectionVines").length === 1,
                           "connected visible map must animate")
+                win.check(!coldPicker.entriesExpanded, "standalone list expanded during cold load")
                 picker.mode = "wifi"
                 win.check(!picker.entriesExpanded, "standalone list should start collapsed")
                 picker.showEntries()
@@ -125,6 +133,10 @@ Window {
                 picker.mode = "bluetooth"
                 win.check(!picker.entriesExpanded && picker.bluetoothScanStarted && RaohaneBluetooth.discovering,
                           "Bluetooth mode did not reset the list or acquire discovery")
+                picker.interactionActive = false
+                win.check(!RaohaneBluetooth.discovering, "exit animation held a discovery subscription")
+                picker.interactionActive = true
+                win.check(RaohaneBluetooth.discovering, "reopen must restart discovery")
                 picker.mode = ""
                 win.check(!RaohaneBluetooth.discovering, "closed picker retained discovery")
                 phase = map.bloomProgress

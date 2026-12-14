@@ -11,7 +11,8 @@ Item {
 
     property string mode: ""
     property bool standalone: false
-    property bool entriesExpanded: !standalone
+    property bool interactionActive: true
+    property bool entriesExpanded: false
     property string selectedWifi: ""
     property string wifiPassword: ""
     property bool bluetoothScanStarted: false
@@ -74,6 +75,8 @@ Item {
     function startBluetoothDiscovery(): void {
         if (root.mode !== "bluetooth" || !RaohaneBluetooth.enabled || RaohaneBluetooth.discovering)
             return
+        if (!root.interactionActive)
+            return
 
         root.bluetoothScanStarted = true
         RaohaneBluetooth.startDiscovery()
@@ -87,8 +90,15 @@ Item {
         RaohaneBluetooth.stopDiscovery()
     }
 
+    onInteractionActiveChanged: {
+        if (!interactionActive)
+            stopBluetoothDiscovery()
+        else if (root.mode === "bluetooth")
+            startBluetoothDiscovery()
+    }
+
     onModeChanged: {
-        root.entriesExpanded = !root.standalone
+        root.entriesExpanded = false
         root.selectedWifi = ""
         root.wifiPassword = ""
 
@@ -97,6 +107,9 @@ Item {
         const current = root.mode
         if (current !== "bluetooth")
             root.stopBluetoothDiscovery()
+
+        if (!root.interactionActive)
+            return
 
         if (current === "wifi") {
             RaohaneNetwork.scanNetworks()
@@ -171,8 +184,10 @@ Item {
         surfaceRadius: root.standalone ? RaohaneTheme.radiusHero : 14
         raised: false
         showSheen: false
-        color: RaohaneTheme.surfaceDeep
+        color: root.standalone ? "transparent" : RaohaneTheme.surfaceDeep
+        border.width: root.standalone ? 0 : 1
         border.color: RaohaneTheme.borderStrong
+        showInnerRim: !root.standalone
         clip: true
 
         Rectangle {
@@ -183,6 +198,7 @@ Item {
                 leftMargin: 14
                 rightMargin: 14
             }
+            visible: !root.standalone
             height: 2
             radius: 1
             color: RaohaneTheme.accent
@@ -321,6 +337,7 @@ Item {
                 sourceComponent: RaohaneConnectionMap {
                     wifi: root.wifiMode
                     roomy: root.standalone
+                    motionActive: root.interactionActive
                     showRadioPower: root.standalone
                     radioPowerOn: root.wifiMode ? RaohaneNetwork.wifiEnabled : RaohaneBluetooth.enabled
                     radioPowerAvailable: root.wifiMode ? !RaohaneNetwork.wifiBusy
@@ -423,7 +440,7 @@ Item {
                 id: deviceList
                 Layout.fillWidth: true
                 spacing: 5
-                visible: root.entriesExpanded && (root.wifiMode ? RaohaneNetwork.wifiEnabled
+                visible: (!root.standalone || root.entriesExpanded) && (root.wifiMode ? RaohaneNetwork.wifiEnabled
                     : root.bluetoothMode ? RaohaneBluetooth.enabled
                     : true)
 
