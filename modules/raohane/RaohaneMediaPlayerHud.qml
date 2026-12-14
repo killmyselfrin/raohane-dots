@@ -46,36 +46,51 @@ Item {
         spacing: root.gamingEdgeMode ? 9 : 12
 
         Item {
-            Layout.preferredWidth: root.lyricsOpen ? 60 : root.gamingEdgeMode ? 76 : 90
-            Layout.preferredHeight: root.lyricsOpen ? 60 : root.gamingEdgeMode ? 76 : 90
+            id: artwork
+            objectName: "mediaHudArtwork"
+            readonly property int edge: root.lyricsOpen ? 60 : root.gamingEdgeMode ? 76 : 90
+            Layout.preferredWidth: edge
+            Layout.preferredHeight: edge
             Layout.alignment: Qt.AlignVCenter
-            clip: true
 
             Rectangle {
                 anchors.fill: parent
                 radius: root.lyricsOpen ? 13 : 16
-                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.13)
+                color: RaohaneTheme.surfaceSubtle
+                gradient: Gradient {
+                    GradientStop {
+                        position: 0
+                        color: Qt.tint(RaohaneTheme.surfaceSubtle,
+                            Qt.rgba(root.accent.r, root.accent.g, root.accent.b, cover.visible ? 0.18 : 0.25))
+                    }
+                    GradientStop { position: 1; color: RaohaneTheme.surfaceSubtle }
+                }
                 border.width: 1
-                border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.28)
+                border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.32)
             }
 
             Image {
                 id: cover
+                objectName: "mediaHudCover"
                 anchors.fill: parent
-                source: root.artUrl
+                anchors.margins: root.lyricsOpen ? 4 : 5
+                source: root.mediaAvailable && root.visible ? root.artUrl : ""
+                sourceSize: Qt.size(2 * artwork.edge, 2 * artwork.edge)
                 fillMode: Image.PreserveAspectCrop
+                clip: true
                 asynchronous: true
                 cache: false
                 visible: status === Image.Ready
             }
 
-            Text {
+            RaohaneIcon {
+                objectName: "mediaHudCoverFallback"
                 anchors.centerIn: parent
-                visible: !root.mediaAvailable || cover.status !== Image.Ready
-                text: "音"
-                color: root.accent
-                font.pixelSize: root.gamingEdgeMode ? 26 : 30
-                font.weight: Font.DemiBold
+                visible: !cover.visible
+                text: "music_note"
+                color: root.mediaAvailable ? root.accent : RaohaneTheme.textMuted
+                iconSize: root.lyricsOpen ? 24 : root.gamingEdgeMode ? 28 : 32
+                fill: root.playing ? 1 : 0
             }
         }
 
@@ -102,7 +117,7 @@ Item {
                         ? (root.playerName.length > 0 ? root.playerName : qsTr("Media player"))
                         : qsTr("No player")
                     color: RaohaneTheme.textFaint
-                    font.pixelSize: 7
+                    font.pixelSize: root.gamingEdgeMode ? 9 : 10
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                 }
@@ -123,12 +138,13 @@ Item {
             }
 
             Text {
+                objectName: "mediaHudTrackTitle"
                 Layout.fillWidth: true
                 text: root.mediaAvailable && root.title.length > 0
                     ? root.title
                     : qsTr("Nothing is playing")
                 color: RaohaneTheme.text
-                font.pixelSize: root.gamingEdgeMode ? 13 : 15
+                font.pixelSize: root.gamingEdgeMode || root.lyricsOpen ? 14 : 18
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
@@ -139,7 +155,7 @@ Item {
                     ? root.artist
                     : qsTr("Start a MPRIS-compatible player")
                 color: RaohaneTheme.textMuted
-                font.pixelSize: root.gamingEdgeMode ? 8 : 9
+                font.pixelSize: root.gamingEdgeMode || root.lyricsOpen ? 10 : 12
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -150,7 +166,7 @@ Item {
                     && root.mediaAvailable && root.album.length > 0
                 text: root.album
                 color: RaohaneTheme.textFaint
-                font.pixelSize: 7
+                font.pixelSize: 10
                 elide: Text.ElideRight
             }
 
@@ -172,6 +188,8 @@ Item {
                 RaohaneSlider {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 15
+                    objectName: "mediaHudProgress"
+                    fillColor: root.accent
                     from: 0
                     to: 1
                     stepSize: 0.001
