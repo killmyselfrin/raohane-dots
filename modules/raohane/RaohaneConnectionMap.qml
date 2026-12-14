@@ -46,7 +46,7 @@ Item {
                 id: node
                 required property int index
                 required property var modelData
-                width: Math.min(154, (parent.width - (root.stacked ? 10 : 130)) / 2)
+                width: Math.max(0, Math.min(154, (parent.width - (root.stacked ? 10 : 130)) / 2))
                 height: 36
                 x: index % 2 === 0 ? 0 : parent.width - width
                 y: index < 2 ? 0 : parent.height - height
