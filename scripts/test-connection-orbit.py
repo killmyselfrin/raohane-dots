@@ -99,6 +99,7 @@ Window {
         win.check(!RaohaneState.radioPanelOpen, "radio panel must not open over lock")
         RaohaneState.screenLocked = false
 
+        RaohaneNetwork.wifiIpv4 = "192.0.2.45"
         RaohaneNetwork.networkName = "Test Wi-Fi"
         RaohaneNetwork.wifiConnected = true
         RaohaneNetwork.availableNetworks = [

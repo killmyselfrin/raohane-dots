@@ -23,6 +23,7 @@ Item {
     readonly property string name: connected
         ? (wifi ? RaohaneNetwork.networkName : RaohaneBluetooth.firstConnectedName)
         : (wifi ? qsTr("Wi-Fi") : qsTr("Bluetooth"))
+    readonly property string address: wifi && connected ? (RaohaneNetwork.wifiIpv4 || "—") : "—"
     readonly property string battery: {
         if (!device?.batteryAvailable)
             return "—"
@@ -130,7 +131,7 @@ Item {
                 { icon: "router", value: root.accessPoint?.frequency || "—" },
                 { icon: "network_wifi", value: root.connected ? RaohaneNetwork.networkStrength + "%" : "—" },
                 { icon: "lock", value: root.accessPoint ? (root.accessPoint.secure ? root.accessPoint.security : qsTr("Open network")) : "—" },
-                { icon: "wifi_find", value: String(RaohaneNetwork.availableNetworks.length) }
+                { icon: "lan", value: root.address }
             ] : [
                 { icon: "devices", value: String(RaohaneBluetooth.devices.length) },
                 { icon: "battery_full", value: root.battery },
@@ -141,6 +142,8 @@ Item {
                 id: node
                 required property int index
                 required property var modelData
+                Accessible.role: Accessible.StaticText
+                Accessible.name: modelData.value
                 width: Math.min(144, field.width * (root.stacked ? 0.43 : 0.29))
                 height: root.stacked ? 32 : 38
                 z: 1
@@ -251,7 +254,7 @@ Item {
             anchors.verticalCenterOffset: field.centerY - field.height / 2
             height: width
             radius: width / 2
-            border.color: root.connected ? RaohaneTheme.accentBorder : RaohaneTheme.borderFaint
+            border.color: RaohaneTheme.borderFaint
             gradient: Gradient {
                 GradientStop {
                     position: 0

@@ -4,6 +4,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "NetworkSnapshot.js" as NetworkSnapshot
 
 Singleton {
     id: root
@@ -12,8 +13,13 @@ Singleton {
     property bool wifiConnected: false
     property bool ethernet: false
     property bool connecting: false
-    property string networkName: ""
-    property int networkStrength: 0
+    property string wifiIpv4: ""
+    property string wifiInterface: ""
+    property string connectionName: ""
+    property var activeRadios: []
+    readonly property var activeRadio: activeRadios.find(ap => ap.device === wifiInterface)
+    readonly property string networkName: activeRadio?.ssid || connectionName
+    readonly property int networkStrength: activeRadio?.strength ?? 0
     property bool forcedRefreshQueued: false
     property double lastRefreshMs: 0
 
@@ -110,8 +116,9 @@ Singleton {
         root.forcedRefreshQueued = false
         root.lastRefreshMs = now
         radioProbe.exec(["nmcli", "radio", "wifi"])
-        deviceProbe.exec(["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device", "status"])
-        wifiProbe.exec(["nmcli", "-t", "-f", "ACTIVE,SIGNAL,SSID", "device", "wifi"])
+        deviceProbe.exec(["nmcli", "-t", "-m", "multiline", "-f",
+                          "GENERAL.DEVICE,GENERAL.TYPE,GENERAL.STATE,GENERAL.CONNECTION,IP4.ADDRESS", "device", "show"])
+        wifiProbe.exec(["nmcli", "-t", "-f", "ACTIVE,SIGNAL,DEVICE,SSID", "device", "wifi"])
     }
 
     function scanNetworks(): void {
@@ -195,40 +202,13 @@ Singleton {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                let wifiConnected = false
-                let ethernet = false
-                let connecting = false
-                let name = ""
-
-                for (const line of text.trim().split("\n")) {
-                    if (!line.length)
-                        continue
-
-                    const parts = line.split(":")
-                    const type = parts[0] ?? ""
-                    const state = parts[1] ?? ""
-                    const connection = root.unescapeNmcli(parts.slice(2).join(":"))
-
-                    if (type === "ethernet" && state.startsWith("connected")) {
-                        ethernet = true
-                        if (!name.length)
-                            name = connection
-                    }
-
-                    if (type === "wifi") {
-                        if (state.startsWith("connected")) {
-                            wifiConnected = true
-                            name = connection
-                        } else if (state.includes("connecting")) {
-                            connecting = true
-                        }
-                    }
-                }
-
-                root.wifiConnected = wifiConnected
-                root.ethernet = ethernet
-                root.connecting = connecting
-                root.networkName = name
+                const snapshot = NetworkSnapshot.devices(text)
+                root.wifiConnected = Boolean(snapshot.active)
+                root.ethernet = Boolean(snapshot.wired)
+                root.connecting = snapshot.connecting
+                root.wifiInterface = snapshot.active?.device ?? ""
+                root.connectionName = snapshot.active?.name || snapshot.wired?.name || ""
+                root.wifiIpv4 = snapshot.active?.ip ?? ""
             }
         }
         onExited: root.finishProbeCycle()
@@ -239,24 +219,7 @@ Singleton {
         environment: ({ LANG: "C", LC_ALL: "C" })
 
         stdout: StdioCollector {
-            onStreamFinished: {
-                let strength = 0
-                let ssid = ""
-
-                for (const line of text.trim().split("\n")) {
-                    if (!line.startsWith("yes:"))
-                        continue
-
-                    const parts = line.split(":")
-                    strength = Number(parts[1] ?? 0)
-                    ssid = root.unescapeNmcli(parts.slice(2).join(":"))
-                    break
-                }
-
-                root.networkStrength = Number.isFinite(strength) ? strength : 0
-                if (ssid.length)
-                    root.networkName = ssid
-            }
+            onStreamFinished: root.activeRadios = NetworkSnapshot.activeRadios(text)
         }
         onExited: root.finishProbeCycle()
     }

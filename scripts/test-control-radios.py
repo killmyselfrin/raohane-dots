@@ -6,7 +6,8 @@ import subprocess
 import tempfile
 
 SOURCE = Path(__file__).resolve().parents[1] / "modules/raohane"
-CHECK = """
+CHECK = r"""
+import "NetworkSnapshot.js" as Snapshot
 import QtQuick
 import qs.modules.raohane.services
 
@@ -92,15 +93,29 @@ Window {
             RaohaneBluetooth.available = false
             triggerPrimary()
             check(!enabled && !filled && RaohaneBluetooth.enabled, "missing adapter")
+            const wired = "GENERAL.DEVICE:eth0\nGENERAL.TYPE:ethernet\nGENERAL.STATE:100 (connected)\nIP4.ADDRESS[1]:10.0.0.1/24\n"
+            const wifi = "GENERAL.DEVICE:wlan0\nGENERAL.TYPE:wifi\nGENERAL.STATE:100 (connected)\nGENERAL.CONNECTION:work\\:1\n"
+            const addresses = "IP4.ADDRESS[1]:192.168.3.230/24\nIP4.ADDRESS[2]:10.1.1.2/8\n"
+            const state = Snapshot.devices(wired + wifi + addresses)
+            check(state.wired && state.active.name === "work:1" && state.active.ip === "192.168.3.230", "Wi-Fi primary address")
+            check(!Snapshot.devices(wifi + wired).active.ip, "IPv6 only Wi-Fi")
+            const pending = Snapshot.devices(wifi.replace("100 (connected)", "70 (connecting)") + addresses)
+            check(pending.connecting && !pending.active, "pending address")
+            check(!Snapshot.devices(wired).active, "wired only")
+            const radios = Snapshot.activeRadios("no:98:wlan0:ignored\nyes:75:wlan1:home\nyes:46:wlan0:office\\:guest")
+            const active = radios.find(ap => ap.device === state.active.device)
+            check(radios.length === 2 && active.ssid === "office:guest" && active.strength === 46, "adapter match")
+            RaohaneNetwork.wifiIpv4 = state.active.ip
             RaohaneNetwork.networkName = "office"
             RaohaneNetwork.wifiConnected = true
             RaohaneNetwork.availableNetworks = [
                 {active: true, ssid: "old", frequency: "2412 MHz"},
                 {active: true, ssid: "office", frequency: "5180 MHz", secure: true, security: "WPA2"}
             ]
+            check(diagram.address === "192.168.3.230", "address on map")
             check(diagram.accessPoint.frequency === "5180 MHz", "only current SSID")
             RaohaneNetwork.wifiConnected = false
-            check(!diagram.accessPoint, "clear stale AP")
+            check(diagram.address === "—" && !diagram.accessPoint, "clear stale AP")
             diagram.wifi = false
             diagram.width = 300
             check(diagram.stacked && diagram.battery === "—", "missing battery")
@@ -129,11 +144,13 @@ def prepare(folder):
     for name in ("QuickControlTile", "ConnectionMap", "Surface", "IconButton", "Icon", "QuickControlRegistry", "ControlCenterHeader"):
         shutil.copy(SOURCE / f"Raohane{name}.qml", folder)
     shutil.copy(SOURCE / "RaohaneRoseVine.js", folder)
+    shutil.copy(SOURCE / "services/NetworkSnapshot.js", folder)
     (folder / "qmldir").write_text("singleton RaohaneQuickControlRegistry 1.0 RaohaneQuickControlRegistry.qml\n")
     services = folder / "qs/modules/raohane/services"
     singleton(services.parent / "config", "RaohaneConfig", "")
     singleton(services, "RaohanePerformance", "property bool gameModeActive: false")
     singleton(services, "RaohaneNetwork", """
+        property string wifiIpv4: ""
         property string networkName: ""
         property int networkStrength: 82
         property var availableNetworks: []
