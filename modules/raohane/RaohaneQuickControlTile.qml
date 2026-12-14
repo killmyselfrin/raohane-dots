@@ -154,8 +154,12 @@ RaohaneSurface {
     }
 
     function openPicker(): void {
-        if (root.enabled && root.showMenu)
-            root.pickerRequested(root.tileId === "network" ? "wifi" : "bluetooth")
+        if (!root.enabled || !root.showMenu)
+            return
+        if (root.tileId === "network")
+            root.pickerRequested("wifi")
+        else if (root.tileId === "bluetooth")
+            root.pickerRequested("bluetooth")
     }
 
     function triggerSecondary(): void {
