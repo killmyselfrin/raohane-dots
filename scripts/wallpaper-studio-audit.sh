@@ -113,12 +113,20 @@ rg -Fq 'ffmpeg' "$matugen_adapter" || fail 'Matugen video frame extraction is mi
 rg -Fq 'binary, "image"' "$matugen_adapter" || fail 'Matugen image generation command is missing'
 rg -Fq 'shutil.which("matugen")' "$matugen_adapter" || fail 'Matugen availability must be checked before video sampling'
 rg -Fq 'builtin_pair' "$matugen_adapter" || fail 'built-in palette fallback is missing'
-rg -Fq 'Matugen · Material You' "$studio" || fail 'Matugen provider is not selectable in Wallpaper Studio'
+colors=modules/raohane/RaohaneShellColors.qml
+rg -Fxq 'RaohaneShellColors 1.0 RaohaneShellColors.qml' "$qmldir" || fail 'shared shell palette is not registered'
+for page in "$studio" modules/raohane/RaohaneThemeCatalog.qml; do
+  rg -Fq 'RaohaneShellColors {' "$page" || fail "shared palette missing from $page"
+done
+rg -Fq 'RaohaneWallpapers.selectColorMode(modelData.key)' "$colors" || fail 'palette selection bypasses the wallpaper service'
+rg -Fq 'RaohaneConfig.wallpaperPaletteProvider = "matugen"' "$wallpapers" || fail 'Material You no longer selects Matugen'
 rg -Fq 'property bool wallpaperAdaptiveTheme: false' "$config" || fail 'full Material You theme toggle is missing'
 rg -Fq 'property var wallpaperAdaptivePalette:' "$config" || fail 'Material You palette cache is missing'
 rg -Fq 'onWallpaperAdaptiveThemeChanged:' "$config" || fail 'full palette toggle is not autosaved'
 rg -Fq 'onWallpaperAdaptivePaletteChanged:' "$config" || fail 'Material You roles are not autosaved'
-rg -Fq 'Apply full Material You palette' "$studio" || fail 'full Material You theme toggle is missing from Wallpaper Studio'
+rg -Fq 'key: "material", label: qsTr("Material You")' "$colors" || fail 'full Material You option missing'
+rg -Fq 'RaohaneConfig.wallpaperAdaptiveTheme = mode === "material"' "$wallpapers" || fail 'full Material You selection broken'
+rg -Fq 'RaohaneConfig.wallpaperAdaptiveAccent = mode === "accent"' "$wallpapers" || fail 'tint selection broken'
 rg -Fq 'wallpaperAdaptiveThemeActive' "$theme" || fail 'RaohaneTheme does not expose full dynamic palette mode'
 for role in background on_background surface surface_variant surface_dim surface_bright surface_container_lowest surface_container_low surface_container surface_container_high surface_container_highest on_surface on_surface_variant primary on_primary primary_container on_primary_container primary_fixed primary_fixed_dim on_primary_fixed on_primary_fixed_variant secondary on_secondary secondary_container on_secondary_container secondary_fixed secondary_fixed_dim on_secondary_fixed on_secondary_fixed_variant tertiary on_tertiary tertiary_container on_tertiary_container tertiary_fixed tertiary_fixed_dim on_tertiary_fixed on_tertiary_fixed_variant error on_error error_container on_error_container outline outline_variant inverse_surface inverse_on_surface inverse_primary surface_tint; do
   rg -Fq "\"$role\"" "$theme" || fail "RaohaneTheme does not map Material role: $role"
@@ -191,6 +199,12 @@ for token in background backgroundElevated surface surfaceRaised surfaceDeep sur
     || fail "shared wallpaper material token is missing: $token"
 done
 rg -Fq 'function tintedMaterial' "$theme" || fail 'built-in adaptive accent material fallback is missing'
+bar=modules/raohane/RaohaneBar.qml
+for binding in 'firstColor: barWindow.flowPrimary' 'secondColor: barWindow.flowSecondary'; do
+  [[ "$(rg -Fc "$binding" "$bar")" == 4 ]] || fail "Bar zones diverged from shared palette: $binding"
+done
+rg -Fq '? RaohaneTheme.accent : RaohaneConfig.wallpaperFlowColorA' "$bar" || fail 'Bar lost active Material primary'
+rg -Fq '? RaohaneTheme.accentSecondary : RaohaneConfig.wallpaperFlowColorB' "$bar" || fail 'Bar lost active Material secondary'
 rg -Fq 'function materialColor' "$theme" || fail 'Material You role resolver is missing'
 rg -Fq 'function materialSurface' "$theme" || fail 'Material You glass surface resolver is missing'
 rg -Fq 'readonly property bool adaptivePaletteActive: RaohaneConfig.wallpaperAdaptiveAccent' "$theme" \

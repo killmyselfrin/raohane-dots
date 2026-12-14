@@ -155,6 +155,11 @@ Item {
                     Text { text: qsTr("Your desktop, your atmosphere"); color: "white"; font.pixelSize: 16; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
                 }
             }
+            RaohaneShellColors {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+            }
             RowLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16; Layout.rightMargin: 16
@@ -469,6 +474,7 @@ Item {
                     spacing: 10
 
                     RowLayout {
+                        visible: RaohaneWallpapers.colorMode === "preset"
                         Layout.fillWidth: true
 
                         Text {
@@ -488,6 +494,7 @@ Item {
                     }
 
                     GridLayout {
+                        visible: RaohaneWallpapers.colorMode === "preset"
                         Layout.fillWidth: true
                         columns: root.width >= 800 ? 7 : 4
                         columnSpacing: 7
@@ -549,6 +556,7 @@ Item {
                     }
 
                     GridLayout {
+                        visible: RaohaneWallpapers.colorMode === "preset"
                         Layout.fillWidth: true
                         columns: root.width >= 900 ? 12 : root.width >= 650 ? 8 : 6
                         columnSpacing: 7
@@ -598,6 +606,7 @@ Item {
                     }
 
                     RowLayout {
+                        visible: RaohaneWallpapers.colorMode === "preset"
                         Layout.fillWidth: true
                         spacing: 9
 
