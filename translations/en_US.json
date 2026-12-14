@@ -815,5 +815,9 @@
   "No palette for this theme. Check Matugen and the wallpaper, then retry.": "No palette for this theme. Check Matugen and the wallpaper, then retry.",
   "Reading wallpaper colors…": "Reading wallpaper colors…",
   "Retry palette extraction": "Retry palette extraction",
-  "Using the base theme and your manual colors.": "Using the base theme and your manual colors."
+  "Using the base theme and your manual colors.": "Using the base theme and your manual colors.",
+  "Compact controls": "Compact controls",
+  "Expand controls": "Expand controls",
+  "Shell color mode": "Shell color mode",
+  "Grid": "Grid"
 }

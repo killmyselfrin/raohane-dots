@@ -70,6 +70,11 @@ Scope {
             readonly property bool surfaceMotionAllowed: RaohaneMotion.transformMotionEnabled
                 && !RaohanePerformance.gameModeActive
 
+            RaohaneBarFlow {
+                id: barFlow
+                onScreen: barWindow.contentShown && barWindow.visible && barWindow.surfaceVisible
+            }
+
             // Keep the layer-shell surface alive across fullscreen transitions,
             // matching the horizontal bar. The zero-sized input mask makes the
             // transparent resident surface click-through while a game is fullscreen.
@@ -156,9 +161,16 @@ Scope {
                     surfaceRadius: barWindow.surfaceRadius
                     opacity: RaohaneConfig.barOpacity
                     raised: RaohaneConfig.barShadow
-                    transparentIdle: !barWindow.surfaceVisible
+                    transparentIdle: !barWindow.surfaceVisible || barFlow.enabled
+                    showInnerRim: !barFlow.enabled
                     showSheen: false
                     border.color: barWindow.surfaceVisible ? RaohaneTheme.borderStrong : "transparent"
+
+                    RaohaneBarChromaticWash {
+                        visible: barWindow.surfaceVisible && barFlow.enabled
+                        vertical: true
+                        flow: barFlow
+                    }
 
                     ColumnLayout {
                         anchors.fill: parent

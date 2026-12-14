@@ -268,6 +268,7 @@ Scope {
                     opacity: dockWindow.revealed ? 1 : 0
 
                     Behavior on opacity {
+                        enabled: dockSurface.transformMotionAllowed
                         NumberAnimation { duration: RaohaneMotion.micro; easing.type: RaohaneMotion.easeStandard }
                     }
 
@@ -316,7 +317,7 @@ Scope {
 
                                 Layout.preferredWidth: RaohaneConfig.dockIconSize + 14
                                 Layout.preferredHeight: RaohaneConfig.dockIconSize + 14
-                                surfaceRadius: 14
+                                surfaceRadius: Math.min(RaohaneTheme.radiusLarge, height / 2)
                                 showSheen: false
                                 transparentIdle: true
                                 active: anyActivated
@@ -340,18 +341,26 @@ Scope {
                                 }
 
                                 Rectangle {
-                                    width: appButton.modelData.windows?.length > 1 ? 16 : 7
-                                    height: 2
-                                    radius: 1
+                                    // Focus is distinguishable even with a monochrome palette.
+                                    width: appButton.anyActivated ? 22 : appButton.modelData.windows?.length > 1 ? 12 : 5
+                                    height: 3
+                                    radius: height / 2
                                     anchors {
                                         horizontalCenter: parent.horizontalCenter
                                         bottom: parent.bottom
                                         bottomMargin: 2
                                     }
-                                    color: RaohaneTheme.accent
-                                    opacity: appButton.modelData.running ? 0.88 : 0
+                                    color: appButton.anyActivated ? RaohaneTheme.accent : RaohaneTheme.textMuted
+                                    opacity: appButton.modelData.running ? (appButton.anyActivated ? 1 : 0.75) : 0
 
-                                    Behavior on opacity { NumberAnimation { duration: RaohaneMotion.micro } }
+                                    Behavior on width {
+                                        enabled: appButton.transformMotionAllowed && dockWindow.revealed
+                                        NumberAnimation { duration: RaohaneMotion.shortDuration; easing.type: RaohaneMotion.easeEmphasized }
+                                    }
+                                    Behavior on opacity {
+                                        enabled: appButton.transformMotionAllowed && dockWindow.revealed
+                                        NumberAnimation { duration: RaohaneMotion.micro }
+                                    }
                                 }
 
                                 Rectangle {
@@ -443,7 +452,7 @@ Scope {
 
         Layout.preferredWidth: RaohaneConfig.dockIconSize + 10
         Layout.preferredHeight: RaohaneConfig.dockIconSize + 10
-        surfaceRadius: 14
+        surfaceRadius: Math.min(RaohaneTheme.radiusLarge, height / 2)
         showSheen: false
         transparentIdle: true
         hovered: controlMouse.containsMouse || activeFocus
@@ -463,7 +472,7 @@ Scope {
             color: control.active || control.hovered ? RaohaneTheme.accent : RaohaneTheme.textMuted
             scale: control.transformMotionAllowed && controlMouse.pressed ? 0.92 : 1
 
-            Behavior on color { ColorAnimation { duration: RaohaneMotion.micro } }
+            Behavior on color { enabled: control.transformMotionAllowed; ColorAnimation { duration: RaohaneMotion.micro } }
             Behavior on scale {
                 enabled: control.transformMotionAllowed
                 NumberAnimation { duration: RaohaneMotion.micro; easing.type: RaohaneMotion.easeStandard }

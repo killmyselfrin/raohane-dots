@@ -10,6 +10,8 @@ Item {
     required property string timeText
     required property string dateText
 
+    property bool expanded: false
+    signal layoutRequested()
     signal launcherRequested()
     signal settingsRequested()
     signal powerRequested()
@@ -55,7 +57,7 @@ Item {
             Text {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
-                text: "Raohane"
+                text: root.expanded ? "Raohane" : root.identityText
                 color: RaohaneTheme.text
                 font.pixelSize: RaohaneTheme.typeTitle
                 font.weight: Font.DemiBold
@@ -64,7 +66,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: root.identityText
+                text: root.expanded ? root.identityText : root.dateText
                 color: RaohaneTheme.textFaint
                 font.pixelSize: RaohaneTheme.typeLabel
                 elide: Text.ElideRight
@@ -157,6 +159,12 @@ Item {
                 color: RaohaneTheme.textFaint
                 font.pixelSize: RaohaneTheme.typeLabel
             }
+        }
+
+        HeaderButton {
+            icon: root.expanded ? "close_fullscreen" : "open_in_full"
+            Accessible.name: root.expanded ? qsTr("Compact controls") : qsTr("Expand controls")
+            onClicked: root.layoutRequested()
         }
 
         HeaderButton {

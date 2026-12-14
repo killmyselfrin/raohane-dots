@@ -12,6 +12,8 @@ Item {
     property var screen
     property string pickerMode: ""
     property int tileColumns: 2
+    property bool drawer: false
+    signal passwordRequested()
     readonly property bool pickerOpen: root.pickerMode.length > 0
     readonly property var brightnessMonitor: RaohaneDisplay.getMonitorForScreen(screen)
     readonly property real brightnessValue: RaohaneDisplay.compositeValue(screen)
@@ -36,33 +38,9 @@ Item {
         spacing: RaohaneTheme.spacingSmall
 
         RaohaneSceneSwitcher {
-            visible: !root.pickerOpen
+            visible: !root.pickerOpen && !root.drawer
             Layout.fillWidth: true
             Layout.preferredHeight: visible ? implicitHeight : 0
-        }
-
-        GridLayout {
-            id: toggleGrid
-            visible: !root.pickerOpen
-            Layout.fillWidth: true
-            columns: Math.min(Math.max(1, root.tileColumns), Math.max(1, Math.floor((root.width + columnSpacing) / (184 + columnSpacing))))
-            columnSpacing: RaohaneTheme.spacingSmall
-            rowSpacing: RaohaneTheme.spacingSmall
-
-            Repeater {
-                model: root.tileLayout
-
-                delegate: RaohaneQuickControlTile {
-                    required property var modelData
-
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.minimumWidth: 0
-                    tileId: String(modelData)
-                    pickerMode: root.pickerMode
-                    onPickerRequested: mode => root.togglePicker(mode)
-                }
-            }
         }
 
         RaohaneSurface {
@@ -136,10 +114,38 @@ Item {
             }
         }
 
+        GridLayout {
+            id: toggleGrid
+            visible: !root.pickerOpen
+            Layout.fillWidth: true
+            columns: root.drawer && root.width >= 370 ? 4 : Math.min(Math.max(1, root.tileColumns), Math.max(1, Math.floor((root.width + columnSpacing) / (184 + columnSpacing))))
+            columnSpacing: RaohaneTheme.spacingSmall
+            rowSpacing: RaohaneTheme.spacingSmall
+
+            Repeater {
+                model: root.tileLayout
+
+                delegate: RaohaneQuickControlTile {
+                    required property var modelData
+
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    Layout.minimumWidth: 0
+                    Layout.columnSpan: root.drawer && toggleGrid.columns === 4 && showMenu ? 2 : 1
+                    iconOnly: root.drawer && !showMenu
+                    tileId: String(modelData)
+                    pickerMode: root.pickerMode
+                    onPickerRequested: mode => root.togglePicker(mode)
+                }
+            }
+        }
+
         RaohaneDevicePicker {
             Layout.fillWidth: true
             Layout.preferredHeight: implicitHeight
             mode: root.pickerMode
+            onPasswordRequested: root.passwordRequested()
+            onModeRequested: mode => root.pickerMode = mode
             onCloseRequested: root.pickerMode = ""
         }
     }

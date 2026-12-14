@@ -14,6 +14,7 @@ RaohaneQuickControlTile {
     width: 210
     height: 64
     tileId: "network"
+    RaohaneConnectionMap { id: diagram; width: 410; height: implicitHeight; wifi: true }
     property string picked: ""
     onPickerRequested: mode => picked = mode
 
@@ -45,6 +46,24 @@ RaohaneQuickControlTile {
         RaohaneBluetooth.available = false
         triggerPrimary()
         check(!enabled && !filled && RaohaneBluetooth.enabled, "missing adapter")
+        RaohaneNetwork.networkName = "office"
+        RaohaneNetwork.wifiConnected = true
+        RaohaneNetwork.availableNetworks = [
+            {active: true, ssid: "old", frequency: "2412 MHz"},
+            {active: true, ssid: "office", frequency: "5180 MHz", secure: true, security: "WPA2"}
+        ]
+        check(diagram.accessPoint.frequency === "5180 MHz", "only current SSID")
+        RaohaneNetwork.wifiConnected = false
+        check(!diagram.accessPoint, "clear stale AP")
+        diagram.wifi = false
+        diagram.width = 300
+        check(diagram.stacked && diagram.battery === "—", "missing battery")
+        RaohaneBluetooth.available = true
+        RaohaneBluetooth.connected = true
+        RaohaneBluetooth.firstConnectedDevice = {batteryAvailable: true, battery: 0.74, address: "01:02"}
+        check(diagram.battery === "74%", "normalized battery")
+        RaohaneBluetooth.firstConnectedDevice = {batteryAvailable: true, battery: 58, address: "01:02"}
+        check(diagram.battery === "58%", "percent battery")
         console.log("radio checks passed")
         Qt.quit()
     }
@@ -62,13 +81,16 @@ def singleton(folder, name, body):
 
 
 def run(folder):
-    for name in ("QuickControlTile", "Surface", "IconButton", "Icon", "QuickControlRegistry"):
+    for name in ("QuickControlTile", "ConnectionMap", "Surface", "IconButton", "Icon", "QuickControlRegistry"):
         shutil.copy(SOURCE / f"Raohane{name}.qml", folder)
     (folder / "qmldir").write_text("singleton RaohaneQuickControlRegistry 1.0 RaohaneQuickControlRegistry.qml\n")
     services = folder / "qs/modules/raohane/services"
     singleton(services.parent / "config", "RaohaneConfig", "")
     singleton(services, "RaohanePerformance", "property bool gameModeActive: false")
     singleton(services, "RaohaneNetwork", """
+        property string networkName: ""
+        property int networkStrength: 82
+        property var availableNetworks: []
         property bool ethernet: true
         property bool wifiEnabled: false
         property bool wifiConnected: false
@@ -78,6 +100,9 @@ def run(folder):
         function toggleWifi() { wifiEnabled = !wifiEnabled }
     """)
     singleton(services, "RaohaneBluetooth", """
+        property var devices: []
+        property int connectedCount: 0
+        property var firstConnectedDevice: null
         property bool available: true
         property bool enabled: false
         property bool connected: false
@@ -96,8 +121,8 @@ def run(folder):
     """)
     colors = ("accent accentSecondary accentSoft accentBorder border borderStrong borderFaint "
               "critical highlight surface surfaceSubtle surfaceRaised surfacePressed surfaceHover "
-              "surfaceContainerHigh text textMuted textFaint")
-    sizes = "radius radiusLarge spacing spacingSmall spacingTiny typeLabel typeBody"
+              "surfaceContainerHigh backgroundElevated text textMuted textFaint")
+    sizes = "typeClock typeCaption radiusSmall radius radiusLarge spacing spacingSmall spacingTiny typeLabel typeBody"
     singleton(folder, "RaohaneTheme", """
         property bool sheenEnabled: false
         readonly property color onAccent: Qt.rgba(0,0,0,1)

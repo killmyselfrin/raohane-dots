@@ -14,13 +14,15 @@ Item {
     property bool editing: true
     property string monitorName: ""
     readonly property int gridStep: 32
+    property bool gridVisible: true
+    readonly property bool compact: width < 790
 
     signal doneRequested()
 
     visible: editing
 
     Repeater {
-        model: Math.max(0, Math.ceil(root.width / root.gridStep) - 1)
+        model: !root.gridVisible ? 0 : Math.max(0, Math.ceil(root.width / root.gridStep) - 1)
         delegate: Rectangle {
             required property int index
             x: (index + 1) * root.gridStep
@@ -32,7 +34,7 @@ Item {
     }
 
     Repeater {
-        model: Math.max(0, Math.ceil(root.height / root.gridStep) - 1)
+        model: !root.gridVisible ? 0 : Math.max(0, Math.ceil(root.height / root.gridStep) - 1)
         delegate: Rectangle {
             required property int index
             x: 0
@@ -48,10 +50,10 @@ Item {
     // All movement and resize handles are attached to the REAL widgets.
     RaohaneSurface {
         id: toolbar
-        width: Math.min(Math.max(1, root.width - 24), 710)
-        height: 66
+        width: Math.min(Math.max(1, root.width - 24), 810)
+        height: 56
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 18
+        y: 48
         z: 40
         surfaceRadius: 16
         raised: true
@@ -60,40 +62,8 @@ Item {
 
         RowLayout {
             anchors.fill: parent
-            anchors.margins: 12
-            spacing: 9
-
-            RaohaneIcon {
-                text: "grid_on"
-                iconSize: 22
-                color: RaohaneTheme.accent
-            }
-
-            ColumnLayout {
-                Layout.preferredWidth: 120
-                spacing: 3
-
-                Text {
-                    text: qsTr("Edit widgets")
-                    color: RaohaneTheme.text
-                    font.pixelSize: 12
-                    font.weight: Font.DemiBold
-                }
-
-                Text {
-                    text: qsTr("Drag · Resize · Snap")
-                    color: RaohaneTheme.textMuted
-                    font.pixelSize: 9
-                }
-            }
-
-            Rectangle {
-                width: 1
-                Layout.fillHeight: true
-                Layout.topMargin: 8
-                Layout.bottomMargin: 8
-                color: RaohaneTheme.borderFaint
-            }
+            anchors.margins: 8
+            spacing: 5
 
             // Clicking a hidden type enables it. Clicking a visible type
             // selects it, without opening another catalog window.
@@ -107,7 +77,9 @@ Item {
                     readonly property bool enabledWidget: Boolean(RaohaneConfig[modelData.key])
                     readonly property bool selected: RaohaneState.desktopWidgetEditWidgetId === widgetId
 
-                    Layout.preferredWidth: 35
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: root.compact ? 35 : 110
+                    Layout.minimumWidth: 26
                     Layout.preferredHeight: 35
                     radius: 10
                     color: selected ? RaohaneTheme.accentSoft : RaohaneTheme.surfaceDeep
@@ -115,13 +87,28 @@ Item {
                     border.color: selected ? RaohaneTheme.accentBorder : RaohaneTheme.borderFaint
                     opacity: enabledWidget ? 1 : 0.6
 
-                    RaohaneIcon {
-                        anchors.centerIn: parent
-                        text: typeChip.modelData.icon
-                        iconSize: 17
-                        color: typeChip.selected ? RaohaneTheme.accent : RaohaneTheme.textMuted
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: root.compact ? 0 : 7
+                        anchors.rightMargin: root.compact ? 0 : 7
+                        spacing: 5
+                        RaohaneIcon {
+                            Layout.alignment: Qt.AlignCenter
+                            text: typeChip.modelData.icon
+                            iconSize: 17
+                            color: typeChip.selected ? RaohaneTheme.accent : RaohaneTheme.textMuted
+                        }
+                        Text {
+                            visible: !root.compact
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            text: typeChip.modelData.title
+                            color: RaohaneTheme.text
+                            font.pixelSize: RaohaneTheme.typeLabel
+                            elide: Text.ElideRight
+                        }
                     }
-
+                    Accessible.name: modelData.title
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
@@ -134,7 +121,11 @@ Item {
                 }
             }
 
-            Item { Layout.fillWidth: true }
+            ToolAction {
+                icon: root.gridVisible ? "grid_on" : "grid_off"
+                label: qsTr("Grid")
+                onTriggered: root.gridVisible = !root.gridVisible
+            }
 
             ToolAction {
                 icon: "palette"
@@ -200,10 +191,11 @@ Item {
         property bool emphasized: false
         signal triggered()
 
-        Layout.preferredWidth: action.emphasized ? 82 : 61
+        Layout.preferredWidth: action.emphasized ? 82 : root.compact ? 32 : 68
+        Accessible.name: action.label
         Layout.preferredHeight: 35
         radius: 10
-        color: emphasized ? RaohaneTheme.accentSoft
+        color: emphasized ? RaohaneTheme.accent
             : actionMouse.containsMouse ? RaohaneTheme.surfaceHover : RaohaneTheme.surfaceDeep
         border.color: emphasized ? RaohaneTheme.accentBorder : RaohaneTheme.borderFaint
 
@@ -214,14 +206,15 @@ Item {
             RaohaneIcon {
                 text: action.icon
                 iconSize: 14
-                color: action.emphasized ? RaohaneTheme.accent : RaohaneTheme.textMuted
+                color: action.emphasized ? RaohaneTheme.onAccent : RaohaneTheme.textMuted
             }
 
             Text {
+                visible: action.emphasized || !root.compact
                 text: action.label
                 font.pixelSize: 10
                 font.weight: Font.DemiBold
-                color: RaohaneTheme.text
+                color: action.emphasized ? RaohaneTheme.onAccent : RaohaneTheme.text
             }
         }
 

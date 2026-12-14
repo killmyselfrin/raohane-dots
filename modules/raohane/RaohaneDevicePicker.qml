@@ -14,6 +14,8 @@ Item {
     property string wifiPassword: ""
     property bool bluetoothScanStarted: false
     signal closeRequested()
+    signal modeRequested(string mode)
+    signal passwordRequested()
 
     readonly property bool wifiMode: mode === "wifi"
     readonly property bool bluetoothMode: mode === "bluetooth"
@@ -123,6 +125,7 @@ Item {
                 root.selectedWifi = String(entry.ssid ?? "")
                 root.wifiPassword = ""
                 passwordField.forceActiveFocus()
+                root.passwordRequested()
                 return
             }
             RaohaneNetwork.connectNetwork(String(entry.ssid ?? ""), "")
@@ -293,7 +296,19 @@ Item {
                 color: RaohaneTheme.borderFaint
             }
 
+            Loader {
+                Layout.fillWidth: true
+                active: root.wifiMode || root.bluetoothMode
+                visible: active
+                Layout.preferredHeight: active ? implicitHeight : 0
+                sourceComponent: RaohaneConnectionMap {
+                    wifi: root.wifiMode
+                    onModeRequested: mode => root.modeRequested(mode)
+                }
+            }
+
             RaohaneSurface {
+                visible: root.outputMode || root.inputMode
                 Layout.fillWidth: true
                 Layout.preferredHeight: 52
                 surfaceRadius: 11

@@ -50,33 +50,8 @@ RaohaneSurface {
         || root.gameplayRecording
         || (root.sceneActive && !root.priorityMode && RaohaneContext.mode !== "event")
 
-    readonly property color eventColor: RaohaneContext.eventTone === "success"
-        ? RaohaneTheme.success
-        : RaohaneContext.eventTone === "warning"
-            ? RaohaneTheme.warning
-            : RaohaneContext.eventTone === "critical"
-                ? RaohaneTheme.critical
-                : RaohaneContext.eventTone === "accent"
-                    ? RaohaneTheme.accent
-                    : RaohaneTheme.info
-    readonly property color sceneColor: root.sceneId === "gaming"
-        ? RaohaneTheme.accent
-        : root.sceneId === "focus"
-            ? RaohaneTheme.info
-            : root.sceneId === "work"
-                ? RaohaneTheme.success
-                : RaohaneTheme.textFaint
-    readonly property color modeColor: RaohaneContext.mode === "recording"
-        ? RaohaneTheme.critical
-        : RaohaneContext.mode === "privacy"
-            ? RaohaneTheme.warning
-            : RaohaneContext.mode === "event"
-                ? root.eventColor
-                : RaohaneContext.mode === "scene"
-                    ? root.sceneColor
-                    : RaohaneContext.mode === "window"
-                        ? RaohaneTheme.accentSecondary
-                        : RaohaneTheme.accent
+    readonly property color sceneColor: RaohaneTheme.contextColor("scene", "", root.sceneId)
+    readonly property color modeColor: RaohaneTheme.contextColor(RaohaneContext.mode, RaohaneContext.eventTone, root.sceneId)
     readonly property int modeMinimumWidth: root.mediaMode ? 286
         : RaohaneContext.mode === "privacy" ? 208
         : RaohaneContext.mode === "recording" ? 218
