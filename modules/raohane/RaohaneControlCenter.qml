@@ -184,10 +184,10 @@ Scope {
             }
             surfaceRadius: RaohaneTheme.radiusHero
             raised: true
-            showSheen: false
-            showInnerRim: false
-            idleColor: RaohaneTheme.surfaceRaised
-            border.color: RaohaneTheme.borderFaint
+            showSheen: true
+            showInnerRim: true
+            idleColor: RaohaneTheme.surface
+            idleBorderColor: RaohaneTheme.borderFaint
             clip: true
             opacity: entered ? 1 : 0
             focus: RaohaneState.controlCenterOpen
@@ -211,13 +211,6 @@ Scope {
                         ? RaohaneMotion.panelEnterDuration : RaohaneMotion.panelExitDuration
                     easing.type: panelSurface.entered ? RaohaneMotion.easeEnter : RaohaneMotion.easeExit
                 }
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                radius: panelSurface.surfaceRadius
-                color: RaohaneTheme.surfaceDeep
-                opacity: RaohaneTheme.dark ? 0.16 : 0.10
             }
 
             // A single content tree adapts to output changes without cloning
@@ -253,8 +246,7 @@ Scope {
                             panelScroll.contentY = 0
                         }
                         identityText: root.profileDisplayName.length > 0
-                            ? root.profileDisplayName
-                            : (root.systemIdentity.length > 0 ? root.systemIdentity : qsTr("Control Center"))
+                            ? root.profileDisplayName : root.systemIdentity
                         timeText: Qt.formatTime(root.now, "HH:mm")
                         dateText: Qt.formatDate(root.now, "ddd, d MMM")
 
