@@ -137,6 +137,7 @@ RaohaneNotificationPopup 1.0 RaohaneNotificationPopup.qml
 RaohaneWallpaperSelector 1.0 RaohaneWallpaperSelector.qml
 RaohaneWallpaperTransitionEffect 1.0 RaohaneWallpaperTransitionEffect.qml
 RaohaneWallpaperStudio 1.0 RaohaneWallpaperStudio.qml
+RaohaneWallpaperHero 1.0 RaohaneWallpaperHero.qml
 RaohaneWallpaperCinema 1.0 RaohaneWallpaperCinema.qml
 RaohaneDesktopMenu 1.0 RaohaneDesktopMenu.qml
 RaohaneSessionScreen 1.0 RaohaneSessionScreen.qml
