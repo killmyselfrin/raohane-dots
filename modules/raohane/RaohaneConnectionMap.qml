@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Shapes
+import "RaohaneRoseVine.js" as RoseVine
 import qs.modules.raohane.services
 
 Item {
@@ -33,16 +33,34 @@ Item {
     implicitHeight: stacked ? 248 : roomy ? Math.min(458, Math.round(width * 0.67))
         : Math.min(344, 280 + Math.round((width - 390) * 0.18))
 
-    // One clock and one texture for the visible, connected diagram. Motion
-    // is quantized to at most 30 paints per second; text and controls stay still.
-    property real signalPhase: 0
-    readonly property bool signalsRunning: visible && connected && RaohaneMotion.panelMotionEnabled
-    NumberAnimation on signalPhase {
-        running: root.signalsRunning
+    // One short entrance, not a continuous clock. Reduced motion, Gaming
+    // Mode and a hidden or disconnected map keep a static drawing.
+    property real bloomProgress: 1
+    readonly property bool bloomAllowed: visible && connected && RaohaneMotion.panelMotionEnabled
+    readonly property bool bloomAnimating: bloomEntrance.running
+
+    function revealBlooms(): void {
+        bloomEntrance.stop()
+        if (!root.bloomAllowed) {
+            root.bloomProgress = 1
+            return
+        }
+        root.bloomProgress = 0
+        bloomEntrance.start()
+    }
+
+    onBloomAllowedChanged: revealBlooms()
+    onWifiChanged: { if (bloomAllowed) revealBlooms() }
+    Component.onCompleted: revealBlooms()
+
+    NumberAnimation {
+        id: bloomEntrance
+        target: root
+        property: "bloomProgress"
         from: 0
         to: 1
-        duration: 2300
-        loops: Animation.Infinite
+        duration: Math.min(850, 3 * RaohaneMotion.panelEnterDuration)
+        easing.type: Easing.OutCubic
     }
 
     Item {
@@ -62,56 +80,49 @@ Item {
         readonly property var orbitY: root.stacked ? [0.10, 0.13, 0.83, 0.89] : [0.22, 0.36, 0.80, 0.62]
 
         Canvas {
-            id: wave
-            objectName: "connectionWave"
+            id: vines
+            objectName: "connectionVines"
             anchors.fill: parent
-            visible: root.signalsRunning && available
-            readonly property int frame: Math.floor(root.signalPhase * 69)
+            readonly property int frame: Math.floor(root.bloomProgress * 24)
+            readonly property bool connected: root.connected
             readonly property color ink: RaohaneTheme.accent
+            readonly property color contour: RaohaneTheme.accentBorder
+            readonly property color foliage: RaohaneTheme.accentSoft
+            readonly property color petals: RaohaneTheme.accentSecondary
+            readonly property color folds: RaohaneTheme.backgroundElevated
 
-            onFrameChanged: { if (visible) requestPaint() }
-            onVisibleChanged: { if (visible) requestPaint() }
-            onInkChanged: { if (visible) requestPaint() }
-            onWidthChanged: { if (visible) requestPaint() }
-            onHeightChanged: { if (visible) requestPaint() }
+            function redraw(): void {
+                if (visible && available)
+                    requestPaint()
+            }
+            onAvailableChanged: redraw()
+            onVisibleChanged: redraw()
+            onWidthChanged: redraw()
+            onHeightChanged: redraw()
+            onConnectedChanged: redraw()
+            onFrameChanged: redraw()
+            onInkChanged: redraw()
+            onContourChanged: redraw()
+            onFoliageChanged: redraw()
+            onPetalsChanged: redraw()
+            onFoldsChanged: redraw()
 
             onPaint: {
                 const ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
+                const palette = { stem: contour, leaf: foliage, petal: petals, edge: ink, fold: folds }
                 for (let i = 0; i < nodes.count; ++i) {
                     const edge = nodes.itemAt(i)
-                    if (!edge)
-                        continue
-                    ctx.beginPath()
-                    for (let j = 0; j <= 28; ++j) {
-                        const t = j / 28
-                        const envelope = Math.sin(Math.PI * t)
-                        const delta = Math.sin((t * 1.65 - frame / 69 + i * 0.29) * 2 * Math.PI)
-                            * envelope * Math.min(9, edge.length * 0.042)
-                        const x = edge.x + edge.pointAt(t, edge.startX, edge.controlX1, edge.controlX2, edge.endX)
-                            - edge.dy / edge.length * delta
-                        const y = edge.y + edge.pointAt(t, edge.startY, edge.controlY1, edge.controlY2, edge.endY)
-                            + edge.dx / edge.length * delta
-                        if (j === 0)
-                            ctx.moveTo(x, y)
-                        else
-                            ctx.lineTo(x, y)
-                    }
-                    ctx.lineCap = "round"
-                    ctx.strokeStyle = ink
-                    ctx.globalAlpha = 0.17
-                    ctx.lineWidth = 5
-                    ctx.stroke()
-                    ctx.globalAlpha = 0.84
-                    ctx.lineWidth = 1.4
-                    ctx.stroke()
+                    if (edge)
+                        RoseVine.draw(ctx, edge, i, frame / 24, connected, palette)
                 }
-                ctx.globalAlpha = 1
             }
         }
 
         Repeater {
             id: nodes
+            onItemAdded: vines.redraw()
+            onItemRemoved: vines.redraw()
             model: root.wifi ? [
                 { icon: "router", value: root.accessPoint?.frequency || "—" },
                 { icon: "network_wifi", value: root.connected ? RaohaneNetwork.networkStrength + "%" : "—" },
@@ -147,55 +158,12 @@ Item {
                 readonly property real controlY1: startY + dy * 0.38 + offsetY
                 readonly property real controlX2: endX - dx * 0.28 - offsetX
                 readonly property real controlY2: endY - dy * 0.28 - offsetY
-                readonly property real signalProgress: (root.signalPhase + index * 0.23) % 1
-
-                function pointAt(t: real, start: real, c1: real, c2: real, end: real): real {
-                    const u = 1 - t
-                    return u * u * u * start + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * end
-                }
-
-                Shape {
-                    // Absolute source geometry in the node's local axes.
-                    // Give Qt Quick Shapes the entire map as its render area.
-                    x: -node.x
-                    y: -node.y
-                    width: field.width
-                    height: field.height
-
-                    ShapePath {
-                        fillColor: "transparent"
-                        strokeColor: root.signalsRunning ? RaohaneTheme.accentSoft
-                            : root.connected ? RaohaneTheme.accentBorder : RaohaneTheme.borderFaint
-                        strokeWidth: 1.35
-                        capStyle: ShapePath.RoundCap
-                        startX: node.x + node.startX
-                        startY: node.y + node.startY
-                        PathCubic {
-                            control1X: node.x + node.controlX1
-                            control1Y: node.y + node.controlY1
-                            control2X: node.x + node.controlX2
-                            control2Y: node.y + node.controlY2
-                            x: node.x + node.endX
-                            y: node.y + node.endY
-                        }
-                    }
-                }
-
                 Rectangle {
                     anchors.fill: parent
                     objectName: "connectionTelemetry"
                     radius: RaohaneTheme.radius
                     color: RaohaneTheme.backgroundElevated
                     border.color: RaohaneTheme.borderFaint
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: parent.radius
-                        visible: root.signalsRunning
-                        color: "transparent"
-                        border.color: RaohaneTheme.accentBorder
-                        // A soft flash at arrival without moving the label.
-                        opacity: Math.max(0, 1 - Math.abs(node.signalProgress - 0.89) * 9) * 0.65
-                    }
                     RowLayout {
                         anchors.fill: parent
                         anchors.margins: 6

@@ -113,7 +113,7 @@ Window {
                 win.geometry()
             switch (step++) {
             case 0:
-                win.check(map.signalsRunning && win.items(map, "connectionWave").length === 1,
+                win.check(map.bloomAnimating && win.items(map, "connectionVines").length === 1,
                           "connected visible map must animate")
                 picker.mode = "wifi"
                 win.check(!picker.entriesExpanded, "standalone list should start collapsed")
@@ -127,21 +127,23 @@ Window {
                           "Bluetooth mode did not reset the list or acquire discovery")
                 picker.mode = ""
                 win.check(!RaohaneBluetooth.discovering, "closed picker retained discovery")
-                phase = map.signalPhase
+                phase = map.bloomProgress
                 map.width = 240
                 break
             case 1:
-                win.check(map.signalPhase !== phase, "signal phase must advance")
+                win.check(map.bloomProgress !== phase, "rose opening must advance")
                 RaohaneMotion.panelMotionEnabled = false
                 map.width = 389
                 break
             case 2:
-                win.check(!map.signalsRunning, "reduced motion or Gaming Mode should use static links")
-                phase = map.signalPhase
+                win.check(!map.bloomAnimating, "reduced motion or Gaming Mode should use static links")
+                win.check(win.items(map, "connectionVines")[0].visible && map.bloomProgress === 1,
+                          "reduced motion hid the static artwork")
+                phase = map.bloomProgress
                 map.width = 390
                 break
             case 3:
-                win.check(map.signalPhase === phase, "static mode still advances the clock")
+                win.check(map.bloomProgress === phase, "static mode still advances the bloom")
                 map.roomy = true
                 map.width = 620
                 break
@@ -150,19 +152,23 @@ Window {
                 RaohaneMotion.panelMotionEnabled = true
                 break
             case 5:
-                win.check(!map.signalsRunning, "hidden map animates")
+                win.check(!map.bloomAnimating, "hidden map animates")
                 map.visible = true
                 RaohaneNetwork.wifiConnected = false
                 break
             case 6:
-                win.check(!map.signalsRunning, "disconnected map animates")
+                win.check(!map.bloomAnimating, "disconnected map animates")
                 map.wifi = false
                 RaohaneBluetooth.connected = true
                 RaohaneBluetooth.firstConnectedName = "Test headset"
                 break
             case 7:
-                win.check(map.signalsRunning && map.name === "Test headset", "Bluetooth did not switch modes")
+                win.check(map.bloomAnimating && map.name === "Test headset", "Bluetooth did not switch modes")
                 win.geometry()
+                break
+            case 13:
+                win.check(!map.bloomAnimating && map.bloomProgress === 1,
+                          "the entrance animation must settle instead of looping")
                 probe.stop()
                 console.log("connection orbit checks passed")
                 Qt.quit()
