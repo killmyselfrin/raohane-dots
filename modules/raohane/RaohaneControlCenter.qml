@@ -37,15 +37,6 @@ Scope {
         !root.expanded ? root.screenHeight - 32 : Math.min(760, Math.max(650, root.screenHeight - 64))))
     readonly property int dashboardColumns: root.panelWidth < 1080 ? 1 : root.panelWidth < 1220 ? 2 : 3
     readonly property bool compactPanel: root.dashboardColumns === 1
-    function consumePicker(): void {
-        const mode = RaohaneState.controlPickerRequest
-        if (!RaohaneState.controlCenterOpen || !mode)
-            return
-        RaohaneState.controlPickerRequest = ""
-        quickControls.pickerMode = mode
-        panelScroll.contentY = 0
-    }
-
     property date now: new Date()
 
     Timer {
@@ -58,11 +49,8 @@ Scope {
     Connections {
         target: RaohaneState
 
-        function onControlPickerRequestChanged(): void { root.consumePicker() }
-
         function onControlCenterOpenChanged(): void {
             if (RaohaneState.controlCenterOpen) {
-                root.consumePicker()
                 closeHold.stop()
                 openRefresh.stop()
                 panelScroll.contentY = 0
@@ -134,7 +122,6 @@ Scope {
 
         Component.onCompleted: {
             if (RaohaneState.controlCenterOpen) {
-                root.consumePicker()
                 heldVisible = true
                 panelSurface.entered = true
                 RaohaneFocusGrab.addDismissable(panelWindow)

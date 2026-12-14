@@ -54,6 +54,15 @@ QtObject {
             loadPolicy: "on-demand",
             deferredUnload: true
         },
+        "radioPanel": {
+            stateProperty: "radioPanelOpen",
+            kind: "primary",
+            component: "RaohaneRadioPanel",
+            role: "picker",
+            layer: "overlay",
+            placement: "bar-adjacent",
+            loadPolicy: "on-demand"
+        },
         "leftSidebar": {
             stateProperty: "leftSidebarOpen",
             kind: "primary",
@@ -189,6 +198,7 @@ QtObject {
         "wallpaper",
         "overview",
         "controlCenter",
+        "radioPanel",
         "leftSidebar",
         "overlay",
         "screenTranslator",

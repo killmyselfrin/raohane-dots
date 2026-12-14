@@ -9,6 +9,11 @@ Item {
     id: root
     required property bool wifi
     signal modeRequested(string mode)
+    signal powerRequested()
+    property bool roomy: false
+    property bool showRadioPower: false
+    property bool radioPowerAvailable: false
+    property bool radioPowerOn: false
 
     readonly property bool connected: wifi ? RaohaneNetwork.wifiConnected : RaohaneBluetooth.connected
     readonly property var accessPoint: wifi && connected
@@ -25,10 +30,11 @@ Item {
             ? Math.round(Math.min(100, value <= 1 ? value * 100 : value)) + "%" : "—"
     }
     readonly property bool stacked: width < 390
-    implicitHeight: stacked ? 248 : Math.min(344, 280 + Math.round((width - 390) * 0.18))
+    implicitHeight: stacked ? 248 : roomy ? Math.min(458, Math.round(width * 0.67))
+        : Math.min(344, 280 + Math.round((width - 390) * 0.18))
 
-    // One animation clock for the visible, connected diagram. Only the small
-    // signal markers move; the paths, text and hit targets remain still.
+    // One clock and one texture for the visible, connected diagram. Motion
+    // is quantized to at most 30 paints per second; text and controls stay still.
     property real signalPhase: 0
     readonly property bool signalsRunning: visible && connected && RaohaneMotion.panelMotionEnabled
     NumberAnimation on signalPhase {
@@ -55,7 +61,57 @@ Item {
         readonly property var orbitX: root.stacked ? [0.27, 0.74, 0.73, 0.26] : [0.16, 0.85, 0.73, 0.18]
         readonly property var orbitY: root.stacked ? [0.10, 0.13, 0.83, 0.89] : [0.22, 0.36, 0.80, 0.62]
 
+        Canvas {
+            id: wave
+            objectName: "connectionWave"
+            anchors.fill: parent
+            visible: root.signalsRunning && available
+            readonly property int frame: Math.floor(root.signalPhase * 69)
+            readonly property color ink: RaohaneTheme.accent
+
+            onFrameChanged: { if (visible) requestPaint() }
+            onVisibleChanged: { if (visible) requestPaint() }
+            onInkChanged: { if (visible) requestPaint() }
+            onWidthChanged: { if (visible) requestPaint() }
+            onHeightChanged: { if (visible) requestPaint() }
+
+            onPaint: {
+                const ctx = getContext("2d")
+                ctx.clearRect(0, 0, width, height)
+                for (let i = 0; i < nodes.count; ++i) {
+                    const edge = nodes.itemAt(i)
+                    if (!edge)
+                        continue
+                    ctx.beginPath()
+                    for (let j = 0; j <= 28; ++j) {
+                        const t = j / 28
+                        const envelope = Math.sin(Math.PI * t)
+                        const delta = Math.sin((t * 1.65 - frame / 69 + i * 0.29) * 2 * Math.PI)
+                            * envelope * Math.min(9, edge.length * 0.042)
+                        const x = edge.x + edge.pointAt(t, edge.startX, edge.controlX1, edge.controlX2, edge.endX)
+                            - edge.dy / edge.length * delta
+                        const y = edge.y + edge.pointAt(t, edge.startY, edge.controlY1, edge.controlY2, edge.endY)
+                            + edge.dx / edge.length * delta
+                        if (j === 0)
+                            ctx.moveTo(x, y)
+                        else
+                            ctx.lineTo(x, y)
+                    }
+                    ctx.lineCap = "round"
+                    ctx.strokeStyle = ink
+                    ctx.globalAlpha = 0.17
+                    ctx.lineWidth = 5
+                    ctx.stroke()
+                    ctx.globalAlpha = 0.84
+                    ctx.lineWidth = 1.4
+                    ctx.stroke()
+                }
+                ctx.globalAlpha = 1
+            }
+        }
+
         Repeater {
+            id: nodes
             model: root.wifi ? [
                 { icon: "router", value: root.accessPoint?.frequency || "—" },
                 { icon: "network_wifi", value: root.connected ? RaohaneNetwork.networkStrength + "%" : "—" },
@@ -73,6 +129,7 @@ Item {
                 required property var modelData
                 width: Math.min(144, field.width * (root.stacked ? 0.43 : 0.29))
                 height: root.stacked ? 32 : 38
+                z: 1
                 x: Math.max(0, Math.min(field.width - width, field.width * field.orbitX[index] - width / 2))
                 y: field.height * field.orbitY[index] - height / 2
 
@@ -107,7 +164,8 @@ Item {
 
                     ShapePath {
                         fillColor: "transparent"
-                        strokeColor: root.connected ? RaohaneTheme.accentBorder : RaohaneTheme.borderFaint
+                        strokeColor: root.signalsRunning ? RaohaneTheme.accentSoft
+                            : root.connected ? RaohaneTheme.accentBorder : RaohaneTheme.borderFaint
                         strokeWidth: 1.35
                         capStyle: ShapePath.RoundCap
                         startX: node.x + node.startX
@@ -123,28 +181,6 @@ Item {
                     }
                 }
 
-                Item {
-                    objectName: "connectionSignal"
-                    visible: root.signalsRunning
-                    x: node.pointAt(node.signalProgress, node.startX, node.controlX1, node.controlX2, node.endX)
-                    y: node.pointAt(node.signalProgress, node.startY, node.controlY1, node.controlY2, node.endY)
-                    opacity: Math.sin(Math.PI * node.signalProgress)
-
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 14
-                        height: width
-                        radius: width / 2
-                        color: RaohaneTheme.accentSoft
-                    }
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 5
-                        height: width
-                        radius: width / 2
-                        color: RaohaneTheme.accent
-                    }
-                }
                 Rectangle {
                     anchors.fill: parent
                     objectName: "connectionTelemetry"
@@ -181,6 +217,7 @@ Item {
 
         Rectangle {
             anchors.centerIn: core
+            z: 2
             width: core.width + (root.stacked ? 10 : 24)
             height: width
             radius: width / 2
@@ -191,7 +228,8 @@ Item {
 
         Rectangle {
             anchors.centerIn: parent
-            width: root.stacked ? 100 : 126
+            width: root.stacked ? 100 : root.roomy ? Math.min(164, field.width * 0.28) : 126
+            z: 3
             id: core
             objectName: "connectionCore"
             anchors.verticalCenterOffset: field.centerY - field.height / 2
@@ -244,7 +282,7 @@ Item {
     RowLayout {
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(parent.width, 290)
+        width: Math.min(Math.max(0, parent.width - (root.showRadioPower ? 90 : 0)), 290)
         spacing: 3
         Repeater {
             model: ["wifi", "bluetooth"]
@@ -283,4 +321,21 @@ Item {
             }
         }
     }
+
+    RaohaneIconButton {
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        visible: root.showRadioPower
+        icon: "power_settings_new"
+        buttonSize: 36
+        iconSize: 17
+        enabled: root.radioPowerAvailable
+        emphasized: root.radioPowerOn
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: qsTr("Power")
+        Accessible.checked: root.radioPowerOn
+        Accessible.onPressAction: { if (enabled) root.powerRequested() }
+        onClicked: root.powerRequested()
+    }
+
 }

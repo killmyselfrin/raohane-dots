@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import tempfile
 
@@ -21,6 +22,14 @@ Window {
         width: 300
         height: implicitHeight
         wifi: true
+    }
+
+    RaohaneDevicePicker {
+        id: picker
+        width: 600
+        height: implicitHeight
+        standalone: true
+        visible: false
     }
 
     function check(ok, label) {
@@ -69,6 +78,20 @@ Window {
     }
 
     Component.onCompleted: {
+        RaohaneState.setPrimaryOpen("controlCenter", true)
+        RaohaneState.showRadioPicker("wifi", "DP-2", 48)
+        win.check(RaohaneState.radioPanelOpen && !RaohaneState.controlCenterOpen
+                  && RaohaneState.radioPanelOutput === "DP-2" && RaohaneState.radioPanelBarInset === 48,
+                  "radio panel must replace Control Center and keep the bar output")
+        RaohaneState.showRadioPicker("bluetooth", "DP-2", 48)
+        win.check(RaohaneState.radioPanelOpen && RaohaneState.radioPanelMode === "bluetooth", "switch bar mode")
+        RaohaneState.showRadioPicker("bluetooth", "DP-2", 48)
+        win.check(!RaohaneState.radioPanelOpen, "same bar button must toggle the panel")
+        RaohaneState.screenLocked = true
+        RaohaneState.showRadioPicker("wifi", "DP-2", 48)
+        win.check(!RaohaneState.radioPanelOpen, "radio panel must not open over lock")
+        RaohaneState.screenLocked = false
+
         RaohaneNetwork.networkName = "Test Wi-Fi"
         RaohaneNetwork.wifiConnected = true
         RaohaneNetwork.availableNetworks = [
@@ -90,8 +113,20 @@ Window {
                 win.geometry()
             switch (step++) {
             case 0:
-                win.check(map.signalsRunning && win.items(map, "connectionSignal").length === 4,
+                win.check(map.signalsRunning && win.items(map, "connectionWave").length === 1,
                           "connected visible map must animate")
+                picker.mode = "wifi"
+                win.check(!picker.entriesExpanded, "standalone list should start collapsed")
+                picker.showEntries()
+                win.check(picker.entriesExpanded, "network list did not open")
+                picker.setRadioPower(false)
+                win.check(!RaohaneNetwork.wifiEnabled, "radio power was not delegated")
+                RaohaneBluetooth.enabled = true
+                picker.mode = "bluetooth"
+                win.check(!picker.entriesExpanded && picker.bluetoothScanStarted && RaohaneBluetooth.discovering,
+                          "Bluetooth mode did not reset the list or acquire discovery")
+                picker.mode = ""
+                win.check(!RaohaneBluetooth.discovering, "closed picker retained discovery")
                 phase = map.signalPhase
                 map.width = 240
                 break
@@ -107,6 +142,7 @@ Window {
                 break
             case 3:
                 win.check(map.signalPhase === phase, "static mode still advances the clock")
+                map.roomy = true
                 map.width = 620
                 break
             case 4:
@@ -138,11 +174,64 @@ Window {
 """
 
 
+def prepare_picker(folder):
+    helpers = runpy.run_path(str(Path(__file__).with_name("test-control-radios.py")))
+    helpers["prepare"](folder)
+    source = Path(__file__).resolve().parents[1] / "modules" / "raohane"
+    with (folder / "qmldir").open("a") as manifest:
+        for name in ("RaohaneState", "RaohaneSurfaceRegistry"):
+            shutil.copy(source / f"{name}.qml", folder)
+            manifest.write(f"singleton {name} 1.0 {name}.qml\n")
+    for name in ("RaohaneDevicePicker", "RaohaneSwitch"):
+        shutil.copy(source / f"{name}.qml", folder)
+
+    bluetooth_module = folder / "Quickshell/Bluetooth"
+    helpers["singleton"](bluetooth_module, "BluetoothDeviceState",
+                         "enum Status { Connecting, Disconnecting }")
+    services = folder / "qs/modules/raohane/services"
+    helpers["singleton"](services, "RaohaneAudio", """
+        property var outputDevices: []
+        property var inputDevices: []
+        property bool devicesRefreshing: false
+        property bool ready: false
+        property bool microphoneReady: false
+    """)
+    extra = {
+        services / "RaohaneNetwork.qml": """
+            property bool scanning: false
+            property string materialSymbol: "wifi"
+            property string lastActionError: ""
+            property string connectingSsid: ""
+            function scanNetworks() {}
+            function setWifiEnabled(value) { wifiEnabled = value }
+            function signalIcon(value) { return "wifi" }
+        """,
+        services / "RaohaneBluetooth.qml": """
+            property bool blocked: false
+            property bool discovering: false
+            function startDiscovery() { discovering = true }
+            function stopDiscovery() { discovering = false }
+            function setEnabled(value) { enabled = value }
+            function deviceLabel(device) { return "Test device" }
+        """,
+        folder / "RaohaneTheme.qml": """
+            property color surfaceDeep: "#10131a"
+            property color success: "#97daba"
+            property int radiusHero: 20
+            property int typeMicro: 9
+            property int typeTiny: 8
+        """,
+        folder / "RaohaneMotion.qml": "property int standard: 0",
+    }
+    for path, declarations in extra.items():
+        current = path.read_text().rstrip()
+        path.write_text(current[:-1] + declarations + "\n}\n")
+
+
 if __name__ == "__main__":
-    prepare = runpy.run_path(str(Path(__file__).with_name("test-control-radios.py")))["prepare"]
     with tempfile.TemporaryDirectory() as directory:
         folder = Path(directory)
-        prepare(folder)
+        prepare_picker(folder)
         (folder / "Check.qml").write_text(CHECK)
         env = dict(os.environ, QML_IMPORT_PATH=directory, QT_QPA_PLATFORM="offscreen",
                    QT_QUICK_BACKEND="software")

@@ -97,6 +97,15 @@ Item {
         RaohaneState.togglePrimary(surfaceId)
     }
 
+    function requestRadioPanel(mode: string): void {
+        // Layer-shell already reserves the normal bar area. Only compensate
+        // for its thickness in modes where the bar does not reserve space.
+        const host = root.parentWindow
+        const inset = host && host.exclusiveZone <= 0
+            ? Math.round(root.vertical ? host.width : host.height) : 0
+        RaohaneState.showRadioPicker(mode, root.screen?.name ?? "", inset)
+    }
+
     function requestControlCenter(): void {
         root.requestPrimary("controlCenter")
     }
@@ -266,7 +275,7 @@ Item {
 
         RaohaneSystemIcons {
             compact: root.densityMode !== "full" || root.compactWorkspaces
-            onRadioRequested: mode => RaohaneState.showRadioPicker(mode)
+            onRadioRequested: mode => root.requestRadioPanel(mode)
             onActivated: root.requestControlCenter()
         }
     }
@@ -358,7 +367,7 @@ Item {
         VerticalButton {
             icon: RaohaneNetwork.materialSymbol
             emphasized: RaohaneNetwork.wifiConnected || RaohaneNetwork.ethernet
-            onTriggered: RaohaneState.showRadioPicker("wifi")
+            onTriggered: root.requestRadioPanel("wifi")
         }
     }
 
@@ -376,7 +385,7 @@ Item {
                     ? "bluetooth_connected"
                     : (RaohaneBluetooth.enabled ? "bluetooth" : "bluetooth_disabled")
                 emphasized: RaohaneBluetooth.connected
-                onTriggered: RaohaneState.showRadioPicker("bluetooth")
+                onTriggered: root.requestRadioPanel("bluetooth")
             }
         }
     }
