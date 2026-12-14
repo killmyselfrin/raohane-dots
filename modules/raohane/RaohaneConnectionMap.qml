@@ -87,9 +87,7 @@ Item {
             readonly property bool connected: root.connected
             readonly property color ink: RaohaneTheme.accent
             readonly property color contour: RaohaneTheme.accentBorder
-            readonly property color foliage: RaohaneTheme.accentSoft
-            readonly property color petals: RaohaneTheme.accentSecondary
-            readonly property color folds: RaohaneTheme.backgroundElevated
+            readonly property var pigments: RoseVine.colors(ink, contour)
 
             function redraw(): void {
                 if (visible && available)
@@ -101,20 +99,15 @@ Item {
             onHeightChanged: redraw()
             onConnectedChanged: redraw()
             onFrameChanged: redraw()
-            onInkChanged: redraw()
-            onContourChanged: redraw()
-            onFoliageChanged: redraw()
-            onPetalsChanged: redraw()
-            onFoldsChanged: redraw()
+            onPigmentsChanged: redraw()
 
             onPaint: {
                 const ctx = getContext("2d")
                 ctx.clearRect(0, 0, width, height)
-                const palette = { stem: contour, leaf: foliage, petal: petals, edge: ink, fold: folds }
                 for (let i = 0; i < nodes.count; ++i) {
                     const edge = nodes.itemAt(i)
                     if (edge)
-                        RoseVine.draw(ctx, edge, i, frame / 24, connected, palette)
+                        RoseVine.draw(ctx, edge, i, frame / 24, connected, pigments)
                 }
             }
         }
@@ -151,7 +144,7 @@ Item {
                 readonly property real dx: endX - startX
                 readonly property real dy: endY - startY
                 readonly property real length: Math.max(1, Math.hypot(dx, dy))
-                readonly property real ripple: Math.min(20, length * 0.17) * (index % 2 ? -1 : 1)
+                readonly property real ripple: Math.min(28, length * 0.19) * (index % 2 ? -1 : 1)
                 readonly property real offsetX: -dy / length * ripple
                 readonly property real offsetY: dx / length * ripple
                 readonly property real controlX1: startX + dx * 0.38 + offsetX
