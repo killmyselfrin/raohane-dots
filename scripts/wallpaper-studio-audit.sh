@@ -11,6 +11,7 @@ selector=modules/raohane/RaohaneWallpaperSelector.qml
 background=modules/raohane/RaohaneBackground.qml
 theme=modules/raohane/RaohaneTheme.qml
 studio=modules/raohane/RaohaneWallpaperStudio.qml
+hero=modules/raohane/RaohaneWallpaperHero.qml
 effect=modules/raohane/RaohaneWallpaperTransitionEffect.qml
 matugen_adapter=scripts/matugen-palette.py
 settings=modules/raohane/RaohaneSettingsPageRegistry.qml
@@ -18,7 +19,7 @@ section_registry=modules/raohane/RaohaneSettingsSectionRegistry.qml
 qmldir=modules/raohane/qmldir
 palette=scripts/wallpaper-palette.py
 defaults=defaults/native.json
-for path in "$config" "$wallpapers" "$selector" "$background" "$theme" "$palette" "$defaults" "$studio" "$effect" "$settings" "$section_registry" "$qmldir" "$matugen_adapter"; do
+for path in "$config" "$wallpapers" "$selector" "$background" "$theme" "$palette" "$defaults" "$studio" "$hero" "$effect" "$settings" "$section_registry" "$qmldir" "$matugen_adapter"; do
   [[ -f "$path" ]] || fail "missing $path"
 done
 
@@ -76,6 +77,10 @@ rg -Fq 'key: "wallpapers"' "$settings" || fail 'dedicated Wallpapers Settings ro
 rg -Fq 'source: "RaohaneWallpaperStudio.qml"' "$settings" || fail 'Wallpaper Studio page source is not registered'
 rg -Fq '"wallpaper": "wallpapers"' "$settings" || fail 'wallpaper route alias is missing'
 rg -Fq 'RaohaneWallpaperStudio 1.0 RaohaneWallpaperStudio.qml' "$qmldir" || fail 'Wallpaper Studio QML type is not registered'
+rg -Fq 'RaohaneWallpaperHero 1.0 RaohaneWallpaperHero.qml' "$qmldir" || fail 'Wallpaper hero is not registered'
+rg -Fq 'onEditColorsRequested: RaohaneSettingsRouter.request("themes", "")' "$studio" \
+  || fail 'Wallpaper Studio must open the existing Material You editor'
+rg -Fq 'embedded: true' "$hero" || fail 'current wallpaper hero no longer shows the active palette'
 rg -Fq 'RaohaneWallpaperTransitionEffect 1.0 RaohaneWallpaperTransitionEffect.qml' "$qmldir" || fail 'shared transition QML type is not registered'
 rg -Fq 'FolderDialog {' "$studio" || fail 'native directory picker is missing'
 rg -Fq 'RaohaneWallpapers.setDirectory' "$studio" || fail 'directory selection bypasses the existing wallpaper service'
