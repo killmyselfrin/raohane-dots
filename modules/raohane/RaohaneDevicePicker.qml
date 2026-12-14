@@ -10,12 +10,17 @@ Item {
     id: root
 
     property string mode: ""
+    property bool standalone: false
+    property bool interactionActive: true
+    property bool entriesExpanded: false
     property string selectedWifi: ""
     property string wifiPassword: ""
     property bool bluetoothScanStarted: false
     signal closeRequested()
     signal modeRequested(string mode)
     signal passwordRequested()
+    signal revealRequested()
+    readonly property real entriesTop: pickerContent.y + deviceList.y
 
     readonly property bool wifiMode: mode === "wifi"
     readonly property bool bluetoothMode: mode === "bluetooth"
@@ -68,7 +73,9 @@ Item {
     // Only the picker that started discovery may stop it. Deferred adapter
     // callbacks must recheck the current mode before starting a scan.
     function startBluetoothDiscovery(): void {
-        if (!root.bluetoothMode || !RaohaneBluetooth.enabled || RaohaneBluetooth.discovering)
+        if (root.mode !== "bluetooth" || !RaohaneBluetooth.enabled || RaohaneBluetooth.discovering)
+            return
+        if (!root.interactionActive)
             return
 
         root.bluetoothScanStarted = true
@@ -83,18 +90,32 @@ Item {
         RaohaneBluetooth.stopDiscovery()
     }
 
+    onInteractionActiveChanged: {
+        if (!interactionActive)
+            stopBluetoothDiscovery()
+        else if (root.mode === "bluetooth")
+            startBluetoothDiscovery()
+    }
+
     onModeChanged: {
+        root.entriesExpanded = false
         root.selectedWifi = ""
         root.wifiPassword = ""
 
-        if (!root.bluetoothMode)
+        // The derived mode flags can still have their old values while
+        // QML dispatches modeChanged. Route side effects using the new mode.
+        const current = root.mode
+        if (current !== "bluetooth")
             root.stopBluetoothDiscovery()
 
-        if (root.wifiMode) {
+        if (!root.interactionActive)
+            return
+
+        if (current === "wifi") {
             RaohaneNetwork.scanNetworks()
-        } else if (root.bluetoothMode) {
+        } else if (current === "bluetooth") {
             root.startBluetoothDiscovery()
-        } else if (root.outputMode || root.inputMode) {
+        } else if (current === "output" || current === "input") {
             RaohaneAudio.refreshDevices(true)
         }
     }
@@ -114,6 +135,21 @@ Item {
             // callback rechecks both picker visibility and discovery ownership.
             if (root.bluetoothMode)
                 Qt.callLater(() => root.startBluetoothDiscovery())
+        }
+    }
+
+    function showEntries(): void {
+        root.entriesExpanded = true
+        root.revealRequested()
+    }
+
+    function setRadioPower(enable: bool): void {
+        if (root.wifiMode) {
+            RaohaneNetwork.setWifiEnabled(enable)
+        } else if (root.bluetoothMode) {
+            if (!enable)
+                root.stopBluetoothDiscovery()
+            RaohaneBluetooth.setEnabled(enable)
         }
     }
 
@@ -145,11 +181,13 @@ Item {
 
     RaohaneSurface {
         anchors.fill: parent
-        surfaceRadius: 14
+        surfaceRadius: root.standalone ? RaohaneTheme.radiusHero : 14
         raised: false
         showSheen: false
-        color: RaohaneTheme.surfaceDeep
+        color: root.standalone ? "transparent" : RaohaneTheme.surfaceDeep
+        border.width: root.standalone ? 0 : 1
         border.color: RaohaneTheme.borderStrong
+        showInnerRim: !root.standalone
         clip: true
 
         Rectangle {
@@ -160,6 +198,7 @@ Item {
                 leftMargin: 14
                 rightMargin: 14
             }
+            visible: !root.standalone
             height: 2
             radius: 1
             color: RaohaneTheme.accent
@@ -214,7 +253,7 @@ Item {
                         Layout.fillWidth: true
                         text: root.title
                         color: RaohaneTheme.text
-                        font.pixelSize: RaohaneTheme.typeLabel
+                        font.pixelSize: root.standalone ? RaohaneTheme.typeTitle : RaohaneTheme.typeLabel
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -229,27 +268,19 @@ Item {
                 }
 
                 RaohaneSwitch {
-                    visible: root.wifiMode || root.bluetoothMode
+                    visible: !root.standalone && (root.wifiMode || root.bluetoothMode)
                     checked: root.wifiMode ? RaohaneNetwork.wifiEnabled : RaohaneBluetooth.enabled
                     enabled: root.wifiMode || RaohaneBluetooth.available
-                    onToggled: checked => {
-                        if (root.wifiMode) {
-                            RaohaneNetwork.setWifiEnabled(checked)
-                            return
-                        }
-
-                        RaohaneBluetooth.setEnabled(checked)
-                        if (!checked && root.bluetoothScanStarted) {
-                            RaohaneBluetooth.stopDiscovery()
-                            root.bluetoothScanStarted = false
-                        }
-                    }
+                    onToggled: checked => root.setRadioPower(checked)
                 }
 
                 RaohaneIconButton {
                     buttonSize: 30
                     iconSize: 14
                     icon: "refresh"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: qsTr("Refresh")
+                    Accessible.onPressAction: { if (enabled) clicked() }
                     transparentIdle: true
                     showSheen: false
                     hoverScale: 1
@@ -260,6 +291,8 @@ Item {
                             ? RaohaneBluetooth.available && RaohaneBluetooth.enabled && !root.busy
                             : !root.busy
                     onClicked: {
+                        if (root.standalone)
+                            root.showEntries()
                         if (root.wifiMode) {
                             RaohaneNetwork.scanNetworks()
                         } else if (root.bluetoothMode) {
@@ -303,6 +336,13 @@ Item {
                 Layout.preferredHeight: active ? implicitHeight : 0
                 sourceComponent: RaohaneConnectionMap {
                     wifi: root.wifiMode
+                    roomy: root.standalone
+                    motionActive: root.interactionActive
+                    showRadioPower: root.standalone
+                    radioPowerOn: root.wifiMode ? RaohaneNetwork.wifiEnabled : RaohaneBluetooth.enabled
+                    radioPowerAvailable: root.wifiMode ? !RaohaneNetwork.wifiBusy
+                        : RaohaneBluetooth.available && !RaohaneBluetooth.busy && !RaohaneBluetooth.blocked
+                    onPowerRequested: root.setRadioPower(!radioPowerOn)
                     onModeRequested: mode => root.modeRequested(mode)
                 }
             }
@@ -379,12 +419,30 @@ Item {
                 }
             }
 
+            ActionButton {
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: 152
+                visible: root.standalone
+                icon: root.entriesExpanded ? "expand_less" : "expand_more"
+                label: root.wifiMode ? qsTr("Wi-Fi networks") : qsTr("Devices")
+                onTriggered: {
+                    if (root.entriesExpanded) {
+                        root.selectedWifi = ""
+                        root.wifiPassword = ""
+                        root.entriesExpanded = false
+                    } else {
+                        root.showEntries()
+                    }
+                }
+            }
+
             ColumnLayout {
+                id: deviceList
                 Layout.fillWidth: true
                 spacing: 5
-                visible: root.wifiMode ? RaohaneNetwork.wifiEnabled
+                visible: (!root.standalone || root.entriesExpanded) && (root.wifiMode ? RaohaneNetwork.wifiEnabled
                     : root.bluetoothMode ? RaohaneBluetooth.enabled
-                    : true
+                    : true)
 
                 Repeater {
                     model: root.visibleEntries

@@ -37,6 +37,7 @@ Scope {
 
     RaohanePanelLoader { surfaceId: "launcher"; component: RaohaneLauncher {} }
     RaohanePanelLoader { surfaceId: "controlCenter"; component: RaohaneControlCenter {} }
+    RaohanePanelLoader { surfaceId: "radioPanel"; component: RaohaneRadioPanel {} }
     RaohanePanelLoader { surfaceId: "settings"; component: RaohaneSettings {} }
     RaohanePanelLoader { surfaceId: "displaySettings"; component: RaohaneDisplaySettings {} }
     RaohanePanelLoader { surfaceId: "welcome"; component: RaohaneWelcome {} }
