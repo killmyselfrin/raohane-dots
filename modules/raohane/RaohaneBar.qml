@@ -121,9 +121,9 @@ Scope {
                 && RaohaneConfig.barShowBackground
             // The extractor's raw pair can belong to the dark scheme. Follow
             // the active shell scheme whenever Material You owns the colors.
-            readonly property color flowPrimary: RaohaneTheme.wallpaperAdaptiveThemeActive
+            readonly property color flowPrimary: (RaohaneTheme.wallpaperAdaptiveThemeActive || RaohaneTheme.hasMaterialOverride("primary"))
                 ? RaohaneTheme.accent : RaohaneConfig.wallpaperFlowColorA
-            readonly property color flowSecondary: RaohaneTheme.wallpaperAdaptiveThemeActive
+            readonly property color flowSecondary: (RaohaneTheme.wallpaperAdaptiveThemeActive || RaohaneTheme.hasMaterialOverride("secondary"))
                 ? RaohaneTheme.accentSecondary : RaohaneConfig.wallpaperFlowColorB
             readonly property bool chromaticFlowAnimating: chromaticFlowEnabled
                 && contentShown && visible

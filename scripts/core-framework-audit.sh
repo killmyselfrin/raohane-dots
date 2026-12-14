@@ -140,9 +140,14 @@ for surface in "$launcher" "$settings" "$control_center"; do
 done
 for symbol in \
   'RaohaneState\.controlCenterOpen' 'RaohaneState\.setPrimaryOpen\("controlCenter"' \
-  'RaohaneNotifications\.markAllRead' 'RaohaneConfig\.profileDisplayName' 'RaohaneSystemInfo\.'; do
+  'RaohaneConfig\.profileDisplayName' 'RaohaneSystemInfo\.'; do
   rg -q "$symbol" "$control_center" || fail "RaohaneControlCenter lost native symbol: $symbol"
 done
+if rg -n 'RaohaneNotifications\.markAllRead' "$control_center"; then
+  fail 'opening Control Center must not silently mark notifications as read'
+fi
+rg -q 'RaohaneNotifications\.markAllRead\(\)' 'modules/raohane/RaohaneNotificationCenter.qml' \
+  || fail 'notification center lost its explicit mark-all-read action'
 for symbol in 'RaohaneState\.osdOpen' 'RaohaneAudio\.' 'RaohaneDisplay\.' 'RaohaneConfig\.osdTimeout'; do
   rg -q "$symbol" "$osd" || fail "RaohaneOsd lost native symbol: $symbol"
 done
@@ -271,4 +276,4 @@ done
 rg -q 'hl\.bind\("SUPER \+ R"' "$installer" || fail 'installer lost SUPER+R launcher bind'
 rg -q 'hl\.bind\("SUPER \+ Escape"' "$installer" || fail 'installer lost SUPER+Escape settings bind'
 
-printf 'core-framework-audit: native paths/config/state/focus, animated registry-routed Settings workspace, primary coordinator and boot boundaries are valid\n'
+printf 'core-framework-audit: native paths/config/state/focus, Settings routing, explicit notification read action and boot boundaries are valid\n'

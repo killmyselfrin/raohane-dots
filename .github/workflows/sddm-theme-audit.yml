@@ -51,5 +51,5 @@ jobs:
       - name: Exercise greeter with isolated SDDM models
         run: |
           python3 -m venv /tmp/sddm-test-env
-          /tmp/sddm-test-env/bin/pip install PySide6-Essentials==6.8.3
+          /tmp/sddm-test-env/bin/pip install PySide6-Essentials==6.11.2
           /tmp/sddm-test-env/bin/python scripts/test-sddm-theme.py

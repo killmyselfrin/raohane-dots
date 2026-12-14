@@ -111,11 +111,8 @@ rg -q 'themeQuery' modules/raohane/RaohaneThemeCatalog.qml \
   || fail 'theme catalog lost its search control'
 rg -q 'source: "RaohaneThemeStudio.qml"' modules/raohane/RaohaneSettingsPageRegistry.qml \
   || fail 'Settings Themes route does not load the native Theme Studio'
-rg -q 'RaohaneThemeCatalog' modules/raohane/RaohaneThemeStudio.qml \
-  && rg -q 'RaohaneThemePresetManager' modules/raohane/RaohaneThemeCatalog.qml \
-  || fail 'Theme Studio does not compose user preset management'
-rg -q 'RaohaneThemeCatalog' modules/raohane/RaohaneThemeStudio.qml \
-  || fail 'Theme Studio lost the searchable theme catalog'
+! rg -q 'RaohaneThemeCatalog|RaohaneThemePresetManager|Accent color|Theme Library' modules/raohane/RaohaneThemeStudio.qml \
+  || fail 'Material You Studio still exposes a duplicate theme or accent picker'
 for contract in \
   'function importTheme' \
   'function savePreset' \
@@ -147,3 +144,39 @@ if rg -ni 'serpantinum' \
 fi
 
 printf 'theme-library-audit: native loader, searchable UI, user preset write paths and CLI are valid\n'
+
+rg -q 'RaohaneAppearanceStudio' modules/raohane/qmldir \
+  || fail 'Appearance Studio is not registered in the native module'
+rg -q 'RaohaneMaterialYouEditor' modules/raohane/RaohaneThemeStudio.qml \
+  || fail 'Material You Studio does not load the dedicated role editor'
+rg -q 'RaohaneThemeCatalog' modules/raohane/RaohaneAppearanceStudio.qml \
+  && rg -q 'appearanceOnly: true' modules/raohane/RaohaneAppearanceStudio.qml \
+  || fail 'legacy palette catalog is not isolated from Appearance geometry controls'
+rg -q 'RaohaneMaterialYouEditor 1.0 RaohaneMaterialYouEditor.qml' modules/raohane/qmldir \
+  || fail 'Material You role editor is not registered in qmldir'
+rg -q 'function sanitizeMaterialOverrides' modules/raohane/config/RaohaneConfig.qml \
+  || fail 'Material You role overrides are not schema-sanitized'
+rg -q 'materialOverrides: root.sanitizeMaterialOverrides' modules/raohane/config/RaohaneConfig.qml \
+  || fail 'Material You role overrides are not persisted with Style Studio'
+rg -q 'const manual = overrides' modules/raohane/RaohaneTheme.qml \
+  || fail 'manual Material You roles do not feed the shared theme token resolver'
+rg -q 'ColorDialog' modules/raohane/RaohaneMaterialYouEditor.qml \
+  || fail 'Material You Studio lost direct color editing'
+rg -q 'Reset overrides' modules/raohane/RaohaneMaterialYouEditor.qml \
+  || fail 'Material You Studio lost reset-all control'
+rg -q 'wallpaperAdaptiveTheme' modules/raohane/RaohaneMaterialYouEditor.qml \
+  || fail 'Material You Studio lost adaptive theme enable control'
+rg -q 'MATUGEN' modules/raohane/RaohaneMaterialYouEditor.qml \
+  || fail 'Material You Studio does not identify its single Matugen palette engine'
+rg -q 'property string wallpaperPaletteProvider: "matugen"' modules/raohane/config/RaohaneConfig.qml \
+  || fail 'Matugen is not the default semantic palette provider'
+rg -q 'property bool wallpaperAdaptiveTheme: true' modules/raohane/config/RaohaneConfig.qml \
+  || fail 'wallpaper-derived Material You is not enabled by default'
+! rg -q 'Dynamic color engine|wallpaperPaletteProvider' modules/raohane/RaohaneWallpaperStudio.qml \
+  || fail 'Wallpaper Studio still duplicates Material You palette controls'
+! rg -q 'accentMode|customAccent|wallpaperAdaptiveAccent|tintedMaterial' modules/raohane/RaohaneTheme.qml \
+  || fail 'legacy standalone accent color path still feeds shared theme tokens'
+rg -q 'source: "RaohaneAppearanceStudio.qml"' modules/raohane/RaohaneSettingsPageRegistry.qml \
+  || fail 'Appearance settings are not routed to the geometry-only studio'
+! rg -q 'key: "themePreset"' modules/raohane/RaohaneSettingsPageRegistry.qml \
+  || fail 'legacy theme selector remains searchable in Settings'

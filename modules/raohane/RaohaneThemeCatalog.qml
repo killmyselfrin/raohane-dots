@@ -12,6 +12,7 @@ Item {
     id: root
 
     property string themeQuery: ""
+    property bool appearanceOnly: false
     readonly property string animeCollectionPath: RaohaneConfig.wallpaperCollections.find(item => item.name === "Raohane Anime")?.path ?? ""
     readonly property var starterWallpapers: [
         {file: root.animeCollectionPath.length ? "01-girl-stars.png" : "anime/01-lantern-girl.svg", directory: root.animeCollectionPath, folder: "anime", title: qsTr("Anime · 20")},
@@ -121,6 +122,7 @@ Item {
             spacing: 16
 
             Rectangle {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -155,12 +157,8 @@ Item {
                     Text { text: qsTr("Your desktop, your atmosphere"); color: "white"; font.pixelSize: 16; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
                 }
             }
-            RaohaneShellColors {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-            }
             RowLayout {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16; Layout.rightMargin: 16
                 spacing: 10
@@ -195,6 +193,7 @@ Item {
                 RaohaneIconButton { icon: "folder_open"; Accessible.name: qsTr("Choose folder"); onClicked: folderPicker.open() }
             }
             RowLayout {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -316,6 +315,7 @@ Item {
             }
 
             GridLayout {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -449,10 +449,11 @@ Item {
                 StyleSlider { Layout.fillWidth: true; title: qsTr("Corner radius"); detail: qsTr("Global roundness without changing layout"); value: Number(root.styleValue("radiusScale", 1.0)); minimum: 0.7; maximum: 1.4; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("radiusScale", value) }
                 StyleSlider { Layout.fillWidth: true; title: qsTr("Interface density"); detail: qsTr("Compact or airy shared spacing"); value: Number(root.styleValue("densityScale", 1.0)); minimum: 0.82; maximum: 1.18; step: 0.03; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("densityScale", value) }
                 StyleSlider { Layout.fillWidth: true; title: qsTr("Motion"); detail: qsTr("0 disables shared motion"); value: Number(root.styleValue("motionScale", 1.0)); minimum: 0.0; maximum: 1.4; step: 0.1; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("motionScale", value) }
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Accent intensity"); detail: qsTr("Strength of active states and selection"); value: Number(root.styleValue("accentStrength", 1.0)); minimum: 0.45; maximum: 1.5; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("accentStrength", value) }
+                StyleSlider { Layout.fillWidth: true; title: qsTr("Selection emphasis"); detail: qsTr("Strength of active states and selection"); value: Number(root.styleValue("accentStrength", 1.0)); minimum: 0.45; maximum: 1.5; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("accentStrength", value) }
             }
 
             RaohaneSurface {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -474,7 +475,6 @@ Item {
                     spacing: 10
 
                     RowLayout {
-                        visible: RaohaneWallpapers.colorMode === "preset"
                         Layout.fillWidth: true
 
                         Text {
@@ -494,7 +494,6 @@ Item {
                     }
 
                     GridLayout {
-                        visible: RaohaneWallpapers.colorMode === "preset"
                         Layout.fillWidth: true
                         columns: root.width >= 800 ? 7 : 4
                         columnSpacing: 7
@@ -556,7 +555,6 @@ Item {
                     }
 
                     GridLayout {
-                        visible: RaohaneWallpapers.colorMode === "preset"
                         Layout.fillWidth: true
                         columns: root.width >= 900 ? 12 : root.width >= 650 ? 8 : 6
                         columnSpacing: 7
@@ -606,7 +604,6 @@ Item {
                     }
 
                     RowLayout {
-                        visible: RaohaneWallpapers.colorMode === "preset"
                         Layout.fillWidth: true
                         spacing: 9
 
@@ -715,6 +712,7 @@ Item {
             }
 
             RaohaneThemePresetManager {
+                visible: !root.appearanceOnly
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -725,7 +723,7 @@ Item {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
                 Layout.bottomMargin: 16
-                text: qsTr("Theme, Style Studio, custom accent and Advanced Surfaces are saved in ~/.config/raohane/native.json.")
+                text: qsTr("Appearance, geometry and motion settings are saved in ~/.config/raohane/native.json.")
                 color: RaohaneTheme.textFaint
                 font.pixelSize: 9
                 wrapMode: Text.WordWrap

@@ -7,7 +7,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 mkdir -p qs/modules/raohane/{config,services}
-cp "$src"/Raohane{ShellColors,Theme,Surface,Icon,IconButton}.qml "$src/RaohaneColor.js" .
+cp "$src"/Raohane{ShellColors,MaterialYouEditor,WallpaperStudio,Theme,Surface,Icon,IconButton}.qml "$src/RaohaneColor.js" .
 cat > RaohaneThemeLibrary.qml <<'QML'
 pragma Singleton
 import QtQuick
@@ -29,40 +29,57 @@ cat > qs/modules/raohane/config/RaohaneConfig.qml <<'QML'
 pragma Singleton
 import QtQuick
 QtObject {
-    property string wallpaperPaletteProvider: "builtin"
+    property string wallpaperPaletteProvider: "matugen"
     property bool wallpaperAdaptiveTheme: false
-    property bool wallpaperAdaptiveAccent: false
+
     property var wallpaperAdaptivePalette: ({})
-    property string wallpaperAdaptiveColor: "#aa1122"
+
     property bool barChromaticFlow: false
+    property string wallpaperPath: ""
+    property var wallpaperCollections: []
+    property string wallpaperTransitionMode: "random"
+    property string wallpaperTransitionEffect: "fade"
     property bool ready: true
     property int wallpaperTransitionDuration: 0
     property string themePreset: ""
-    property var style: ({accentMode: "custom", customAccent: "#54a3b2"})
+    property var style: ({materialOverrides: {}})
+    function sanitizeStyle(s) {return s}
 }
 QML
-cat > qs/modules/raohane/services/RaohanePerformance.qml <<'QML'
+cat > qs/modules/raohane/config/RaohanePaths.qml <<'QML'
 pragma Singleton
 import QtQuick
 QtObject {
-    property bool gameModeActive: false
+    property string defaultWallpaperPath: ""
+    property string defaultWallpaperUrl: ""
+    property string bundledWallpaperDirectory: ""
+    function fileUrl(p) {return ""}
+    function join(a,b) {return ""}
 }
 QML
-# Keep the mode binding and transition logic identical to the service.
-{
-    cat <<'QML'
+cat > qs/modules/raohane/services/RaohaneWallpapers.qml <<'QML'
 pragma Singleton
 import QtQuick
 import qs.modules.raohane.config
 QtObject {
+    property string defaultFolderPath: ""
+    property string effectiveDirectory: ""
+    function isVideo(p) {return false}
+    function cleanPath(p) {return ""}
     property bool palettePending: false
     property bool paletteFailed: false
-    function queueAdaptiveAccent() {}
+    function queueWallpaperPalette() {}
+}
 QML
-    sed -n '/^    readonly property string colorMode:/,/^    readonly property string paletteSource:/{ /paletteSource:/!p; }
-            /^    function selectColorMode(/,/^    }$/p' "$src/services/RaohaneWallpapers.qml"
-    echo '}'
-} > qs/modules/raohane/services/RaohaneWallpapers.qml
+cat > RaohaneWallpaperTransitionEffect.qml <<'QML'
+import QtQuick
+Item { property string source; property string effectType; property real progress }
+QML
+cat > qs/modules/raohane/services/RaohanePerformance.qml <<'QML'
+pragma Singleton
+import QtQuick
+QtObject { property bool gameModeActive: false }
+QML
 
 for directory in . qs/modules/raohane/{config,services}; do
     (
@@ -78,27 +95,28 @@ import QtQuick
 import qs.modules.raohane.config
 import qs.modules.raohane.services
 Item {
-    RaohaneShellColors { id: wide; width: 720; height: implicitHeight }
+    RaohaneMaterialYouEditor { id: editor; width: 750; height: 700 }
+    RaohaneWallpaperStudio { width: 680; height: 700 }
     RaohaneShellColors { id: narrow; width: 320; height: implicitHeight }
     function check(ok, label) { if (!ok) throw Error(label) }
     Component.onCompleted: {
         const original = String(RaohaneTheme.accent)
-        check(original === "#54a3b2", "manual accent")
-        check(wide.mode === "preset" && narrow.compact && !wide.compact, "initial")
-        RaohaneWallpapers.selectColorMode("material")
-        check(wide.fallback && narrow.fallback && narrow.mode === "material", "missing palette")
+        check(!narrow.adaptive && editor.colorFor("primary") == RaohaneTheme.accent, "base")
+        RaohaneConfig.wallpaperAdaptiveTheme = true
+        check(narrow.fallback, "missing")
         RaohaneConfig.wallpaperAdaptivePalette = {dark: {primary:"#a1b2c3",secondary:"#ccddbb",surface:"#151515"},light:{primary:"#254360",surface:"#eeeeee"}}
-        check(!wide.fallback && String(RaohaneTheme.accent) === "#a1b2c3","dark palette")
+        check(!narrow.fallback && String(RaohaneTheme.accent) === "#a1b2c3","dark palette")
         RaohaneConfig.themePreset = RaohaneTheme.presets.find(t => !t.dark).id
-        check(String(RaohaneTheme.accent) === "#254360","light palette")
-        RaohaneWallpapers.selectColorMode("accent")
-        check(!RaohaneConfig.wallpaperAdaptiveTheme && String(RaohaneTheme.accent) === "#aa1122","accent")
-        RaohaneWallpapers.selectColorMode("invalid")
-        check(narrow.mode === "accent","invalid")
+        check(String(RaohaneTheme.accent) === "#254360" && editor.colorFor("primary") == RaohaneTheme.accent,"light palette")
+        editor.roleFilter = "on primary"
+        check(editor.filteredRoles(["primary","on_primary"]).length === 1, "role search")
+        editor.setRoleColor("primary","#aa1122")
+        check(String(RaohaneTheme.accent) === "#aa1122", "manual")
+        RaohaneConfig.wallpaperAdaptiveTheme = false
+        check(String(RaohaneTheme.accent) === "#aa1122", "keep manual")
+        editor.clearRoleColor("primary")
         RaohaneConfig.themePreset = ""
-        RaohaneWallpapers.selectColorMode("preset")
-        check(!RaohaneConfig.wallpaperAdaptiveAccent && String(RaohaneTheme.accent) === original,"restore")
-        check(narrow.height > wide.height && wide.height > 0, "responsive height")
+        check(String(RaohaneTheme.accent) === original && editor.colorFor("primary") == RaohaneTheme.accent,"restore")
         console.log("PASS shell colors")
         Qt.quit()
     }
@@ -107,4 +125,4 @@ QML
 export QML_IMPORT_PATH="$tmp" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
 timeout 12 "${QML:-qml}" Check.qml 2>&1 | tee result.log
 grep -q 'PASS shell colors' result.log
-if grep -Eq 'ReferenceError|TypeError|Binding loop|Cannot assign|Unable to assign' result.log; then exit 1; fi
+if grep -Eq 'ReferenceError|TypeError|Binding loop|Cannot assign|Unable to assign|recursive rearrange' result.log; then exit 1; fi

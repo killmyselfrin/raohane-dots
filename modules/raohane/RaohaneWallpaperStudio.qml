@@ -129,7 +129,7 @@ Item {
                         Item { Layout.fillWidth: true }
 
                         ColumnLayout {
-                            Layout.maximumWidth: parent.width * 0.52
+                            Layout.maximumWidth: studioColumn.width * 0.52
                             spacing: 2
                             Text {
                                 Layout.fillWidth: true
@@ -161,6 +161,11 @@ Item {
             }
 
             // Wallpaper directory
+            RaohaneShellColors {
+                Layout.fillWidth: true
+                showEditorLink: true
+            }
+
             RaohaneSurface {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 58
@@ -195,7 +200,7 @@ Item {
                     }
 
                     RaohaneSurface {
-                        Layout.preferredWidth: Math.min(230, parent.width * 0.34)
+                        Layout.preferredWidth: Math.min(230, studioColumn.width * 0.34)
                         Layout.preferredHeight: 32
                         surfaceRadius: 9
                         interactive: true
@@ -266,7 +271,7 @@ Item {
 
             GridLayout {
                 Layout.fillWidth: true
-                columns: width >= 720 ? 3 : width >= 430 ? 2 : 1
+                columns: studioColumn.width >= 720 ? 3 : studioColumn.width >= 430 ? 2 : 1
                 columnSpacing: 10
                 rowSpacing: 10
 
@@ -374,9 +379,7 @@ Item {
                 }
             }
 
-            RaohaneShellColors {
-                Layout.fillWidth: true
-            }
+
         }
     }
 }

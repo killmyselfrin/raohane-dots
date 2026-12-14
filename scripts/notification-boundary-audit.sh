@@ -24,6 +24,12 @@ for file in "$card" "$center"; do
     || fail "$file does not use RaohaneIcon"
 done
 
+controlCenter='modules/raohane/RaohaneControlCenter.qml'
+[[ -f "$controlCenter" ]] || fail "missing Control Center surface"
+if sed -n '/function onControlCenterOpenChanged/,/^        }/p' "$controlCenter" | rg -q 'markAllRead'; then
+  fail 'opening Control Center must not silently mark notifications as read'
+fi
+
 for symbol in 'RaohaneState\.controlCenterOpen' 'RaohaneConfig\.barBottom'; do
   rg -q "$symbol" "$popup" || fail "notification popup lost native state/config: $symbol"
 done

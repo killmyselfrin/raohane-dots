@@ -104,7 +104,7 @@ if rg -n '^[[:space:]]*(topPadding|bottomPadding):' "$catalog"; then
 fi
 
 for key in \
-  glassOpacity borderStrength radiusScale densityScale motionScale accentStrength accentMode customAccent sheenEnabled \
+  glassOpacity borderStrength radiusScale densityScale motionScale accentStrength sheenEnabled \
   dockHoverScale contextIslandScale contextIslandDetail contextIslandIndicators \
   notificationScale notificationCompact notificationBodyLines; do
   rg -q "${key}" "$config" || fail "native style schema missing: $key"

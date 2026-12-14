@@ -101,7 +101,7 @@ stdenvNoCC.mkDerivation {
   passthru = { inherit runtimeDependencies qtDependencies pythonEnv; };
 
   meta = {
-    description = "Japanese-minimal Quickshell desktop shell for Hyprland";
+    description = "Material You desktop shell for Hyprland, built with Quickshell";
     homepage = "https://github.com/killmyselfrin/raohane-dots";
     license = lib.licenses.gpl3Plus;
     platforms = lib.platforms.linux;

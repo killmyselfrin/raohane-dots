@@ -212,7 +212,7 @@ fi
 
 rg -q 'RaohaneSettingsPageRegistry\.searchEntries\(\)' "$search" || fail 'global Settings search is not registry-backed'
 rg -q 'RaohaneSettingsRouter\.requestSearch\(entry\.section, entry\.key\)' "$search" || fail 'global Settings search bypasses router'
-for key in themePreset barModuleLayout quickControlTiles desktopWidgetsLayout keybinds motion backup language; do
+for key in barModuleLayout quickControlTiles desktopWidgetsLayout keybinds motion backup language; do
   rg -q "key:[[:space:]]*\"${key}\"" "$registry" || fail "Settings registry lost search route: $key"
 done
 
@@ -265,7 +265,7 @@ rg -q 'RaohaneQuickControlRegistry\.isKnown' "$quick_studio" || fail 'Quick Cont
 
 mapfile -t registry_keys < <(rg -o 'type:[[:space:]]*"(toggle|number|text)",[[:space:]]*key:[[:space:]]*"[A-Za-z0-9_]+"' "$registry" | sed -E 's/.*key:[[:space:]]*"([A-Za-z0-9_]+)"/\1/' | sort -u)
 [[ "${#registry_keys[@]}" -gt 0 ]] || fail 'could not discover native Settings control keys'
-for key in "${registry_keys[@]}" themePreset barModuleLayout quickControlTiles desktopWidgetsLayout; do
+for key in "${registry_keys[@]}" barModuleLayout quickControlTiles desktopWidgetsLayout; do
   rg -q "property [^:]+ ${key}:" "$config" || fail "Settings registry points to non-native config key: $key"
 done
 

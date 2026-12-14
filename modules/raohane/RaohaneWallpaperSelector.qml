@@ -368,13 +368,6 @@ Scope {
                                 title: qsTr("Save collection")
                                 onTriggered: RaohaneWallpapers.saveCurrentCollection()
                             }
-                            StudioChip {
-                                glyph: "palette"
-                                title: RaohaneConfig.wallpaperAdaptiveAccent
-                                    ? qsTr("Adaptive on") : qsTr("Adaptive off")
-                                onTriggered: RaohaneConfig.wallpaperAdaptiveAccent =
-                                    !RaohaneConfig.wallpaperAdaptiveAccent
-                            }
 
                             Text {
                                 text: qsTr("Monitor")
