@@ -275,7 +275,7 @@ mod tests {
 #[cfg(test)]
 mod dbus_tests {
     use super::*;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
     use tokio::time::timeout;
     use zbus::{connection::Builder, Proxy};
 
@@ -400,17 +400,27 @@ mod dbus_tests {
         assert_eq!(expiring_grant.1, 500);
         wait_for_plan(&mut plan, Some(500)).await;
 
-        let expired = system
-            .expire_leases_at(Instant::now() + crate::leases::LEASE_TTL)
-            .expect("expired leases are removed");
-        assert_eq!(expired, 1);
-        wait_for_plan(&mut plan, None).await;
+        // Exercise the production five-second worker against a real lease TTL.
+        let expiry_worker = tokio::spawn(run_lease_expiry(system.clone()));
+        timeout(Duration::from_secs(36), async {
+            loop {
+                if *plan.borrow_and_update() == None {
+                    break;
+                }
+                plan.changed()
+                    .await
+                    .expect("sampling plan sender remains alive");
+            }
+        })
+        .await
+        .expect("periodic expiry worker removes the lease after its 30-second TTL");
 
         let released_after_expiry: bool = proxy_a
             .call("ReleaseSamplingLease", &(expiring_grant.0,))
             .await
             .expect("releasing an expired lease remains idempotent");
         assert!(!released_after_expiry);
+        expiry_worker.abort();
 
         owner_monitor.abort();
         sampler.abort();
