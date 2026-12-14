@@ -404,7 +404,7 @@ mod dbus_tests {
         let expiry_worker = tokio::spawn(run_lease_expiry(system.clone()));
         timeout(Duration::from_secs(36), async {
             loop {
-                if *plan.borrow_and_update() == None {
+                if plan.borrow_and_update().is_none() {
                     break;
                 }
                 plan.changed()
