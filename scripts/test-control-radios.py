@@ -1,4 +1,4 @@
-"""Offscreen Qt 6 radio test. Run with python3 scripts/test-control-radios.py."""
+"""Offscreen Qt 6 radio and Control Center layout test. Run with python3 scripts/test-control-radios.py."""
 import os
 from pathlib import Path
 import shutil
@@ -11,76 +11,121 @@ import "NetworkSnapshot.js" as Snapshot
 import QtQuick
 import qs.modules.raohane.services
 
-RaohaneQuickControlTile {
-    width: 210
-    height: 64
-    tileId: "network"
-    RaohaneConnectionMap { id: diagram; width: 410; height: implicitHeight; wifi: true }
-    property string picked: ""
-    onPickerRequested: mode => picked = mode
+Window {
+    width: 1130
+    height: 190
+    visible: true
 
-    function check(ok, label) {
-        if (!ok) {
-            console.error(label)
-            Qt.exit(1)
-            throw Error(label)
+    RaohaneQuickControlTile {
+        id: tile
+        width: 210
+        height: 64
+        tileId: "network"
+        RaohaneConnectionMap { id: diagram; width: 410; height: implicitHeight; wifi: true }
+        RaohaneControlCenterHeader {
+            id: header
+            width: 260
+            height: implicitHeight
+            identityText: "long-profile-name @ desktop-workstation"
+            timeText: "21:45"
+            dateText: "Mon, 14 Dec"
         }
-    }
+        property string picked: ""
 
-    Component.onCompleted: {
-        check(!filled && currentIcon === "signal_wifi_off", "Wi-Fi off with Ethernet")
-        triggerPrimary()
-        check(filled && !picked && ink == RaohaneTheme.onAccent, "Wi-Fi power")
-        openPicker()
-        check(picked === "wifi" && RaohaneNetwork.wifiEnabled, "Wi-Fi details")
-        RaohaneNetwork.wifiBusy = true
-        triggerPrimary()
-        check(RaohaneNetwork.wifiEnabled, "duplicate request")
-        RaohaneNetwork.wifiBusy = false
-        RaohaneNetwork.wifiToggleError = "failed"
-        check(!filled && tileError, "error styling")
-        tileId = "bluetooth"
-        triggerPrimary()
-        check(filled && picked === "wifi" && ink == RaohaneTheme.onAccentSecondary, "Bluetooth power")
-        openPicker()
-        check(picked === "bluetooth" && RaohaneBluetooth.enabled, "Bluetooth details")
-        RaohaneBluetooth.available = false
-        triggerPrimary()
-        check(!enabled && !filled && RaohaneBluetooth.enabled, "missing adapter")
-        const wired = "GENERAL.DEVICE:eth0\nGENERAL.TYPE:ethernet\nGENERAL.STATE:100 (connected)\nIP4.ADDRESS[1]:10.0.0.1/24\n"
-        const wifi = "GENERAL.DEVICE:wlan0\nGENERAL.TYPE:wifi\nGENERAL.STATE:100 (connected)\nGENERAL.CONNECTION:work\\:1\n"
-        const addresses = "IP4.ADDRESS[1]:192.168.3.230/24\nIP4.ADDRESS[2]:10.1.1.2/8\n"
-        const state = Snapshot.devices(wired + wifi + addresses)
-        check(state.wired && state.active.name === "work:1" && state.active.ip === "192.168.3.230", "Wi-Fi primary address")
-        check(!Snapshot.devices(wifi + wired).active.ip, "IPv6 only Wi-Fi")
-        const pending = Snapshot.devices(wifi.replace("100 (connected)", "70 (connecting)") + addresses)
-        check(pending.connecting && !pending.active, "pending address")
-        check(!Snapshot.devices(wired).active, "wired only")
-        const radios = Snapshot.activeRadios("no:98:wlan0:ignored\nyes:75:wlan1:home\nyes:46:wlan0:office\\:guest")
-        const active = radios.find(ap => ap.device === state.active.device)
-        check(radios.length === 2 && active.ssid === "office:guest" && active.strength === 46, "adapter match")
-        RaohaneNetwork.wifiIpv4 = state.active.ip
-        RaohaneNetwork.networkName = "office"
-        RaohaneNetwork.wifiConnected = true
-        RaohaneNetwork.availableNetworks = [
-            {active: true, ssid: "old", frequency: "2412 MHz"},
-            {active: true, ssid: "office", frequency: "5180 MHz", secure: true, security: "WPA2"}
-        ]
-        check(diagram.address === "192.168.3.230", "address on map")
-        check(diagram.accessPoint.frequency === "5180 MHz", "only current SSID")
-        RaohaneNetwork.wifiConnected = false
-        check(diagram.address === "—" && !diagram.accessPoint, "clear stale AP")
-        diagram.wifi = false
-        diagram.width = 300
-        check(diagram.stacked && diagram.battery === "—", "missing battery")
-        RaohaneBluetooth.available = true
-        RaohaneBluetooth.connected = true
-        RaohaneBluetooth.firstConnectedDevice = {batteryAvailable: true, battery: 0.74, address: "01:02"}
-        check(diagram.battery === "74%", "normalized battery")
-        RaohaneBluetooth.firstConnectedDevice = {batteryAvailable: true, battery: 58, address: "01:02"}
-        check(diagram.battery === "58%", "percent battery")
-        console.log("radio checks passed")
-        Qt.quit()
+        // Let Qt Quick Layouts polish each width before inspecting hit targets.
+        Timer {
+            interval: 80
+            repeat: true
+            running: true
+            property int step: 0
+            readonly property var widths: [260, 310, 460, 778, 780, 1120, 460]
+            onTriggered: {
+                const actions = header.children.find(child => child.children.some(
+                    row => row.objectName === "controlCenterActions")).children.find(
+                    row => row.objectName === "controlCenterActions")
+                const search = actions.children.find(child => child.objectName === "controlCenterSearch")
+                const layout = actions.children.find(child => child.objectName === "controlCenterLayout")
+                const settings = actions.children.find(child => child.objectName === "controlCenterSettings")
+                const power = actions.children.find(child => child.objectName === "controlCenterPower")
+                tile.check(search.width >= 36, "search hit target")
+                tile.check(search.x + search.width <= layout.x && layout.x + layout.width <= settings.x
+                      && settings.x + settings.width <= power.x, "header actions overlap at " + header.width)
+                const right = power.mapToItem(header, power.width, power.height)
+                tile.check(right.x <= header.width && right.y <= header.height, "header clipping at " + header.width)
+                const top = actions.mapToItem(header, 0, 0)
+                tile.check(header.width < 780 ? top.y >= 38 : top.y < 38, "action row reflow at " + header.width)
+                step += 1
+                if (step < widths.length)
+                    header.width = widths[step]
+                else {
+                    console.log("radio and header checks passed")
+                    Qt.quit()
+                }
+            }
+        }
+        onPickerRequested: mode => picked = mode
+
+        function check(ok, label) {
+            if (!ok) {
+                console.error(label)
+                Qt.exit(1)
+                throw Error(label)
+            }
+        }
+
+        Component.onCompleted: {
+            check(!filled && currentIcon === "signal_wifi_off", "Wi-Fi off with Ethernet")
+            triggerPrimary()
+            check(filled && !picked && ink == RaohaneTheme.onAccent, "Wi-Fi power")
+            openPicker()
+            check(picked === "wifi" && RaohaneNetwork.wifiEnabled, "Wi-Fi details")
+            RaohaneNetwork.wifiBusy = true
+            triggerPrimary()
+            check(RaohaneNetwork.wifiEnabled, "duplicate request")
+            RaohaneNetwork.wifiBusy = false
+            RaohaneNetwork.wifiToggleError = "failed"
+            check(!filled && tileError, "error styling")
+            tileId = "bluetooth"
+            triggerPrimary()
+            check(filled && picked === "wifi" && ink == RaohaneTheme.onAccentSecondary, "Bluetooth power")
+            openPicker()
+            check(picked === "bluetooth" && RaohaneBluetooth.enabled, "Bluetooth details")
+            RaohaneBluetooth.available = false
+            triggerPrimary()
+            check(!enabled && !filled && RaohaneBluetooth.enabled, "missing adapter")
+            const wired = "GENERAL.DEVICE:eth0\nGENERAL.TYPE:ethernet\nGENERAL.STATE:100 (connected)\nIP4.ADDRESS[1]:10.0.0.1/24\n"
+            const wifi = "GENERAL.DEVICE:wlan0\nGENERAL.TYPE:wifi\nGENERAL.STATE:100 (connected)\nGENERAL.CONNECTION:work\\:1\n"
+            const addresses = "IP4.ADDRESS[1]:192.168.3.230/24\nIP4.ADDRESS[2]:10.1.1.2/8\n"
+            const state = Snapshot.devices(wired + wifi + addresses)
+            check(state.wired && state.active.name === "work:1" && state.active.ip === "192.168.3.230", "Wi-Fi primary address")
+            check(!Snapshot.devices(wifi + wired).active.ip, "IPv6 only Wi-Fi")
+            const pending = Snapshot.devices(wifi.replace("100 (connected)", "70 (connecting)") + addresses)
+            check(pending.connecting && !pending.active, "pending address")
+            check(!Snapshot.devices(wired).active, "wired only")
+            const radios = Snapshot.activeRadios("no:98:wlan0:ignored\nyes:75:wlan1:home\nyes:46:wlan0:office\\:guest")
+            const active = radios.find(ap => ap.device === state.active.device)
+            check(radios.length === 2 && active.ssid === "office:guest" && active.strength === 46, "adapter match")
+            RaohaneNetwork.wifiIpv4 = state.active.ip
+            RaohaneNetwork.networkName = "office"
+            RaohaneNetwork.wifiConnected = true
+            RaohaneNetwork.availableNetworks = [
+                {active: true, ssid: "old", frequency: "2412 MHz"},
+                {active: true, ssid: "office", frequency: "5180 MHz", secure: true, security: "WPA2"}
+            ]
+            check(diagram.address === "192.168.3.230", "address on map")
+            check(diagram.accessPoint.frequency === "5180 MHz", "only current SSID")
+            RaohaneNetwork.wifiConnected = false
+            check(diagram.address === "—" && !diagram.accessPoint, "clear stale AP")
+            diagram.wifi = false
+            diagram.width = 300
+            check(diagram.stacked && diagram.battery === "—", "missing battery")
+            RaohaneBluetooth.available = true
+            RaohaneBluetooth.connected = true
+            RaohaneBluetooth.firstConnectedDevice = {batteryAvailable: true, battery: 0.74, address: "01:02"}
+            check(diagram.battery === "74%", "normalized battery")
+            RaohaneBluetooth.firstConnectedDevice = {batteryAvailable: true, battery: 58, address: "01:02"}
+            check(diagram.battery === "58%", "percent battery")
+        }
     }
 }
 """
@@ -95,8 +140,8 @@ def singleton(folder, name, body):
         manifest.write(f"singleton {name} 1.0 {name}.qml\n")
 
 
-def run(folder):
-    for name in ("QuickControlTile", "ConnectionMap", "Surface", "IconButton", "Icon", "QuickControlRegistry"):
+def prepare(folder):
+    for name in ("QuickControlTile", "ConnectionMap", "Surface", "IconButton", "Icon", "QuickControlRegistry", "ControlCenterHeader"):
         shutil.copy(SOURCE / f"Raohane{name}.qml", folder)
     shutil.copy(SOURCE / "services/NetworkSnapshot.js", folder)
     (folder / "qmldir").write_text("singleton RaohaneQuickControlRegistry 1.0 RaohaneQuickControlRegistry.qml\n")
@@ -139,7 +184,7 @@ def run(folder):
     colors = ("accent accentSecondary accentSoft accentBorder border borderStrong borderFaint "
               "critical highlight surface surfaceSubtle surfaceRaised surfacePressed surfaceHover "
               "surfaceContainerHigh backgroundElevated text textMuted textFaint")
-    sizes = "typeClock typeCaption radiusSmall radius radiusLarge spacing spacingSmall spacingTiny typeLabel typeBody"
+    sizes = "typeClock typeCaption radiusSmall radius radiusLarge spacing spacingSmall spacingTiny typeLabel typeBody typeTitle typeDisplay"
     singleton(folder, "RaohaneTheme", """
         property bool sheenEnabled: false
         readonly property color onAccent: Qt.rgba(0,0,0,1)
@@ -147,12 +192,16 @@ def run(folder):
     """ + "\n".join(f'property color {key}: "gray"' for key in colors.split())
         + "\n" + "\n".join(f"property int {key}: 10" for key in sizes.split()))
     (folder / "Check.qml").write_text(CHECK)
+
+
+def run(folder):
+    prepare(folder)
     env = dict(os.environ, QML_IMPORT_PATH=str(folder), QT_QPA_PLATFORM="offscreen",
                QT_QUICK_BACKEND="software")
     result = subprocess.run([env.get("QML", "qml"), "Check.qml"], cwd=folder, env=env,
                             timeout=10, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     print(result.stdout, end="")
-    if result.returncode or "radio checks passed" not in result.stdout or "file:///" in result.stdout:
+    if result.returncode or "radio and header checks passed" not in result.stdout or "file:///" in result.stdout:
         raise SystemExit(1)
 
 
