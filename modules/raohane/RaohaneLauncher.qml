@@ -98,7 +98,9 @@ Scope {
         screen: root.focusedScreen
         exclusiveZone: 0
         implicitWidth: 716
-        implicitHeight: Math.min(690, launcherSurface.implicitHeight + 22)
+        readonly property int usableHeight: Math.min(690,
+            Math.max(0, (root.focusedScreen?.height ?? 768) - margins.top - RaohaneTheme.panelPadding))
+        implicitHeight: Math.max(1, Math.min(usableHeight, launcherSurface.implicitHeight + 22))
         color: "transparent"
 
         WlrLayershell.namespace: "quickshell:raohane-launcher"
@@ -171,8 +173,12 @@ Scope {
             property bool entered: false
 
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 680
-            implicitHeight: content.implicitHeight + 30
+            readonly property int inset: RaohaneTheme.panelPadding + RaohaneTheme.spacingTiny
+            readonly property int bodyBudget: Math.max(0, panelWindow.usableHeight - 22 - 2 * inset
+                - searchBar.implicitHeight - modeBar.implicitHeight - footer.implicitHeight - 3 * content.spacing)
+
+            width: Math.max(0, Math.min(680, parent.width - 2 * RaohaneTheme.panelPadding))
+            implicitHeight: content.implicitHeight + 2 * inset
             surfaceRadius: RaohaneTheme.radiusHero
             raised: true
             showSheen: false
@@ -208,7 +214,7 @@ Scope {
                     left: parent.left
                     right: parent.right
                     top: parent.top
-                    margins: RaohaneTheme.panelPadding + RaohaneTheme.spacingTiny
+                    margins: launcherSurface.inset
                 }
                 spacing: RaohaneTheme.spacing + 1
 
@@ -230,29 +236,62 @@ Scope {
                         RaohaneState.setPrimaryOpen("settings", true)
                     }
                     onEscapeRequested: root.close()
-                    onSelectionMoveRequested: delta => selection.move(delta)
+                    onSelectionMoveRequested: delta => {
+                        selection.move(delta)
+                        resultsView.reveal(selection.currentIndex)
+                    }
                     onSubmitRequested: root.executeSelected()
                 }
 
                 RaohaneLauncherModeBar {
+                    id: modeBar
+
                     Layout.fillWidth: true
                     currentMode: root.currentMode
                     onModeRequested: prefix => root.setMode(prefix)
                 }
 
-                RaohaneLauncherIdleContent {
+                Flickable {
+                    id: idleViewport
+
                     Layout.fillWidth: true
-                    Layout.preferredHeight: visible ? implicitHeight : 0
+                    Layout.preferredHeight: Math.min(idleContent.implicitHeight, launcherSurface.bodyBudget)
                     visible: RaohaneSearch.query.trim().length === 0
-                    pinnedApps: root.pinnedApps
-                    idleActions: root.idleActions
-                    onPinnedRequested: entry => root.executePinned(entry)
-                    onActionRequested: action => root.executeAction(action)
+                    clip: true
+                    contentWidth: width
+                    contentHeight: idleContent.implicitHeight
+                    flickableDirection: Flickable.VerticalFlick
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    onVisibleChanged: if (visible) contentY = 0
+
+                    function reveal(item: Item): void {
+                        if (height <= 0)
+                            return
+                        const top = item.mapToItem(contentItem, 0, 0).y
+                        const bottom = top + item.height
+                        if (top < contentY || item.height > height)
+                            contentY = Math.max(0, Math.min(top, contentHeight - height))
+                        else if (bottom > contentY + height)
+                            contentY = Math.max(0, Math.min(bottom - height, contentHeight - height))
+                    }
+
+                    RaohaneLauncherIdleContent {
+                        id: idleContent
+                        width: idleViewport.width
+                        pinnedApps: root.pinnedApps
+                        idleActions: root.idleActions
+                        onPinnedRequested: entry => root.executePinned(entry)
+                        onActionRequested: action => root.executeAction(action)
+                        onFocusRevealRequested: item => idleViewport.reveal(item)
+                    }
                 }
 
                 RaohaneLauncherResultsView {
+                    id: resultsView
+
                     Layout.fillWidth: true
-                    Layout.preferredHeight: visible ? implicitHeight : 0
+                    Layout.preferredHeight: Math.min(implicitHeight, launcherSurface.bodyBudget)
                     visible: RaohaneSearch.query.trim().length > 0
                     results: root.results
                     selectedIndex: selection.currentIndex
@@ -264,6 +303,8 @@ Scope {
                 }
 
                 RaohaneLauncherFooter {
+                    id: footer
+
                     Layout.fillWidth: true
                     Layout.preferredHeight: implicitHeight
                 }
