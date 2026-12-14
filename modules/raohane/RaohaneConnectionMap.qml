@@ -33,11 +33,22 @@ Item {
     implicitHeight: stacked ? 248 : roomy ? Math.min(458, Math.round(width * 0.67))
         : Math.min(344, 280 + Math.round((width - 390) * 0.18))
 
-    // One short entrance, not a continuous clock. Reduced motion, Gaming
-    // Mode and a hidden or disconnected map keep a static drawing.
+    // Paint the entrance once, then transform the small blossom textures
+    // without repainting the branch artwork or the card labels.
     property real bloomProgress: 1
     readonly property bool bloomAllowed: visible && connected && RaohaneMotion.panelMotionEnabled
     readonly property bool bloomAnimating: bloomEntrance.running
+    readonly property bool swayRunning: bloomAllowed && !bloomAnimating
+        && RaohaneMotion.panelTransformEnabled && bloomProgress === 1
+    property real swayPhase: 0
+
+    NumberAnimation on swayPhase {
+        running: root.swayRunning
+        from: 0
+        to: 1
+        duration: 5800
+        loops: Animation.Infinite
+    }
 
     function revealBlooms(): void {
         bloomEntrance.stop()
@@ -83,7 +94,6 @@ Item {
             id: vines
             objectName: "connectionVines"
             anchors.fill: parent
-            readonly property int frame: Math.floor(root.bloomProgress * 24)
             readonly property bool connected: root.connected
             readonly property color ink: RaohaneTheme.accent
             readonly property color contour: RaohaneTheme.accentBorder
@@ -98,7 +108,6 @@ Item {
             onWidthChanged: redraw()
             onHeightChanged: redraw()
             onConnectedChanged: redraw()
-            onFrameChanged: redraw()
             onPigmentsChanged: redraw()
 
             onPaint: {
@@ -107,7 +116,7 @@ Item {
                 for (let i = 0; i < nodes.count; ++i) {
                     const edge = nodes.itemAt(i)
                     if (edge)
-                        RoseVine.draw(ctx, edge, i, frame / 24, connected, pigments)
+                        RoseVine.drawBranch(ctx, edge, i, connected, pigments)
                 }
             }
         }
@@ -144,13 +153,58 @@ Item {
                 readonly property real dx: endX - startX
                 readonly property real dy: endY - startY
                 readonly property real length: Math.max(1, Math.hypot(dx, dy))
-                readonly property real ripple: Math.min(28, length * 0.19) * (index % 2 ? -1 : 1)
-                readonly property real offsetX: -dy / length * ripple
-                readonly property real offsetY: dx / length * ripple
-                readonly property real controlX1: startX + dx * 0.38 + offsetX
-                readonly property real controlY1: startY + dy * 0.38 + offsetY
-                readonly property real controlX2: endX - dx * 0.28 - offsetX
-                readonly property real controlY2: endY - dy * 0.28 - offsetY
+                // Keep both control points on one side of the center line.
+                // The broad bow remains visible outside the core and card;
+                // it does not cancel itself like the earlier shallow S.
+                readonly property real bendSide: index === 0 || index === 3 ? 1 : -1
+                readonly property real bend: Math.min(root.stacked ? 24 : 47, length * 0.28) * bendSide
+                readonly property real offsetX: -dy / length * bend
+                readonly property real offsetY: dx / length * bend
+                readonly property real controlX1: startX + dx * 0.30 + offsetX
+                readonly property real controlY1: startY + dy * 0.30 + offsetY
+                readonly property real controlX2: endX - dx * 0.24 + offsetX * 0.86
+                readonly property real controlY2: endY - dy * 0.24 + offsetY * 0.86
+                readonly property var flowerAnchor: RoseVine.flowerAnchor(node, index)
+
+                Canvas {
+                    id: blossom
+                    objectName: "connectionBlossom"
+                    width: 96
+                    height: width
+                    x: node.flowerAnchor.x - node.x - width / 2
+                    y: node.flowerAnchor.y - node.y - height / 2
+                    transformOrigin: Item.Center
+
+                    readonly property real breeze: root.swayRunning
+                        ? Math.sin(Math.PI * root.swayPhase) * Math.sin(2 * Math.PI * root.swayPhase + node.index * 1.61)
+                        : 0
+                    rotation: 8 * breeze
+                    scale: 1 + 0.025 * breeze
+
+                    readonly property int frame: Math.floor(root.bloomProgress * 24)
+                    readonly property bool connected: root.connected
+                    readonly property var pigments: vines.pigments
+                    readonly property real stemAngle: node.flowerAnchor.angle
+                    readonly property real stemLength: node.length
+
+                    function redraw(): void {
+                        if (visible && available)
+                            requestPaint()
+                    }
+                    onAvailableChanged: redraw()
+                    onVisibleChanged: redraw()
+                    onFrameChanged: redraw()
+                    onConnectedChanged: redraw()
+                    onPigmentsChanged: redraw()
+                    onStemAngleChanged: redraw()
+                    onStemLengthChanged: redraw()
+                    onPaint: {
+                        const ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        RoseVine.drawFlower(ctx, width / 2, height / 2, stemAngle, stemLength,
+                                            node.index, frame / 24, connected, pigments)
+                    }
+                }
                 Rectangle {
                     anchors.fill: parent
                     objectName: "connectionTelemetry"

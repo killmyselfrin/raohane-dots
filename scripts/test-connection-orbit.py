@@ -137,8 +137,9 @@ Window {
                 break
             case 2:
                 win.check(!map.bloomAnimating, "reduced motion or Gaming Mode should use static links")
-                win.check(win.items(map, "connectionVines")[0].visible && map.bloomProgress === 1,
-                          "reduced motion hid the static artwork")
+                win.check(win.items(map, "connectionVines")[0].visible && map.bloomProgress === 1
+                          && !map.swayRunning && win.items(map, "connectionBlossom").every(rose => rose.rotation === 0),
+                          "reduced motion must show static artwork")
                 phase = map.bloomProgress
                 map.width = 390
                 break
@@ -167,8 +168,16 @@ Window {
                 win.geometry()
                 break
             case 13:
-                win.check(!map.bloomAnimating && map.bloomProgress === 1,
-                          "the entrance animation must settle instead of looping")
+                win.check(!map.bloomAnimating && map.bloomProgress === 1 && map.swayRunning,
+                          "the entrance must settle before the idle motion starts")
+                phase = map.swayPhase
+                break
+            case 14:
+                win.check(map.swayPhase > phase && win.items(map, "connectionBlossom").length === 4
+                          && win.items(map, "connectionBlossom").some(rose => Math.abs(rose.rotation) > 0),
+                          "open roses must sway after the entrance")
+                map.visible = false
+                win.check(!map.swayRunning && !map.bloomAnimating, "hidden panel must not animate")
                 probe.stop()
                 console.log("connection orbit checks passed")
                 Qt.quit()

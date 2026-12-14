@@ -160,6 +160,7 @@ def prepare(folder):
     singleton(folder, "RaohaneMotion", """
         property bool transformMotionEnabled: false
         property bool panelMotionEnabled: false
+        property bool panelTransformEnabled: panelMotionEnabled
         property int panelEnterDuration: 220
         property int micro: 0
         property int easeStandard: 0

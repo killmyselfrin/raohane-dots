@@ -177,8 +177,29 @@ function sprig(ctx, p, size, side, opening, connected, palette, index) {
     ctx.restore()
 }
 
-function draw(ctx, edge, index, opening, connected, palette) {
-    const size = Math.min(1.15, Math.max(0.64, edge.length / 158))
+function decorationSize(length) {
+    return Math.min(1.15, Math.max(0.64, length / 158))
+}
+
+function flowerAnchor(edge, index) {
+    // Shift the upper blooms inward on the wider orbit so their full
+    // silhouettes clear the telemetry cards at either sway extreme.
+    const slot = index < 2 ? (edge.length >= 153 && index === 0 ? 0.57 : 0.49)
+        : 0.64 + (index % 2) * 0.06
+    return sample(edge, slot)
+}
+
+function drawFlower(ctx, x, y, angle, length, index, opening, connected, palette) {
+    ctx.save()
+    ctx.globalAlpha = connected ? 1 : 0.44
+    ctx.lineCap = "round"
+    sprig(ctx, { x: x, y: y, angle: angle }, decorationSize(length), index % 2 ? -1 : 1,
+          opening, connected, palette, index)
+    ctx.restore()
+}
+
+function drawBranch(ctx, edge, index, connected, palette) {
+    const size = decorationSize(edge.length)
     const side = index % 2 ? -1 : 1
     ctx.save()
     ctx.globalAlpha = connected ? 1 : 0.44
@@ -224,6 +245,5 @@ function draw(ctx, edge, index, opening, connected, palette) {
         bud(ctx, size * 0.8, palette)
         ctx.restore()
     }
-    sprig(ctx, sample(edge, 0.64 + (index % 2) * 0.06), size, side, opening, connected, palette, index)
     ctx.restore()
 }
