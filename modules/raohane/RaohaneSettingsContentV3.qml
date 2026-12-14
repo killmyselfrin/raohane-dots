@@ -118,10 +118,13 @@ Item {
         Rectangle {
             Layout.fillHeight: true
             Layout.preferredWidth: navigation.implicitWidth + 1
+            readonly property color sideTone: RaohaneTheme.wallpaperAdaptiveThemeActive
+                || RaohaneTheme.hasMaterialOverride("surface_container_lowest")
+                ? RaohaneTheme.surfaceDeep : RaohaneTheme.presetSurfaceDeep
             color: Qt.rgba(
-                RaohaneTheme.presetSurfaceDeep.r,
-                RaohaneTheme.presetSurfaceDeep.g,
-                RaohaneTheme.presetSurfaceDeep.b,
+                sideTone.r,
+                sideTone.g,
+                sideTone.b,
                 1
             )
 

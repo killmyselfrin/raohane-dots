@@ -256,5 +256,9 @@
   "No palette for this theme. Check Matugen and the wallpaper, then retry.": "Нет палитры для этой темы. Проверьте Matugen и файл обоев, затем повторите попытку.",
   "Reading wallpaper colors…": "Подбираем цвета по обоям…",
   "Retry palette extraction": "Повторить подбор цветов",
-  "Using the base theme and your manual colors.": "Используются цвета базовой темы и ваши ручные настройки."
+  "Using the base theme and your manual colors.": "Используются цвета базовой темы и ваши ручные настройки.",
+  "Compact controls": "Свернуть центр управления",
+  "Expand controls": "Развернуть центр управления",
+  "Shell color mode": "Цветовой режим оболочки",
+  "Grid": "Сетка"
 }

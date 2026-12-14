@@ -188,6 +188,7 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16; Layout.rightMargin: 16
+                visible: !root.appearanceOnly
                 Text { text: qsTr("Wallpaper directory"); color: RaohaneTheme.text; font.pixelSize: 13 }
                 Text { Layout.fillWidth: true; text: RaohaneWallpapers.defaultFolderPath; color: RaohaneTheme.textMuted; font.pixelSize: 11; elide: Text.ElideMiddle }
                 RaohaneIconButton { icon: "folder_open"; Accessible.name: qsTr("Choose folder"); onClicked: folderPicker.open() }
@@ -426,6 +427,84 @@ Item {
                 }
             }
 
+            RowLayout {
+                id: modeRow
+                visible: root.appearanceOnly
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 12
+                spacing: 4
+                property string darkId: "raohane-dark"
+                property string lightId: "paper"
+                function selectMode(dark: bool): void {
+                    if (dark === RaohaneTheme.dark)
+                        return
+                    if (RaohaneTheme.dark)
+                        darkId = RaohaneTheme.activePreset.id
+                    else
+                        lightId = RaohaneTheme.activePreset.id
+                    RaohaneConfig.themePreset = dark ? darkId : lightId
+                }
+                RaohaneIcon {
+                    iconSize: 20
+                    text: RaohaneTheme.dark ? "dark_mode" : "light_mode"
+                    color: RaohaneTheme.accent
+                }
+                Text {
+                    Layout.leftMargin: RaohaneTheme.spacingSmall
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    text: qsTr("Shell color mode")
+                    color: RaohaneTheme.text
+                    elide: Text.ElideRight
+                    font.pixelSize: RaohaneTheme.typeBody
+                    font.weight: Font.DemiBold
+                }
+                Repeater {
+                    model: [false, true]
+                    delegate: RaohaneSurface {
+                        id: option
+                        required property bool modelData
+                        Layout.preferredWidth: root.width < 460 ? 78 : 104
+                        Layout.preferredHeight: 34
+                        surfaceRadius: RaohaneTheme.radiusSmall
+                        active: RaohaneTheme.dark === modelData
+                        activeColor: RaohaneTheme.accent
+                        hovered: modeMouse.containsMouse || activeFocus
+                        activeFocusOnTab: true
+                        Accessible.name: modeLabel.text
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.checked: active
+                        Accessible.onPressAction: modeRow.selectMode(option.modelData)
+                        Keys.onSpacePressed: modeRow.selectMode(option.modelData)
+                        Keys.onReturnPressed: modeRow.selectMode(option.modelData)
+                        Text {
+                            id: modeLabel
+                            anchors.centerIn: parent
+                            text: option.modelData ? qsTr("Dark") : qsTr("Light")
+                            font.pixelSize: RaohaneTheme.typeClock
+                            color: option.active ? RaohaneTheme.onAccent : RaohaneTheme.text
+                        }
+                        MouseArea {
+                            id: modeMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: modeRow.selectMode(option.modelData)
+                        }
+                    }
+                }
+            }
+
+            RaohaneShellColors {
+                visible: root.appearanceOnly
+                showEditorLink: true
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+            }
+
             SectionHeader {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
@@ -440,16 +519,16 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
-                columns: root.width >= 840 ? 2 : 1
+                columns: 1
                 columnSpacing: 10
-                rowSpacing: 10
+                rowSpacing: 2
 
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Glass opacity"); detail: qsTr("How solid the frosted surfaces feel"); value: Number(root.styleValue("glassOpacity", 1.0)); minimum: 0.55; maximum: 1.0; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("glassOpacity", value) }
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Border strength"); detail: qsTr("Hairline contrast around cards and islands"); value: Number(root.styleValue("borderStrength", 1.0)); minimum: 0.45; maximum: 1.5; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("borderStrength", value) }
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Corner radius"); detail: qsTr("Global roundness without changing layout"); value: Number(root.styleValue("radiusScale", 1.0)); minimum: 0.7; maximum: 1.4; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("radiusScale", value) }
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Interface density"); detail: qsTr("Compact or airy shared spacing"); value: Number(root.styleValue("densityScale", 1.0)); minimum: 0.82; maximum: 1.18; step: 0.03; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("densityScale", value) }
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Motion"); detail: qsTr("0 disables shared motion"); value: Number(root.styleValue("motionScale", 1.0)); minimum: 0.0; maximum: 1.4; step: 0.1; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("motionScale", value) }
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Selection emphasis"); detail: qsTr("Strength of active states and selection"); value: Number(root.styleValue("accentStrength", 1.0)); minimum: 0.45; maximum: 1.5; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("accentStrength", value) }
+                StyleSlider { icon: "opacity"; Layout.fillWidth: true; title: qsTr("Glass opacity"); detail: qsTr("How solid the frosted surfaces feel"); value: Number(root.styleValue("glassOpacity", 1.0)); minimum: 0.55; maximum: 1.0; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("glassOpacity", value) }
+                StyleSlider { icon: "border_style"; Layout.fillWidth: true; title: qsTr("Border strength"); detail: qsTr("Hairline contrast around cards and islands"); value: Number(root.styleValue("borderStrength", 1.0)); minimum: 0.45; maximum: 1.5; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("borderStrength", value) }
+                StyleSlider { icon: "rounded_corner"; Layout.fillWidth: true; title: qsTr("Corner radius"); detail: qsTr("Global roundness without changing layout"); value: Number(root.styleValue("radiusScale", 1.0)); minimum: 0.7; maximum: 1.4; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("radiusScale", value) }
+                StyleSlider { icon: "density_medium"; Layout.fillWidth: true; title: qsTr("Interface density"); detail: qsTr("Compact or airy shared spacing"); value: Number(root.styleValue("densityScale", 1.0)); minimum: 0.82; maximum: 1.18; step: 0.03; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("densityScale", value) }
+                StyleSlider { icon: "motion_photos_on"; Layout.fillWidth: true; title: qsTr("Motion"); detail: qsTr("0 disables shared motion"); value: Number(root.styleValue("motionScale", 1.0)); minimum: 0.0; maximum: 1.4; step: 0.1; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("motionScale", value) }
+                StyleSlider { icon: "contrast"; Layout.fillWidth: true; title: qsTr("Selection emphasis"); detail: qsTr("Strength of active states and selection"); value: Number(root.styleValue("accentStrength", 1.0)); minimum: 0.45; maximum: 1.5; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("accentStrength", value) }
             }
 
             RaohaneSurface {
@@ -674,14 +753,14 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
-                columns: root.width >= 840 ? 2 : 1
+                columns: 1
                 columnSpacing: 10
-                rowSpacing: 10
+                rowSpacing: 2
 
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Dock hover lift"); detail: qsTr("How much dock items grow on hover"); value: Number(root.styleValue("dockHoverScale", 1.04)); minimum: 1.0; maximum: 1.12; step: 0.01; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("dockHoverScale", value) }
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Context Island size"); detail: qsTr("Independent scale for the center island"); value: Number(root.styleValue("contextIslandScale", 1.0)); minimum: 0.8; maximum: 1.25; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("contextIslandScale", value) }
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Notification scale"); detail: qsTr("Overall notification card density"); value: Number(root.styleValue("notificationScale", 1.0)); minimum: 0.85; maximum: 1.15; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("notificationScale", value) }
-                StyleSlider { Layout.fillWidth: true; title: qsTr("Notification body lines"); detail: qsTr("Maximum body lines before text is elided"); value: Number(root.styleValue("notificationBodyLines", 4)); minimum: 1; maximum: 6; step: 1; multiplier: 1; suffix: ""; onUserChanged: value => root.setStyle("notificationBodyLines", Math.round(value)) }
+                StyleSlider { icon: "dock_to_bottom"; Layout.fillWidth: true; title: qsTr("Dock hover lift"); detail: qsTr("How much dock items grow on hover"); value: Number(root.styleValue("dockHoverScale", 1.04)); minimum: 1.0; maximum: 1.12; step: 0.01; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("dockHoverScale", value) }
+                StyleSlider { icon: "view_agenda"; Layout.fillWidth: true; title: qsTr("Context Island size"); detail: qsTr("Independent scale for the center island"); value: Number(root.styleValue("contextIslandScale", 1.0)); minimum: 0.8; maximum: 1.25; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("contextIslandScale", value) }
+                StyleSlider { icon: "notifications"; Layout.fillWidth: true; title: qsTr("Notification scale"); detail: qsTr("Overall notification card density"); value: Number(root.styleValue("notificationScale", 1.0)); minimum: 0.85; maximum: 1.15; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("notificationScale", value) }
+                StyleSlider { icon: "notes"; Layout.fillWidth: true; title: qsTr("Notification body lines"); detail: qsTr("Maximum body lines before text is elided"); value: Number(root.styleValue("notificationBodyLines", 4)); minimum: 1; maximum: 6; step: 1; multiplier: 1; suffix: ""; onUserChanged: value => root.setStyle("notificationBodyLines", Math.round(value)) }
             }
 
             RaohaneSurface {
@@ -874,70 +953,68 @@ Item {
 
         readonly property string shownValue: String(Math.round(value * multiplier)) + suffix
 
-        Layout.preferredHeight: 78
-        surfaceRadius: 13
+        required property string icon
+        readonly property bool narrow: root.width < 580
+        Layout.preferredHeight: narrow ? 88 : 62
+        surfaceRadius: RaohaneTheme.radiusSmall
         showSheen: false
-        raised: false
-        color: RaohaneTheme.surfaceSubtle
-        border.color: studioSlider.hovered || studioSlider.activeFocus ? RaohaneTheme.borderStrong : RaohaneTheme.borderFaint
+        showInnerRim: false
+        idleColor: RaohaneTheme.surfaceSubtle
+        idleBorderColor: "transparent"
+        hovered: studioSlider.hovered || studioSlider.activeFocus
 
-        ColumnLayout {
+        GridLayout {
             anchors.fill: parent
-            anchors.margins: 11
-            spacing: 6
-
-            RowLayout {
+            anchors.leftMargin: 14
+            anchors.rightMargin: 14
+            anchors.topMargin: 8
+            anchors.bottomMargin: 8
+            columns: control.narrow ? 3 : 4
+            columnSpacing: 12
+            rowSpacing: 2
+            RaohaneIcon {
+                text: control.icon
+                iconSize: 19
+                color: control.hovered ? RaohaneTheme.accent : RaohaneTheme.textMuted
+            }
+            ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 8
-
-                ColumnLayout {
+                Layout.minimumWidth: 0
+                spacing: 2
+                Text {
                     Layout.fillWidth: true
-                    spacing: 1
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: control.title
-                        color: RaohaneTheme.text
-                        font.pixelSize: 10
-                        font.weight: Font.DemiBold
-                        elide: Text.ElideRight
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: control.detail
-                        color: RaohaneTheme.textMuted
-                        font.pixelSize: 8
-                        elide: Text.ElideRight
-                    }
+                    text: control.title
+                    font.pixelSize: RaohaneTheme.typeBody
+                    font.weight: Font.DemiBold
+                    color: RaohaneTheme.text
+                    elide: Text.ElideRight
                 }
-
-                RaohaneSurface {
-                    implicitWidth: styleValueLabel.implicitWidth + 16
-                    implicitHeight: 24
-                    surfaceRadius: 8
-                    raised: false
-                    showSheen: false
-                    hovered: studioSlider.hovered || studioSlider.activeFocus
-                    border.color: RaohaneTheme.borderFaint
-
-                    Text {
-                        id: styleValueLabel
-                        anchors.centerIn: parent
-                        text: control.shownValue
-                        color: studioSlider.hovered || studioSlider.activeFocus ? RaohaneTheme.accent : RaohaneTheme.textMuted
-                        font.pixelSize: 9
-                        font.weight: Font.DemiBold
-
-                        Behavior on color { ColorAnimation { duration: RaohaneMotion.micro } }
-                    }
+                Text {
+                    Layout.fillWidth: true
+                    text: control.detail
+                    font.pixelSize: RaohaneTheme.typeLabel
+                    color: RaohaneTheme.textMuted
+                    maximumLineCount: 2
+                    wrapMode: Text.WordWrap
+                    elide: Text.ElideRight
                 }
             }
-
+            Text {
+                Layout.minimumWidth: 46
+                horizontalAlignment: Text.AlignRight
+                text: control.shownValue
+                color: RaohaneTheme.accent
+                font.pixelSize: RaohaneTheme.typeBody
+                font.weight: Font.DemiBold
+            }
             RaohaneSlider {
                 id: studioSlider
-                Layout.fillWidth: true
-                Layout.preferredHeight: 20
+                Layout.columnSpan: control.narrow ? 3 : 1
+                Layout.fillWidth: control.narrow
+                Layout.preferredWidth: control.narrow ? 1 : Math.min(290, root.width * 0.30)
+                Layout.preferredHeight: 26
+                Accessible.name: control.title
+                trackHeight: 7
                 from: control.minimum
                 to: control.maximum
                 value: control.value

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as Controls
 
 import qs.modules.raohane.config
 import qs.modules.raohane.services
@@ -9,6 +10,10 @@ import qs.modules.raohane.services
 RaohaneSurface {
     id: root
 
+    property bool iconOnly: false
+    Controls.ToolTip.visible: root.iconOnly && root.hovered && root.visible
+    Controls.ToolTip.delay: 300
+    Controls.ToolTip.text: root.title + (root.subtitle ? " · " + root.subtitle : "")
     property string tileId: ""
     property string pickerMode: ""
     signal pickerRequested(string mode)
@@ -98,7 +103,7 @@ RaohaneSurface {
 
     visible: root.available
     enabled: root.available && root.serviceAvailable && !root.tileBusy
-    Layout.preferredHeight: visible ? (root.showMenu ? 64 : 56) : 0
+    Layout.preferredHeight: visible ? (root.iconOnly ? 52 : root.showMenu ? 64 : 56) : 0
     surfaceRadius: root.showMenu ? Math.min(28, height / 2) : RaohaneTheme.radiusLarge
     active: root.tileActive
     showSheen: false
@@ -185,11 +190,10 @@ RaohaneSurface {
     }
 
     RowLayout {
-        anchors.fill: parent
-        anchors.leftMargin: RaohaneTheme.spacing
-        anchors.rightMargin: root.showMenu ? 48 : RaohaneTheme.spacing
-        anchors.topMargin: RaohaneTheme.spacingSmall
-        anchors.bottomMargin: RaohaneTheme.spacingSmall
+        anchors.centerIn: parent
+        width: root.iconOnly ? 32 : parent.width - RaohaneTheme.spacing - (root.showMenu ? 48 : RaohaneTheme.spacing)
+        height: parent.height
+        anchors.horizontalCenterOffset: root.showMenu ? (RaohaneTheme.spacing - 48) / 2 : 0
         spacing: RaohaneTheme.spacingSmall
 
         RaohaneSurface {
@@ -211,7 +215,7 @@ RaohaneSurface {
                 id: busyIcon
                 anchors.centerIn: parent
                 text: root.currentIcon
-                iconSize: 16
+                iconSize: root.iconOnly ? 21 : 16
                 fill: root.tileActive || root.tileError ? 1 : root.hovered ? 0.4 : 0
                 symbolWeight: root.tileActive || root.tileError ? 560 : root.hovered ? 500 : 430
                 grade: root.tileActive ? 40 : 0
@@ -235,6 +239,7 @@ RaohaneSurface {
         }
 
         ColumnLayout {
+            visible: !root.iconOnly
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             Layout.alignment: Qt.AlignVCenter
@@ -260,7 +265,7 @@ RaohaneSurface {
         }
 
         Rectangle {
-            visible: !root.showMenu
+            visible: !root.showMenu && !root.iconOnly
             Layout.preferredWidth: 7
             Layout.preferredHeight: 7
             Layout.alignment: Qt.AlignVCenter

@@ -16,7 +16,21 @@ Item {
 
     signal pageRequested(int index)
 
-    implicitWidth: compact ? 66 : 204
+    implicitWidth: compact ? 66 : 228
+
+    property var collapsed: ({})
+
+    function setCollapsed(group: string, value: bool): void {
+        const next = Object.assign({}, root.collapsed)
+        next[group] = value
+        root.collapsed = next
+    }
+
+    function expandPage(index: int): void {
+        const group = root.pages[index]?.group
+        if (group && root.collapsed[group])
+            root.setCollapsed(group, false)
+    }
 
     function revealPage(index: int): void {
         const item = navRepeater.itemAt(index)
@@ -31,12 +45,16 @@ Item {
     }
 
     function focusPage(index: int): void {
+        root.expandPage(index)
         const item = navRepeater.itemAt(Math.max(0, Math.min(root.pages.length - 1, index)))
         if (item)
             item.focusControl()
     }
 
-    onCurrentPageChanged: Qt.callLater(() => root.revealPage(root.currentPage))
+    onCurrentPageChanged: {
+        root.expandPage(root.currentPage)
+        Qt.callLater(() => root.revealPage(root.currentPage))
+    }
     onCompactChanged: Qt.callLater(() => root.revealPage(root.currentPage))
 
     ColumnLayout {
@@ -65,7 +83,7 @@ Item {
                     RaohaneIcon {
                         anchors.centerIn: parent
                         text: "spa"
-                        iconSize: 15
+                        iconSize: 18
                         fill: 1
                         symbolWeight: 560
                         grade: 40
@@ -81,7 +99,7 @@ Item {
                     Text {
                         text: "RAOHANE"
                         color: RaohaneTheme.text
-                        font.pixelSize: 8
+                        font.pixelSize: RaohaneTheme.typeClock
                         font.weight: Font.DemiBold
                         font.letterSpacing: 1.1
                     }
@@ -89,7 +107,7 @@ Item {
                     Text {
                         text: qsTr("System settings")
                         color: RaohaneTheme.textFaint
-                        font.pixelSize: 7
+                        font.pixelSize: RaohaneTheme.typeCaption
                     }
                 }
             }
@@ -139,14 +157,14 @@ Item {
                     y: navContent.selectedY
                     width: navContent.width
                     height: 34
-                    visible: navContent.selectedDelegate !== null
+                    visible: navContent.selectedDelegate !== null && !navContent.selectedDelegate.folded
                     opacity: visible ? 1 : 0
                     surfaceRadius: RaohaneTheme.radius
                     active: true
                     raised: false
                     showSheen: false
                     showInnerRim: false
-                    activeColor: RaohaneTheme.surfaceHover
+                    activeColor: RaohaneTheme.accentSoft
                     activeBorderColor: "transparent"
                     showStateRail: false
 
@@ -183,25 +201,59 @@ Item {
                             function focusControl(): void { navItem.forceActiveFocus(Qt.TabFocusReason) }
 
                             width: navColumn.width
-                            height: root.compact ? 38 : (firstInGroup ? 54 : 38)
+                            readonly property bool folded: !root.compact && Boolean(root.collapsed[modelData.group])
+                            readonly property bool heading: !root.compact && firstInGroup
+                            visible: heading || !folded
+                            height: (heading ? 34 : 0) + (folded ? 0 : 38)
 
-                            Text {
-                                visible: !root.compact && navDelegate.firstInGroup
-                                anchors {
-                                    left: parent.left
-                                    leftMargin: RaohaneTheme.spacing
-                                    top: parent.top
-                                    topMargin: RaohaneTheme.spacingSmall
+                            Item {
+                                id: section
+                                visible: navDelegate.heading
+                                width: parent.width
+                                height: 34
+                                activeFocusOnTab: visible
+                                Accessible.role: Accessible.Button
+                                Accessible.name: navDelegate.modelData.group
+                                Accessible.onPressAction: toggle()
+                                function toggle(): void {
+                                    root.setCollapsed(navDelegate.modelData.group, !navDelegate.folded)
                                 }
-                                text: navDelegate.modelData.group
-                                color: RaohaneTheme.textFaint
-                                font.pixelSize: 7
-                                font.weight: Font.DemiBold
-                                font.letterSpacing: 0.8
+                                Keys.onSpacePressed: toggle()
+                                Keys.onReturnPressed: toggle()
+                                Text {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: RaohaneTheme.spacing
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: navDelegate.modelData.group
+                                    color: section.activeFocus || groupMouse.containsMouse ? RaohaneTheme.accent : RaohaneTheme.textMuted
+                                    font.pixelSize: RaohaneTheme.typeLabel
+                                    font.weight: Font.DemiBold
+                                }
+                                RaohaneIcon {
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: RaohaneTheme.spacing
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "expand_more"
+                                    iconSize: 17
+                                    color: RaohaneTheme.textMuted
+                                    rotation: navDelegate.folded ? -90 : 0
+                                    Behavior on rotation {
+                                        enabled: RaohaneMotion.transformMotionEnabled
+                                        NumberAnimation { duration: RaohaneMotion.micro }
+                                    }
+                                }
+                                MouseArea {
+                                    id: groupMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: section.toggle()
+                                }
                             }
 
                             RaohaneSurface {
                                 id: navItem
+                                visible: !navDelegate.folded
                                 anchors {
                                     left: parent.left
                                     right: parent.right
@@ -267,7 +319,7 @@ Item {
                                         visible: !root.compact
                                         text: navDelegate.modelData.name
                                         color: navDelegate.selected ? RaohaneTheme.text : RaohaneTheme.textMuted
-                                        font.pixelSize: 8
+                                        font.pixelSize: RaohaneTheme.typeBody
                                         font.weight: navDelegate.selected ? Font.DemiBold : Font.Normal
                                         elide: Text.ElideRight
 
@@ -379,7 +431,7 @@ Item {
                             ? RaohaneSystemInfo.username
                             : RaohaneConfig.profileDisplayName
                         color: RaohaneTheme.text
-                        font.pixelSize: 8
+                        font.pixelSize: RaohaneTheme.typeClock
                         font.weight: Font.DemiBold
                         elide: Text.ElideRight
                     }
@@ -388,7 +440,7 @@ Item {
                         Layout.fillWidth: true
                         text: RaohaneSystemInfo.distroName || qsTr("Hyprland")
                         color: RaohaneTheme.textFaint
-                        font.pixelSize: 7
+                        font.pixelSize: RaohaneTheme.typeCaption
                         elide: Text.ElideRight
                     }
                 }

@@ -265,6 +265,8 @@ Item {
         id: systemComponent
 
         RaohaneSystemIcons {
+            compact: root.densityMode !== "full" || root.compactWorkspaces
+            onRadioRequested: mode => RaohaneState.showRadioPicker(mode)
             onActivated: root.requestControlCenter()
         }
     }
@@ -356,7 +358,7 @@ Item {
         VerticalButton {
             icon: RaohaneNetwork.materialSymbol
             emphasized: RaohaneNetwork.wifiConnected || RaohaneNetwork.ethernet
-            onTriggered: root.requestControlCenter()
+            onTriggered: RaohaneState.showRadioPicker("wifi")
         }
     }
 
@@ -374,7 +376,7 @@ Item {
                     ? "bluetooth_connected"
                     : (RaohaneBluetooth.enabled ? "bluetooth" : "bluetooth_disabled")
                 emphasized: RaohaneBluetooth.connected
-                onTriggered: RaohaneBluetooth.toggle()
+                onTriggered: RaohaneState.showRadioPicker("bluetooth")
             }
         }
     }

@@ -30,12 +30,22 @@ Scope {
     // beyond the currently focused output (including fractional scaling).
     readonly property int screenWidth: Math.max(1, Math.round(root.focusedScreen?.width ?? 1600))
     readonly property int screenHeight: Math.max(1, Math.round(root.focusedScreen?.height ?? 900))
+    property bool expanded: false
     readonly property int panelWidth: Math.max(1, Math.min(root.screenWidth - 32,
-        Math.min(1240, Math.max(820, Math.round(root.screenWidth * 0.74)))))
+        !root.expanded ? 496 : Math.min(1240, Math.max(820, Math.round(root.screenWidth * 0.74)))))
     readonly property int panelHeight: Math.max(1, Math.min(root.screenHeight - 32,
-        Math.min(760, Math.max(650, root.screenHeight - 64))))
+        !root.expanded ? root.screenHeight - 32 : Math.min(760, Math.max(650, root.screenHeight - 64))))
     readonly property int dashboardColumns: root.panelWidth < 1080 ? 1 : root.panelWidth < 1220 ? 2 : 3
     readonly property bool compactPanel: root.dashboardColumns === 1
+    function consumePicker(): void {
+        const mode = RaohaneState.controlPickerRequest
+        if (!RaohaneState.controlCenterOpen || !mode)
+            return
+        RaohaneState.controlPickerRequest = ""
+        quickControls.pickerMode = mode
+        panelScroll.contentY = 0
+    }
+
     property date now: new Date()
 
     Timer {
@@ -48,10 +58,14 @@ Scope {
     Connections {
         target: RaohaneState
 
+        function onControlPickerRequestChanged(): void { root.consumePicker() }
+
         function onControlCenterOpenChanged(): void {
             if (RaohaneState.controlCenterOpen) {
+                root.consumePicker()
                 closeHold.stop()
                 openRefresh.stop()
+                panelScroll.contentY = 0
                 const firstPresentation = !panelWindow.heldVisible
                 panelWindow.heldVisible = true
                 if (firstPresentation)
@@ -120,6 +134,7 @@ Scope {
 
         Component.onCompleted: {
             if (RaohaneState.controlCenterOpen) {
+                root.consumePicker()
                 heldVisible = true
                 panelSurface.entered = true
                 RaohaneFocusGrab.addDismissable(panelWindow)
@@ -232,6 +247,11 @@ Scope {
                         Layout.fillWidth: true
                         Layout.preferredHeight: implicitHeight
 
+                        expanded: root.expanded
+                        onLayoutRequested: {
+                            root.expanded = !root.expanded
+                            panelScroll.contentY = 0
+                        }
                         identityText: root.profileDisplayName.length > 0
                             ? root.profileDisplayName
                             : (root.systemIdentity.length > 0 ? root.systemIdentity : qsTr("Control Center"))
@@ -245,7 +265,7 @@ Scope {
 
                     GridLayout {
                         Layout.fillWidth: true
-                        Layout.fillHeight: !root.compactPanel
+                        Layout.fillHeight: !root.compactPanel || !root.expanded
                         // One column on compact outputs, two balanced lanes on
                         // medium displays, and a dedicated activity lane when
                         // the output can support three cards without squeezing.
@@ -260,7 +280,8 @@ Scope {
                             // there is still only one live Quick Controls tree.
                             Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? root.dashboardColumns : 1
                             Layout.fillHeight: !root.compactPanel
-                            Layout.preferredHeight: Math.max(520, quickControls.implicitHeight + 68)
+                            Layout.maximumHeight: !root.expanded ? quickControls.implicitHeight + 2 * RaohaneTheme.spacing : Infinity
+                            Layout.preferredHeight: !root.expanded ? quickControls.implicitHeight + 2 * RaohaneTheme.spacing : Math.max(520, quickControls.implicitHeight + 68)
                             surfaceRadius: RaohaneTheme.radiusHero
                             raised: true
                             showSheen: true
@@ -274,7 +295,7 @@ Scope {
                                 spacing: RaohaneTheme.spacingSmall
 
                                 RowLayout {
-                                    visible: !quickControls.pickerOpen
+                                    visible: root.expanded && !quickControls.pickerOpen
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: visible ? 30 : 0
 
@@ -301,6 +322,12 @@ Scope {
                                     Layout.preferredHeight: implicitHeight
                                     screen: panelWindow.screen
                                     tileColumns: 2
+                                    drawer: !root.expanded
+                                    onPickerModeChanged: panelScroll.contentY = 0
+                                    onPasswordRequested: Qt.callLater(() => {
+                                        if (quickControls.pickerMode === "wifi")
+                                            panelScroll.contentY = Math.max(0, panelScroll.contentHeight - panelScroll.height)
+                                    })
                                 }
 
                                 Item { Layout.fillHeight: true }
@@ -308,7 +335,7 @@ Scope {
                         }
 
                         ColumnLayout {
-                            visible: !quickControls.pickerOpen
+                            visible: root.expanded && !quickControls.pickerOpen
                             Layout.preferredWidth: root.compactPanel ? -1 : (visible ? 300 : 0)
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
@@ -364,10 +391,16 @@ Scope {
                             Layout.fillWidth: true
                             Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1
                             Layout.preferredWidth: root.compactPanel ? -1 : 280
-                            Layout.fillHeight: !root.compactPanel
+                            Layout.fillHeight: !root.compactPanel || !root.expanded
                             Layout.preferredHeight: root.compactPanel ? 320 : 520
                             Layout.minimumWidth: 0
                         }
+                    }
+
+                    RaohaneSceneSwitcher {
+                        visible: !root.expanded && !quickControls.pickerOpen
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: visible ? implicitHeight : 0
                     }
 
                     RaohaneControlCenterFooter {

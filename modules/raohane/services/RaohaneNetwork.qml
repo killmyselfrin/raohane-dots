@@ -120,7 +120,7 @@ Singleton {
         root.lastActionError = ""
         root.scanning = true
         savedProbe.exec(["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"])
-        networkScan.exec(["nmcli", "-t", "-f", "IN-USE,SIGNAL,SECURITY,SSID", "device", "wifi", "list", "--rescan", "yes"])
+        networkScan.exec(["nmcli", "-t", "-f", "IN-USE,SIGNAL,SECURITY,FREQ,SSID", "device", "wifi", "list", "--rescan", "yes"])
     }
 
     function connectNetwork(ssid: string, password: string): void {
@@ -293,12 +293,13 @@ Singleton {
                     if (!line.length)
                         continue
                     const parts = line.split(":")
-                    if (parts.length < 4)
+                    if (parts.length < 5)
                         continue
                     const active = (parts[0] ?? "") === "*"
                     const strength = Math.max(0, Math.min(100, Number(parts[1] ?? 0) || 0))
                     const security = String(parts[2] ?? "").trim()
-                    const ssid = root.unescapeNmcli(parts.slice(3).join(":"))
+                    const frequency = String(parts[3] ?? "").trim()
+                    const ssid = root.unescapeNmcli(parts.slice(4).join(":"))
                     if (!ssid.length)
                         continue
                     const open = security.length === 0 || security === "--"
@@ -306,11 +307,12 @@ Singleton {
                         ssid: ssid,
                         strength: strength,
                         security: security,
+                        frequency: frequency,
                         secure: !open,
                         active: active,
                         saved: root.isSaved(ssid)
                     }
-                    if (!bySsid[ssid] || active || strength > Number(bySsid[ssid].strength ?? 0))
+                    if (!bySsid[ssid] || active || (!bySsid[ssid].active && strength > Number(bySsid[ssid].strength ?? 0)))
                         bySsid[ssid] = candidate
                 }
 
