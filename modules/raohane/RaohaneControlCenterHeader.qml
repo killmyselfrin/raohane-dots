@@ -18,7 +18,7 @@ Item {
     // the active profile and time remain visible. Keep all original actions.
     readonly property bool compactHeader: root.width < 780
 
-    implicitHeight: 48
+    implicitHeight: 56
 
     RowLayout {
         anchors.fill: parent
@@ -28,12 +28,12 @@ Item {
             Layout.preferredWidth: 36
             Layout.preferredHeight: 36
             Layout.alignment: Qt.AlignVCenter
-            surfaceRadius: RaohaneTheme.radiusLarge
+            surfaceRadius: 18
             raised: false
             active: false
             showSheen: false
             showInnerRim: false
-            idleColor: RaohaneTheme.surfaceSubtle
+            idleColor: RaohaneTheme.accent
             idleBorderColor: "transparent"
 
             RaohaneIcon {
@@ -43,7 +43,7 @@ Item {
                 fill: 1
                 symbolWeight: 560
                 grade: 40
-                color: RaohaneTheme.accent
+                color: RaohaneTheme.onAccent
             }
         }
 
@@ -53,9 +53,11 @@ Item {
             spacing: 0
 
             Text {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
                 text: "Raohane"
                 color: RaohaneTheme.text
-                font.pixelSize: RaohaneTheme.typeClock
+                font.pixelSize: RaohaneTheme.typeTitle
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.2
             }
@@ -64,7 +66,7 @@ Item {
                 Layout.fillWidth: true
                 text: root.identityText
                 color: RaohaneTheme.textFaint
-                font.pixelSize: RaohaneTheme.typeMicro
+                font.pixelSize: RaohaneTheme.typeLabel
                 elide: Text.ElideRight
             }
         }
@@ -79,6 +81,9 @@ Item {
             showSheen: true
             showInnerRim: true
             interactive: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Search")
+            Accessible.onPressAction: root.launcherRequested()
             hovered: searchMouse.containsMouse || activeFocus
             pressed: searchMouse.pressed
             activeFocusOnTab: true
@@ -106,7 +111,7 @@ Item {
                     Layout.fillWidth: true
                     text: qsTr("Search")
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: RaohaneTheme.typeMicro
+                    font.pixelSize: RaohaneTheme.typeLabel
                 }
 
                 Text {
@@ -141,7 +146,7 @@ Item {
                 Layout.alignment: Qt.AlignRight
                 text: root.timeText
                 color: RaohaneTheme.text
-                font.pixelSize: RaohaneTheme.typeBody
+                font.pixelSize: RaohaneTheme.typeDisplay
                 font.weight: Font.DemiBold
             }
 
@@ -150,7 +155,7 @@ Item {
                 Layout.alignment: Qt.AlignRight
                 text: root.dateText
                 color: RaohaneTheme.textFaint
-                font.pixelSize: RaohaneTheme.typeMicro
+                font.pixelSize: RaohaneTheme.typeLabel
             }
         }
 

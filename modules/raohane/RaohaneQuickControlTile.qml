@@ -24,7 +24,7 @@ RaohaneSurface {
         : root.tileBusy ? "busy"
         : root.tileError ? "error"
         : root.tileActive ? "active" : "inactive"
-    readonly property bool tileActive: root.tileId === "network" ? RaohaneNetwork.wifiStatus !== "disabled"
+    readonly property bool tileActive: root.tileId === "network" ? RaohaneNetwork.wifiEnabled
         : root.tileId === "bluetooth" ? RaohaneBluetooth.enabled
         : root.tileId === "nightLight" ? RaohaneDisplay.temperatureActive
         : root.tileId === "gameMode" ? RaohanePerformance.gameModeActive
@@ -43,7 +43,7 @@ RaohaneSurface {
     readonly property bool menuOpen: (root.tileId === "network" && root.pickerMode === "wifi")
         || (root.tileId === "bluetooth" && root.pickerMode === "bluetooth")
     readonly property string currentIcon: root.tileBusy ? "progress_activity"
-        : root.tileId === "network" ? RaohaneNetwork.materialSymbol
+        : root.tileId === "network" ? (!RaohaneNetwork.wifiEnabled ? "signal_wifi_off" : RaohaneNetwork.wifiConnected ? RaohaneNetwork.signalIcon(RaohaneNetwork.networkStrength) : "wifi_find")
         : root.tileId === "bluetooth" ? (RaohaneBluetooth.connected ? "bluetooth_connected" : RaohaneBluetooth.enabled ? "bluetooth" : "bluetooth_disabled")
         : root.tileId === "nightLight" ? (RaohaneConfig.nightLightAutomatic ? "night_sight_auto" : "bedtime")
         : root.definition?.icon ?? "tune"
@@ -51,12 +51,12 @@ RaohaneSurface {
             ? qsTr("Applying…")
             : root.tileError
                 ? qsTr("Wi-Fi action failed")
-                : RaohaneNetwork.networkName.length > 0
-                    ? RaohaneNetwork.networkName
-                    : !RaohaneNetwork.wifiEnabled
-                        ? qsTr("Wi-Fi off")
-                        : RaohaneNetwork.ethernet
-                            ? qsTr("Ethernet")
+                : !RaohaneNetwork.wifiEnabled
+                    ? qsTr("Wi-Fi off")
+                    : RaohaneNetwork.wifiConnected && RaohaneNetwork.networkName.length > 0
+                        ? RaohaneNetwork.networkName
+                        : RaohaneNetwork.wifiStatus === "connecting"
+                            ? qsTr("Connecting…")
                             : qsTr("Not connected"))
         : root.tileId === "bluetooth" ? (!RaohaneBluetooth.available
             ? qsTr("No adapter")
@@ -83,10 +83,23 @@ RaohaneSurface {
                     : RaohaneEasyEffects.active ? qsTr("Processing") : qsTr("Bypassed"))
         : ""
 
+    // Connectivity uses a solid Material pair. Utilities keep a quieter tint.
+    readonly property bool filled: root.showMenu && root.serviceAvailable && root.tileActive && !root.tileError
+    readonly property color radioColor: root.tileId === "network" ? RaohaneTheme.accent : RaohaneTheme.accentSecondary
+    readonly property color radioInk: root.tileId === "network" ? RaohaneTheme.onAccent : RaohaneTheme.onAccentSecondary
+    readonly property color ink: root.tileError ? RaohaneTheme.critical : root.filled ? root.radioInk : RaohaneTheme.text
+    readonly property string title: root.tileId === "network" ? qsTr("Wi-Fi") : (root.definition?.label ?? root.tileId)
+
+    Accessible.role: Accessible.CheckBox
+    Accessible.name: root.title
+    Accessible.description: root.subtitle
+    Accessible.checked: root.tileActive
+    Accessible.onPressAction: root.triggerPrimary()
+
     visible: root.available
     enabled: root.available && root.serviceAvailable && !root.tileBusy
-    Layout.preferredHeight: visible ? 58 : 0
-    surfaceRadius: RaohaneTheme.radiusLarge
+    Layout.preferredHeight: visible ? (root.showMenu ? 64 : 56) : 0
+    surfaceRadius: root.showMenu ? Math.min(28, height / 2) : RaohaneTheme.radiusLarge
     active: root.tileActive
     showSheen: false
     transparentIdle: false
@@ -94,16 +107,18 @@ RaohaneSurface {
     pressed: pointer.pressed
     interactive: true
     hoverScale: 1
-    pressedScale: 1
+    pressedScale: 0.98
     activeFocusOnTab: visible && enabled
-    feedback: root.showMenu ? "navigate" : "tap"
+    feedback: "tap"
+    idleColor: RaohaneTheme.surfaceSubtle
+    pressedColor: root.filled ? root.radioColor : RaohaneTheme.surfacePressed
     idleBorderColor: root.tileError ? RaohaneTheme.critical : "transparent"
-    hoverBorderColor: root.tileError ? RaohaneTheme.critical : "transparent"
+    hoverBorderColor: root.tileError ? RaohaneTheme.critical : activeFocus ? RaohaneTheme.accent : RaohaneTheme.borderStrong
     pressedBorderColor: root.tileError ? RaohaneTheme.critical : "transparent"
-    activeBorderColor: root.tileError ? RaohaneTheme.critical : "transparent"
+    activeBorderColor: root.tileError ? RaohaneTheme.critical : root.hovered ? root.ink : "transparent"
     activeColor: root.tileError
         ? Qt.rgba(RaohaneTheme.critical.r, RaohaneTheme.critical.g, RaohaneTheme.critical.b, 0.10)
-        : RaohaneTheme.accentSoft
+        : root.filled ? root.radioColor : RaohaneTheme.accentSoft
     showStateRail: root.tileError
     stateRailColor: root.tileError ? RaohaneTheme.critical : RaohaneTheme.accent
     stateRailOpacity: root.tileError ? 0.92 : 0
@@ -111,17 +126,17 @@ RaohaneSurface {
     stateRailLength: 26
     opacity: root.serviceAvailable ? 1 : 0.62
 
-    Behavior on opacity { NumberAnimation { duration: RaohaneMotion.micro } }
+    Behavior on opacity { enabled: root.transformMotionAllowed; NumberAnimation { duration: RaohaneMotion.micro } }
 
     function triggerPrimary(): void {
-        if (root.tileBusy)
+        if (!root.enabled || root.tileBusy)
             return
         switch (root.tileId) {
         case "network":
-            root.pickerRequested("wifi")
+            RaohaneNetwork.toggleWifi()
             break
         case "bluetooth":
-            root.pickerRequested("bluetooth")
+            RaohaneBluetooth.toggle()
             break
         case "nightLight":
             RaohaneDisplay.toggleTemperature()
@@ -138,12 +153,17 @@ RaohaneSurface {
         }
     }
 
+    function openPicker(): void {
+        if (root.enabled && root.showMenu)
+            root.pickerRequested(root.tileId === "network" ? "wifi" : "bluetooth")
+    }
+
     function triggerSecondary(): void {
-        if (root.tileBusy)
+        if (!root.enabled || root.tileBusy)
             return
         switch (root.tileId) {
         case "network":
-            RaohaneNetwork.toggleWifi()
+            root.openPicker()
             break
         case "bluetooth":
             RaohaneBluetooth.openManager()
@@ -163,10 +183,10 @@ RaohaneSurface {
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: RaohaneTheme.spacing
-        anchors.rightMargin: RaohaneTheme.spacing
+        anchors.rightMargin: root.showMenu ? 48 : RaohaneTheme.spacing
         anchors.topMargin: RaohaneTheme.spacingSmall
         anchors.bottomMargin: RaohaneTheme.spacingSmall
-        spacing: RaohaneTheme.spacing
+        spacing: RaohaneTheme.spacingSmall
 
         RaohaneSurface {
             Layout.preferredWidth: 32
@@ -179,7 +199,7 @@ RaohaneSurface {
             idleColor: root.hovered ? RaohaneTheme.surfaceHover : RaohaneTheme.surfaceSubtle
             activeColor: root.tileError
                 ? Qt.rgba(RaohaneTheme.critical.r, RaohaneTheme.critical.g, RaohaneTheme.critical.b, 0.10)
-                : RaohaneTheme.accentSoft
+                : root.filled ? Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.10) : RaohaneTheme.accentSoft
             idleBorderColor: "transparent"
             activeBorderColor: "transparent"
 
@@ -192,9 +212,9 @@ RaohaneSurface {
                 symbolWeight: root.tileActive || root.tileError ? 560 : root.hovered ? 500 : 430
                 grade: root.tileActive ? 40 : 0
                 color: root.tileError ? RaohaneTheme.critical
-                    : root.tileActive || root.hovered || root.menuOpen ? RaohaneTheme.accent : RaohaneTheme.textMuted
+                    : root.filled ? root.ink : root.tileActive || root.hovered || root.menuOpen ? RaohaneTheme.accent : RaohaneTheme.textMuted
 
-                Behavior on color { ColorAnimation { duration: RaohaneMotion.micro } }
+                Behavior on color { enabled: root.transformMotionAllowed; ColorAnimation { duration: RaohaneMotion.micro } }
 
                 RotationAnimation on rotation {
                     // Busy feedback must respect reduced-motion, Gaming mode,
@@ -212,29 +232,31 @@ RaohaneSurface {
 
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.minimumWidth: 0
             Layout.alignment: Qt.AlignVCenter
             spacing: Math.max(1, RaohaneTheme.spacingTiny - 2)
 
             Text {
                 Layout.fillWidth: true
-                text: root.definition?.label ?? root.tileId
-                color: root.tileError ? RaohaneTheme.critical : RaohaneTheme.text
-                font.pixelSize: RaohaneTheme.typeCaption
-                font.weight: Font.Medium
+                text: root.title
+                color: root.ink
+                font.pixelSize: RaohaneTheme.typeBody
+                font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
 
             Text {
                 Layout.fillWidth: true
                 text: root.subtitle
-                color: root.tileError ? RaohaneTheme.critical
+                color: root.tileError || root.filled ? root.ink
                     : root.tileActive ? RaohaneTheme.textMuted : RaohaneTheme.textFaint
-                font.pixelSize: RaohaneTheme.typeTiny
+                font.pixelSize: RaohaneTheme.typeLabel
                 elide: Text.ElideRight
             }
         }
 
         Rectangle {
+            visible: !root.showMenu
             Layout.preferredWidth: 7
             Layout.preferredHeight: 7
             Layout.alignment: Qt.AlignVCenter
@@ -243,28 +265,36 @@ RaohaneSurface {
                 : root.tileActive ? RaohaneTheme.accent : RaohaneTheme.borderStrong
             opacity: root.tileActive || root.tileError ? 1 : 0.55
 
-            Behavior on color { ColorAnimation { duration: RaohaneMotion.micro } }
+            Behavior on color { enabled: root.transformMotionAllowed; ColorAnimation { duration: RaohaneMotion.micro } }
         }
+    }
 
-        RaohaneIcon {
-            visible: root.showMenu
-            Layout.preferredWidth: root.showMenu ? 14 : 0
-            Layout.alignment: Qt.AlignVCenter
-            text: "expand_more"
-            iconSize: 13
-            color: root.menuOpen ? RaohaneTheme.accent : RaohaneTheme.textFaint
-            rotation: root.transformMotionAllowed && root.menuOpen ? 180 : 0
-
-            Behavior on rotation {
-                enabled: root.transformMotionAllowed
-                NumberAnimation { duration: RaohaneMotion.micro; easing.type: RaohaneMotion.easeStandard }
-            }
-        }
+    RaohaneIconButton {
+        id: details
+        visible: root.showMenu
+        anchors.right: parent.right
+        anchors.rightMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        buttonSize: 38
+        surfaceRadius: 19
+        icon: "chevron_right"
+        iconSize: 19
+        feedback: "navigate"
+        showSheen: false
+        showInnerRim: false
+        idleColor: root.filled ? RaohaneTheme.surfaceRaised : RaohaneTheme.surfaceContainerHigh
+        idleBorderColor: "transparent"
+        hoverBorderColor: RaohaneTheme.accent
+        Accessible.role: Accessible.Button
+        Accessible.name: root.tileId === "network" ? qsTr("Wi-Fi networks") : qsTr("Bluetooth devices")
+        Accessible.onPressAction: root.openPicker()
+        onClicked: root.openPicker()
     }
 
     MouseArea {
         id: pointer
         anchors.fill: parent
+        anchors.rightMargin: root.showMenu ? details.width + details.anchors.rightMargin : 0
         enabled: root.enabled
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
