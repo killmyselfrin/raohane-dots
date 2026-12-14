@@ -1,4 +1,5 @@
 import QtQuick
+import qs.modules.raohane.config
 
 // A real moving two-color wave on the bar's primary glass material.
 // Colors come from the applied wallpaper; no additional translucent filter,
@@ -6,21 +7,27 @@ import QtQuick
 Rectangle {
     id: root
 
-    property color firstColor: "#9067b3"
-    property color secondColor: "#ca7e67"
-    property bool darkMode: true
-    // Animate phase from 0 through 1 and repeat. At half a cycle, the two
-    // color regions trade places; at 1, we return smoothly to the first frame.
-    property real phase: 0
-    property real strength: 0.20
+    required property RaohaneBarFlow flow
+    property bool vertical: false
+    readonly property color firstColor: flow.primary
+    readonly property color secondColor: flow.secondary
+    readonly property bool darkMode: RaohaneTheme.dark
+    readonly property real phase: visible ? flow.phase : 0
+    readonly property real strength: RaohaneConfig.barChromaticIntensity
 
     readonly property real colorStrength: Math.max(0.15,
         Math.min(0.90, 0.24 + strength * 1.47))
-    readonly property color materialBase: darkMode ? "#151820" : "#e7e8ec"
+    readonly property color materialBase: RaohaneTheme.backgroundElevated
 
     function tint(base, hue, factor) {
         const f = Math.max(0, Math.min(1, factor))
-        // Cap luminance so white time/status labels remain legible.
+        // Keep light-mode glass pale even for a black or saturated wallpaper.
+        if (!root.darkMode) {
+            const amount = f * 0.25
+            return Qt.rgba(base.r * (1 - amount) + hue.r * amount,
+                base.g * (1 - amount) + hue.g * amount,
+                base.b * (1 - amount) + hue.b * amount, 1)
+        }
         const scale = Math.min(1, 0.50 / Math.max(hue.r, hue.g, hue.b, 0.001))
         return Qt.rgba(base.r * (1 - f) + hue.r * scale * f,
             base.g * (1 - f) + hue.g * scale * f,
@@ -33,7 +40,7 @@ Rectangle {
     function flowingColor(position) {
         // Moving one spatial sine wave, rather than fading A->B uniformly.
         // Nine stops approximate the wave: at *every* phase the bar contains
-        // clear regions of both colors and the wave travels horizontally.
+        // clear regions of both colors and the wave travels along the bar.
         const radians = 2 * Math.PI * (position - root.phase)
         const wave = 0.5 + 0.5 * Math.sin(radians)
         const blend = wave * wave * (3 - 2 * wave)
@@ -49,7 +56,7 @@ Rectangle {
     opacity: 1
 
     gradient: Gradient {
-        orientation: Gradient.Horizontal
+        orientation: root.vertical ? Gradient.Vertical : Gradient.Horizontal
         GradientStop { position: 0.000; color: root.flowingColor(0.000) }
         GradientStop { position: 0.125; color: root.flowingColor(0.125) }
         GradientStop { position: 0.250; color: root.flowingColor(0.250) }

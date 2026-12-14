@@ -117,31 +117,10 @@ Scope {
                 && groupStyle === "pills"
             readonly property bool surfaceMotionAllowed: RaohaneMotion.transformMotionEnabled
                 && !RaohanePerformance.gameModeActive
-            readonly property bool chromaticFlowEnabled: RaohaneConfig.barChromaticFlow
-                && RaohaneConfig.barShowBackground
-            // The extractor's raw pair can belong to the dark scheme. Follow
-            // the active shell scheme whenever Material You owns the colors.
-            readonly property color flowPrimary: (RaohaneTheme.wallpaperAdaptiveThemeActive || RaohaneTheme.hasMaterialOverride("primary"))
-                ? RaohaneTheme.accent : RaohaneConfig.wallpaperFlowColorA
-            readonly property color flowSecondary: (RaohaneTheme.wallpaperAdaptiveThemeActive || RaohaneTheme.hasMaterialOverride("secondary"))
-                ? RaohaneTheme.accentSecondary : RaohaneConfig.wallpaperFlowColorB
-            readonly property bool chromaticFlowAnimating: chromaticFlowEnabled
-                && contentShown && visible
-                && RaohaneMotion.enabled
-                && !RaohanePerformance.gameModeActive
-            property real chromaticPhase: 0
-
-            // The moving wave completes one full spatial period, then loops
-            // seamlessly. A ping-pong between two nearby static gradients
-            // looked motionless even when the animation was actually running.
-            // Keep one clock per output; reduced motion and Game Mode stop it.
-            NumberAnimation on chromaticPhase {
-                running: barWindow.chromaticFlowAnimating
-                loops: Animation.Infinite
-                from: 0
-                to: 1
-                duration: RaohaneConfig.barChromaticSeconds * 1000
-                easing.type: Easing.Linear
+            readonly property bool chromaticFlowEnabled: barFlow.enabled
+            RaohaneBarFlow {
+                id: barFlow
+                onScreen: barWindow.contentShown && barWindow.visible
             }
 
             // Keep the layer-shell surface alive across fullscreen transitions.
@@ -262,16 +241,10 @@ Scope {
                         ? RaohaneTheme.borderStrong : RaohaneTheme.border
 
                     RaohaneBarChromaticWash {
-                        // The material deliberately extends past its host
-                        // and slides underneath the host's rounded clip.
                         visible: barWindow.chromaticFlowEnabled && parent.visible
                             && (!barWindow.panelPreset || parent === panelSurface)
                             && (!barWindow.haloPreset || parent === panelSurface)
-                        phase: barWindow.chromaticPhase
-                        darkMode: RaohaneTheme.dark
-                        firstColor: barWindow.flowPrimary
-                        secondColor: barWindow.flowSecondary
-                        strength: RaohaneConfig.barChromaticIntensity
+                        flow: barFlow
                     }
 
                     Rectangle {
@@ -342,16 +315,10 @@ Scope {
                     border.color: barWindow.zoneBackgroundVisible ? RaohaneTheme.border : "transparent"
 
                     RaohaneBarChromaticWash {
-                        // The material deliberately extends past its host
-                        // and slides underneath the host's rounded clip.
                         visible: barWindow.chromaticFlowEnabled && parent.visible
                             && (!barWindow.panelPreset || parent === panelSurface)
                             && (!barWindow.haloPreset || parent === panelSurface)
-                        phase: barWindow.chromaticPhase
-                        darkMode: RaohaneTheme.dark
-                        firstColor: barWindow.flowPrimary
-                        secondColor: barWindow.flowSecondary
-                        strength: RaohaneConfig.barChromaticIntensity
+                        flow: barFlow
                     }
 
                     // One quiet accent line per floating pod, never an extra
@@ -428,16 +395,10 @@ Scope {
                         : "transparent"
 
                     RaohaneBarChromaticWash {
-                        // The material deliberately extends past its host
-                        // and slides underneath the host's rounded clip.
                         visible: barWindow.chromaticFlowEnabled && parent.visible
                             && (!barWindow.panelPreset || parent === panelSurface)
                             && (!barWindow.haloPreset || parent === panelSurface)
-                        phase: barWindow.chromaticPhase
-                        darkMode: RaohaneTheme.dark
-                        firstColor: barWindow.flowPrimary
-                        secondColor: barWindow.flowSecondary
-                        strength: RaohaneConfig.barChromaticIntensity
+                        flow: barFlow
                     }
 
                     // One quiet accent line per floating pod, never an extra
@@ -516,16 +477,10 @@ Scope {
                     border.color: barWindow.zoneBackgroundVisible ? RaohaneTheme.border : "transparent"
 
                     RaohaneBarChromaticWash {
-                        // The material deliberately extends past its host
-                        // and slides underneath the host's rounded clip.
                         visible: barWindow.chromaticFlowEnabled && parent.visible
                             && (!barWindow.panelPreset || parent === panelSurface)
                             && (!barWindow.haloPreset || parent === panelSurface)
-                        phase: barWindow.chromaticPhase
-                        darkMode: RaohaneTheme.dark
-                        firstColor: barWindow.flowPrimary
-                        secondColor: barWindow.flowSecondary
-                        strength: RaohaneConfig.barChromaticIntensity
+                        flow: barFlow
                     }
 
                     // One quiet accent line per floating pod, never an extra

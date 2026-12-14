@@ -7,6 +7,7 @@ RaohaneSurface {
     property int buttonSize: 30
     property int iconSize: 17
     property bool emphasized: false
+    property color emphasisColor: RaohaneTheme.accent
     property bool filledWhenActive: true
     signal clicked()
 
@@ -32,11 +33,11 @@ RaohaneSurface {
         symbolWeight: root.emphasized ? 560 : pointer.pressed ? 540 : pointer.containsMouse || root.activeFocus ? 500 : 430
         grade: root.emphasized ? 40 : pointer.containsMouse || root.activeFocus ? 20 : 0
         color: root.emphasized || pointer.containsMouse || root.activeFocus
-            ? RaohaneTheme.accent
+            ? root.emphasisColor
             : RaohaneTheme.textMuted
         scale: root.transformMotionAllowed && pointer.pressed ? 0.94 : 1
 
-        Behavior on color { ColorAnimation { duration: RaohaneMotion.micro } }
+        Behavior on color { enabled: root.transformMotionAllowed; ColorAnimation { duration: RaohaneMotion.micro } }
         Behavior on scale {
             enabled: root.transformMotionAllowed
             NumberAnimation { duration: RaohaneMotion.micro; easing.type: RaohaneMotion.easeStandard }

@@ -71,6 +71,25 @@ QtObject {
     ]
     readonly property var presets: root.builtInPresets.concat(RaohaneThemeLibrary.presets)
 
+    // Context Island and the vertical status button use the same semantic tones.
+    function contextColor(mode: string, tone: string, scene: string): color {
+        switch (mode) {
+        case "recording": return root.critical
+        case "privacy": return root.warning
+        case "window": return root.accentSecondary
+        case "event":
+            if (tone === "success") return root.success
+            if (tone === "warning") return root.warning
+            if (tone === "critical") return root.critical
+            return tone === "accent" ? root.accent : root.info
+        case "scene":
+            if (scene === "gaming") return root.accent
+            if (scene === "focus") return root.info
+            return scene === "work" ? root.success : root.textFaint
+        default: return root.accent
+        }
+    }
+
     function presetFor(id): var {
         const match = root.presets.find(item => item.id === String(id ?? ""))
         return match ?? root.presets[0]

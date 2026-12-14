@@ -136,23 +136,27 @@ rg -Fq 'RaohaneBarChromaticWash 1.0 RaohaneBarChromaticWash.qml' modules/raohane
   || fail 'Chromatic Flow QML is not registered'
 [[ "$(rg -Fc 'RaohaneBarChromaticWash {' "$bar")" == 4 ]] \
   || fail 'Chromatic Flow must cover the Panel/Halo backing and all three isolated zones'
+flow='modules/raohane/RaohaneBarFlow.qml'
+rg -Fxq 'RaohaneBarFlow 1.0 RaohaneBarFlow.qml' "$qmldir" || fail 'shared Bar clock is not registered'
+for host in "$bar" "$vertical"; do
+  [[ "$(rg -Fc 'RaohaneBarFlow {' "$host")" == 1 ]] || fail "expected one clock in $host"
+  rg -Fq 'onScreen: barWindow.contentShown && barWindow.visible' "$host" || fail "hidden clock in $host"
+done
+[[ "$(rg -Fc 'flow: barFlow' "$bar")" == 4 ]] || fail 'horizontal zones must share one clock'
+rg -Fq 'flow: barFlow' "$vertical" || fail 'vertical wash lost its clock'
+rg -Fq 'vertical: true' "$vertical" || fail 'vertical bar lost its gradient orientation'
 for contract in \
-  'readonly property bool chromaticFlowEnabled: RaohaneConfig.barChromaticFlow' \
-  'readonly property bool chromaticFlowAnimating: chromaticFlowEnabled' \
-  '&& contentShown && visible' \
-  '&& RaohaneMotion.enabled' \
+  'RaohaneConfig.barChromaticFlow && RaohaneConfig.barShowBackground' \
+  'enabled && onScreen && RaohaneMotion.enabled' \
   '&& !RaohanePerformance.gameModeActive' \
-  'NumberAnimation on chromaticPhase {' \
+  'NumberAnimation on phase {' \
+  'running: root.animating' \
   'loops: Animation.Infinite' \
   'duration: RaohaneConfig.barChromaticSeconds * 1000' \
   'easing.type: Easing.Linear' \
-  'phase: barWindow.chromaticPhase' \
-  'firstColor: barWindow.flowPrimary' \
   '? RaohaneTheme.accent : RaohaneConfig.wallpaperFlowColorA' \
-  'secondColor: barWindow.flowSecondary' \
-  '? RaohaneTheme.accentSecondary : RaohaneConfig.wallpaperFlowColorB' \
-  'strength: RaohaneConfig.barChromaticIntensity'; do
-  rg -Fq -- "$contract" "$bar" || fail "Chromatic Flow contract missing: $contract"
+  '? RaohaneTheme.accentSecondary : RaohaneConfig.wallpaperFlowColorB'; do
+  rg -Fq -- "$contract" "$flow" || fail "Chromatic Flow contract missing: $contract"
 done
 # The previous design layered a 5–45% opacity gradient *over* a tinted
 # glass material, washing both colors into a muddy middle. The gradient now
@@ -160,7 +164,11 @@ done
 # material. Its colors stay distinct throughout the whole animation.
 for contract in \
   'gradient: Gradient {' \
-  'orientation: Gradient.Horizontal' \
+  'orientation: root.vertical ? Gradient.Vertical : Gradient.Horizontal' \
+  'phase: visible ? flow.phase : 0' \
+  'firstColor: flow.primary' \
+  'secondColor: flow.secondary' \
+  'strength: RaohaneConfig.barChromaticIntensity' \
   'readonly property color firstTone:' \
   'readonly property color secondTone:' \
   'readonly property real colorStrength:' \
@@ -185,7 +193,7 @@ for contract in \
   rg -Fq -- "$contract" "$bar" || fail "double-layer prevention missing: $contract"
 done
 if rg -Fq 'id: shiftedTransition' "$wash" \
-   || rg -Fq 'SequentialAnimation on chromaticPhase {' "$bar" \
+   || rg -Fq 'SequentialAnimation on phase {' "$flow" \
    || rg -Fq 'opacity: Math.max(0, Math.min(0.45, strength))' "$wash"; then
   fail 'Chromatic Flow reverted to visually static gradient crossfade'
 fi

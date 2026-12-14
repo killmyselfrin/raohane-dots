@@ -338,10 +338,14 @@ Item {
 
         VerticalButton {
             icon: RaohaneContext.icon
+            emphasisColor: RaohaneTheme.contextColor(RaohaneContext.mode, RaohaneContext.eventTone, RaohaneScenes.activeSceneId)
+            activeColor: Qt.rgba(emphasisColor.r, emphasisColor.g, emphasisColor.b, 0.16)
+            activeBorderColor: Qt.rgba(emphasisColor.r, emphasisColor.g, emphasisColor.b, 0.42)
             emphasized: RaohaneContext.mode === "recording"
                 || RaohaneContext.mode === "privacy"
                 || RaohaneContext.mode === "media"
                 || RaohaneContext.mode === "event"
+                || RaohaneContext.mode === "scene"
             onTriggered: root.activateContextPrimary()
         }
     }
@@ -516,13 +520,14 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: Math.min(9, button.badgeCount) + (button.badgeCount > 9 ? "+" : "")
-                color: RaohaneTheme.background
+                color: RaohaneTheme.onAccent
                 font.pixelSize: RaohaneTheme.typeTiny
                 font.weight: Font.Bold
             }
 
-            Behavior on opacity { NumberAnimation { duration: RaohaneMotion.micro } }
+            Behavior on opacity { enabled: button.transformMotionAllowed; NumberAnimation { duration: RaohaneMotion.micro } }
             Behavior on scale {
+                enabled: button.transformMotionAllowed
                 NumberAnimation { duration: RaohaneMotion.standard; easing.type: RaohaneMotion.easeEmphasized }
             }
         }
