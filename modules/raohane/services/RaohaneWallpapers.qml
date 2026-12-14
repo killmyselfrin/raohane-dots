@@ -383,7 +383,12 @@ Singleton {
 
     // Extract one wallpaper palette after a confirmed wallpaper change, never
     // when hovering a carousel item or during video playback.
+    readonly property string paletteSource: root.cleanPath(RaohaneConfig.wallpaperPath || RaohanePaths.defaultWallpaperPath)
+    readonly property bool palettePending: paletteDebounce.running || paletteProcess.running
+    property bool paletteFailed: false
+
     function queueWallpaperPalette(): void {
+        root.paletteFailed = false
         if (!RaohaneConfig.ready
                 || (!RaohaneConfig.barChromaticFlow && !RaohaneConfig.wallpaperAdaptiveTheme)) {
             paletteDebounce.stop()
@@ -392,9 +397,13 @@ Singleton {
         // Extract one representative frame directly from a video when its
         // poster has not been requested by the picker. This also works at
         // login and for wallpapers applied by another entry point.
-        root.paletteProbePath = root.cleanPath(RaohaneConfig.wallpaperPath)
-        if (root.paletteProbePath.length > 0)
+        root.paletteProbePath = root.paletteSource
+        if (root.paletteProbePath.length > 0) {
             paletteDebounce.restart()
+        } else {
+            paletteDebounce.stop()
+            root.paletteFailed = true
+        }
     }
 
     Timer {
@@ -404,6 +413,7 @@ Singleton {
         onTriggered: {
             if (paletteProcess.running || !root.paletteProbePath.length)
                 return
+            paletteProcess.received = false
             paletteProcess.sourcePath = root.paletteProbePath
             paletteProcess.paletteProvider = "matugen"
             paletteProcess.command = ["python3", "-E", root.matugenPaletteScriptPath, paletteProcess.paletteProvider, paletteProcess.sourcePath]
@@ -415,6 +425,7 @@ Singleton {
         id: paletteProcess
         property string sourcePath: ""
         property string paletteProvider: "matugen"
+        property bool received: false
         stdout: SplitParser {
             onRead: data => {
                 const value = String(data).trim()
@@ -429,21 +440,26 @@ Singleton {
                 if (!/^#[0-9a-fA-F]{6}$/.test(primary) || !/^#[0-9a-fA-F]{6}$/.test(secondary)
                         || !RaohaneConfig.ready
                         || (!RaohaneConfig.barChromaticFlow && !RaohaneConfig.wallpaperAdaptiveTheme)
-                        || paletteProcess.sourcePath !== root.cleanPath(RaohaneConfig.wallpaperPath)
+                        || paletteProcess.sourcePath !== root.paletteSource
                         || paletteProcess.paletteProvider !== RaohaneConfig.wallpaperPaletteProvider)
                     return
                 // Persist the two-color Bar Chromatic Flow pair and the complete
                 // Material You role maps consumed by the shared theme resolver.
+                paletteProcess.received = true
+                root.paletteFailed = false
                 RaohaneConfig.wallpaperFlowColorA = primary.toLowerCase()
                 RaohaneConfig.wallpaperFlowColorB = secondary.toLowerCase()
                 RaohaneConfig.wallpaperAdaptivePalette = RaohaneConfig.sanitizeWallpaperPalette(result?.palettes ?? {})
             }
         }
         onExited: (code, status) => {
+            if (!paletteProcess.received && paletteProcess.sourcePath === root.paletteSource
+                    && paletteProcess.paletteProvider === RaohaneConfig.wallpaperPaletteProvider)
+                root.paletteFailed = true
             // An old sampling process may finish after the user applies a
             // new wallpaper. Ignore stale stdout and sample the new source.
             if ((RaohaneConfig.barChromaticFlow || RaohaneConfig.wallpaperAdaptiveTheme)
-                    && (paletteProcess.sourcePath !== root.cleanPath(RaohaneConfig.wallpaperPath)
+                    && (paletteProcess.sourcePath !== root.paletteSource
                         || paletteProcess.paletteProvider !== RaohaneConfig.wallpaperPaletteProvider))
                 root.queueWallpaperPalette()
         }
@@ -512,5 +528,7 @@ Singleton {
         root.folderHistory = [folderModel.folder]
         root.currentFolderHistoryIndex = 0
         root.rebuildWallpaperList()
+        if (RaohaneConfig.ready)
+            root.queueWallpaperPalette()
     }
 }

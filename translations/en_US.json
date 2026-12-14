@@ -806,5 +806,14 @@
   "Matugen generates the full dark and light Material You schemes from your wallpaper. Manual role overrides have priority.": "Matugen generates the full dark and light Material You schemes from your wallpaper. Manual role overrides have priority.",
   "Enable adaptive colors to let Matugen apply wallpaper-derived semantic roles across Raohane.": "Enable adaptive colors to let Matugen apply wallpaper-derived semantic roles across Raohane.",
   "Material, geometry and motion": "Material, geometry and motion",
-  "Appearance, geometry and motion settings are saved in native.json.": "Appearance, geometry and motion settings are saved in native.json."
+  "Appearance, geometry and motion settings are saved in native.json.": "Appearance, geometry and motion settings are saved in native.json.",
+  "Aa": "Aa",
+  "Active shell colors": "Active shell colors",
+  "Could not read the wallpaper. Keeping the last colors.": "Could not read the wallpaper. Keeping the last colors.",
+  "Edit Material You colors": "Edit Material You colors",
+  "Material You follows your wallpaper. Manual colors take priority.": "Material You follows your wallpaper. Manual colors take priority.",
+  "No palette for this theme. Check Matugen and the wallpaper, then retry.": "No palette for this theme. Check Matugen and the wallpaper, then retry.",
+  "Reading wallpaper colors…": "Reading wallpaper colors…",
+  "Retry palette extraction": "Retry palette extraction",
+  "Using the base theme and your manual colors.": "Using the base theme and your manual colors."
 }

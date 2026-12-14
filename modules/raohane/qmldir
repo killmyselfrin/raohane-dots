@@ -100,6 +100,7 @@ RaohaneDockPreview 1.0 RaohaneDockPreview.qml
 RaohaneBarStudioShell 1.0 RaohaneBarStudioShell.qml
 RaohaneThemeCatalog 1.0 RaohaneThemeCatalog.qml
 RaohaneThemePresetManager 1.0 RaohaneThemePresetManager.qml
+RaohaneShellColors 1.0 RaohaneShellColors.qml
 RaohaneThemeStudio 1.0 RaohaneThemeStudio.qml
 RaohaneMaterialYouEditor 1.0 RaohaneMaterialYouEditor.qml
 RaohaneSettingsAbout 1.0 RaohaneSettingsAbout.qml

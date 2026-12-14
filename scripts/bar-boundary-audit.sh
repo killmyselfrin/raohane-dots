@@ -147,8 +147,10 @@ for contract in \
   'duration: RaohaneConfig.barChromaticSeconds * 1000' \
   'easing.type: Easing.Linear' \
   'phase: barWindow.chromaticPhase' \
-  'firstColor: RaohaneConfig.wallpaperFlowColorA' \
-  'secondColor: RaohaneConfig.wallpaperFlowColorB' \
+  'firstColor: barWindow.flowPrimary' \
+  '? RaohaneTheme.accent : RaohaneConfig.wallpaperFlowColorA' \
+  'secondColor: barWindow.flowSecondary' \
+  '? RaohaneTheme.accentSecondary : RaohaneConfig.wallpaperFlowColorB' \
   'strength: RaohaneConfig.barChromaticIntensity'; do
   rg -Fq -- "$contract" "$bar" || fail "Chromatic Flow contract missing: $contract"
 done

@@ -247,5 +247,14 @@
   "Material, geometry and motion": "Материалы, геометрия и анимация",
   "Matugen generates the full dark and light Material You schemes from your wallpaper. Manual role overrides have priority.": "Matugen создаёт полные тёмную и светлую палитры Material You из обоев. Ручные цвета имеют приоритет.",
   "Selection emphasis": "Выразительность выделения",
-  "Search semantic roles": "Поиск цветовых ролей"
+  "Search semantic roles": "Поиск цветовых ролей",
+  "Aa": "Аа",
+  "Active shell colors": "Цвета оболочки",
+  "Could not read the wallpaper. Keeping the last colors.": "Не удалось прочитать обои. Сохранены предыдущие цвета.",
+  "Edit Material You colors": "Настроить цвета Material You",
+  "Material You follows your wallpaper. Manual colors take priority.": "Material You подбирает палитру по обоям. Цвета, заданные вручную, имеют приоритет.",
+  "No palette for this theme. Check Matugen and the wallpaper, then retry.": "Нет палитры для этой темы. Проверьте Matugen и файл обоев, затем повторите попытку.",
+  "Reading wallpaper colors…": "Подбираем цвета по обоям…",
+  "Retry palette extraction": "Повторить подбор цветов",
+  "Using the base theme and your manual colors.": "Используются цвета базовой темы и ваши ручные настройки."
 }

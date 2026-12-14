@@ -45,7 +45,7 @@ Item {
             id: toggleGrid
             visible: !root.pickerOpen
             Layout.fillWidth: true
-            columns: Math.max(1, root.tileColumns)
+            columns: Math.min(Math.max(1, root.tileColumns), Math.max(1, Math.floor((root.width + columnSpacing) / (184 + columnSpacing))))
             columnSpacing: RaohaneTheme.spacingSmall
             rowSpacing: RaohaneTheme.spacingSmall
 
@@ -56,6 +56,8 @@ Item {
                     required property var modelData
 
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    Layout.minimumWidth: 0
                     tileId: String(modelData)
                     pickerMode: root.pickerMode
                     onPickerRequested: mode => root.togglePicker(mode)
@@ -64,15 +66,15 @@ Item {
         }
 
         RaohaneSurface {
-            visible: !root.pickerOpen
+            visible: !root.pickerOpen && (RaohaneConfig.quickSliderBrightness || RaohaneConfig.quickSliderVolume || RaohaneConfig.quickSliderMic)
             Layout.fillWidth: true
             Layout.preferredHeight: visible ? sliderStack.implicitHeight + 2 * RaohaneTheme.spacingSmall : 0
             surfaceRadius: RaohaneTheme.radiusLarge
             raised: false
             showSheen: false
             showInnerRim: false
-            idleColor: "transparent"
-            idleBorderColor: "transparent"
+            idleColor: RaohaneTheme.surfaceContainerLow
+            idleBorderColor: RaohaneTheme.borderFaint
             clip: true
             showStateRail: false
 
@@ -214,7 +216,7 @@ Item {
             }
 
             ColumnLayout {
-                Layout.preferredWidth: 128
+                Layout.preferredWidth: control.width < 340 ? 100 : 128
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 0
 
@@ -234,7 +236,7 @@ Item {
                     Text {
                         text: control.displayText
                         color: control.rowHovered || control.pickerActive ? RaohaneTheme.text : RaohaneTheme.textFaint
-                        font.pixelSize: RaohaneTheme.typeTiny
+                        font.pixelSize: RaohaneTheme.typeCaption
                         font.weight: Font.DemiBold
                     }
                 }
@@ -244,7 +246,7 @@ Item {
                     visible: control.contextText.length > 0
                     text: control.contextText
                     color: RaohaneTheme.textFaint
-                    font.pixelSize: RaohaneTheme.typeTiny
+                    font.pixelSize: RaohaneTheme.typeCaption
                     elide: Text.ElideRight
                 }
             }
@@ -252,12 +254,12 @@ Item {
             RaohaneSlider {
                 id: valueSlider
                 Layout.fillWidth: true
-                Layout.minimumWidth: 118
+                Layout.minimumWidth: Math.min(118, Math.max(48, control.width - 236))
                 Layout.preferredHeight: 24
                 from: 0
                 to: 1
                 stepSize: 0.01
-                trackHeight: 4
+                trackHeight: 7
                 value: control.clampedLiveValue
                 showHandle: control.rowHovered || activeFocus || control.pickerActive
                 onMoved: value => control.valueChangedByUser(value)

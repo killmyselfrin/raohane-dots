@@ -8,7 +8,7 @@ import qs.modules.raohane.services
 
 Item {
     id: root
-    property string selectedMode: "dark"
+    property string selectedMode: RaohaneTheme.dark ? "dark" : "light"
     property string selectedRole: "primary"
     property string roleFilter: ""
 
@@ -27,15 +27,25 @@ Item {
         const query = root.roleFilter.trim().toLowerCase()
         return query.length === 0
             ? roles
-            : roles.filter(role => role.replaceAll("_", " ").toLowerCase().includes(query))
+            : roles.filter(role => role.replace(/_/g, " ").toLowerCase().includes(query))
     }
     function colorFor(role: string): color {
         const manual = root.overrides()[role]
         if (manual) return manual
         const palette = RaohaneConfig.wallpaperAdaptivePalette
         const modePalette = palette && palette[root.selectedMode] ? palette[root.selectedMode] : ({})
-        if (modePalette[role]) return modePalette[role]
-        return RaohaneTheme.materialColor(role, RaohaneTheme.text)
+        if (RaohaneConfig.wallpaperAdaptiveTheme && modePalette[role])
+            return modePalette[role]
+        // Use the same fallback as the shell when a generated role is absent.
+        const token = role.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase())
+        const aliases = {
+            primary: "accent", on_primary: "onAccent", secondary: "accentSecondary",
+            on_secondary: "onAccentSecondary", tertiary: "accentBlue", on_tertiary: "onAccentBlue",
+            on_surface: "text", on_surface_variant: "textMuted", surface_variant: "surfaceSubtle",
+            outline: "borderStrong", outline_variant: "borderFaint", surface_tint: "accent",
+            shadow: "surfaceDeep", scrim: "surfaceDeep"
+        }
+        return RaohaneTheme[aliases[role] ?? token] ?? RaohaneTheme.text
     }
     function writeOverrides(next): void {
         const style = Object.assign({}, RaohaneConfig.style, { materialOverrides: next })
@@ -94,6 +104,12 @@ Item {
                     enabled: Object.keys(root.overrides()).length > 0
                     onClicked: root.writeOverrides({})
                 }
+            }
+
+            RaohaneShellColors {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20
+                Layout.rightMargin: 20
             }
 
             Rectangle {
@@ -161,7 +177,7 @@ Item {
                                 Layout.preferredHeight: 36
                                 radius: 11
                                 color: root.colorFor("primary")
-                                Text { anchors.centerIn: parent; text: qsTr("Apply"); color: root.colorFor("on_primary"); font.pixelSize: 11; font.weight: Font.DemiBold }
+                                Text { anchors.centerIn: parent; text: qsTr("Aa"); color: root.colorFor("on_primary"); font.pixelSize: 11; font.weight: Font.DemiBold }
                             }
                         }
                     }
@@ -280,7 +296,7 @@ Item {
                                         ColumnLayout {
                                             Layout.fillWidth: true
                                             spacing: 1
-                                            Text { text: modelData.replaceAll("_", " "); color: RaohaneTheme.text; font.pixelSize: 11; font.weight: Font.Medium }
+                                            Text { text: modelData.replace(/_/g, " "); color: RaohaneTheme.text; font.pixelSize: 11; font.weight: Font.Medium }
                                             Text { text: root.overrides()[modelData] ? qsTr("Custom override") : qsTr("Generated / preset"); color: RaohaneTheme.textFaint; font.pixelSize: 9 }
                                         }
                                         Controls.ToolButton {
