@@ -195,6 +195,15 @@ Scope {
                     || dockWindow.hoverLatched
                     || root.forcedOpen
             }
+            // Keep the system controls fixed; only the app strip may overflow.
+            readonly property real rowGap: 5
+            readonly property real dockPadding: 24
+            readonly property int fixedControlCount: RaohaneMedia.available ? 3 : 2
+            readonly property int separatorCount: RaohaneMedia.available ? 2 : 1
+            readonly property real appViewportBudget: Math.max(0,
+                dockWindow.width - dockPadding - 12
+                - fixedControlCount * (RaohaneConfig.dockIconSize + 10)
+                - separatorCount - (fixedControlCount + separatorCount) * rowGap)
             readonly property int hiddenHoverHeight: 5
             readonly property real appHoverScale: Number(root.styleValue("dockHoverScale", 1.04))
 
@@ -239,7 +248,7 @@ Scope {
                     bottom: parent.bottom
                     horizontalCenter: parent.horizontalCenter
                 }
-                width: Math.max(280, dockSurface.implicitWidth + 44)
+                width: Math.min(parent.width, Math.max(280, dockSurface.implicitWidth + 44))
                 height: parent.height
                 hoverEnabled: true
                 acceptedButtons: Qt.NoButton
@@ -258,7 +267,7 @@ Scope {
                         bottomMargin: RaohaneConfig.dockBottomMargin
                         horizontalCenter: parent.horizontalCenter
                     }
-                    implicitWidth: dockRow.implicitWidth + 24
+                    implicitWidth: dockRow.implicitWidth + dockWindow.dockPadding
                     width: implicitWidth
                     height: RaohaneConfig.dockHeight
                     surfaceRadius: Math.min(RaohaneTheme.radiusHero, height / 2)
@@ -281,7 +290,7 @@ Scope {
                             horizontalCenter: parent.horizontalCenter
                             margins: 7
                         }
-                        spacing: 5
+                        spacing: dockWindow.rowGap
 
                         DockControlButton {
                             icon: "space_dashboard"
@@ -304,93 +313,130 @@ Scope {
                             visible: dockWindow.appModel.length > 0
                         }
 
-                        Repeater {
-                            model: dockWindow.appModel
+                        Flickable {
+                            id: appViewport
+                            visible: dockWindow.appModel.length > 0
+                            Layout.preferredWidth: Math.min(appRow.implicitWidth, dockWindow.appViewportBudget)
+                            Layout.fillHeight: true
+                            clip: true
+                            contentWidth: appRow.implicitWidth
+                            contentHeight: height
+                            boundsBehavior: Flickable.StopAtBounds
+                            flickableDirection: Flickable.HorizontalFlick
+                            interactive: contentWidth > width
 
-                            delegate: RaohaneSurface {
-                                id: appButton
+                            function scrollBy(delta: real): void {
+                                contentX = Math.max(0, Math.min(contentWidth - width, contentX + delta))
+                            }
 
-                                required property var modelData
-                                required property int index
+                            onWidthChanged: scrollBy(0)
+                            onContentWidthChanged: scrollBy(0)
 
-                                readonly property bool anyActivated: Array.from(modelData.windows ?? []).some(window => window.activated)
-
-                                Layout.preferredWidth: RaohaneConfig.dockIconSize + 14
-                                Layout.preferredHeight: RaohaneConfig.dockIconSize + 14
-                                surfaceRadius: Math.min(RaohaneTheme.radiusLarge, height / 2)
-                                showSheen: false
-                                transparentIdle: true
-                                active: anyActivated
-                                hovered: appMouse.containsMouse
-                                pressed: appMouse.pressed
-                                interactive: true
-                                hoverScale: dockWindow.appHoverScale
-                                pressedScale: RaohaneMotion.pressScale
-
-                                RaohaneAdaptiveIcon {
-                                    anchors.centerIn: parent
-                                    iconSource: String(appButton.modelData.icon ?? "")
-                                    iconSize: RaohaneConfig.dockIconSize
-                                    fallbackColor: appButton.anyActivated ? RaohaneTheme.accent : RaohaneTheme.textMuted
-                                    imageScale: appButton.transformMotionAllowed && appMouse.pressed ? 0.93 : 1
-
-                                    Behavior on imageScale {
-                                        enabled: appButton.transformMotionAllowed
-                                        NumberAnimation { duration: RaohaneMotion.micro; easing.type: RaohaneMotion.easeStandard }
-                                    }
+                            WheelHandler {
+                                enabled: appViewport.interactive
+                                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                                onWheel: event => {
+                                    const delta = event.pixelDelta.y || event.angleDelta.y / 120 * 52
+                                    appViewport.scrollBy(-delta)
+                                    event.accepted = delta !== 0
                                 }
+                            }
 
-                                Rectangle {
-                                    // Focus is distinguishable even with a monochrome palette.
-                                    width: appButton.anyActivated ? 22 : appButton.modelData.windows?.length > 1 ? 12 : 5
-                                    height: 3
-                                    radius: height / 2
-                                    anchors {
-                                        horizontalCenter: parent.horizontalCenter
-                                        bottom: parent.bottom
-                                        bottomMargin: 2
-                                    }
-                                    color: appButton.anyActivated ? RaohaneTheme.accent : RaohaneTheme.textMuted
-                                    opacity: appButton.modelData.running ? (appButton.anyActivated ? 1 : 0.75) : 0
+                            Row {
+                                id: appRow
+                                height: appViewport.height
+                                spacing: dockWindow.rowGap
 
-                                    Behavior on width {
-                                        enabled: appButton.transformMotionAllowed && dockWindow.revealed
-                                        NumberAnimation { duration: RaohaneMotion.shortDuration; easing.type: RaohaneMotion.easeEmphasized }
-                                    }
-                                    Behavior on opacity {
-                                        enabled: appButton.transformMotionAllowed && dockWindow.revealed
-                                        NumberAnimation { duration: RaohaneMotion.micro }
-                                    }
-                                }
+                                Repeater {
+                                    model: dockWindow.appModel
 
-                                Rectangle {
-                                    visible: appButton.modelData.pinned && !appButton.modelData.running
-                                    width: 4
-                                    height: 4
-                                    radius: 2
-                                    anchors {
-                                        right: parent.right
-                                        top: parent.top
-                                        rightMargin: 4
-                                        topMargin: 4
-                                    }
-                                    color: RaohaneTheme.textFaint
-                                }
+                                    delegate: RaohaneSurface {
+                                        id: appButton
 
-                                MouseArea {
-                                    id: appMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-                                    cursorShape: Qt.PointingHandCursor
+                                        required property var modelData
+                                        required property int index
 
-                                    onClicked: mouse => {
-                                        if (mouse.button === Qt.LeftButton)
-                                            root.activateApp(appButton.modelData)
-                                        else if (mouse.button === Qt.MiddleButton)
-                                            root.launchNew(appButton.modelData)
-                                        else if (mouse.button === Qt.RightButton)
-                                            root.togglePin(appButton.modelData.id)
+                                        readonly property bool anyActivated: Array.from(modelData.windows ?? []).some(window => window.activated)
+
+                                        width: RaohaneConfig.dockIconSize + 14
+                                        height: width
+                                        y: (appRow.height - height) / 2
+                                        surfaceRadius: Math.min(RaohaneTheme.radiusLarge, height / 2)
+                                        showSheen: false
+                                        transparentIdle: true
+                                        active: anyActivated
+                                        hovered: appMouse.containsMouse
+                                        pressed: appMouse.pressed
+                                        interactive: true
+                                        hoverScale: dockWindow.appHoverScale
+                                        pressedScale: RaohaneMotion.pressScale
+
+                                        RaohaneAdaptiveIcon {
+                                            anchors.centerIn: parent
+                                            iconSource: String(appButton.modelData.icon ?? "")
+                                            iconSize: RaohaneConfig.dockIconSize
+                                            fallbackColor: appButton.anyActivated ? RaohaneTheme.accent : RaohaneTheme.textMuted
+                                            imageScale: appButton.transformMotionAllowed && appMouse.pressed ? 0.93 : 1
+
+                                            Behavior on imageScale {
+                                                enabled: appButton.transformMotionAllowed
+                                                NumberAnimation { duration: RaohaneMotion.micro; easing.type: RaohaneMotion.easeStandard }
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            // Focus is distinguishable even with a monochrome palette.
+                                            width: appButton.anyActivated ? 22 : appButton.modelData.windows?.length > 1 ? 12 : 5
+                                            height: 3
+                                            radius: height / 2
+                                            anchors {
+                                                horizontalCenter: parent.horizontalCenter
+                                                bottom: parent.bottom
+                                                bottomMargin: 2
+                                            }
+                                            color: appButton.anyActivated ? RaohaneTheme.accent : RaohaneTheme.textMuted
+                                            opacity: appButton.modelData.running ? (appButton.anyActivated ? 1 : 0.75) : 0
+
+                                            Behavior on width {
+                                                enabled: appButton.transformMotionAllowed && dockWindow.revealed
+                                                NumberAnimation { duration: RaohaneMotion.shortDuration; easing.type: RaohaneMotion.easeEmphasized }
+                                            }
+                                            Behavior on opacity {
+                                                enabled: appButton.transformMotionAllowed && dockWindow.revealed
+                                                NumberAnimation { duration: RaohaneMotion.micro }
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            visible: appButton.modelData.pinned && !appButton.modelData.running
+                                            width: 4
+                                            height: 4
+                                            radius: 2
+                                            anchors {
+                                                right: parent.right
+                                                top: parent.top
+                                                rightMargin: 4
+                                                topMargin: 4
+                                            }
+                                            color: RaohaneTheme.textFaint
+                                        }
+
+                                        MouseArea {
+                                            id: appMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                                            cursorShape: Qt.PointingHandCursor
+
+                                            onClicked: mouse => {
+                                                if (mouse.button === Qt.LeftButton)
+                                                    root.activateApp(appButton.modelData)
+                                                else if (mouse.button === Qt.MiddleButton)
+                                                    root.launchNew(appButton.modelData)
+                                                else if (mouse.button === Qt.RightButton)
+                                                    root.togglePin(appButton.modelData.id)
+                                            }
+                                        }
                                     }
                                 }
                             }
