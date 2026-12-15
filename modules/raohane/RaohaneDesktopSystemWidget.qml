@@ -37,6 +37,7 @@ RaohaneSurface {
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 text: qsTr("SYSTEM")
                 color: RaohaneTheme.textMuted
                 font.pixelSize: 10
@@ -47,6 +48,7 @@ RaohaneSurface {
             Item { Layout.fillWidth: true }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.maximumWidth: root.compact ? 100 : 145
                 text: RaohaneSystemInfo.hostname
                 color: RaohaneTheme.textFaint
@@ -115,6 +117,7 @@ RaohaneSurface {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
                     text: tile.label
@@ -127,6 +130,7 @@ RaohaneSurface {
             Item { Layout.fillHeight: true }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 text: tile.value

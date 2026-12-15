@@ -106,6 +106,13 @@ QtObject {
         RaohaneConfig.style = RaohaneConfig.defaultStyle()
     }
 
+    readonly property string fontSetting: String(styleValue("interfaceFont", ""))
+    readonly property FontLoader localFont: FontLoader {
+        source: root.fontSetting.startsWith("file:///") ? root.fontSetting : ""
+    }
+    readonly property string interfaceFont: fontSetting.startsWith("file:")
+        ? (localFont.status === FontLoader.Ready ? localFont.name : "Sans Serif")
+        : fontSetting || "Sans Serif"
     readonly property real glassOpacity: Number(styleValue("glassOpacity", 1.0))
     readonly property real borderStrength: Number(styleValue("borderStrength", 1.0))
     readonly property real radiusScale: Number(styleValue("radiusScale", 1.0))

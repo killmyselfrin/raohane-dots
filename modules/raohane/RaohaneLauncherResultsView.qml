@@ -87,6 +87,7 @@ Flickable {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: qsTr("No results")
                     color: RaohaneTheme.text
@@ -95,6 +96,7 @@ Flickable {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: qsTr("/ actions    > commands    = math    : clipboard")
                     color: RaohaneTheme.textFaint
@@ -111,7 +113,8 @@ Flickable {
         required property int rowIndex
         property bool selected: false
 
-        Layout.preferredHeight: 55
+        Layout.preferredHeight: 48
+        activeColor: RaohaneTheme.accent
         surfaceRadius: RaohaneTheme.radiusLarge
         active: selected
         hovered: resultMouse.containsMouse || activeFocus
@@ -123,7 +126,7 @@ Flickable {
         hoverScale: 1
         pressedScale: 1
         activeFocusOnTab: true
-        showStateRail: selected
+        showStateRail: false
         stateRailWidth: 3
         stateRailLength: 24
         stateRailOpacity: 1
@@ -182,6 +185,7 @@ Flickable {
                 Component {
                     id: textIcon
                     Text {
+                        font.family: RaohaneTheme.interfaceFont
                         anchors.centerIn: parent
                         text: String(row.resultData?.iconName ?? "")
                         color: row.selected ? RaohaneTheme.accent : RaohaneTheme.text
@@ -205,26 +209,29 @@ Flickable {
                 spacing: Math.max(1, RaohaneTheme.spacingTiny - 2)
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: String(row.resultData?.name ?? "")
-                    color: RaohaneTheme.text
+                    color: row.selected ? RaohaneTheme.onAccent : RaohaneTheme.text
                     font.pixelSize: 13
                     font.weight: row.selected ? Font.DemiBold : Font.Medium
                     elide: Text.ElideRight
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: String(row.resultData?.comment || row.resultData?.type || "")
-                    color: RaohaneTheme.textMuted
+                    color: row.selected ? RaohaneTheme.onAccent : RaohaneTheme.textMuted
                     font.pixelSize: 11
                     elide: Text.ElideRight
                 }
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 text: String(row.resultData?.verb ?? "")
-                color: row.selected ? RaohaneTheme.accent : RaohaneTheme.textFaint
+                color: row.selected ? RaohaneTheme.onAccent : RaohaneTheme.textFaint
                 font.pixelSize: 11
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.4

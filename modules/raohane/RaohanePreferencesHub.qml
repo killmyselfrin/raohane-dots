@@ -18,6 +18,7 @@ Item {
         { key: "settings", icon: "settings", category: qsTr("SHELL"), label: qsTr("Settings"), detail: qsTr("Open Velora Settings") },
         { key: "controlCenter", icon: "tune", category: qsTr("SHELL"), label: qsTr("Control Center"), detail: qsTr("Open the right-side Control Center") },
         { key: "overview", icon: "grid_view", category: qsTr("SHELL"), label: qsTr("Overview"), detail: qsTr("Open the workspace overview") },
+        { key: "calendar", icon: "calendar_month", category: qsTr("SHELL"), label: qsTr("Calendar"), detail: qsTr("Clock and weather forecast") },
         { key: "clipboardSearch", icon: "content_paste_search", category: qsTr("SEARCH"), label: qsTr("Clipboard search"), detail: qsTr("Open Launcher directly in clipboard search") },
         { key: "wallpaper", icon: "wallpaper", category: qsTr("DESKTOP"), label: qsTr("Wallpaper Selector"), detail: qsTr("Open the wallpaper library") },
         { key: "randomWallpaper", icon: "shuffle", category: qsTr("DESKTOP"), label: qsTr("Random wallpaper"), detail: qsTr("Apply a random wallpaper") },

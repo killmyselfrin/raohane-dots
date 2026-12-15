@@ -25,6 +25,15 @@ QtObject {
             loadPolicy: "on-demand",
             deferredUnload: true
         },
+        "calendar": {
+            stateProperty: "calendarOpen",
+            kind: "primary",
+            component: "RaohaneDayPanel",
+            role: "tool",
+            layer: "overlay",
+            placement: "fill",
+            loadPolicy: "resident"
+        },
         "wallpaper": {
             stateProperty: "wallpaperSelectorOpen",
             kind: "primary",
@@ -187,6 +196,7 @@ QtObject {
 
     readonly property var primarySurfaceIds: [
         "launcher",
+        "calendar",
         "wallpaper",
         "overview",
         "controlCenter",
@@ -211,6 +221,7 @@ QtObject {
     readonly property var actionAliases: ({
         "sidebarRightOpen": "controlCenter",
         "overviewOpen": "overview",
+        "calendarOpen": "calendar",
         "wallpaperSelectorOpen": "wallpaper",
         "mediaOverlayOpen": "mediaOverlay",
         "mediaControlsOpen": "mediaOverlay",

@@ -229,10 +229,18 @@ Scope {
                             }
                         }
 
-                        Item { Layout.fillHeight: true }
+                        Item { id: lowerGap; Layout.fillHeight: true }
 
                         ColumnLayout {
                             Layout.fillWidth: true
+                            transform: Translate {
+                                y: RaohaneState.radioPanelOpen && RaohaneState.radioPanelOutput === barWindow.screen?.name
+                                    ? -Math.min(36, lowerGap.height) : 0
+                                Behavior on y {
+                                    enabled: barWindow.surfaceMotionAllowed
+                                    NumberAnimation { duration: 320; easing.type: Easing.OutCubic }
+                                }
+                            }
                             spacing: barWindow.effectiveModuleSpacing
 
                             Repeater {

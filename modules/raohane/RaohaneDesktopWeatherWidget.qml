@@ -16,6 +16,7 @@ RaohaneSurface {
         anchors.margins: 14
         RaohaneIcon { text: "thermostat"; color: RaohaneTheme.accent; iconSize: 30 }
         Text {
+            font.family: RaohaneTheme.interfaceFont
             Layout.fillWidth: true
             text: RaohaneWeather.city || qsTr("Choose a city")
             color: RaohaneTheme.text
@@ -23,6 +24,7 @@ RaohaneSurface {
             elide: Text.ElideRight
         }
         Text {
+            font.family: RaohaneTheme.interfaceFont
             text: RaohaneWeather.available ? RaohaneWeather.temperature : "—"
             color: RaohaneTheme.accent
             font.pixelSize: 21

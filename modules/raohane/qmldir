@@ -142,6 +142,7 @@ RaohaneLauncherFooter 1.0 RaohaneLauncherFooter.qml
 RaohaneTaskManager 1.0 RaohaneTaskManager.qml
 RaohaneOsd 1.0 RaohaneOsd.qml
 RaohaneNotificationPopup 1.0 RaohaneNotificationPopup.qml
+RaohaneDayPanel 1.0 RaohaneDayPanel.qml
 RaohaneWallpaperSelector 1.0 RaohaneWallpaperSelector.qml
 RaohaneWallpaperTransitionEffect 1.0 RaohaneWallpaperTransitionEffect.qml
 RaohaneWallpaperStudio 1.0 RaohaneWallpaperStudio.qml

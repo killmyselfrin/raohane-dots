@@ -237,6 +237,7 @@
     "settings": "SUPER + Escape",
     "controlCenter": "SUPER + C",
     "overview": "SUPER + Tab",
+    "calendar": "SUPER + S",
     "clipboardSearch": "SUPER + V",
     "wallpaper": "SUPER + W",
     "randomWallpaper": "",
@@ -273,6 +274,7 @@
     "workspaceDistance": 14
   },
   "style": {
+    "interfaceFont": "",
     "glassOpacity": 1,
     "borderStrength": 1,
     "radiusScale": 1,

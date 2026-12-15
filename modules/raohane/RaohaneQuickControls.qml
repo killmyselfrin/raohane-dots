@@ -25,6 +25,11 @@ Item {
     implicitHeight: content.implicitHeight
 
     function togglePicker(mode: string): void {
+        if (mode === "wifi" || mode === "bluetooth") {
+            root.pickerMode = ""
+            RaohaneState.showRadioPicker(mode, root.screen?.name ?? "", RaohaneConfig.barHeight)
+            return
+        }
         root.pickerMode = root.pickerMode === mode ? "" : mode
     }
 

@@ -21,6 +21,7 @@ RaohaneSurface {
         anchors.fill: parent
         anchors.margins: 12
         Text {
+            font.family: RaohaneTheme.interfaceFont
             text: root.locale.toString(root.today, "dddd, d MMMM")
             color: RaohaneTheme.text
             font.pixelSize: 16
@@ -44,12 +45,14 @@ RaohaneSurface {
                         anchors.centerIn: parent
                         spacing: 6
                         Text {
+                            font.family: RaohaneTheme.interfaceFont
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: root.locale.toString(cell.day, "ddd")
                             font.pixelSize: 10
                             color: cell.index === 0 ? RaohaneTheme.onAccent : RaohaneTheme.textMuted
                         }
                         Text {
+                            font.family: RaohaneTheme.interfaceFont
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: cell.day.getDate()
                             font.pixelSize: 14

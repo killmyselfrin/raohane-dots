@@ -20,6 +20,7 @@ xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 upower
 python
+matugen
 git
 rsync
 ripgrep

@@ -69,6 +69,7 @@ Item {
                 spacing: 2
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: root.singleRow && root.identityText ? root.identityText : qsTr("Control Center")
                     textFormat: Text.PlainText
@@ -79,6 +80,7 @@ Item {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: root.singleRow ? root.dateText : root.identityText
                     textFormat: Text.PlainText
@@ -99,6 +101,7 @@ Item {
             spacing: 0
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight
@@ -109,6 +112,7 @@ Item {
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignRight
                 elide: Text.ElideRight
@@ -160,6 +164,7 @@ Item {
                     }
 
                     Text {
+                        font.family: RaohaneTheme.interfaceFont
                         visible: !root.iconSearch
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
@@ -170,6 +175,7 @@ Item {
                     }
 
                     Text {
+                        font.family: RaohaneTheme.interfaceFont
                         visible: !root.compactHeader && !root.singleRow
                         text: "SUPER + R"
                         color: RaohaneTheme.textFaint

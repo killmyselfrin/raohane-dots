@@ -140,6 +140,7 @@ RaohaneSurface {
             spacing: 2
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.fillWidth: true
                 text: root.entry?.label ?? ""
                 color: RaohaneTheme.text
@@ -149,6 +150,7 @@ RaohaneSurface {
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.fillWidth: true
                 text: root.entry?.detail ?? ""
                 color: RaohaneTheme.textMuted
@@ -220,6 +222,7 @@ RaohaneSurface {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: choiceCombo.displayText
                     color: RaohaneTheme.text
@@ -280,6 +283,7 @@ RaohaneSurface {
                     }
 
                     Text {
+                        font.family: RaohaneTheme.interfaceFont
                         Layout.fillWidth: true
                         text: String(optionDelegate.modelData?.label ?? "")
                         color: RaohaneTheme.text
@@ -386,6 +390,7 @@ RaohaneSurface {
                 spacing: 1
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: root.entry?.label ?? ""
                     color: RaohaneTheme.text
@@ -395,6 +400,7 @@ RaohaneSurface {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: root.entry?.detail ?? ""
                     color: RaohaneTheme.textMuted
@@ -414,6 +420,7 @@ RaohaneSurface {
                 idleBorderColor: "transparent"
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     id: numberValue
                     anchors.centerIn: parent
                     text: root.numberText()

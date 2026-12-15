@@ -22,6 +22,8 @@ Variants {
         readonly property bool canvasVisible: RaohaneConfig.desktopWidgetsEnabled
             && !RaohaneState.screenLocked
             && !RaohaneState.wallpaperSelectorOpen
+            && !RaohaneState.calendarOpen
+            && !RaohaneState.launcherOpen
             && !(RaohaneConfig.wallpaperHideWhenFullscreen && fullscreenActive)
         readonly property bool editInputEnabled: canvasVisible && !fullscreenActive
             && RaohaneState.desktopWidgetEditMode

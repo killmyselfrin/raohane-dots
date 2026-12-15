@@ -11,6 +11,7 @@ QtObject {
 
     property bool launcherOpen: false
     property bool mediaOverlayOpen: false
+    property bool calendarOpen: false
     property bool wallpaperSelectorOpen: false
     property string wallpaperSelectorTarget: "wallpaper"
     property bool overviewOpen: false

@@ -52,6 +52,7 @@ Item {
         columnSpacing: 7
 
         Text {
+            font.family: RaohaneTheme.interfaceFont
             Layout.alignment: Qt.AlignVCenter
             text: root.timeText
             color: root.stacked ? RaohaneTheme.accent : RaohaneTheme.text
@@ -69,6 +70,7 @@ Item {
         }
 
         Text {
+            font.family: RaohaneTheme.interfaceFont
             visible: root.effectiveShowDate
             Layout.alignment: Qt.AlignVCenter
             text: root.dateText

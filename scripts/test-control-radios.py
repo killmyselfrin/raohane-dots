@@ -201,6 +201,7 @@ def prepare(folder):
               "surfaceContainerHigh backgroundElevated text textMuted textFaint")
     sizes = "typeClock typeCaption radiusSmall radius radiusLarge spacing spacingSmall spacingTiny typeLabel typeBody typeTitle typeDisplay"
     singleton(folder, "RaohaneTheme", """
+        property string interfaceFont: "Sans Serif"
         property bool sheenEnabled: false
         property bool mattePreset: true
         readonly property color onAccent: Qt.rgba(0,0,0,1)
