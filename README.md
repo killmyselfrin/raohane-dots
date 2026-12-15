@@ -1,84 +1,52 @@
 <div align="center">
 
-<img src="assets/icons/velora.svg" alt="Velora" width="104">
+<img src="assets/icons/velora.svg" alt="" width="80">
 
 # Velora
 
-A **Hyprland** shell built with Quickshell and Qt 6
+A Quickshell desktop for **Hyprland**. Match the interface to your wallpaper, place widgets on the desktop and open the day panel from the clock.
 
-Graphite surfaces, lavender accents and a centered clock.
+[English](README.md) · [Русский](README.ru.md) · [Installation](#installation) · [Documentation](#documentation)
 
-<p>
-  <a href="#gallery">Gallery</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#installation">Installation</a> ·
-  <a href="#documentation">Documentation</a>
-</p>
+[![Velora](assets/showcase/velora/day.jpg)](assets/showcase/velora/tour.mp4)
 
-[English](README.md) · [Русский](README.ru.md)
+[Watch the desktop tour · MP4 · silent](assets/showcase/velora/tour.mp4)
 
 </div>
 
-## First run
+## Quick start
 
-Velora is an experimental Raohane edition. A lavender pill marks the active workspace on the horizontal bar. The tray, network and audio controls sit on the right.
+Velora uses the `raohane` command, service and configuration paths. Back up your existing Raohane configuration before installing. The installer replaces the runtime and keeps saved layouts.
 
-Use **← / →** to browse the angled wallpaper strip. Double-click to apply a wallpaper or select **Grid** to switch views.
+| Shortcut | Action |
+| --- | --- |
+| **Super + R** | Search apps and actions |
+| **Super + C** | Open Control Center |
+| **Super + S** | View the calendar, daylight arc and forecast |
+| **Super + W** | Browse wallpapers and transitions |
+| **Super + Esc** | Open settings |
 
-Velora keeps the `raohane` command, service and configuration paths. Installation replaces an existing Raohane runtime. Back up your configuration first. Saved bar layouts take precedence over the new defaults.
+## Fonts and colors
 
-> The gallery documents the original Raohane interface. Velora has yet to be captured under Hyprland.
+Open **Settings → Appearance → Interface font**. Search by family name and compare Cyrillic, Latin and digits. Select a sample to apply it immediately. The folder button loads a local font file. Keep the file in place between sessions. Reset restores Sans Serif.
+
+For an existing Arch installation, add the same font families as the full installer and restart Velora.
+
+```bash
+sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jetbrains-mono ttf-lato ttf-roboto ttf-ubuntu-font-family
+```
 
 ## Gallery
 
-These images are **captures of the actual running Quickshell interface**, not generated mockups. They were captured on 11 November 2026 from source commit `a038d025024a5aeee9a70a55de183ed469478ac5`.
+Captured in Quickshell on an isolated Sway test desktop. The forecast uses sample data. Velora targets Hyprland.
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<a href="assets/screenshots/welcome.png"><img src="assets/screenshots/welcome.png" alt="Raohane first-run Welcome wizard" width="100%"></a>
+| Font browser | Control Center |
+| --- | --- |
+| [![Font browser](assets/showcase/velora/fonts.jpg)](assets/showcase/velora/fonts.jpg) | [![Control Center](assets/showcase/velora/cc.jpg)](assets/showcase/velora/cc.jpg) |
 
-**Welcome**
-
-<sub>First-run setup and appearance onboarding.</sub>
-</td>
-<td width="50%" valign="top">
-<a href="assets/screenshots/settings.png"><img src="assets/screenshots/settings.png" alt="Raohane Settings with theme library and wallpaper categories" width="100%"></a>
-
-**Settings**
-
-<sub>Theme library and wallpaper browsing entry points.</sub>
-</td>
-</tr>
-<tr>
-<td colspan="2">
-<a href="assets/screenshots/control-center.png"><img src="assets/screenshots/control-center.png" alt="Raohane Control Center showing quick controls" width="100%"></a>
-
-**Control Center**
-
-<sub>Quick controls and system surfaces. Device availability reflects the isolated capture environment.</sub>
-</td>
-</tr>
-</table>
-
-<details>
-<summary><strong>Screenshot conditions and limitations</strong></summary>
-
-The screenshots are direct `grim` captures at 1920 × 1080 logical pixels, scale 1, from Quickshell 0.3.2 / Qt 6.11.2 running in a headless Sway + pixman diagnostic environment with `QT_QUICK_BACKEND=software`. No GPU was exposed to the container, so Hyprland could not initialize its rendering backend.
-
-They demonstrate the rendered interface, but **do not demonstrate Hyprland hardware rendering, compositor blur, GPU performance, real hardware controls, multi-monitor behavior or long-session stability**. Those require validation on a real target system.
-
-The forest desktop wallpaper is “Path” by Risto Saukonpää from KDE Plasma Workspace Wallpapers (LGPLv3). Other thumbnail artwork retains its original credits. Full capture notes and artwork provenance: [assets/screenshots/README.md](assets/screenshots/README.md).
-
-</details>
-
-### Wallpaper Studio — design preview
-
-<p align="center">
-  <img src="assets/showcase/wallpaper-studio-material-preview.svg" alt="Concept illustration of Raohane Wallpaper Studio with wallpaper hero, collection, transitions and Matugen palette" width="100%">
-</p>
-
-<sub>This is a **design concept**, not a screenshot of the running application. It illustrates the intended Material-inspired layout and palette controls.</sub>
+| Widget editor | Wallpapers |
+| --- | --- |
+| [![Widget editor](assets/showcase/velora/edit.jpg)](assets/showcase/velora/edit.jpg) | [![Wallpapers](assets/showcase/velora/classic.jpg)](assets/showcase/velora/classic.jpg) |
 
 ## Features
 

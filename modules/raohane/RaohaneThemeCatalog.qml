@@ -409,40 +409,161 @@ Item {
                 columnSpacing: 10
                 rowSpacing: 2
                 RaohaneSurface {
+                    id: fonts
                     visible: root.appearanceOnly
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 54
+                    Layout.preferredHeight: expanded ? 306 : 62
                     surfaceRadius: RaohaneTheme.radiusSmall
                     idleColor: RaohaneTheme.surfaceSubtle
+                    property bool expanded: false
+                    readonly property var families: {
+                        if (!expanded) return []
+                        const preferred = ["Inter", "IBM Plex Sans", "IBM Plex Serif", "IBM Plex Mono",
+                            "Ubuntu", "Fira Sans", "Lato", "Roboto", "JetBrains Mono", "Noto Sans", "DejaVu Serif"]
+                        const blocked = ["emoji", "symbol", "dingbat", "cursor", "awesome", "icons", ".notdef"]
+                        const all = Qt.fontFamilies().filter(f => !blocked.some(b => f.toLowerCase().includes(b)))
+                        const query = filterField.text.trim().toLowerCase()
+                        return preferred.filter(f => all.includes(f)).concat(all.filter(f => !preferred.includes(f)))
+                            .filter(f => f.toLowerCase().includes(query))
+                    }
+                    function toggle(): void {
+                        expanded = !expanded
+                        filterField.clear()
+                        if (expanded) filterField.forceActiveFocus()
+                    }
+                    FileDialog {
+                        id: localFont
+                        title: qsTr("Choose a font file")
+                        nameFilters: ["Fonts (*.ttf *.otf *.ttc *.woff *.woff2)"]
+                        onAccepted: {
+                            const url = selectedFile.toString()
+                            if (url.startsWith("file:")) root.setStyle("interfaceFont", url)
+                        }
+                    }
                     RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 14
-                        anchors.rightMargin: 14
-                        spacing: 12
-                        RaohaneIcon { text: "font_download"; iconSize: 19; color: RaohaneTheme.textMuted }
+                        id: fontRow
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
+                        height: 42
+                        spacing: 6
+                        RaohaneIcon { visible: fonts.width > 420; text: "font_download"; iconSize: 19; color: RaohaneTheme.textMuted }
                         Text {
-                            font.family: RaohaneTheme.interfaceFont
+                            visible: fonts.width > 360
                             Layout.fillWidth: true
+                            font.family: RaohaneTheme.interfaceFont
                             text: qsTr("Interface font")
                             font.pixelSize: RaohaneTheme.typeBody
                             color: RaohaneTheme.text
                         }
-                        ComboBox {
-                            id: fontChoice
-                            Layout.preferredWidth: Math.min(256, root.width * 0.44)
-                            model: ["Sans Serif", ...Qt.fontFamilies().filter(name => !name.startsWith("Material Symbols"))]
-                            currentIndex: Math.max(0, model.indexOf(RaohaneTheme.interfaceFont))
-                            onActivated: index => root.setStyle("interfaceFont", index === 0 ? "" : model[index])
-                            contentItem: Text {
-                                text: fontChoice.displayText
+                        RaohaneSurface {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: Math.min(290, fonts.width * 0.45)
+                            Layout.minimumWidth: 105
+                            Layout.preferredHeight: 36
+                            surfaceRadius: 9
+                            idleColor: RaohaneTheme.surfaceRaised
+                            hovered: expandMouse.containsMouse
+                            activeFocusOnTab: true
+                            Keys.onReturnPressed: fonts.toggle()
+                            Keys.onSpacePressed: fonts.toggle()
+                            Accessible.name: qsTr("Interface font")
+                            Accessible.role: Accessible.Button
+                            Accessible.onPressAction: fonts.toggle()
+                            Text {
+                                anchors { fill: parent; leftMargin: 12; rightMargin: 32 }
+                                text: RaohaneTheme.localFont.status === FontLoader.Error ? qsTr("Font unavailable") : RaohaneTheme.interfaceFont
                                 font.family: RaohaneTheme.interfaceFont
                                 color: RaohaneTheme.text
                                 verticalAlignment: Text.AlignVCenter
-                                leftPadding: 10
-                                rightPadding: 28
                                 elide: Text.ElideRight
                             }
-                            background: Rectangle { radius: 8; color: RaohaneTheme.surfaceRaised }
+                            RaohaneIcon {
+                                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                                text: fonts.expanded ? "expand_less" : "expand_more"
+                                iconSize: 18
+                                color: RaohaneTheme.accent
+                            }
+                            MouseArea {
+                                id: expandMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: fonts.toggle()
+                            }
+                        }
+                        RaohaneIconButton {
+                            icon: "folder_open"
+                            Accessible.name: qsTr("Choose a font file")
+                            onClicked: localFont.open()
+                        }
+                        RaohaneIconButton {
+                            icon: "restart_alt"
+                            Accessible.name: qsTr("Reset font")
+                            onClicked: root.setStyle("interfaceFont", "")
+                        }
+                    }
+                    TextField {
+                        id: filterField
+                        visible: fonts.expanded
+                        anchors { top: fontRow.bottom; left: parent.left; right: parent.right; margins: 10 }
+                        height: 36
+                        color: RaohaneTheme.text
+                        placeholderText: qsTr("Search fonts")
+                        placeholderTextColor: RaohaneTheme.textMuted
+                        leftPadding: 12
+                        background: Rectangle { radius: 8; color: RaohaneTheme.surfaceDeep; border.color: RaohaneTheme.borderStrong }
+                        onTextChanged: fontGrid.positionViewAtBeginning()
+                        Keys.onEscapePressed: fonts.toggle()
+                        onAccepted: if (fonts.families.length) root.setStyle("interfaceFont", fonts.families[0])
+                    }
+                    GridView {
+                        id: fontGrid
+                        visible: fonts.expanded
+                        anchors { left: parent.left; right: parent.right; top: filterField.bottom; bottom: parent.bottom; margins: 10 }
+                        cellWidth: Math.floor(width / Math.max(1, Math.floor(width / 206)))
+                        cellHeight: 64
+                        clip: true
+                        model: fonts.families
+                        boundsBehavior: Flickable.StopAtBounds
+                        ScrollBar.vertical: ScrollBar {}
+                        Text {
+                            anchors.centerIn: parent
+                            visible: fontGrid.count === 0
+                            text: qsTr("No results")
+                            color: RaohaneTheme.textMuted
+                        }
+                        delegate: Rectangle {
+                            id: choice
+                            required property string modelData
+                            width: fontGrid.cellWidth - 6
+                            height: fontGrid.cellHeight - 6
+                            radius: 8
+                            color: familyMouse.containsMouse ? RaohaneTheme.surfaceHover : RaohaneTheme.surfaceRaised
+                            border.color: modelData === RaohaneTheme.interfaceFont ? RaohaneTheme.accent : "transparent"
+                            Accessible.name: modelData
+                            Accessible.role: Accessible.Button
+                            Accessible.onPressAction: root.setStyle("interfaceFont", modelData)
+                            Text {
+                                x: 10; y: 7; width: parent.width - 20
+                                font.pixelSize: 11
+                                color: RaohaneTheme.textMuted
+                                text: choice.modelData
+                                elide: Text.ElideRight
+                            }
+                            Text {
+                                x: 10; y: 24; width: parent.width - 20
+                                text: "Velora  ·  Аа Бб  0123"
+                                font.family: choice.modelData
+                                font.pixelSize: 17
+                                color: RaohaneTheme.text
+                                elide: Text.ElideRight
+                            }
+                            MouseArea {
+                                id: familyMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.setStyle("interfaceFont", choice.modelData)
+                            }
                         }
                     }
                 }

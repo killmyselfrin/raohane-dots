@@ -32,6 +32,7 @@ RaohaneSurface {
             spacing: 0
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 text: qsTr("Move quietly. Keep going.")
                 color: RaohaneTheme.text
                 font.pixelSize: 9
@@ -40,6 +41,7 @@ RaohaneSurface {
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 visible: !root.compact
                 text: qsTr("Move quietly. Keep going.")
                 color: RaohaneTheme.textMuted

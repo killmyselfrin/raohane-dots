@@ -554,7 +554,7 @@ Singleton {
     function sanitizeStyle(value): var {
         const input = value && typeof value === "object" ? value : {}
         return {
-            interfaceFont: typeof input.interfaceFont === "string" ? input.interfaceFont.slice(0, 100) : "",
+            interfaceFont: typeof input.interfaceFont === "string" ? input.interfaceFont.slice(0, 4096) : "",
             glassOpacity: root.clampNumber(input.glassOpacity, 0.55, 1.0, 1.0),
             borderStrength: root.clampNumber(input.borderStrength, 0.45, 1.5, 1.0),
             radiusScale: root.clampNumber(input.radiusScale, 0.7, 1.4, 1.0),

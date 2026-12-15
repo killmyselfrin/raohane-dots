@@ -23,8 +23,9 @@ RaohaneSurface {
         anchors.margins: 12
         Column {
             Layout.fillWidth: true
-            Text { text: qsTr("Focus timer"); color: RaohaneTheme.textMuted; font.pixelSize: 11 }
+            Text { font.family: RaohaneTheme.interfaceFont; text: qsTr("Focus timer"); color: RaohaneTheme.textMuted; font.pixelSize: 11 }
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 text: String(Math.floor(root.seconds / 60)).padStart(2, "0") + ":" + String(root.seconds % 60).padStart(2, "0")
                 color: RaohaneTheme.text
                 font.pixelSize: 24

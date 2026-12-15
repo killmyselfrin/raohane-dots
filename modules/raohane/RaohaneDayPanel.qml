@@ -69,7 +69,7 @@ Scope {
                 readonly property int first: daily?.time.indexOf(cityDate) ?? -1
                 property int selected: 0
                 readonly property int day: first + selected
-                readonly property bool ready: first >= 0 && !!daily?.time[day]
+                readonly property bool ready: !!hours?.time?.length && first >= 0 && !!daily?.time[day]
                 readonly property int hour: ready ? day * 24 + cityTime.getUTCHours() : 0
                 readonly property string dawn: daily?.sunrise[first]?.slice(-5) ?? ""
                 readonly property string dusk: daily?.sunset[first]?.slice(-5) ?? ""
@@ -96,6 +96,7 @@ Scope {
                 Timer { interval: 1000; repeat: true; running: true; onTriggered: board.now = new Date() }
 
                 component Label: Text {
+                    font.family: RaohaneTheme.interfaceFont
                     color: RaohaneTheme.text
                     font.pixelSize: 14
                     font.weight: Font.Medium
@@ -250,13 +251,13 @@ Scope {
                             Rectangle {
                                 id: slot
                                 required property int index
-                                readonly property int at: Math.max(0, Math.min(board.hour - 3, board.hours.time.length - 19)) + index * 3
+                                readonly property int at: Math.max(0, Math.min(board.hour - 3, (board.hours?.time?.length ?? 0) - 19)) + index * 3
                                 width: 53; height: 76; radius: 15
                                 color: at === board.hour ? RaohaneTheme.accent : RaohaneTheme.surfaceRaised
                                 readonly property color ink: at === board.hour ? RaohaneTheme.background : RaohaneTheme.text
-                                Label { y: 7; width: parent.width; text: board.hours.time[slot.at].slice(-5); font.pixelSize: 11; color: slot.ink }
-                                RaohaneIcon { anchors.centerIn: parent; text: board.symbol(board.hours.weather_code[slot.at]); color: slot.ink; iconSize: 20 }
-                                Label { y: 53; width: parent.width; text: RaohaneWeather.formatTemperature(board.hours.temperature_2m[slot.at]); font.pixelSize: 11; color: slot.ink }
+                                Label { y: 7; width: parent.width; text: board.hours?.time?.[slot.at]?.slice(-5) ?? ""; font.pixelSize: 11; color: slot.ink }
+                                RaohaneIcon { anchors.centerIn: parent; text: board.symbol(board.hours?.weather_code?.[slot.at]); color: slot.ink; iconSize: 20 }
+                                Label { y: 53; width: parent.width; text: RaohaneWeather.formatTemperature(board.hours?.temperature_2m?.[slot.at]); font.pixelSize: 11; color: slot.ink }
                             }
                         }
                     }
@@ -316,9 +317,9 @@ Scope {
                             Repeater {
                                 model: board.ready ? [
                                     [qsTr("Wind"), board.metric(board.daily.wind_speed_10m_max[board.day], " " + qsTr("km/h"))],
-                                    [qsTr("Humidity"), board.metric(board.hours.relative_humidity_2m[board.hour], "%")],
+                                    [qsTr("Humidity"), board.metric(board.hours?.relative_humidity_2m?.[board.hour], "%")],
                                     [qsTr("Rain chance"), board.metric(board.daily.precipitation_probability_max[board.day], "%")],
-                                    [qsTr("Feels like"), RaohaneWeather.formatTemperature(board.hours.apparent_temperature[board.hour])]
+                                    [qsTr("Feels like"), RaohaneWeather.formatTemperature(board.hours?.apparent_temperature?.[board.hour])]
                                 ] : []
                                 Rectangle {
                                     required property var modelData

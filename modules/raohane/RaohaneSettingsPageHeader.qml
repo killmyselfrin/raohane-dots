@@ -73,6 +73,7 @@ Item {
                 spacing: RaohaneTheme.spacingTiny / 3
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: root.displayedPageInfo?.name ?? qsTr("Settings")
                     color: RaohaneTheme.text
@@ -82,6 +83,7 @@ Item {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: root.displayedPageInfo?.subtitle ?? ""
                     color: RaohaneTheme.textMuted

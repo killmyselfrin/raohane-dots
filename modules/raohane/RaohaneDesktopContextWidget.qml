@@ -97,6 +97,7 @@ RaohaneSurface {
                 Layout.minimumWidth: 0
                 spacing: 5
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: root.hasMedia ? (RaohaneMedia.title || qsTr("Unknown track")) : qsTr("Your next favourite song")
                     color: RaohaneTheme.text
@@ -105,6 +106,7 @@ RaohaneSurface {
                     maximumLineCount: 2; wrapMode: Text.WordWrap; elide: Text.ElideRight
                 }
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: root.hasMedia ? (RaohaneMedia.artist || RaohaneMedia.playerName) : qsTr("Start a player to bring this record to life")
                     color: RaohaneTheme.textMuted
@@ -112,6 +114,7 @@ RaohaneSurface {
                     elide: Text.ElideRight
                 }
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     visible: root.hasMedia && root.expanded
                     Layout.fillWidth: true
                     text: RaohaneMedia.playerName
@@ -130,9 +133,9 @@ RaohaneSurface {
                 RowLayout {
                     visible: root.hasMedia && root.expanded
                     Layout.fillWidth: true
-                    Text { text: RaohaneMedia.formatTime(RaohaneMedia.position); color: RaohaneTheme.textMuted; font.pixelSize: 10 }
+                    Text { font.family: RaohaneTheme.interfaceFont; text: RaohaneMedia.formatTime(RaohaneMedia.position); color: RaohaneTheme.textMuted; font.pixelSize: 10 }
                     Item { Layout.fillWidth: true }
-                    Text { text: RaohaneMedia.formatTime(RaohaneMedia.length); color: RaohaneTheme.textMuted; font.pixelSize: 10 }
+                    Text { font.family: RaohaneTheme.interfaceFont; text: RaohaneMedia.formatTime(RaohaneMedia.length); color: RaohaneTheme.textMuted; font.pixelSize: 10 }
                 }
                 RowLayout {
                     visible: root.hasMedia
@@ -168,7 +171,7 @@ RaohaneSurface {
                 Accessible.name: qsTr("Lyrics")
                 onClicked: root.showLyrics = !root.showLyrics
             }
-            Text { text: root.showLyrics ? qsTr("Lyrics") : qsTr("Album"); color: RaohaneTheme.text; font.pixelSize: 12 }
+            Text { font.family: RaohaneTheme.interfaceFont; text: root.showLyrics ? qsTr("Lyrics") : qsTr("Album"); color: RaohaneTheme.text; font.pixelSize: 12 }
             Item { Layout.fillWidth: true }
             RaohaneIconButton {
                 icon: "refresh"; buttonSize: 26
@@ -192,6 +195,7 @@ RaohaneSurface {
             }
         }
         Text {
+            font.family: RaohaneTheme.interfaceFont
             visible: root.expanded && (!root.showLyrics || !root.hasMedia || !RaohaneLyrics.available)
             Layout.fillWidth: true
             Layout.fillHeight: true

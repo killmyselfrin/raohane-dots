@@ -27,3 +27,13 @@ tesseract-data-eng
 tesseract-data-rus
 translate-shell
 sddm
+
+# Interface font selection
+inter-font
+ttf-dejavu
+ttf-fira-sans
+ttf-ibm-plex
+ttf-jetbrains-mono
+ttf-lato
+ttf-roboto
+ttf-ubuntu-font-family

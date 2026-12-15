@@ -1,4 +1,8 @@
 {
+  "Choose a font file": "Выбрать файл шрифта",
+  "Reset font": "Сбросить шрифт",
+  "Font unavailable": "Шрифт недоступен",
+  "Search fonts": "Поиск шрифтов",
   "Interface font": "Шрифт интерфейса",
   "Apply wallpaper colors to the entire shell": "Применять цвета обоев ко всей оболочке",
   "Humidity": "Влажность",

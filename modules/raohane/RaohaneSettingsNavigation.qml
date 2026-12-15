@@ -97,6 +97,7 @@ Item {
                     spacing: RaohaneTheme.spacingTiny / 3
 
                     Text {
+                        font.family: RaohaneTheme.interfaceFont
                         text: "VELORA"
                         color: RaohaneTheme.text
                         font.pixelSize: RaohaneTheme.typeClock
@@ -105,6 +106,7 @@ Item {
                     }
 
                     Text {
+                        font.family: RaohaneTheme.interfaceFont
                         text: qsTr("System settings")
                         color: RaohaneTheme.textFaint
                         font.pixelSize: RaohaneTheme.typeCaption
@@ -232,6 +234,7 @@ Item {
                                     iconSize: 17
                                 }
                                 Text {
+                                    font.family: RaohaneTheme.interfaceFont
                                     anchors.left: parent.left
                                     anchors.leftMargin: 34
                                     anchors.verticalCenter: parent.verticalCenter
@@ -326,6 +329,7 @@ Item {
                                     }
 
                                     Text {
+                                        font.family: RaohaneTheme.interfaceFont
                                         Layout.fillWidth: true
                                         visible: !root.compact
                                         text: navDelegate.modelData.name
@@ -437,6 +441,7 @@ Item {
                     spacing: 0
 
                     Text {
+                        font.family: RaohaneTheme.interfaceFont
                         Layout.fillWidth: true
                         text: RaohaneConfig.profileDisplayName === ""
                             ? RaohaneSystemInfo.username
@@ -448,6 +453,7 @@ Item {
                     }
 
                     Text {
+                        font.family: RaohaneTheme.interfaceFont
                         Layout.fillWidth: true
                         text: RaohaneSystemInfo.distroName || qsTr("Hyprland")
                         color: RaohaneTheme.textFaint

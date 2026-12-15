@@ -95,6 +95,7 @@ RaohaneSurface {
             Layout.minimumWidth: 0
             spacing: 5
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.fillWidth: true
                 text: root.now.toLocaleDateString(Qt.locale(RaohaneI18n.language), "dddd").toUpperCase()
                 color: RaohaneTheme.accent
@@ -104,6 +105,7 @@ RaohaneSurface {
                 elide: Text.ElideRight
             }
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.fillWidth: true
                 text: Qt.formatTime(root.now, "HH:mm")
                 color: RaohaneTheme.text
@@ -114,6 +116,7 @@ RaohaneSurface {
                 font.letterSpacing: -2
             }
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.fillWidth: true
                 text: root.now.toLocaleDateString(Qt.locale(RaohaneI18n.language), "d MMMM yyyy")
                 color: RaohaneTheme.textMuted

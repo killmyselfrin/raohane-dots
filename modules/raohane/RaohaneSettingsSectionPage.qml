@@ -131,6 +131,7 @@ Item {
                 Keys.onSpacePressed: root.selectTab(index)
                 Keys.onReturnPressed: root.selectTab(index)
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     anchors.centerIn: parent
                     width: parent.width - 10
                     horizontalAlignment: Text.AlignHCenter
@@ -191,6 +192,7 @@ Item {
                 spacing: 2
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     width: parent.width
                     text: root.sectionTitle
                     color: RaohaneTheme.text
@@ -200,6 +202,7 @@ Item {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     width: parent.width
                     text: root.sectionDescription
                     color: RaohaneTheme.textMuted
