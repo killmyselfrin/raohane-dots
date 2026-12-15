@@ -144,6 +144,7 @@ Scope {
                         MenuAction {
                             icon: "wallpaper"
                             title: qsTr("Wallpaper")
+                            value: RaohaneConfig.wallpaperPath.split("/").pop() || ""
                             detail: qsTr("Browse and preview backgrounds")
                             onTriggered: {
                                 RaohaneState.wallpaperSelectorTarget = "wallpaper"
@@ -278,6 +279,7 @@ Scope {
         required property string icon
         required property string title
         property string detail: ""
+        property string value: ""
         Accessible.name: title
         Accessible.description: detail
         Accessible.role: Accessible.Button
@@ -340,6 +342,16 @@ Scope {
                 font.family: RaohaneTheme.interfaceFont
                 font.pixelSize: 13
                 elide: Text.ElideRight
+            }
+            Text {
+                visible: action.value.length > 0
+                Layout.maximumWidth: action.width * 0.47
+                text: action.value
+                textFormat: Text.PlainText
+                elide: Text.ElideMiddle
+                font.family: RaohaneTheme.interfaceFont
+                font.pixelSize: 11
+                color: RaohaneTheme.textMuted
             }
         }
 
