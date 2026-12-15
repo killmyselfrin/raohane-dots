@@ -1,7 +1,7 @@
 {
   "Quiet": "Спокойный",
   "Tighter, calmer and almost static": "Плотнее, спокойнее и почти без анимации",
-  "The default Raohane rhythm": "Стандартный ритм Raohane",
+  "The default Velora rhythm": "Стандартный ритм Velora",
   "Airier geometry and stronger feedback": "Больше воздуха и выразительнее отклик",
   "Style profile": "Профиль стиля",
   "Start broad, tune details later": "Сначала общий характер, затем детали",
@@ -12,5 +12,5 @@
   "Soft entry, quick exit": "Плавное появление, быстрое закрытие",
   "Entrance timing; exit scales down automatically": "Длительность появления; закрытие автоматически ускоряется",
   "Panel entrance timing; closing is quicker": "Длительность появления панели; закрытие быстрее",
-  "Nocturne uses smooth, restrained window and panel entrances with shorter exits. The Off preset disables compositor animations. Settings apply through Raohane's managed Hyprland snippet.": "Ноктюрн использует плавное, сдержанное появление окон и панелей с более быстрым закрытием. Профиль «Выкл.» отключает анимации композитора. Настройки применяются через управляемую конфигурацию Hyprland."
+  "Nocturne uses smooth, restrained window and panel entrances with shorter exits. The Off preset disables compositor animations. Settings apply through Velora's managed Hyprland snippet.": "Ноктюрн использует плавное, сдержанное появление окон и панелей с более быстрым закрытием. Профиль «Выкл.» отключает анимации композитора. Настройки применяются через управляемую конфигурацию Hyprland."
 }

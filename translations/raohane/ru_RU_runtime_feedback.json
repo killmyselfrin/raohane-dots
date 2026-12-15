@@ -57,7 +57,7 @@
   "Notifications on": "Уведомления включены",
   "Performance mode": "Режим производительности",
   "QUICK CONTROLS": "БЫСТРЫЕ НАСТРОЙКИ",
-  "Raohane is up to date": "Raohane обновлена",
+  "Velora is up to date": "Velora обновлена",
   "Raohane is validating the official archive, applying the runtime and will restart automatically when it is ready.": "Raohane проверяет официальный архив, применяет runtime и автоматически перезапустится после завершения.",
   "Raohane owns its runtime, configuration, dependency graph and update path. No other desktop shell repository is required to install, run or update it.": "Raohane самостоятельно управляет runtime, конфигурацией, зависимостями и обновлениями. Для установки, запуска или обновления не требуется репозиторий другой оболочки рабочего стола.",
   "Ready for nearby devices": "Готов к подключению устройств",
