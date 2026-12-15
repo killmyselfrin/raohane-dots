@@ -58,7 +58,7 @@ Singleton {
         root.lastSucceeded = false
         root.operation = "restore"
         root.lastPath = clean
-        root.statusMessage = qsTr("Restoring Raohane settings…")
+        root.statusMessage = qsTr("Restoring Velora settings…")
         root.detailMessage = qsTr("A safety restore point is created before your current settings are replaced.")
         root.processOutput = ""
         worker.exec([
@@ -91,7 +91,7 @@ Singleton {
                     root.detailMessage = root.lastPath
                 } else {
                     root.statusMessage = qsTr("Settings restored")
-                    root.detailMessage = qsTr("Restart Raohane to ensure every restored service and monitor profile is reloaded.")
+                    root.detailMessage = qsTr("Restart Velora to ensure every restored service and monitor profile is reloaded.")
                 }
             } else {
                 root.statusMessage = root.operation === "export"

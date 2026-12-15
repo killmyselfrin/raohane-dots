@@ -11,7 +11,7 @@ Scope {
     readonly property var focusedScreen: Quickshell.screens.find(screen => screen.name === Hyprland.focusedMonitor?.name)
         ?? Quickshell.screens[0]
     readonly property string logoUrl: RaohanePaths.fileUrl(
-        RaohanePaths.join(RaohanePaths.assetsPath, "icons/raohane-emblem.png"))
+        RaohanePaths.join(RaohanePaths.assetsPath, "icons/velora.svg"))
 
     function finish(): void {
         reveal.stop()
@@ -91,7 +91,7 @@ Scope {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "RAOHANE"
+                text: "VELORA"
                 color: RaohaneTheme.text
                 font.pixelSize: Math.min(44, Math.max(28, window.width * 0.035))
                 font.weight: Font.Light

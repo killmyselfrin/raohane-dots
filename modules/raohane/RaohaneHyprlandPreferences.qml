@@ -13,8 +13,8 @@ Item {
 
     readonly property var coreBindings: [
         { key: "closeWindow", icon: "close", label: qsTr("Close active window"), detail: qsTr("Close the currently focused Hyprland window") },
-        { key: "launcher", icon: "search", label: qsTr("Launcher"), detail: qsTr("Open the Raohane application launcher") },
-        { key: "settings", icon: "settings", label: qsTr("Settings"), detail: qsTr("Open Raohane Settings") },
+        { key: "launcher", icon: "search", label: qsTr("Launcher"), detail: qsTr("Open the Velora application launcher") },
+        { key: "settings", icon: "settings", label: qsTr("Settings"), detail: qsTr("Open Velora Settings") },
         { key: "controlCenter", icon: "tune", label: qsTr("Control Center"), detail: qsTr("Open the right-side Control Center") },
         { key: "mediaOverlay", icon: "music_note", label: qsTr("Media overlay"), detail: qsTr("Open the fullscreen-friendly media controls") },
         { key: "screenshot", icon: "screenshot_region", label: qsTr("Region screenshot"), detail: qsTr("Select a region and copy the screenshot") }
@@ -184,7 +184,7 @@ Item {
 
                 Text {
                     text: root.section === "motion"
-                        ? qsTr("Tune Raohane shell motion and Hyprland compositor transitions")
+                        ? qsTr("Tune Velora shell motion and Hyprland compositor transitions")
                         : qsTr("Record shortcuts for shell actions and your own applications")
                     color: RaohaneTheme.textMuted
                     font.pixelSize: 8
@@ -238,7 +238,7 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: qsTr("Raohane actions")
+                    text: qsTr("Velora actions")
                     color: RaohaneTheme.text
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
@@ -452,7 +452,7 @@ Item {
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     spacing: 2
-                                    Text { text: qsTr("Raohane shell motion"); color: RaohaneTheme.text; font.pixelSize: 10; font.weight: Font.DemiBold }
+                                    Text { text: qsTr("Velora shell motion"); color: RaohaneTheme.text; font.pixelSize: 10; font.weight: Font.DemiBold }
                                     Text { text: qsTr("Scale QML surface transitions independently from Hyprland"); color: RaohaneTheme.textMuted; font.pixelSize: 8 }
                                 }
 
@@ -480,7 +480,7 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: qsTr("Nocturne uses smooth, restrained window and panel entrances with shorter exits. The Off preset disables compositor animations. Settings apply through Raohane's managed Hyprland snippet.")
+                    text: qsTr("Nocturne uses smooth, restrained window and panel entrances with shorter exits. The Off preset disables compositor animations. Settings apply through Velora's managed Hyprland snippet.")
                     color: RaohaneTheme.textFaint
                     font.pixelSize: 8
                     lineHeight: 1.25

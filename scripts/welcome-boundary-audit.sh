@@ -17,7 +17,7 @@ for path in "$welcome" "$state" "$mascot" "$credit" "$translations"; do
 done
 
 for expected in \
-  'RaohanePaths.join(RaohanePaths.assetsPath, "icons/raohane-emblem.png")' \
+  'RaohanePaths.join(RaohanePaths.assetsPath, "icons/velora.svg")' \
   'source: root.logoUrl' \
   'visible: !root.compactLayout' \
   'function startTour(): void' \
@@ -33,7 +33,7 @@ for expected in \
   rg -Fq "$expected" "$welcome" || fail "Welcome lost contract: $expected"
 done
 # Welcome must use an installed local mark and preserve working Settings routes.
-[[ -s assets/icons/raohane-emblem.png ]] || fail 'Welcome logo is missing'
+[[ -s assets/icons/velora.svg ]] || fail 'Welcome logo is missing'
 if rg -q 'raohane-welcome-girl\.png|Animation.Infinite|ShaderEffect' "$welcome"; then
   fail 'Welcome probes an absent asset or runs an unbounded decorative effect'
 fi

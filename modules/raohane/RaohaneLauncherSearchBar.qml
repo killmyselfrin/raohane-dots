@@ -63,7 +63,7 @@ RowLayout {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: searchInput.text.length === 0
-                    text: qsTr("Search Raohane")
+                    text: qsTr("Search Velora")
                     color: RaohaneTheme.textFaint
                     font.pixelSize: 10
                 }

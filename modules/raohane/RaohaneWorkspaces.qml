@@ -247,28 +247,18 @@ Item {
         Rectangle {
             visible: root.workspaceStyle === "dots" || root.workspaceStyle === "minimal"
             anchors.centerIn: parent
-            width: workspaceButton.dotStyle ? 16
+            width: workspaceButton.dotStyle ? (workspaceButton.selected ? 20 : 10)
                 : workspaceButton.selected ? (root.workspaceStyle === "minimal" ? 12 : 10) : 6
-            height: workspaceButton.dotStyle
-                ? (workspaceButton.selected ? 34 : 16)
+            height: workspaceButton.dotStyle ? 10
                 : root.workspaceStyle === "minimal" ? 3 : 6
-            radius: workspaceButton.dotStyle ? width / 2 : height / 2
+            radius: height / 2
             color: workspaceButton.urgent ? RaohaneTheme.critical
                 : workspaceButton.selected ? RaohaneTheme.accent
-                : workspaceButton.dotStyle ? RaohaneTheme.surfaceSubtle
                 : workspaceButton.occupied ? RaohaneTheme.textMuted
                 : RaohaneTheme.textFaint
             opacity: workspaceButton.selected || workspaceButton.urgent ? 1
                 : workspaceButton.occupied ? 0.72 : 0.58
 
-            Behavior on height {
-                enabled: root.indicatorMotionAllowed && workspaceButton.dotStyle
-                SpringAnimation {
-                    spring: 3.2
-                    damping: 0.28
-                    epsilon: 0.25
-                }
-            }
             Behavior on width {
                 enabled: root.indicatorMotionAllowed
                 NumberAnimation { duration: RaohaneMotion.micro }

@@ -39,7 +39,7 @@ Singleton {
         const preset = {
             id: id,
             name: name,
-            description: String(raw.description ?? qsTr("Imported Raohane theme")),
+            description: String(raw.description ?? qsTr("Imported Velora theme")),
             tone: String(raw.tone ?? qsTr("Custom")),
             dark: Boolean(raw.dark),
             source: String(raw.source ?? "user")

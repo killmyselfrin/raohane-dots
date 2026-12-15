@@ -244,7 +244,7 @@ Singleton {
                 profileFile.reload()
             else {
                 root.profilesReady = true
-                root.errorMessage = qsTr("Could not prepare the Raohane config directory.")
+                root.errorMessage = qsTr("Could not prepare the Velora config directory.")
             }
         }
     }

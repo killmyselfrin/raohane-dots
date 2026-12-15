@@ -50,13 +50,13 @@ Item {
                                 : qsTr("Graphics status is not verified yet")
 
     readonly property string statusDetail: RaohaneGraphics.updating
-        ? qsTr("Raohane is running the normal full system upgrade through Polkit. Keep the computer powered on until it finishes.")
+        ? qsTr("Velora is running the normal full system upgrade through Polkit. Keep the computer powered on until it finishes.")
         : RaohaneGraphics.checking
-            ? qsTr("Raohane is detecting active GPUs, kernel drivers and installed graphics packages.")
+            ? qsTr("Velora is detecting active GPUs, kernel drivers and installed graphics packages.")
             : RaohaneGraphics.errorText.length > 0
                 ? RaohaneGraphics.errorText
                 : RaohaneGraphics.updateAvailable
-                    ? qsTr("Only packages that already belong to your active graphics stack are reported. Raohane will never switch driver families automatically.")
+                    ? qsTr("Only packages that already belong to your active graphics stack are reported. Velora will never switch driver families automatically.")
                     : RaohaneGraphics.status === "current"
                         ? qsTr("A fresh repository check found no pending updates for the installed graphics packages.")
                         : RaohaneGraphics.notes.length > 0
@@ -341,7 +341,7 @@ Item {
                                 Layout.minimumWidth: 0
                                 text: RaohaneGraphics.updateAvailable
                                     ? qsTr("Arch-family systems require a full system upgrade. Raohane will update the installed graphics stack through Polkit without switching to another driver family.")
-                                    : qsTr("Raohane detects NVIDIA, nouveau, AMD and Intel stacks, but never converts one driver family into another.")
+                                    : qsTr("Velora detects NVIDIA, nouveau, AMD and Intel stacks, but never converts one driver family into another.")
                                 color: RaohaneTheme.textMuted
                                 font.pixelSize: 9
                                 lineHeight: 1.16

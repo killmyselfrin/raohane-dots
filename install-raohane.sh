@@ -316,8 +316,8 @@ install -m 0755 "$ROOT/scripts/raohane" "$BIN_DIR/raohane"
 cat > "$APPLICATIONS_DIR/raohane-settings.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Raohane Settings
-Comment=Configure the Raohane desktop shell
+Name=Velora Settings
+Comment=Configure the Velora desktop shell
 Exec=${BIN_DIR}/raohane settings
 TryExec=${BIN_DIR}/raohane
 Icon=raohane-settings

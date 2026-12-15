@@ -56,13 +56,15 @@
         "workspaces"
       ],
       "center": [
+        "clock",
         "context"
       ],
       "right": [
         "tray",
         "system",
         "separator",
-        "clock",
+        "network",
+        "audio",
         "control"
       ]
     },
@@ -91,7 +93,7 @@
     "chromaticIntensity": 0.2,
     "chromaticSeconds": 28,
     "workspaceCount": 6,
-    "workspaceStyle": "numbers",
+    "workspaceStyle": "dots",
     "clock24Hour": true,
     "clockShowSeconds": false,
     "clockDateFormat": "short"

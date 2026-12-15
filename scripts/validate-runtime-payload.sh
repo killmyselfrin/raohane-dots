@@ -28,6 +28,7 @@ required=(
   assets
   assets/icons/raohane-logo.svg
   assets/icons/raohane-emblem.png
+  assets/icons/velora.svg
   assets/wallpapers/nature/08-path.jpg
   assets/wallpapers/catalog.json
   assets/wallpapers/licenses/CC-BY-SA-4.0.txt

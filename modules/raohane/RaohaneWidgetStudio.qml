@@ -78,7 +78,7 @@ Item {
                     spacing: 2
 
                     Text {
-                        text: "RAOHANE  ·  WIDGET STUDIO"
+                        text: "VELORA  ·  WIDGET STUDIO"
                         color: RaohaneTheme.textMuted
                         font.pixelSize: 9
                         font.letterSpacing: 1.05

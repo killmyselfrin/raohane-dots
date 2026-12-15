@@ -84,7 +84,7 @@ Singleton {
     property int barModuleSpacing: 5
     property int barHorizontalPadding: 8
     property int barWorkspaceCount: 6
-    property string barWorkspaceStyle: "numbers"
+    property string barWorkspaceStyle: "dots"
     property bool barClock24Hour: true
     property bool barClockShowSeconds: false
     property string barClockDateFormat: "short"
@@ -253,8 +253,8 @@ Singleton {
     function defaultBarModuleLayout(): var {
         return {
             left: ["launcher", "separator", "workspaces"],
-            center: ["context"],
-            right: ["tray", "system", "separator", "clock", "control"]
+            center: ["clock", "context"],
+            right: ["tray", "system", "separator", "network", "audio", "control"]
         }
     }
 

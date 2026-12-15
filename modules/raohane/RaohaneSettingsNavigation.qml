@@ -97,7 +97,7 @@ Item {
                     spacing: RaohaneTheme.spacingTiny / 3
 
                     Text {
-                        text: "RAOHANE"
+                        text: "VELORA"
                         color: RaohaneTheme.text
                         font.pixelSize: RaohaneTheme.typeClock
                         font.weight: Font.DemiBold

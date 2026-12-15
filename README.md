@@ -1,21 +1,12 @@
-<!--
-  Raohane project README
-  Screenshots in assets/screenshots are unretouched Quickshell captures.
-  The Wallpaper Studio SVG is a concept illustration, not a runtime screenshot.
--->
-
 <div align="center">
 
-<img src="assets/icons/raohane-emblem.png" alt="Raohane emblem" width="92">
+<img src="assets/icons/velora.svg" alt="Velora" width="104">
 
-# Raohane
+# Velora
 
-### Your desktop. Your atmosphere.
+A **Hyprland** shell built with Quickshell and Qt 6
 
-A customizable desktop shell for **Hyprland**, built with **Quickshell, Qt and QML**.
-
-Soft graphite surfaces, restrained accents, adaptive color and thoughtful motion —  
-a cohesive desktop environment shaped around the way you work.
+Graphite surfaces, lavender accents and a centered clock.
 
 <p>
   <a href="#gallery">Gallery</a> ·
@@ -26,32 +17,17 @@ a cohesive desktop environment shaped around the way you work.
 
 [English](README.md) · [Русский](README.ru.md)
 
-[![Raohane audit](https://github.com/killmyselfrin/raohane-dots/actions/workflows/raohane-audit.yml/badge.svg?branch=main)](https://github.com/killmyselfrin/raohane-dots/actions/workflows/raohane-audit.yml)
-[![GPLv3](https://img.shields.io/badge/license-GPLv3-b9b3f3)](LICENSE)
-![Development](https://img.shields.io/badge/status-active%20development-7c789b)
-![Version](https://img.shields.io/badge/version-1.3.0--dev-252a36)
-
-<a href="assets/screenshots/desktop.png">
-  <img src="assets/screenshots/desktop.png" alt="Raohane desktop with Orbit bar, desktop clock, media card and system widget" width="100%">
-</a>
-
-<sub>Real, unretouched Quickshell capture · 1920 × 1080 · diagnostic Sway session with software rendering.</sub>
-
 </div>
 
----
+## First run
 
-## What is Raohane?
+Velora is an experimental Raohane edition. A lavender pill marks the active workspace on the horizontal bar. The tray, network and audio controls sit on the right.
 
-Raohane is a standalone desktop shell for **Hyprland**. It brings the everyday surfaces of a desktop into one consistent system: a configurable Bar, Dock, launcher, Control Center, wallpaper library, media surfaces, desktop widgets and a searchable Settings workspace.
+Use **← / →** to browse the angled wallpaper strip. Double-click to apply a wallpaper or select **Grid** to switch views.
 
-The project is built around three principles:
+Velora keeps the `raohane` command, service and configuration paths. Installation replaces an existing Raohane runtime. Back up your configuration first. Saved bar layouts take precedence over the new defaults.
 
-- **One visual language.** Shared surfaces, typography, spacing, colors and motion across the shell.
-- **Useful customization.** Configure layouts, modules, widgets, themes and wallpapers without maintaining a pile of unrelated tools.
-- **Predictable runtime.** Prefer native Quickshell services, bounded background work and explicit fallbacks over duplicate daemons and unnecessary polling.
-
-Raohane is under active development. It is not currently presented as a fully validated stable release.
+> The gallery documents the original Raohane interface. Velora has yet to be captured under Hyprland.
 
 ## Gallery
 
@@ -126,11 +102,9 @@ Feature availability depends on installed optional packages and the current desk
 
 ### Arch Linux and derivatives
 
-Raohane targets an existing **Hyprland** session. Clone the repository and run the guided installer:
+In an existing **Hyprland** session, run the installer from the extracted Velora directory.
 
 ```bash
-git clone https://github.com/killmyselfrin/raohane-dots.git
-cd raohane-dots
 bash install.sh
 ```
 
@@ -154,10 +128,9 @@ The flake exports a package, a NixOS module and a Home Manager module. See the [
 
 ## Update
 
-Run these commands from the checkout used to install Raohane:
+Run these commands from a newly extracted Velora release. The upstream Raohane updater can overwrite Velora.
 
 ```bash
-git pull --ff-only
 ./install-raohane.sh --no-deps --no-login-theme
 raohane restart
 ```

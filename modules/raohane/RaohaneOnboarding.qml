@@ -24,7 +24,7 @@ Scope {
             eyebrow: qsTr("SHELL BASICS"),
             title: qsTr("Meet the Bar"),
             description: qsTr("The floating Bar keeps launcher, workspaces, live context, time and system status close without taking over the desktop."),
-            hint: qsTr("This is Raohane's main navigation rhythm.")
+            hint: qsTr("This is Velora's main navigation rhythm.")
         },
         {
             key: "dock",
@@ -83,7 +83,7 @@ Scope {
             icon: "wallpaper",
             eyebrow: qsTr("ATMOSPHERE"),
             title: qsTr("Wallpaper Selector"),
-            description: qsTr("Browse, preview and apply wallpapers from Raohane's visual library. The background is part of the shell atmosphere."),
+            description: qsTr("Browse, preview and apply wallpapers from Velora's visual library. The background is part of the shell atmosphere."),
             hint: qsTr("Preview first, commit only when it feels right.")
         },
         {
@@ -122,7 +122,7 @@ Scope {
             card: "center",
             icon: "check_circle",
             eyebrow: qsTr("YOU ARE READY"),
-            title: qsTr("This is your Raohane"),
+            title: qsTr("This is your Velora"),
             description: qsTr("You now know the main surfaces. Explore at your own pace and let the shell stay quiet when you are working."),
             hint: qsTr("The tour will not appear automatically again after completion.")
         }
@@ -600,7 +600,7 @@ Scope {
                     CoachButton {
                         emphasized: true
                         icon: root.stepData.key === "finish" ? "check" : "arrow_forward"
-                        label: root.stepData.key === "finish" ? qsTr("Enter Raohane") : qsTr("Next")
+                        label: root.stepData.key === "finish" ? qsTr("Enter Velora") : qsTr("Next")
                         onTriggered: RaohaneOnboardingState.next()
                     }
                 }

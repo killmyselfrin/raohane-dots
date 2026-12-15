@@ -14,8 +14,8 @@ Item {
 
     readonly property var shellBindings: [
         { key: "closeWindow", icon: "close", category: qsTr("WINDOW"), label: qsTr("Close active window"), detail: qsTr("Close the currently focused Hyprland window") },
-        { key: "launcher", icon: "search", category: qsTr("SHELL"), label: qsTr("Launcher"), detail: qsTr("Open the Raohane application launcher") },
-        { key: "settings", icon: "settings", category: qsTr("SHELL"), label: qsTr("Settings"), detail: qsTr("Open Raohane Settings") },
+        { key: "launcher", icon: "search", category: qsTr("SHELL"), label: qsTr("Launcher"), detail: qsTr("Open the Velora application launcher") },
+        { key: "settings", icon: "settings", category: qsTr("SHELL"), label: qsTr("Settings"), detail: qsTr("Open Velora Settings") },
         { key: "controlCenter", icon: "tune", category: qsTr("SHELL"), label: qsTr("Control Center"), detail: qsTr("Open the right-side Control Center") },
         { key: "leftSidebar", icon: "view_sidebar", category: qsTr("SHELL"), label: qsTr("Left Sidebar"), detail: qsTr("Open the left information sidebar") },
         { key: "overview", icon: "grid_view", category: qsTr("SHELL"), label: qsTr("Overview"), detail: qsTr("Open the workspace overview") },
@@ -24,9 +24,9 @@ Item {
         { key: "randomWallpaper", icon: "shuffle", category: qsTr("DESKTOP"), label: qsTr("Random wallpaper"), detail: qsTr("Apply a random wallpaper") },
         { key: "mediaOverlay", icon: "music_note", category: qsTr("SHELL"), label: qsTr("Media overlay"), detail: qsTr("Open the fullscreen-friendly media controls") },
         { key: "session", icon: "power_settings_new", category: qsTr("SYSTEM"), label: qsTr("Session controls"), detail: qsTr("Open lock, logout and power actions") },
-        { key: "lock", icon: "lock", category: qsTr("SYSTEM"), label: qsTr("Lock screen"), detail: qsTr("Secure the current Raohane session immediately") },
-        { key: "taskManager", icon: "browse_activity", category: qsTr("SYSTEM"), label: qsTr("Task Manager"), detail: qsTr("Open the Raohane process manager") },
-        { key: "osk", icon: "keyboard", category: qsTr("TOOLS"), label: qsTr("On-screen keyboard"), detail: qsTr("Toggle the Raohane on-screen keyboard") },
+        { key: "lock", icon: "lock", category: qsTr("SYSTEM"), label: qsTr("Lock screen"), detail: qsTr("Secure the current Velora session immediately") },
+        { key: "taskManager", icon: "browse_activity", category: qsTr("SYSTEM"), label: qsTr("Task Manager"), detail: qsTr("Open the Velora process manager") },
+        { key: "osk", icon: "keyboard", category: qsTr("TOOLS"), label: qsTr("On-screen keyboard"), detail: qsTr("Toggle the Velora on-screen keyboard") },
         { key: "screenTranslate", icon: "translate", category: qsTr("TOOLS"), label: qsTr("Screen Translator"), detail: qsTr("Select an area and translate recognized text") },
         { key: "screenshot", icon: "screenshot_region", category: qsTr("CAPTURE"), label: qsTr("Region screenshot"), detail: qsTr("Select a region and copy the screenshot") },
         { key: "regionSearch", icon: "image_search", category: qsTr("CAPTURE"), label: qsTr("Region image search"), detail: qsTr("Capture a region for image search") },
@@ -257,7 +257,7 @@ Item {
 
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("Raohane actions")
+                        text: qsTr("Velora actions")
                         color: RaohaneTheme.text
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
@@ -602,7 +602,7 @@ Item {
                                     spacing: 2
 
                                     Text {
-                                        text: qsTr("Raohane shell motion")
+                                        text: qsTr("Velora shell motion")
                                         color: RaohaneTheme.text
                                         font.pixelSize: 10
                                         font.weight: Font.DemiBold

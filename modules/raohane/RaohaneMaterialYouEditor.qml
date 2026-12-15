@@ -144,7 +144,7 @@ Item {
                         Layout.fillWidth: true
                         text: RaohaneConfig.wallpaperAdaptiveTheme
                             ? qsTr("Matugen generates the full dark and light Material You schemes from your wallpaper. Manual role overrides have priority.")
-                            : qsTr("Enable adaptive colors to let Matugen apply wallpaper-derived semantic roles across Raohane.")
+                            : qsTr("Enable adaptive colors to let Matugen apply wallpaper-derived semantic roles across Velora.")
                         color: RaohaneTheme.textMuted
                         font.pixelSize: 11
                         wrapMode: Text.WordWrap

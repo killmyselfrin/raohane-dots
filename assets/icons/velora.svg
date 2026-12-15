@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+ <defs><linearGradient id="ice" x2="1" y2="1"><stop stop-color="#89d4e8"/><stop offset="1" stop-color="#b8baff"/></linearGradient></defs>
+ <rect x="3" y="3" width="122" height="122" rx="38" fill="#151b2d" stroke="#394461" stroke-width="2"/>
+ <path fill="#a59cea" d="M17 33h23l21 46-12 24z"/>
+ <path fill="url(#ice)" d="M49 103 85 25h26l-39 78z"/>
+ <path fill="#eff3ff" d="m51 33 17 0-9 19z"/>
+</svg>

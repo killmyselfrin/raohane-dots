@@ -23,7 +23,7 @@ Item {
                 ? qsTr("Update check needs attention")
                 : RaohaneUpdater.updateAvailable
                     ? qsTr("A new Raohane build is available")
-                    : qsTr("Raohane is up to date")
+                    : qsTr("Velora is up to date")
 
     readonly property string updateDetail: RaohaneUpdater.applying
         ? qsTr("Raohane is validating the official archive, applying the runtime and will restart automatically when it is ready.")
@@ -61,7 +61,7 @@ Item {
                 : qsTr("Runtime smoke needs attention")
 
     readonly property string diagnosticDetail: RaohaneDiagnostics.running
-        ? qsTr("Checking live IPC and recent Quickshell/QML errors from the current Raohane session.")
+        ? qsTr("Checking live IPC and recent Quickshell/QML errors from the current Velora session.")
         : !RaohaneDiagnostics.hasResult
             ? qsTr("Run the non-destructive smoke check to verify live IPC and recent runtime errors.")
             : RaohaneDiagnostics.lastOk
@@ -208,7 +208,7 @@ Item {
                         spacing: RaohaneTheme.spacingTiny
 
                         Text {
-                            text: "RAOHANE"
+                            text: "VELORA"
                             color: RaohaneTheme.text
                             font.pixelSize: 16
                             font.weight: Font.DemiBold
@@ -378,7 +378,7 @@ Item {
 
             InfoRail {
                 icon: "waving_hand"
-                title: qsTr("Welcome to Raohane")
+                title: qsTr("Welcome to Velora")
                 detail: qsTr("Replay the animated welcome and guided interface tour from the beginning.")
 
                 ActionButton {
