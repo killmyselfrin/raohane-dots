@@ -19,14 +19,14 @@ Scope {
     property string pendingAction: ""
 
     readonly property var actions: [
-        { id: "lock", icon: "lock", title: qsTr("Lock"), detail: qsTr("Secure this session"), danger: false },
-        { id: "sleep", icon: "dark_mode", title: qsTr("Sleep"), detail: qsTr("Suspend to memory"), danger: false },
-        { id: "logout", icon: "logout", title: qsTr("Logout"), detail: qsTr("End the Hyprland session"), danger: true },
-        { id: "tasks", icon: "browse_activity", title: qsTr("Task Manager"), detail: qsTr("Inspect running processes"), danger: false },
-        { id: "hibernate", icon: "downloading", title: qsTr("Hibernate"), detail: qsTr("Suspend to disk"), danger: false },
-        { id: "shutdown", icon: "power_settings_new", title: qsTr("Shutdown"), detail: qsTr("Power off the system"), danger: true },
-        { id: "reboot", icon: "restart_alt", title: qsTr("Reboot"), detail: qsTr("Restart the system"), danger: true },
-        { id: "firmware", icon: "settings_applications", title: qsTr("Firmware"), detail: qsTr("Restart into firmware settings"), danger: true }
+        { id: "lock", holdMs: 550, icon: "lock", title: qsTr("Lock"), detail: qsTr("Secure this session"), danger: false },
+        { id: "sleep", holdMs: 1100, icon: "dark_mode", title: qsTr("Sleep"), detail: qsTr("Suspend to memory"), danger: false },
+        { id: "logout", holdMs: 1375, icon: "logout", title: qsTr("Logout"), detail: qsTr("End the Hyprland session"), danger: true },
+        { id: "tasks", holdMs: 0, icon: "browse_activity", title: qsTr("Task Manager"), detail: qsTr("Inspect running processes"), danger: false },
+        { id: "hibernate", holdMs: 825, icon: "downloading", title: qsTr("Hibernate"), detail: qsTr("Suspend to disk"), danger: false },
+        { id: "shutdown", holdMs: 2000, icon: "power_settings_new", title: qsTr("Shutdown"), detail: qsTr("Power off the system"), danger: true },
+        { id: "reboot", holdMs: 1375, icon: "restart_alt", title: qsTr("Reboot"), detail: qsTr("Restart the system"), danger: true },
+        { id: "firmware", holdMs: 2000, icon: "settings_applications", title: qsTr("Firmware"), detail: qsTr("Restart into firmware settings"), danger: true }
     ]
 
     readonly property var pendingActionModel: root.actions.find(action => action.id === root.pendingAction) ?? null
@@ -174,6 +174,12 @@ Scope {
 
                 Keys.onPressed: event => {
                     const columns = 4
+                    if ([Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down].includes(event.key))
+                        dialog.forceActiveFocus()
+                    if (event.isAutoRepeat && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)) {
+                        event.accepted = true
+                        return
+                    }
 
                     if (event.key === Qt.Key_Escape) {
                         if (root.pendingAction.length > 0)
@@ -205,8 +211,9 @@ Scope {
                         root.currentIndex = Math.min(root.actions.length - 1, root.currentIndex + columns)
                         event.accepted = true
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-                        const action = root.actions[root.currentIndex]
-                        root.requestAction(action.id, action.danger)
+                        const card = actionCards.itemAt(root.currentIndex)
+                        if (card)
+                            card.activateKey(event.key)
                         event.accepted = true
                     }
                 }
@@ -295,12 +302,20 @@ Scope {
                         rowSpacing: RaohaneTheme.spacing
 
                         Repeater {
+                            id: actionCards
                             model: root.actions
 
                             delegate: RaohaneSurface {
                                 id: actionCard
                                 required property var modelData
                                 required property int index
+
+                                function activateKey(key: int): void {
+                                    if (modelData.holdMs > 0)
+                                        actionMouse.startHold(key)
+                                    else
+                                        root.requestAction(modelData.id, modelData.danger)
+                                }
 
                                 readonly property bool selected: root.currentIndex === index
                                 readonly property bool pending: root.pendingAction === modelData.id
@@ -311,7 +326,7 @@ Scope {
                                 surfaceRadius: RaohaneTheme.radiusLarge
                                 active: selected && !pending
                                 hovered: actionMouse.containsMouse || activeFocus
-                                pressed: actionMouse.pressed
+                                pressed: actionMouse.pressed || actionMouse.charging
                                 interactive: true
                                 raised: false
                                 showSheen: false
@@ -322,7 +337,7 @@ Scope {
                                 stateRailLength: 34
                                 hoverScale: 1
                                 pressedScale: 1
-                                activeFocusOnTab: true
+                                activeFocusOnTab: false
                                 idleBorderColor: pending ? RaohaneTheme.critical : RaohaneTheme.borderFaint
                                 hoverBorderColor: pending ? RaohaneTheme.critical : RaohaneTheme.borderStrong
                                 pressedBorderColor: pending ? RaohaneTheme.critical : RaohaneTheme.borderStrong
@@ -372,7 +387,9 @@ Scope {
 
                                     Text {
                                         Layout.fillWidth: true
-                                        text: actionCard.modelData.detail
+                                        text: actionCard.modelData.holdMs > 0
+                                            ? qsTr("Hold for %1 s").arg(actionCard.modelData.holdMs / 1000)
+                                            : actionCard.modelData.detail
                                         color: RaohaneTheme.textMuted
                                         font.pixelSize: 8
                                         wrapMode: Text.Wrap
@@ -381,14 +398,27 @@ Scope {
                                     }
                                 }
 
-                                MouseArea {
+                                RaohaneHoldArea {
                                     id: actionMouse
                                     anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onPressed: actionCard.forceActiveFocus()
-                                    onEntered: root.currentIndex = actionCard.index
-                                    onClicked: root.requestAction(actionCard.modelData.id, actionCard.modelData.danger)
+                                    holdMs: actionCard.modelData.holdMs
+                                    ink: actionCard.modelData.danger ? RaohaneTheme.critical : RaohaneTheme.accent
+                                    animateFill: RaohaneMotion.transformMotionEnabled
+                                    corner: actionCard.surfaceRadius
+                                    enabled: !root.pendingAction && RaohaneState.sessionOpen
+                                    activeFocusOnTab: true
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: actionCard.modelData.title
+                                    onActiveFocusChanged: if (activeFocus) root.currentIndex = actionCard.index
+                                    onEntered: {
+                                        if (root.currentIndex !== actionCard.index)
+                                            dialog.forceActiveFocus()
+                                        root.currentIndex = actionCard.index
+                                    }
+                                    onCommitted: {
+                                        dialog.forceActiveFocus()
+                                        root.requestAction(actionCard.modelData.id, actionCard.modelData.danger)
+                                    }
                                 }
                             }
                         }
@@ -501,7 +531,7 @@ Scope {
                         Text {
                             text: root.pendingAction.length > 0
                                 ? qsTr("Choose Cancel or confirm the action")
-                                : qsTr("Arrows navigate · Enter selects · Esc closes")
+                                : qsTr("Arrows navigate · Hold Enter to select · Esc closes")
                             color: RaohaneTheme.textFaint
                             font.pixelSize: 7
                         }

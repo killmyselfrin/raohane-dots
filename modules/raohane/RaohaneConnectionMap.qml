@@ -10,6 +10,12 @@ Item {
     required property bool wifi
     signal modeRequested(string mode)
     signal powerRequested()
+    signal entryRequested(var entry)
+    property var candidates: []
+    property bool scanning: false
+    readonly property color radioInk: wifi ? RaohaneTheme.accent : RaohaneTheme.accentSecondary
+    readonly property bool searching: visible && motionActive && scanning && radioPowerOn
+        && RaohaneMotion.panelTransformEnabled
     property bool roomy: false
     property bool motionActive: true
     property bool showRadioPower: false
@@ -97,7 +103,7 @@ Item {
             objectName: "connectionVines"
             anchors.fill: parent
             readonly property bool connected: root.connected
-            readonly property color ink: RaohaneTheme.accent
+            readonly property color ink: root.radioInk
             readonly property color contour: RaohaneTheme.accentBorder
             readonly property var pigments: RoseVine.colors(ink, contour)
 
@@ -117,7 +123,7 @@ Item {
                 ctx.clearRect(0, 0, width, height)
                 for (let i = 0; i < nodes.count; ++i) {
                     const edge = nodes.itemAt(i)
-                    if (edge)
+                    if (edge && edge.visible)
                         RoseVine.drawBranch(ctx, edge, i, connected, pigments)
                 }
             }
@@ -142,8 +148,25 @@ Item {
                 id: node
                 required property int index
                 required property var modelData
-                Accessible.role: Accessible.StaticText
-                Accessible.name: modelData.value
+                readonly property var entry: !root.connected && root.radioPowerOn
+                    ? root.candidates[index] ?? null : null
+                visible: root.connected || !!entry
+                onVisibleChanged: vines.redraw()
+                readonly property string title: !entry ? modelData.value
+                    : root.wifi ? String(entry.ssid ?? "") : RaohaneBluetooth.deviceLabel(entry)
+                readonly property string glyph: !entry ? modelData.icon
+                    : root.wifi ? (entry.secure ? "wifi_lock" : "wifi") : "bluetooth"
+                readonly property bool selectable: !!entry && root.motionActive && root.radioPowerAvailable
+                function choose(): void {
+                    if (selectable)
+                        root.entryRequested(entry)
+                }
+                activeFocusOnTab: selectable
+                Accessible.role: selectable ? Accessible.Button : Accessible.StaticText
+                Accessible.name: title
+                Accessible.onPressAction: choose()
+                Keys.onReturnPressed: choose()
+                Keys.onSpacePressed: choose()
                 width: Math.min(144, field.width * (root.stacked ? 0.43 : 0.29))
                 height: root.stacked ? 32 : 38
                 z: 1
@@ -214,16 +237,28 @@ Item {
                     objectName: "connectionTelemetry"
                     radius: RaohaneTheme.radius
                     color: RaohaneTheme.backgroundElevated
-                    border.color: RaohaneTheme.borderFaint
+                    border.color: pick.containsMouse || node.activeFocus ? root.radioInk : RaohaneTheme.borderFaint
+                    MouseArea {
+                        id: pick
+                        anchors.fill: parent
+                        enabled: node.selectable
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        property var pressedEntry: null
+                        onPressed: pressedEntry = node.entry
+                        onCanceled: pressedEntry = null
+                        // A scan can reorder the cards between press and release.
+                        onClicked: if (node.entry === pressedEntry) node.choose()
+                    }
                     RowLayout {
                         anchors.fill: parent
                         anchors.margins: 6
                         spacing: 5
-                        RaohaneIcon { text: node.modelData.icon; iconSize: 15; color: RaohaneTheme.accent }
+                        RaohaneIcon { text: node.glyph; iconSize: 15; color: root.radioInk }
                         Text {
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
-                            text: node.modelData.value
+                            text: node.title
                             textFormat: Text.PlainText
                             elide: Text.ElideMiddle
                             color: RaohaneTheme.text
@@ -231,6 +266,26 @@ Item {
                         }
                     }
                 }
+            }
+        }
+
+        Rectangle {
+            anchors.centerIn: core
+            visible: root.searching
+            width: core.width
+            height: width
+            radius: width / 2
+            color: "transparent"
+            border.color: root.radioInk
+            property real phase: 0
+            scale: 1 + phase * (root.stacked ? 0.18 : 0.32)
+            opacity: 0.7 * (1 - phase)
+            NumberAnimation on phase {
+                running: root.searching
+                loops: Animation.Infinite
+                from: 0
+                to: 1
+                duration: 1450
             }
         }
 
@@ -289,7 +344,9 @@ Item {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: root.connected ? qsTr("Connected") : qsTr("Not connected")
+                    text: root.connected ? qsTr("Connected")
+                        : !root.radioPowerOn ? qsTr("Off")
+                        : root.scanning ? qsTr("Scanning…") : qsTr("Not connected")
                     font.pixelSize: RaohaneTheme.typeCaption
                     color: RaohaneTheme.textMuted
                     elide: Text.ElideRight
@@ -312,7 +369,7 @@ Item {
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: 34
                 active: root.wifi === (modelData === "wifi")
-                activeColor: RaohaneTheme.accent
+                activeColor: root.radioInk
                 surfaceRadius: RaohaneTheme.radiusSmall
                 hovered: tabMouse.containsMouse || activeFocus
                 activeFocusOnTab: true

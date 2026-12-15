@@ -456,22 +456,28 @@ Item {
                         }
 
                         Text {
-                            text: qsTr("Session remains locked")
+                            text: qsTr("Hold a power button to activate")
                             color: RaohaneTheme.textMuted
                             font.pixelSize: 8
                         }
                     }
 
                     SystemButton {
+                        holdMs: 1100
+                        label: qsTr("Sleep")
                         icon: "bedtime"
                         onTriggered: RaohaneSession.suspend()
                     }
                     SystemButton {
+                        holdMs: 1375
+                        label: qsTr("Reboot")
                         icon: "restart_alt"
                         danger: true
                         onTriggered: RaohaneSession.reboot()
                     }
                     SystemButton {
+                        holdMs: 2000
+                        label: qsTr("Shutdown")
                         icon: "power_settings_new"
                         danger: true
                         onTriggered: RaohaneSession.poweroff()
@@ -511,6 +517,8 @@ Item {
     component SystemButton: RaohaneSurface {
         id: control
         required property string icon
+        required property int holdMs
+        required property string label
         property bool danger: false
         signal triggered()
 
@@ -521,11 +529,11 @@ Item {
         showSheen: false
         interactive: true
         feedback: danger ? "confirm" : "tap"
-        hovered: pointer.containsMouse || activeFocus
-        pressed: pointer.pressed
+        hovered: pointer.containsMouse || pointer.activeFocus
+        pressed: pointer.pressed || pointer.charging
         hoverScale: 1
         pressedScale: 1
-        activeFocusOnTab: true
+        activeFocusOnTab: false
         border.color: control.danger && control.hovered ? RaohaneTheme.critical
             : control.hovered || control.pressed ? RaohaneTheme.borderStrong : RaohaneTheme.border
 
@@ -542,20 +550,17 @@ Item {
             Behavior on color { ColorAnimation { duration: RaohaneMotion.micro } }
         }
 
-        MouseArea {
+        RaohaneHoldArea {
             id: pointer
             anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onPressed: control.forceActiveFocus()
-            onClicked: control.triggered()
-        }
-
-        Keys.onPressed: event => {
-            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                control.triggered()
-                event.accepted = true
-            }
+            holdMs: control.holdMs
+            ink: control.danger ? RaohaneTheme.critical : RaohaneTheme.accent
+            animateFill: RaohaneMotion.transformMotionEnabled
+            corner: control.surfaceRadius
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: control.label + " · " + qsTr("Hold for %1 s").arg(holdMs / 1000)
+            onCommitted: control.triggered()
         }
     }
 }

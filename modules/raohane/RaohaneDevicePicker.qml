@@ -336,6 +336,19 @@ Item {
                 Layout.preferredHeight: active ? implicitHeight : 0
                 sourceComponent: RaohaneConnectionMap {
                     wifi: root.wifiMode
+                    candidates: root.visibleEntries
+                    scanning: root.wifiMode ? RaohaneNetwork.scanning : RaohaneBluetooth.discovering
+                    onEntryRequested: entry => {
+                        if (!root.interactionActive || !root.visibleEntries.includes(entry))
+                            return
+                        if (root.wifiMode && RaohaneNetwork.connectingSsid.length > 0)
+                            return
+                        if (root.bluetoothMode && (entry.pairing || entry.state === BluetoothDeviceState.Connecting
+                                || entry.state === BluetoothDeviceState.Disconnecting))
+                            return
+                        root.showEntries()
+                        root.selectEntry(entry)
+                    }
                     roomy: root.standalone
                     motionActive: root.interactionActive
                     showRadioPower: root.standalone

@@ -1,4 +1,8 @@
 {
+  "Scanning…": "Поиск…",
+  "Hold for %1 s": "Удерживайте %1 с",
+  "Arrows navigate · Hold Enter to select · Esc closes": "Стрелки — выбор · Удерживайте Enter · Esc — закрыть",
+  "Hold a power button to activate": "Удерживайте кнопку питания",
   "%1 guided stops": "%1 шагов знакомства",
   "%1 settings": "%1 настроек",
   "A live shell, not a mockup": "Рабочая оболочка, а не макет",
