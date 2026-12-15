@@ -134,14 +134,7 @@ Scope {
                 anchors.fill: parent
                 // Let the actual wallpaper show around the selector instead
                 // of covering the desktop in an opaque full-screen scrim.
-                color: RaohaneTheme.dark
-                    ? Qt.rgba(0.01, 0.015, 0.035, 0.24)
-                    : Qt.rgba(0.18, 0.17, 0.15, 0.10)
-                opacity: selector.entered ? 1 : 0
-
-                Behavior on opacity {
-                    NumberAnimation { duration: RaohaneMotion.standard; easing.type: RaohaneMotion.easeStandard }
-                }
+                color: "transparent"
 
                 MouseArea {
                     anchors.fill: parent
@@ -158,18 +151,12 @@ Scope {
                 height: Math.max(1, Math.min(parent.height - 48, cinematicMode ? 790 : 720))
                 anchors.centerIn: parent
                 surfaceRadius: RaohaneTheme.radiusHero
-                raised: !cinematicMode
-                showSheen: !cinematicMode
-                showInnerRim: !cinematicMode
-                transparentIdle: cinematicMode
-                // Cinematic is an immersive overlay on the real wallpaper,
-                // while Grid retains a denser glass panel for search/folders.
-                // Only material alpha changes: thumbnails/buttons stay crisp.
-                idleColor: Qt.rgba(RaohaneTheme.background.r,
-                    RaohaneTheme.background.g, RaohaneTheme.background.b,
-                    cinematicMode ? (RaohaneTheme.dark ? 0.10 : 0.20)
-                        : (RaohaneTheme.dark ? 0.53 : 0.76))
-                idleBorderColor: RaohaneTheme.borderStrong
+                raised: false
+                showSheen: false
+                showInnerRim: false
+                transparentIdle: true
+                idleColor: "transparent"
+                idleBorderColor: "transparent"
                 clip: true
                 opacity: entered ? 1 : 0
 

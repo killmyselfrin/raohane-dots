@@ -89,7 +89,7 @@ The forest desktop wallpaper is “Path” by Risto Saukonpää from KDE Plasma 
 | **Themes & appearance** | Shared Raohane theme system, built-in presets, user theme import/export, configurable visual density and motion preferences. |
 | **Dynamic color** | Built-in wallpaper palette extraction, optional Matugen provider, accent-only coloring and full Material You role mapping. |
 | **Wallpaper transitions** | Random or fixed effects for still images, with duration and strength controls. Choose Fade, Wipe, Circle, Dissolve, Zoom, Silk wave, Lens or Glass blinds. |
-| **Widget Studio** | Desktop clock, media/context and system widgets; Classic, Minimal and Aurora visual faces; editable desktop placement. |
+| **Widget Studio** | Right-click the desktop to edit widgets. Choose a category, add a widget, then drag or resize it. The Vela butterfly, seven-day calendar, city weather and 25-minute focus timer are opt-in. The timer resets when the shell restarts. |
 | **Launcher & Overview** | Keyboard-oriented app/action search, workspace navigation and running-window overview. |
 | **Control Center** | Network, Bluetooth, audio, microphone, brightness, notifications and quick system actions. |
 | **Media** | MPRIS playback controls, album art, lyrics, media capsule and fullscreen overlay. |

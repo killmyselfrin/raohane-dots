@@ -63,6 +63,8 @@ QtObject {
     property string desktopMenuWidgetMonitor: ""
 
     // Transient on-desktop widget editing; placements remain in RaohaneConfig.
+    property double focusDeadline: 0
+    property int focusRemaining: 1500
     property bool desktopWidgetEditMode: false
     property string desktopWidgetEditScreenName: ""
     property string desktopWidgetEditWidgetId: "clock"

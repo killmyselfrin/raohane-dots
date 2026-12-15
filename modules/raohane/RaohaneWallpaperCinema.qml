@@ -253,20 +253,11 @@ Item {
         thumbnailQueue.stop()
     }
 
-    Rectangle {
+    // Decode before committing the live desktop preview. Never composite
+    // a second scaled copy of the wallpaper over the desktop.
+    Item {
         anchors.fill: parent
-        radius: 18
-        // Transparent presentation glass: the live desktop remains visible
-        // between cinematic cards. The wallpaper previews themselves stay
-        // fully opaque and legible.
-        color: Qt.rgba(RaohaneTheme.background.r, RaohaneTheme.background.g,
-            RaohaneTheme.background.b, RaohaneTheme.dark ? 0.10 : 0.18)
-        border.color: RaohaneTheme.borderFaint
-        clip: true
-
-        // Two bounded asynchronous layers crossfade only after the incoming
-        // image is decoded. This avoids flashes and redundant full-size loads
-        // when the user flicks across several wallpapers.
+        visible: false
         Image {
             id: displayedPreview
             anchors.fill: parent
@@ -310,14 +301,6 @@ Item {
             }
         }
 
-        Rectangle {
-            anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0; color: RaohaneTheme.dark ? "#48090d18" : "#70f1eff5" }
-                GradientStop { position: 0.52; color: RaohaneTheme.dark ? "#26080b13" : "#38f6f4f9" }
-                GradientStop { position: 1; color: RaohaneTheme.dark ? "#72080b12" : "#7cf7f5fa" }
-            }
-        }
     }
 
     ColumnLayout {

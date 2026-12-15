@@ -45,6 +45,10 @@ RaohaneDesktopSystemStyles 1.0 RaohaneDesktopSystemStyles.qml
 RaohaneDesktopWidgetStyleStudio 1.0 RaohaneDesktopWidgetStyleStudio.qml
 RaohaneDesktopContextWidget 1.0 RaohaneDesktopContextWidget.qml
 RaohaneDesktopSystemWidget 1.0 RaohaneDesktopSystemWidget.qml
+RaohaneDesktopVelaWidget 1.0 RaohaneDesktopVelaWidget.qml
+RaohaneDesktopCalendarWidget 1.0 RaohaneDesktopCalendarWidget.qml
+RaohaneDesktopWeatherWidget 1.0 RaohaneDesktopWeatherWidget.qml
+RaohaneDesktopTimerWidget 1.0 RaohaneDesktopTimerWidget.qml
 RaohaneDesktopMottoWidget 1.0 RaohaneDesktopMottoWidget.qml
 RaohaneDesktopWidgetLayoutStudio 1.0 RaohaneDesktopWidgetLayoutStudio.qml
 RaohaneFreeWidgetStudio 1.0 RaohaneFreeWidgetStudio.qml

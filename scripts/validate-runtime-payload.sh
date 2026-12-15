@@ -43,6 +43,7 @@ required=(
   modules/raohane/qmldir
   modules/raohane/RaohaneDesktopWidgets.qml
   modules/raohane/RaohaneDesktopEditGrid.qml
+  modules/raohane/RaohaneDesktop{Vela,Timer,Calendar,Weather}Widget.qml
   modules/raohane/RaohaneWallpaperCinema.qml
   modules/raohane/RaohaneBarChromaticWash.qml
   modules/raohane/shaders/reveal.frag.qsb

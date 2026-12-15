@@ -41,7 +41,7 @@ Item {
 
             RaohaneSurface {
                 width: parent.width
-                height: 214
+                height: 214 + Math.max(0, Math.ceil(root.widgets.filter(entry => Boolean(RaohaneConfig[entry.key])).length / previewGrid.columns) - 1) * 70
                 surfaceRadius: 15
                 raised: false
                 showSheen: false
@@ -98,7 +98,9 @@ Item {
                     }
                 }
 
-                RowLayout {
+                GridLayout {
+                    id: previewGrid
+                    columns: Math.max(1, Math.min(4, Math.floor(width / 160)))
                     anchors {
                         left: parent.left
                         right: parent.right
@@ -107,7 +109,8 @@ Item {
                         rightMargin: 21
                         bottomMargin: 18
                     }
-                    spacing: 9
+                    columnSpacing: 9
+                    rowSpacing: 4
 
                     Repeater {
                         model: root.widgets

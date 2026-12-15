@@ -7,7 +7,7 @@ import QtQuick
 QtObject {
     id: root
 
-    readonly property var widgetIds: ["clock", "context", "system", "motto"]
+    readonly property var widgetIds: ["clock", "context", "system", "motto", "vela", "calendar", "weather", "timer"]
 
     // One persistent style key per existing widget slot. Each alternative
     // is a lightweight presentation of the same services, not another widget
@@ -51,6 +51,34 @@ QtObject {
             title: qsTr("System status"),
             detail: qsTr("Network, audio level and host status"),
             preferredZone: "secondary"
+        },
+        vela: {
+            id: "vela", key: "desktopWidgetVela",
+            source: "RaohaneDesktopVelaWidget.qml",
+            freeWidth: 236, freeHeight: 138, icon: "flutter_dash",
+            title: qsTr("Vela"), detail: qsTr("A butterfly that follows your pointer"),
+            preferredZone: "primary"
+        },
+        calendar: {
+            id: "calendar", key: "desktopWidgetCalendar",
+            source: "RaohaneDesktopCalendarWidget.qml",
+            freeWidth: 288, freeHeight: 140, icon: "calendar_month",
+            title: qsTr("Calendar"), detail: qsTr("Today and the week ahead"),
+            preferredZone: "secondary"
+        },
+        weather: {
+            id: "weather", key: "desktopWidgetWeather",
+            source: "RaohaneDesktopWeatherWidget.qml",
+            freeWidth: 270, freeHeight: 88, icon: "partly_cloudy_day",
+            title: qsTr("Weather"), detail: qsTr("Temperature in your selected city"),
+            preferredZone: "secondary"
+        },
+        timer: {
+            id: "timer", key: "desktopWidgetTimer",
+            source: "RaohaneDesktopTimerWidget.qml",
+            freeWidth: 264, freeHeight: 86, icon: "timer",
+            title: qsTr("Focus timer"), detail: qsTr("Start or pause a 25-minute session"),
+            preferredZone: "primary"
         },
         motto: {
             id: "motto",

@@ -46,25 +46,26 @@ Item {
         }
     }
 
-    // The only permanent editing chrome is a compact floating toolbar.
-    // All movement and resize handles are attached to the REAL widgets.
-    RaohaneSurface {
-        id: toolbar
-        width: Math.min(Math.max(1, root.width - 24), 810)
-        height: 56
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 48
-        z: 40
-        surfaceRadius: 16
-        raised: true
-        showSheen: false
-        border.color: RaohaneTheme.accentBorder
+    property int category: 0
+    readonly property var categories: [
+        { title: qsTr("Time and date"), icon: "schedule", ids: ["clock", "calendar", "timer"] },
+        { title: qsTr("Personal"), icon: "spa", ids: ["vela", "motto", "context"] },
+        { title: qsTr("System"), icon: "tune", ids: ["system", "weather"] }
+    ]
 
+    RaohaneSurface {
+        anchors.bottom: toolbar.top
+        anchors.bottomMargin: 6
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(root.width - 24, 490)
+        height: 56
+        visible: root.category >= 0
+        idleColor: RaohaneTheme.surfaceRaised
+        surfaceRadius: RaohaneTheme.radiusLarge
         RowLayout {
             anchors.fill: parent
             anchors.margins: 8
             spacing: 5
-
             // Clicking a hidden type enables it. Clicking a visible type
             // selects it, without opening another catalog window.
             Repeater {
@@ -77,8 +78,9 @@ Item {
                     readonly property bool enabledWidget: Boolean(RaohaneConfig[modelData.key])
                     readonly property bool selected: RaohaneState.desktopWidgetEditWidgetId === widgetId
 
+                    visible: root.categories[root.category]?.ids.includes(widgetId) ?? false
                     Layout.fillWidth: true
-                    Layout.preferredWidth: root.compact ? 35 : 110
+                    Layout.preferredWidth: 110
                     Layout.minimumWidth: 26
                     Layout.preferredHeight: 35
                     radius: 10
@@ -99,7 +101,7 @@ Item {
                             color: typeChip.selected ? RaohaneTheme.accent : RaohaneTheme.textMuted
                         }
                         Text {
-                            visible: !root.compact
+                            visible: typeChip.width > 84
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             text: typeChip.modelData.title
@@ -118,6 +120,38 @@ Item {
                             RaohaneState.desktopWidgetEditWidgetId = typeChip.widgetId
                         }
                     }
+                }
+            }
+
+        }
+    }
+
+    RaohaneSurface {
+        id: toolbar
+        width: Math.min(Math.max(1, root.width - 24), 840)
+        height: 54
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 64
+        z: 40
+        surfaceRadius: RaohaneTheme.radiusLarge
+        idleColor: RaohaneTheme.surfaceRaised
+        showSheen: false
+        RowLayout {
+            anchors.fill: parent
+            anchors.margins: 8
+            spacing: 5
+            Repeater {
+                model: root.categories
+                delegate: ToolAction {
+                    required property var modelData
+                    required property int index
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: root.compact ? 34 : 114
+                    label: modelData.title
+                    icon: modelData.icon
+                    emphasized: root.category === index
+                    onTriggered: root.category = root.category === index ? -1 : index
                 }
             }
 
@@ -191,8 +225,13 @@ Item {
         property bool emphasized: false
         signal triggered()
 
-        Layout.preferredWidth: action.emphasized ? 82 : root.compact ? 32 : 68
+        Layout.preferredWidth: root.compact ? 32 : 82
         Accessible.name: action.label
+        Accessible.role: Accessible.Button
+        Accessible.onPressAction: action.triggered()
+        activeFocusOnTab: true
+        Keys.onSpacePressed: triggered()
+        Keys.onReturnPressed: triggered()
         Layout.preferredHeight: 35
         radius: 10
         color: emphasized ? RaohaneTheme.accent
@@ -210,7 +249,7 @@ Item {
             }
 
             Text {
-                visible: action.emphasized || !root.compact
+                visible: !root.compact
                 text: action.label
                 font.pixelSize: 10
                 font.weight: Font.DemiBold

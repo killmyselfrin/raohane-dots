@@ -195,11 +195,15 @@
     "composition": {
       "primary": [
         "clock",
-        "context"
+        "context",
+        "vela",
+        "timer"
       ],
       "secondary": [
         "system",
-        "motto"
+        "motto",
+        "calendar",
+        "weather"
       ]
     },
     "compact": false,
@@ -211,7 +215,11 @@
       "clock": "classic",
       "context": "classic",
       "system": "classic"
-    }
+    },
+    "showVela": false,
+    "showCalendar": false,
+    "showWeather": false,
+    "showTimer": false
   },
   "features": {
     "contextIsland": true,

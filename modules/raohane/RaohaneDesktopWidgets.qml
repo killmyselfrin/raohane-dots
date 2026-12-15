@@ -59,7 +59,7 @@ Item {
         const faceWidth = Math.max(1, Math.min((root.width - 32) / Math.max(0.01, s),
             def.freeWidth ?? 280))
         const compactHeights = { clock: 154, context: 146, system: 122, motto: 40 }
-        const faceHeight = root.compact ? compactHeights[id] : def.freeHeight
+        const faceHeight = root.compact ? (compactHeights[id] ?? def.freeHeight) : def.freeHeight
         const w = faceWidth * s
         const h = faceHeight * s
         return Qt.rect(
