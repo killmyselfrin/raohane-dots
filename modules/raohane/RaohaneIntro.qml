@@ -39,7 +39,7 @@ Scope {
             if (visible) {
                 logoOpacity = 0
                 wordmarkOpacity = 0
-                opacity = 1
+                window.contentItem.opacity = 1
                 Qt.callLater(() => {
                     if (window.visible)
                         reveal.restart()
@@ -134,7 +134,7 @@ Scope {
             NumberAnimation { target: window; property: "logoOpacity"; from: 0; to: 1; duration: 720; easing.type: Easing.OutCubic }
             NumberAnimation { target: window; property: "wordmarkOpacity"; from: 0; to: 1; duration: 580; easing.type: Easing.OutCubic }
             PauseAnimation { duration: 1900 }
-            NumberAnimation { target: window; property: "opacity"; from: 1; to: 0; duration: 360 }
+            NumberAnimation { target: window.contentItem; property: "opacity"; from: 1; to: 0; duration: 360 }
             onFinished: root.finish()
         }
 

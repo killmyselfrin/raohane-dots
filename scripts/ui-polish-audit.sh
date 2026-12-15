@@ -198,7 +198,7 @@ for contract in \
   'Layout.preferredWidth: root.compactPanel ? -1 : (visible ? 300 : 0)' \
   'Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1' \
   'Layout.preferredWidth: root.compactPanel ? -1 : 280' \
-  'Layout.preferredHeight: root.compactPanel ? 320 : 520' \
+  'Layout.preferredHeight: root.compactPanel ? Math.max(150, Math.min(320, panelScroll.height - 430)) : 520' \
   'idleColor: RaohaneTheme.surfaceRaised' \
   'showSheen: true' \
   'showInnerRim: true'; do
@@ -277,7 +277,7 @@ done
 for contract in \
   'onLauncherRequested: panelWindow\.openSurface\("launcher"\)' \
   'onSettingsRequested: panelWindow\.openSurface\("settings"\)' \
-  'onPowerRequested: panelWindow\.openSurface\("session"\)' \
+  'onPowerRequested: powerStrip\.focusActions\(\)' \
   'onReloadRequested: RaohaneSession\.reloadDesktop\(\)' \
   'onCloseRequested: panelWindow\.hide\(\)'; do
   rg -q "$contract" "$control" \

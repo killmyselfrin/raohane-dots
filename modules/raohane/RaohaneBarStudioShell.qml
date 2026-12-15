@@ -5,6 +5,7 @@ import QtQuick.Layouts
 
 Item {
     id: root
+    property bool modulesOnly: false
 
     implicitHeight: shellColumn.implicitHeight
 
@@ -85,6 +86,7 @@ Item {
 
         RaohaneBarStudio {
             id: editor
+            modulesOnly: root.modulesOnly
             Layout.fillWidth: true
             Layout.preferredHeight: implicitHeight
         }

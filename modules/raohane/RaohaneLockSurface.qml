@@ -43,7 +43,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: RaohaneTheme.dark ? "#7a070914" : "#66534f49"
+        color: Qt.rgba(0.03, 0.04, 0.08, RaohaneConfig.lockWallpaperDim)
         opacity: root.entered ? 1 : 0
 
         Behavior on opacity {

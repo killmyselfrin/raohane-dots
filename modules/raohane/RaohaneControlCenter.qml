@@ -160,6 +160,7 @@ Scope {
             onTriggered: {
                 if (!RaohaneState.controlCenterOpen)
                     return
+                RaohaneSessionWarnings.refresh()
                 RaohaneAudio.refresh()
                 RaohaneNetwork.refresh()
                 RaohaneBluetooth.refresh()
@@ -215,9 +216,35 @@ Scope {
 
             // A single content tree adapts to output changes without cloning
             // controls or leaving off-screen, unreachable actions.
+            RaohanePowerStrip {
+                id: powerStrip
+                anchors {
+                    bottom: parent.bottom
+                    horizontalCenter: parent.horizontalCenter
+                    bottomMargin: 12
+                }
+                width: Math.min(540, Math.max(1, parent.width - 32))
+                enabled: RaohaneState.controlCenterOpen && !RaohaneState.screenLocked
+                warning: RaohaneSessionWarnings.packageManagerRunning || RaohaneSessionWarnings.downloadRunning
+                onExecute: key => {
+                    if (!enabled) return
+                    panelWindow.hide()
+                    switch (key) {
+                    case "lock": RaohaneSession.lock(); break
+                    case "sleep": RaohaneSession.suspend(); break
+                    case "hibernate": RaohaneSession.hibernate(); break
+                    case "logout": RaohaneSession.logout(); break
+                    case "reboot": RaohaneSession.reboot(); break
+                    case "shutdown": RaohaneSession.poweroff(); break
+                    }
+                }
+            }
+
             Flickable {
                 id: panelScroll
                 anchors.fill: parent
+                anchors.bottomMargin: powerStrip.height + 16
+                enabled: powerStrip.pending < 0
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 contentWidth: width
@@ -248,11 +275,11 @@ Scope {
                         identityText: root.profileDisplayName.length > 0
                             ? root.profileDisplayName : root.systemIdentity
                         timeText: Qt.formatTime(root.now, "HH:mm")
-                        dateText: Qt.formatDate(root.now, "ddd, d MMM")
+                        dateText: Qt.formatDate(root.now, "ddd, d MMM") + (RaohaneWeather.available ? " · " + RaohaneWeather.temperature : "")
 
                         onLauncherRequested: panelWindow.openSurface("launcher")
                         onSettingsRequested: panelWindow.openSurface("settings")
-                        onPowerRequested: panelWindow.openSurface("session")
+                        onPowerRequested: powerStrip.focusActions()
                     }
 
                     GridLayout {
@@ -372,7 +399,7 @@ Scope {
                                 onTranslatorRequested: panelWindow.openSurface("screenTranslator")
                                 onOskRequested: panelWindow.openTransient("osk")
                                 onWallpaperRequested: panelWindow.openSurface("wallpaper")
-                                onPowerRequested: panelWindow.openSurface("session")
+                                onPowerRequested: powerStrip.focusActions()
                             }
 
                             Item { Layout.fillHeight: !root.compactPanel }
@@ -384,7 +411,7 @@ Scope {
                             Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1
                             Layout.preferredWidth: root.compactPanel ? -1 : 280
                             Layout.fillHeight: !root.compactPanel || !root.expanded
-                            Layout.preferredHeight: root.compactPanel ? 320 : 520
+                            Layout.preferredHeight: root.compactPanel ? Math.max(150, Math.min(320, panelScroll.height - 430)) : 520
                             Layout.minimumWidth: 0
                         }
                     }
@@ -410,6 +437,11 @@ Scope {
             Keys.onPressed: event => {
                 if (event.key !== Qt.Key_Escape)
                     return
+                if (powerStrip.pending >= 0) {
+                    powerStrip.cancel()
+                    event.accepted = true
+                    return
+                }
                 if (quickControls.pickerOpen) {
                     quickControls.pickerMode = ""
                     event.accepted = true

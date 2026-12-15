@@ -111,6 +111,20 @@ Singleton {
     property bool oskPinned: false
     property string oskLayout: "English (US)"
 
+    property int launcherWidth: 680
+    property int launcherResults: 8
+    property bool launcherPinned: true
+    property bool captureNotification: true
+    property bool captureSave: false
+    property bool awakeDuringMedia: false
+    property bool awakeDuringRecording: false
+    property bool weatherEnabled: false
+    property string weatherLocation: ""
+    property string weatherUnit: "celsius"
+    property int weatherMinutes: 30
+    property bool trackFocusTime: false
+    property bool uiSounds: true
+    property real uiSoundVolume: 0.42
     property int osdTimeout: 1000
 
     property int colorTemperature: 5000
@@ -744,6 +758,32 @@ Singleton {
                 pinned: root.oskPinned,
                 layout: root.oskLayout
             },
+            launcher: {
+                width: root.launcherWidth,
+                results: root.launcherResults,
+                pinned: root.launcherPinned
+            },
+            screenshot: {
+                notify: root.captureNotification,
+                save: root.captureSave
+            },
+            idle: {
+                media: root.awakeDuringMedia,
+                recording: root.awakeDuringRecording
+            },
+            weather: {
+                enabled: root.weatherEnabled,
+                location: root.weatherLocation,
+                unit: root.weatherUnit,
+                minutes: root.weatherMinutes
+            },
+            wellbeing: {
+                trackFocusTime: root.trackFocusTime
+            },
+            feedback: {
+                enabled: root.uiSounds,
+                volume: root.uiSoundVolume
+            },
             osd: {
                 timeout: root.osdTimeout
             },
@@ -953,6 +993,20 @@ Singleton {
         root.assignIfPresent(osk, "pinned", value => root.oskPinned = Boolean(value))
         root.assignIfPresent(osk, "layout", value => root.oskLayout = String(value || "English (US)"))
 
+        root.assignIfPresent(document?.launcher ?? {}, "width", value => root.launcherWidth = Math.round(root.clampNumber(value, 520, 920, 680)))
+        root.assignIfPresent(document?.launcher ?? {}, "results", value => root.launcherResults = Math.round(root.clampNumber(value, 3, 12, 8)))
+        root.assignIfPresent(document?.launcher ?? {}, "pinned", value => root.launcherPinned = value === true)
+        root.assignIfPresent(document?.screenshot ?? {}, "notify", value => root.captureNotification = value === true)
+        root.assignIfPresent(document?.screenshot ?? {}, "save", value => root.captureSave = value === true)
+        root.assignIfPresent(document?.idle ?? {}, "media", value => root.awakeDuringMedia = value === true)
+        root.assignIfPresent(document?.idle ?? {}, "recording", value => root.awakeDuringRecording = value === true)
+        root.assignIfPresent(document?.weather ?? {}, "enabled", value => root.weatherEnabled = value === true)
+        root.assignIfPresent(document?.weather ?? {}, "location", value => root.weatherLocation = String(value ?? "").trim().slice(0, 100))
+        root.assignIfPresent(document?.weather ?? {}, "unit", value => root.weatherUnit = ["celsius", "fahrenheit", "kelvin"].includes(value) ? value : "celsius")
+        root.assignIfPresent(document?.weather ?? {}, "minutes", value => root.weatherMinutes = root.clampNumber(value, 15, 180, 30))
+        root.assignIfPresent(document?.wellbeing ?? {}, "trackFocusTime", value => root.trackFocusTime = value === true)
+        root.assignIfPresent(document?.feedback ?? {}, "enabled", value => root.uiSounds = value === true)
+        root.assignIfPresent(document?.feedback ?? {}, "volume", value => root.uiSoundVolume = root.clampNumber(value, 0, 1, 0.42))
         root.assignIfPresent(osd, "timeout", value => root.osdTimeout = Math.max(250, Math.min(10000, Number(value) || 1000)))
 
         root.assignIfPresent(display, "colorTemperature", value => root.colorTemperature = Math.max(1000, Math.min(10000, Number(value) || 5000)))
@@ -1127,6 +1181,20 @@ Singleton {
     onHotCornerVerticalOffsetChanged: scheduleSave()
     onOskPinnedChanged: scheduleSave()
     onOskLayoutChanged: scheduleSave()
+    onLauncherWidthChanged: scheduleSave()
+    onLauncherResultsChanged: scheduleSave()
+    onLauncherPinnedChanged: scheduleSave()
+    onCaptureNotificationChanged: scheduleSave()
+    onCaptureSaveChanged: scheduleSave()
+    onAwakeDuringMediaChanged: scheduleSave()
+    onAwakeDuringRecordingChanged: scheduleSave()
+    onWeatherEnabledChanged: scheduleSave()
+    onWeatherLocationChanged: scheduleSave()
+    onWeatherUnitChanged: scheduleSave()
+    onWeatherMinutesChanged: scheduleSave()
+    onTrackFocusTimeChanged: scheduleSave()
+    onUiSoundsChanged: scheduleSave()
+    onUiSoundVolumeChanged: scheduleSave()
     onOsdTimeoutChanged: scheduleSave()
     onColorTemperatureChanged: scheduleSave()
     onNightLightAutomaticChanged: scheduleSave()

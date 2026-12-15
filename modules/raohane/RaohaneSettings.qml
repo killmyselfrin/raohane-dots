@@ -184,7 +184,7 @@ Scope {
                 id: settingsSearch
                 visible: true
                 z: 50
-                width: Math.min(420, Math.max(160, workspace.width - 128))
+                width: Math.min(690, Math.max(160, workspace.width - 275))
                 maximumResultsHeight: Math.max(120, workspace.height - 110)
                 height: 34
                 anchors {

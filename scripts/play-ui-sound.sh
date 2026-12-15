@@ -3,6 +3,8 @@ set -u
 
 sound_dir="${1:-}"
 kind="${2:-tap}"
+volume="${3:-1}"
+[[ "$volume" =~ ^(0([.][0-9]+)?|1([.]0+)?)$ ]] || exit 2
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 [[ -n "$sound_dir" ]] || exit 2
@@ -26,12 +28,12 @@ fi
 # Prefer PipeWire, then PulseAudio/ALSA compatibility tools. pw-play is normally
 # supplied by the Raohane PipeWire dependency set on Arch.
 if command -v pw-play >/dev/null 2>&1; then
-  pw-play "$sound_file" >/dev/null 2>&1 && exit 0
+  pw-play --volume="$volume" "$sound_file" >/dev/null 2>&1 && exit 0
 fi
 if command -v paplay >/dev/null 2>&1; then
-  paplay "$sound_file" >/dev/null 2>&1 && exit 0
+  paplay --volume="$(LC_ALL=C awk -v v="$volume" 'BEGIN {printf "%.0f", v*65536}')" "$sound_file" >/dev/null 2>&1 && exit 0
 fi
-if command -v aplay >/dev/null 2>&1; then
+if [[ "$volume" == 1 ]] && command -v aplay >/dev/null 2>&1; then
   aplay -q "$sound_file" >/dev/null 2>&1 && exit 0
 fi
 

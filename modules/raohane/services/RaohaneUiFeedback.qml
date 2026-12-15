@@ -11,8 +11,8 @@ import qs.modules.raohane.config
 Singleton {
     id: root
 
-    property bool enabled: true
-    property real volume: 0.42
+    readonly property bool enabled: RaohaneConfig.uiSounds
+    readonly property real volume: RaohaneConfig.uiSoundVolume
     property bool ready: false
     property double lastPlayedAt: 0
     property string pendingExternalKind: "tap"
@@ -20,7 +20,7 @@ Singleton {
     readonly property string soundDirectory: RaohanePaths.join(RaohanePaths.cacheDirectory, "sounds")
 
     function canPlay(): bool {
-        if (!root.enabled)
+        if (!root.enabled || root.volume <= 0)
             return false
         const now = Date.now()
         if (now - root.lastPlayedAt < 28)
@@ -70,7 +70,8 @@ Singleton {
                 "bash",
                 RaohanePaths.join(RaohanePaths.scriptsPath, "play-ui-sound.sh"),
                 root.soundDirectory,
-                normalizedKind
+                normalizedKind,
+                String(root.volume)
             ]
             externalPlayer.running = true
             return

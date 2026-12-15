@@ -8,24 +8,32 @@ QtObject {
     id: root
 
     readonly property var pages: [
-        { key: "home", name: qsTr("Home"), icon: "home", group: qsTr("PERSONALIZE"), subtitle: qsTr("Velora at a glance"), source: "RaohaneSettingsHome.qml" },
+        { key: "home", name: qsTr("Home"), icon: "home", group: qsTr("GENERAL"), subtitle: qsTr("Velora at a glance"), source: "RaohaneSettingsHome.qml" },
+        { key: "profile", name: qsTr("Profile"), icon: "account_circle", group: qsTr("GENERAL"), subtitle: qsTr("Local identity used by Velora surfaces"), source: "RaohaneSettingsSectionPage.qml" },
+        { key: "sound", name: qsTr("Interface sounds"), icon: "volume_up", group: qsTr("GENERAL"), subtitle: qsTr("Button feedback"), source: "RaohaneSettingsSectionPage.qml" },
+        { key: "weather", name: qsTr("Weather"), icon: "partly_cloudy_day", group: qsTr("GENERAL"), subtitle: qsTr("Location, temperature and refresh interval"), source: "RaohaneSettingsSectionPage.qml" },
+        { key: "language", name: qsTr("Language"), icon: "language", group: qsTr("GENERAL"), subtitle: qsTr("Choose the language used by Velora"), source: "RaohaneSettingsLanguage.qml" },
+        { key: "backup", name: qsTr("Backup & Restore"), icon: "inventory_2", group: qsTr("GENERAL"), subtitle: qsTr("Portable Velora settings, wallpapers and monitor profiles"), source: "RaohaneBackupSettings.qml" },
+        { key: "interface", name: qsTr("Appearance"), icon: "wand_stars", group: qsTr("PERSONALIZE"), subtitle: qsTr("Material, geometry and motion"), source: "RaohaneAppearanceStudio.qml" },
         { key: "themes", name: qsTr("Material You"), icon: "palette", group: qsTr("PERSONALIZE"), subtitle: qsTr("Dynamic palettes, semantic color roles and live theme editing"), source: "RaohaneThemeStudio.qml" },
         { key: "wallpapers", name: qsTr("Wallpapers"), icon: "wallpaper", group: qsTr("PERSONALIZE"), subtitle: qsTr("Current wallpaper, library and transition effects"), source: "RaohaneWallpaperStudio.qml", hideHeader: true },
-        { key: "widgets", name: qsTr("Desktop Widgets"), icon: "widgets", group: qsTr("PERSONALIZE"), subtitle: qsTr("Choose the quiet information shown on your wallpaper"), source: "RaohaneWidgetStudio.qml" },
-        { key: "interface", name: qsTr("Appearance"), icon: "wand_stars", group: qsTr("PERSONALIZE"), subtitle: qsTr("Material, geometry and motion"), source: "RaohaneAppearanceStudio.qml" },
+        { key: "lockscreen", name: qsTr("Lock screen"), icon: "lock", group: qsTr("PERSONALIZE"), subtitle: qsTr("Wallpaper and dimming"), source: "RaohaneSettingsSectionPage.qml" },
+        { key: "desktop", name: qsTr("Desktop & Spaces"), icon: "view_quilt", group: qsTr("DESKTOP"), subtitle: qsTr("Wallpaper, transitions and workspace overview"), source: "RaohaneSettingsSectionPage.qml" },
+        { key: "widgets", name: qsTr("Desktop Widgets"), icon: "widgets", group: qsTr("DESKTOP"), subtitle: qsTr("Choose the quiet information shown on your wallpaper"), source: "RaohaneWidgetStudio.qml" },
+        { key: "displays", name: qsTr("Displays"), icon: "monitor", group: qsTr("DESKTOP"), subtitle: qsTr("Resolution, refresh rate, scale and multi-monitor layout"), source: "", externalSurface: "displaySettings" },
         { key: "bar", name: qsTr("Bar & Dock"), icon: "dock_to_bottom", group: qsTr("SHELL"), subtitle: qsTr("Placement, reveal behavior, modules and dock sizing"), source: "RaohaneSettingsSectionPage.qml" },
+        { key: "launcher", name: qsTr("Launcher"), icon: "search", group: qsTr("SHELL"), subtitle: qsTr("Search results and pinned apps"), source: "RaohaneSettingsSectionPage.qml" },
+        { key: "screenshot", name: qsTr("Screenshots"), icon: "screenshot", group: qsTr("SHELL"), subtitle: qsTr("Clipboard and local copies"), source: "RaohaneSettingsSectionPage.qml" },
         { key: "quick", name: qsTr("Quick Controls"), icon: "instant_mix", group: qsTr("SHELL"), subtitle: qsTr("Choose controls shown in the compact command surface"), source: "RaohaneSettingsSectionPage.qml" },
-        { key: "scenes", name: qsTr("Scenes"), icon: "tune", group: qsTr("SHELL"), subtitle: qsTr("Context-aware modes and application rules"), source: "RaohaneSettingsScenes.qml" },
+        { key: "notifications", name: qsTr("Notifications"), icon: "notifications", group: qsTr("SHELL"), subtitle: qsTr("Card size, density and message preview"), source: "RaohaneSettingsSectionPage.qml" },
         { key: "general", name: qsTr("Media & OSD"), icon: "music_note", group: qsTr("SHELL"), subtitle: qsTr("Context Island, media overlay and display feedback"), source: "RaohaneSettingsSectionPage.qml" },
-        { key: "desktop", name: qsTr("Desktop & Spaces"), icon: "view_quilt", group: qsTr("SHELL"), subtitle: qsTr("Wallpaper, transitions and workspace overview"), source: "RaohaneSettingsSectionPage.qml" },
-        { key: "displays", name: qsTr("Displays"), icon: "monitor", group: qsTr("SYSTEM"), subtitle: qsTr("Resolution, refresh rate, scale and multi-monitor layout"), source: "", externalSurface: "displaySettings" },
-        { key: "graphics", name: qsTr("Graphics & Drivers"), icon: "video_settings", group: qsTr("SYSTEM"), subtitle: qsTr("GPU detection, active drivers and safe update checks"), source: "RaohaneSettingsGraphics.qml" },
+        { key: "scenes", name: qsTr("Scenes"), icon: "tune", group: qsTr("SHELL"), subtitle: qsTr("Context-aware modes and application rules"), source: "RaohaneSettingsScenes.qml" },
+        { key: "wellbeing", name: qsTr("Screen time"), icon: "timelapse", group: qsTr("SYSTEM"), subtitle: qsTr("App focus time in this session"), source: "RaohaneSettingsSectionPage.qml" },
+        { key: "idle", name: qsTr("Idle"), icon: "bedtime", group: qsTr("SYSTEM"), subtitle: qsTr("Automatic keep awake"), source: "RaohaneSettingsSectionPage.qml" },
         { key: "hyprland", name: qsTr("Hyprland"), icon: "select_window_2", group: qsTr("SYSTEM"), subtitle: qsTr("Compositor-facing behavior and interaction boundaries"), source: "RaohaneSettingsSectionPage.qml" },
+        { key: "graphics", name: qsTr("Graphics & Drivers"), icon: "video_settings", group: qsTr("SYSTEM"), subtitle: qsTr("GPU detection, active drivers and safe update checks"), source: "RaohaneSettingsGraphics.qml" },
         { key: "preferences", name: qsTr("Keyboard & Motion"), icon: "keyboard", group: qsTr("SYSTEM"), subtitle: qsTr("Shortcuts, application bindings and animation behavior"), source: "RaohaneSettingsPreferences.qml" },
         { key: "services", name: qsTr("Integrations"), icon: "hub", group: qsTr("SYSTEM"), subtitle: qsTr("External commands and native system helpers"), source: "RaohaneSettingsSectionPage.qml" },
-        { key: "profile", name: qsTr("Profile"), icon: "account_circle", group: qsTr("SYSTEM"), subtitle: qsTr("Local identity used by Velora surfaces"), source: "RaohaneSettingsSectionPage.qml" },
-        { key: "backup", name: qsTr("Backup & Restore"), icon: "inventory_2", group: qsTr("SYSTEM"), subtitle: qsTr("Portable Velora settings, wallpapers and monitor profiles"), source: "RaohaneBackupSettings.qml" },
-        { key: "language", name: qsTr("Language"), icon: "language", group: qsTr("SYSTEM"), subtitle: qsTr("Choose the language used by Velora"), source: "RaohaneSettingsLanguage.qml" },
         { key: "about", name: qsTr("About"), icon: "info", group: qsTr("SYSTEM"), subtitle: qsTr("Version, runtime and system information"), source: "RaohaneSettingsAbout.qml" }
     ]
 
@@ -69,10 +77,79 @@ QtObject {
     })
 
     readonly property var sectionOrder: [
-        "quick", "general", "bar", "desktop", "widgets", "interface", "hyprland", "services", "profile"
+        "weather", "wellbeing", "sound", "notifications", "lockscreen", "launcher", "screenshot", "idle", "quick", "general", "bar", "desktop", "widgets", "interface", "hyprland", "services", "profile"
     ]
 
     readonly property var sectionSchemas: ({
+        weather: {
+            title: qsTr("Current weather"),
+            description: qsTr("When enabled, Velora sends the city to Open-Meteo and displays the current temperature in Control Center."),
+            entries: [
+                { type: "toggle", key: "weatherEnabled", label: qsTr("Show weather"), detail: qsTr("Fetch weather only when a city is set") },
+                { type: "text", key: "weatherLocation", label: qsTr("City"), detail: qsTr("Enter a city name and press Enter") },
+                { type: "choice", key: "weatherUnit", label: qsTr("Temperature unit"), detail: qsTr("Choose the display scale"), options: [
+                    { label: "°C", value: "celsius" }, { label: "°F", value: "fahrenheit" }, { label: "K", value: "kelvin" }
+                ] },
+                { type: "number", key: "weatherMinutes", label: qsTr("Refresh interval"), detail: qsTr("Minutes between weather updates"), min: 15, max: 180, step: 15 }
+            ]
+        },
+        wellbeing: {
+            title: qsTr("Focused windows"),
+            description: qsTr("Counts foreground time while unlocked, including idle time. Data stays in memory and clears when disabled or restarted."),
+            entries: [
+                { type: "toggle", key: "trackFocusTime", label: qsTr("Track app focus time"), detail: qsTr("Only application IDs and durations are counted") }
+            ]
+        },
+        sound: {
+            title: qsTr("Interface sounds"),
+            description: qsTr("Adjust shell feedback independently of media volume."),
+            entries: [
+                { type: "toggle", key: "uiSounds", label: qsTr("Play interface sounds"), detail: qsTr("Clicks, navigation and confirmation") },
+                { type: "number", key: "uiSoundVolume", label: qsTr("Effect volume"), detail: qsTr("Volume of interface sounds"), min: 0, max: 1, step: 0.05 }
+            ]
+        },
+        launcher: {
+            title: qsTr("Search layout"),
+            description: qsTr("Open the launcher to try these settings."),
+            entries: [
+                { type: "number", key: "launcherWidth", label: qsTr("Launcher width"), detail: qsTr("Maximum width in logical pixels"), min: 520, max: 920, step: 10 },
+                { type: "number", key: "launcherResults", label: qsTr("Result limit"), detail: qsTr("Maximum matches for each search"), min: 3, max: 12, step: 1 },
+                { type: "toggle", key: "launcherPinned", label: qsTr("Pinned apps"), detail: qsTr("Show dock apps before you type") }
+            ]
+        },
+        screenshot: {
+            title: qsTr("Region capture"),
+            description: qsTr("Selected regions are always copied to the clipboard."),
+            entries: [
+                { type: "toggle", key: "captureSave", label: qsTr("Save a PNG copy"), detail: qsTr("Store captures in the Screenshots folder under Pictures") },
+                { type: "toggle", key: "captureNotification", label: qsTr("Capture notification"), detail: qsTr("Notify when the image is copied") }
+            ]
+        },
+        idle: {
+            title: qsTr("Keep Awake"),
+            description: qsTr("These rules can delay automatic screen locking. Manual locking stays available."),
+            entries: [
+                { type: "toggle", key: "awakeDuringMedia", label: qsTr("During playback"), detail: qsTr("Prevent idle while your media player is playing") },
+                { type: "toggle", key: "awakeDuringRecording", label: qsTr("During recording"), detail: qsTr("Prevent idle during screen recording") }
+            ]
+        },
+        notifications: {
+            title: qsTr("Notification style"),
+            description: qsTr("Changes below apply to popups and notification history."),
+            entries: [
+                { type: "toggle", style: true, key: "notificationCompact", label: qsTr("Compact notifications"), detail: qsTr("Use smaller cards and up to two lines of text") },
+                { type: "number", style: true, key: "notificationScale", label: qsTr("Notification scale"), detail: qsTr("Adjust the size of notification cards"), min: 0.85, max: 1.15, step: 0.05 },
+                { type: "number", style: true, key: "notificationBodyLines", label: qsTr("Message lines"), detail: qsTr("Maximum number of visible lines"), min: 1, max: 6, step: 1 }
+            ]
+        },
+        lockscreen: {
+            title: qsTr("Lock screen"),
+            description: qsTr("Preview the background without locking your session."),
+            entries: [
+                { type: "text", key: "lockWallpaperPath", label: qsTr("Lock wallpaper"), detail: qsTr("Local image path. Leave blank to use the desktop wallpaper.") },
+                { type: "number", key: "lockWallpaperDim", label: qsTr("Dimming"), detail: qsTr("Darken the background behind the clock"), min: 0, max: 0.9, step: 0.05 }
+            ]
+        },
         quick: {
             title: qsTr("Control layout"),
             description: qsTr("Choose the controls that belong in the compact Control Center surface."),
@@ -95,7 +172,7 @@ QtObject {
         },
         bar: {
             title: qsTr("Dock"),
-            description: qsTr("Configure the dock here, then use Bar Studio below for every bar-specific option."),
+            description: qsTr("Control dock visibility and icon size."),
             entries: [
                 { type: "toggle", key: "dockEnabled", label: qsTr("Dock"), detail: qsTr("Enable the Velora dock") },
                 { type: "toggle", key: "dockAutoHide", label: qsTr("Auto-hide dock"), detail: qsTr("Hide the dock when it is not in use") },
@@ -287,6 +364,17 @@ QtObject {
             .toLowerCase().replace(/ё/g, "е").trim().replace(/\s+/g, " ")
     }
 
+    // A single adjacent swap is common when typing quickly. Never fuzzy
+    // match short words, and always rank literal results above corrections.
+    function transposed(word: string, candidate: string): bool {
+        if (word.length < 4 || word.length !== candidate.length)
+            return false
+        let i = 0
+        while (i < word.length && word[i] === candidate[i]) ++i
+        return i + 1 < word.length && word[i] === candidate[i + 1]
+            && word[i + 1] === candidate[i] && word.slice(i + 2) === candidate.slice(i + 2)
+    }
+
     function rankedSearch(entries: var, value: string): var {
         const query = root.normalizeSearch(value)
         if (query.length === 0)
@@ -300,9 +388,11 @@ QtObject {
             const aliases = Object.keys(root.aliases).filter(alias => root.aliases[alias] === entry.section)
             const text = root.normalizeSearch([entry.label, entry.detail, entry.description ?? "",
                 entry.key, entry.section, aliases.join(" ")].join(" "))
-            if (!words.every(word => text.includes(word)))
+            const exact = words.every(word => text.includes(word))
+            if (!exact && !words.every(word => text.includes(word)
+                    || text.split(" ").some(token => root.transposed(word, token))))
                 continue
-            const score = label === query || key === query ? 100
+            const score = !exact ? 10 : label === query || key === query ? 100
                 : label.startsWith(query) ? 80
                 : label.includes(query) ? 60
                 : words.every(word => label.includes(word)) ? 40 : 20

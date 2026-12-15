@@ -12,6 +12,7 @@ QtObject {
             // Keep the editor source explicit as an architectural contract;
             // shellSource composes it with the native live preview.
             source: "RaohaneBarStudio.qml",
+            tabs: [qsTr("Dock"), qsTr("Bar Studio"), qsTr("Bar modules")],
             shellSource: "RaohaneBarStudioShell.qml",
             controlKeys: [
                 "barBottom",
@@ -46,10 +47,12 @@ QtObject {
             ]
         },
         quick: {
+            tabs: [qsTr("Sliders"), qsTr("Quick Control tiles")],
             source: "RaohaneQuickControlsStudio.qml",
             controlKeys: ["quickControlTiles"]
         },
         general: {
+            tabs: [qsTr("General"), qsTr("Media overlay")],
             source: "RaohaneMediaStudio.qml",
             controlKeys: [
                 "mediaOverlayPosition",

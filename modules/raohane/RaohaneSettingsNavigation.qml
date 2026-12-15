@@ -16,9 +16,9 @@ Item {
 
     signal pageRequested(int index)
 
-    implicitWidth: compact ? 66 : 228
+    implicitWidth: compact ? 62 : 212
 
-    property var collapsed: ({})
+    property var collapsed: ({ [qsTr("SYSTEM")]: true, [qsTr("DESKTOP")]: true })
 
     function setCollapsed(group: string, value: bool): void {
         const next = Object.assign({}, root.collapsed)
@@ -185,7 +185,7 @@ Item {
                     id: navColumn
                     z: 1
                     width: navContent.width
-                    spacing: RaohaneTheme.spacingTiny - 1
+                    spacing: 1
 
                     Repeater {
                         id: navRepeater
@@ -204,7 +204,7 @@ Item {
                             readonly property bool folded: !root.compact && Boolean(root.collapsed[modelData.group])
                             readonly property bool heading: !root.compact && firstInGroup
                             visible: heading || !folded
-                            height: (heading ? 34 : 0) + (folded ? 0 : 38)
+                            height: (heading ? 34 : 0) + (folded ? 0 : 34)
 
                             Item {
                                 id: section
@@ -220,9 +220,20 @@ Item {
                                 }
                                 Keys.onSpacePressed: toggle()
                                 Keys.onReturnPressed: toggle()
+                                RaohaneIcon {
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: navDelegate.modelData.group === qsTr("PERSONALIZE") ? "palette"
+                                        : navDelegate.modelData.group === qsTr("SYSTEM") ? "memory"
+                                        : navDelegate.modelData.group === qsTr("DESKTOP") ? "desktop_windows"
+                                        : navDelegate.modelData.group === qsTr("SHELL") ? "widgets" : "settings"
+                                    color: navDelegate.folded ? RaohaneTheme.textMuted : RaohaneTheme.accent
+                                    iconSize: 17
+                                }
                                 Text {
                                     anchors.left: parent.left
-                                    anchors.leftMargin: RaohaneTheme.spacing
+                                    anchors.leftMargin: 34
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: navDelegate.modelData.group
                                     color: section.activeFocus || groupMouse.containsMouse ? RaohaneTheme.accent : RaohaneTheme.textMuted

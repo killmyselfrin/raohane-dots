@@ -71,6 +71,7 @@ RaohaneQuickControls 1.0 RaohaneQuickControls.qml
 RaohaneQuickControlsStudio 1.0 RaohaneQuickControlsStudio.qml
 RaohaneConnectionMap 1.0 RaohaneConnectionMap.qml
 RaohaneHoldArea 1.0 RaohaneHoldArea.qml
+RaohanePowerStrip 1.0 RaohanePowerStrip.qml
 RaohanePanelChrome 1.0 RaohanePanelChrome.qml
 RaohaneRadioPanel 1.0 RaohaneRadioPanel.qml
 RaohaneDevicePicker 1.0 RaohaneDevicePicker.qml
@@ -87,6 +88,7 @@ RaohaneSettingsSearch 1.0 RaohaneSettingsSearch.qml
 RaohaneSettingsContentV3 1.0 RaohaneSettingsContentV3.qml
 RaohaneSettingsNavigation 1.0 RaohaneSettingsNavigation.qml
 RaohaneSettingsPageHeader 1.0 RaohaneSettingsPageHeader.qml
+RaohaneSettingsPreview 1.0 RaohaneSettingsPreview.qml
 RaohaneSettingsSectionPage 1.0 RaohaneSettingsSectionPage.qml
 RaohaneDesktopPreview 1.0 RaohaneDesktopPreview.qml
 RaohaneSettingsControlRow 1.0 RaohaneSettingsControlRow.qml

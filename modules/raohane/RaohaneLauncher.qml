@@ -13,9 +13,10 @@ Scope {
 
     readonly property var focusedScreen: Quickshell.screens.find(screen => screen.name === Hyprland.focusedMonitor?.name)
         ?? Quickshell.screens[0]
-    readonly property var results: RaohaneSearch.results.slice(0, 8)
+    readonly property var results: RaohaneSearch.results.slice(0, RaohaneConfig.launcherResults)
     readonly property var idleActions: RaohaneSearch.actionResults("").slice(0, 6)
     readonly property var pinnedApps: {
+        if (!RaohaneConfig.launcherPinned) return []
         const pinnedIds = Array.from(RaohaneConfig.dockPinnedApps ?? []).slice(0, 6)
         const entries = pinnedIds
             .map(id => DesktopEntries.byId(String(id)) ?? DesktopEntries.heuristicLookup(String(id)))
@@ -97,7 +98,7 @@ Scope {
         visible: heldVisible
         screen: root.focusedScreen
         exclusiveZone: 0
-        implicitWidth: 716
+        implicitWidth: RaohaneConfig.launcherWidth + 36
         readonly property int usableHeight: Math.min(690,
             Math.max(0, (root.focusedScreen?.height ?? 768) - margins.top - RaohaneTheme.panelPadding))
         implicitHeight: Math.max(1, Math.min(usableHeight, launcherSurface.implicitHeight + 22))
@@ -177,7 +178,7 @@ Scope {
             readonly property int bodyBudget: Math.max(0, panelWindow.usableHeight - 22 - 2 * inset
                 - searchBar.implicitHeight - modeBar.implicitHeight - footer.implicitHeight - 3 * content.spacing)
 
-            width: Math.max(0, Math.min(680, parent.width - 2 * RaohaneTheme.panelPadding))
+            width: Math.max(0, Math.min(RaohaneConfig.launcherWidth, parent.width - 2 * RaohaneTheme.panelPadding))
             implicitHeight: content.implicitHeight + 2 * inset
             surfaceRadius: RaohaneTheme.radiusHero
             raised: true

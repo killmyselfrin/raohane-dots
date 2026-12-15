@@ -123,6 +123,32 @@
     "pinned": false,
     "layout": "English (US)"
   },
+  "launcher": {
+    "width": 680,
+    "results": 8,
+    "pinned": true
+  },
+  "screenshot": {
+    "notify": true,
+    "save": false
+  },
+  "idle": {
+    "media": false,
+    "recording": false
+  },
+  "weather": {
+    "enabled": false,
+    "location": "",
+    "unit": "celsius",
+    "minutes": 30
+  },
+  "wellbeing": {
+    "trackFocusTime": false
+  },
+  "feedback": {
+    "enabled": true,
+    "volume": 0.42
+  },
   "osd": {
     "timeout": 1000
   },

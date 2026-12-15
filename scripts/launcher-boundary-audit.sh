@@ -137,7 +137,7 @@ done
 
 # Search execution and mode-prefix semantics remain owned by the coordinator.
 for contract in \
-  'RaohaneSearch\.results\.slice\(0, 8\)' \
+  'RaohaneSearch\.results\.slice\(0, RaohaneConfig\.launcherResults\)' \
   'RaohaneSearch\.actionResults\(""\)\.slice\(0, 6\)' \
   'function stripMode\(value\): string' \
   'value\.startsWith\("/"\)' \

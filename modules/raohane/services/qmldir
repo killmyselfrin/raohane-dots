@@ -17,6 +17,8 @@ singleton RaohaneGraphics 1.0 RaohaneGraphics.qml
 singleton RaohaneSearch 1.0 RaohaneSearch.qml
 singleton RaohaneProcesses 1.0 RaohaneProcesses.qml
 singleton RaohaneIdle 1.0 RaohaneIdle.qml
+singleton RaohaneWeather 1.0 RaohaneWeather.qml
+singleton RaohaneFocusTime 1.0 RaohaneFocusTime.qml
 singleton RaohanePerformance 1.0 RaohanePerformance.qml
 singleton RaohaneEasyEffects 1.0 RaohaneEasyEffects.qml
 singleton RaohaneYdotool 1.0 RaohaneYdotool.qml

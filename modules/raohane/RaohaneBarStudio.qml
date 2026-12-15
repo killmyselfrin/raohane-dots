@@ -7,6 +7,7 @@ import qs.modules.raohane.config
 
 Item {
     id: root
+    property bool modulesOnly: false
 
     property string orientation: RaohaneConfig.barVertical ? "vertical" : "horizontal"
 
@@ -129,10 +130,12 @@ Item {
         }
 
         RaohaneBarAppearanceSettings {
+            visible: !root.modulesOnly
             Layout.fillWidth: true
         }
 
         RaohaneBarLayoutEditor {
+            visible: root.modulesOnly
             Layout.fillWidth: true
             orientation: root.orientation
         }
