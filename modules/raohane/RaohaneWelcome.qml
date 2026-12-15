@@ -20,7 +20,7 @@ Scope {
     readonly property bool compactLayout: panelWindow.width < 960 || panelWindow.height < 620
     // A bundled original mark: no optional asset probe or remote artwork.
     readonly property string logoUrl: RaohanePaths.fileUrl(
-        RaohanePaths.join(RaohanePaths.assetsPath, "icons/raohane-emblem.png"))
+        RaohanePaths.join(RaohanePaths.assetsPath, "icons/velora.svg"))
 
     property int setupStep: 0
     onSetupStepChanged: setupScroll.contentY = 0
@@ -142,7 +142,7 @@ Scope {
                                 Layout.preferredHeight: 32
                             }
                             Text {
-                                text: "RAOHANE"
+                                text: "VELORA"
                                 color: RaohaneTheme.text
                                 font.pixelSize: 13
                                 font.weight: Font.Bold
@@ -208,7 +208,7 @@ Scope {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: root.setupStep === 0 ? qsTr("Welcome to Raohane") : root.stepNames[root.setupStep]
+                            text: root.setupStep === 0 ? qsTr("Welcome to Velora") : root.stepNames[root.setupStep]
                             color: RaohaneTheme.text
                             font.pixelSize: root.compactLayout ? 28 : 38
                             font.weight: Font.DemiBold

@@ -67,7 +67,7 @@ Item {
         : mediaActive ? (mediaTitle.length > 0 ? mediaTitle : qsTr("Media"))
         : sceneActive ? root.sceneLabel(root.sceneId)
         : windowTitle.length > 0 ? windowTitle
-        : qsTr("Raohane")
+        : qsTr("Velora")
 
     readonly property string detail: {
         if (gameplayRecording) {

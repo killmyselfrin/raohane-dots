@@ -21,7 +21,7 @@ ColumnLayout {
         Layout.rightMargin: RaohaneTheme.spacingTiny
 
         Text {
-            text: "RAOHANE"
+            text: "VELORA"
             color: RaohaneTheme.textMuted
             font.pixelSize: 7
             font.letterSpacing: 1.2

@@ -568,7 +568,7 @@ Scope {
                                     Text {
                                         Layout.fillWidth: true
                                         text: root.selectedMonitor
-                                            ? qsTr("Changes are tested for 15 seconds before being saved by Raohane.")
+                                            ? qsTr("Changes are tested for 15 seconds before being saved by Velora.")
                                             : qsTr("Connect a display or refresh the monitor list.")
                                         color: RaohaneTheme.textMuted
                                         font.pixelSize: 9

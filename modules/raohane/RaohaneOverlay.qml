@@ -298,7 +298,7 @@ Scope {
                         QuickAction {
                             icon: "settings"
                             title: qsTr("Settings")
-                            subtitle: qsTr("Configure Raohane")
+                            subtitle: qsTr("Configure Velora")
                             onTriggered: root.openSurface("settings")
                         }
                         QuickAction {

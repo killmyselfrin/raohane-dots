@@ -156,7 +156,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Scenes apply temporary runtime policies without overwriting your base Raohane settings.")
+                            text: qsTr("Scenes apply temporary runtime policies without overwriting your base Velora settings.")
                             color: RaohaneTheme.textMuted
                             font.pixelSize: 9
                             wrapMode: Text.WordWrap
@@ -348,7 +348,7 @@ Item {
                             }
 
                             Text {
-                                text: qsTr("Customize temporary behavior without changing your base Raohane settings.")
+                                text: qsTr("Customize temporary behavior without changing your base Velora settings.")
                                 color: RaohaneTheme.textMuted
                                 font.pixelSize: 8
                             }

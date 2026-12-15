@@ -568,13 +568,13 @@ for contract in \
   'readonly property bool dotStyle: root.workspaceStyle === "dots" && !verticalMode' \
   'root.workspaceStyle === "dots" ? 22' \
   'root.workspaceStyle === "dots" && !root.vertical ? 34' \
-  'workspaceButton.dotStyle ? 16' \
-  '(workspaceButton.selected ? 34 : 16)' \
-  'workspaceButton.dotStyle ? RaohaneTheme.surfaceSubtle' \
-  'SpringAnimation {' \
-  'spring: 3.2' \
-  'damping: 0.28' \
-  'enabled: root.indicatorMotionAllowed && workspaceButton.dotStyle'; do
+  'width: workspaceButton.dotStyle ? (workspaceButton.selected ? 20 : 10)' \
+  'height: workspaceButton.dotStyle ? 10' \
+  'radius: height / 2' \
+  'workspaceButton.occupied ? RaohaneTheme.textMuted' \
+  'Behavior on width {' \
+  'NumberAnimation { duration: RaohaneMotion.micro }' \
+  'enabled: root.indicatorMotionAllowed'; do
   rg -Fq -- "$contract" "$workspaces" || fail "workspace dot morph lost design contract: $contract"
 done
 # Workspace app badges reuse Hyprland's live model; avoid polling.

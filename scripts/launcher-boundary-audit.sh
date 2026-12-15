@@ -107,7 +107,7 @@ for contract in \
 done
 
 for contract in \
-  'text: "RAOHANE"' \
+  'text: "VELORA"' \
   '↑↓ navigate' \
   'RaohaneTheme\.borderFaint'; do
   grep -Eq "$contract" "$footer" \

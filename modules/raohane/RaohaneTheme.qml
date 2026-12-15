@@ -13,10 +13,10 @@ QtObject {
         {
             // Cool graphite surfaces keep the lavender accent reserved for
             // selection and focus across the shell and desktop widgets.
-            id: "raohane-dark", name: qsTr("Raohane"), description: qsTr("Cool charcoal glass for low-light sessions"), tone: qsTr("Dark"), dark: true,
-            background: "#10131a", backgroundElevated: "#191d27", surface: "#d2191d28", surfaceRaised: "#e0222734", surfaceDeep: "#f012151e", surfaceSubtle: "#94272d3a", surfaceHover: "#e02c3343", surfacePressed: "#eb363e50",
+            id: "raohane-dark", name: qsTr("Velora"), description: qsTr("Cool charcoal glass for low-light sessions"), tone: qsTr("Dark"), dark: true,
+            background: "#0c101c", backgroundElevated: "#161b2d", surface: "#d2151b2d", surfaceRaised: "#e0202840", surfaceDeep: "#f00e1321", surfaceSubtle: "#9428324b", surfaceHover: "#e02a3651", surfacePressed: "#eb364461",
             border: "#405d687e", borderStrong: "#706f7d96", borderFaint: "#285e6a81", highlight: "#42ffffff",
-            text: "#eef1f8", textMuted: "#b2bacc", textFaint: "#8b96ad", accent: "#b9b3f3", accentSecondary: "#a29bd7", accentBlue: "#94b5e5",
+            text: "#eef1f8", textMuted: "#b2bacc", textFaint: "#8b96ad", accent: "#b8baff", accentSecondary: "#a59cea", accentBlue: "#89d4e8",
             success: "#97daba", warning: "#ebc48d", critical: "#e59aaf", info: "#a0c6f1"
         },
         {

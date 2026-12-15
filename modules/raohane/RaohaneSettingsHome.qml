@@ -51,13 +51,13 @@ Item {
             type: "toggle",
             key: "nightLightAutomatic",
             label: qsTr("Automatic night light"),
-            detail: qsTr("Allow Raohane display service to automate color temperature")
+            detail: qsTr("Allow Velora display service to automate color temperature")
         },
         {
             type: "toggle",
             key: "mediaOverlayEnabled",
             label: qsTr("Media overlay"),
-            detail: qsTr("Enable Raohane media overlay surfaces")
+            detail: qsTr("Enable Velora media overlay surfaces")
         },
         {
             type: "toggle",

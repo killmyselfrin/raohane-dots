@@ -40,7 +40,7 @@ RaohaneSurface {
         return {
             id: "user-" + root.slug(name),
             name: name,
-            description: qsTr("Saved from the current Raohane palette"),
+            description: qsTr("Saved from the current Velora palette"),
             tone: RaohaneTheme.dark ? qsTr("Custom · Dark") : qsTr("Custom · Light"),
             dark: RaohaneTheme.dark,
             source: "user",
@@ -88,7 +88,7 @@ RaohaneSurface {
 
     FileDialog {
         id: importDialog
-        title: qsTr("Import Raohane theme")
+        title: qsTr("Import Velora theme")
         fileMode: FileDialog.OpenFile
         currentFolder: Qt.resolvedUrl("file://" + (RaohanePaths.downloads || RaohanePaths.home))
         nameFilters: [qsTr("Raohane theme (*.json)"), qsTr("JSON files (*.json)"), qsTr("All files (*)")]
@@ -97,7 +97,7 @@ RaohaneSurface {
 
     FileDialog {
         id: exportDialog
-        title: qsTr("Export Raohane theme")
+        title: qsTr("Export Velora theme")
         fileMode: FileDialog.SaveFile
         currentFolder: Qt.resolvedUrl("file://" + (RaohanePaths.downloads || RaohanePaths.home))
         defaultSuffix: "json"
@@ -170,7 +170,7 @@ RaohaneSurface {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Save, import and export portable Raohane color themes")
+                    text: qsTr("Save, import and export portable Velora color themes")
                     color: RaohaneTheme.textMuted
                     font.pixelSize: 9
                     elide: Text.ElideRight

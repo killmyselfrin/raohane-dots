@@ -91,7 +91,7 @@ Item {
 
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("Choose the language used by Raohane. The shell restarts automatically when a new runtime catalog needs to be applied.")
+                            text: qsTr("Choose the language used by Velora. The shell restarts automatically when a new runtime catalog needs to be applied.")
                             color: RaohaneTheme.textMuted
                             font.pixelSize: 9
                             lineHeight: 1.16

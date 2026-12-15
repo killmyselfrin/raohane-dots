@@ -112,7 +112,7 @@ Scope {
                         spacing: 0
 
                         Text {
-                            text: "RAOHANE"
+                            text: "VELORA"
                             color: RaohaneTheme.text
                             font.pixelSize: 10
                             font.weight: Font.DemiBold

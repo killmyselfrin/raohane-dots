@@ -38,7 +38,7 @@ Item {
     signal previewRequested(string path)
     signal applyRequested()
 
-    readonly property int cardWidth: Math.min(505, Math.max(174, Math.round(width * 0.44)))
+    readonly property int cardWidth: Math.min(388, Math.max(174, Math.round(width * 0.30)))
     readonly property int cardHeight: Math.max(180, Math.min(458, Math.round(height * 0.70)))
     readonly property int cardCount: carousel.count
     readonly property bool hasCurrentCard: carousel.count === 0
@@ -398,7 +398,7 @@ Item {
                 orientation: ListView.Horizontal
                 model: root.folderModel
                 interactive: true
-                spacing: -Math.min(64, root.cardWidth * 0.12)
+                spacing: 0
                 clip: false
                 boundsBehavior: Flickable.StopAtBounds
                 snapMode: ListView.SnapToItem
@@ -455,7 +455,7 @@ Item {
                         width: tile.width - 7
                         height: root.cardHeight
                         anchors.centerIn: parent
-                        scale: tile.focused ? 1 : 0.76
+                        scale: tile.focused ? 1 : 0.96
                         opacity: tile.focused ? 1 : 0.69
 
                         Behavior on scale {
@@ -467,15 +467,15 @@ Item {
                             NumberAnimation { duration: root.cardTransitionDuration; easing.type: RaohaneMotion.easeStandard }
                         }
 
-                        transform: Rotation {
-                            origin.x: tileFace.width / 2
-                            origin.y: tileFace.height / 2
-                            axis.x: 0; axis.y: 1; axis.z: 0
-                            angle: tile.focused ? 0 : (tile.index < carousel.currentIndex ? 10 : -10)
-                            Behavior on angle {
-                                enabled: root.animateMotion
-                                NumberAnimation { duration: root.cardTransitionDuration; easing.type: RaohaneMotion.easeEmphasized }
-                            }
+                        // Shear the clipping frame around its midpoint. Invert
+                        // the transform on the artwork so horizons stay level.
+                        readonly property real slope: Math.min(0.30, width * 0.34 / Math.max(1, height))
+                        readonly property real bleed: slope * height / 2
+                        transform: Matrix4x4 {
+                            matrix: Qt.matrix4x4(1, -tileFace.slope, 0, tileFace.bleed,
+                                                0, 1, 0, 0,
+                                                0, 0, 1, 0,
+                                                0, 0, 0, 1)
                         }
 
                         RaohaneSurface {
@@ -491,6 +491,14 @@ Item {
 
                             Image {
                                 anchors.fill: parent
+                                anchors.leftMargin: -tileFace.bleed
+                                anchors.rightMargin: -tileFace.bleed
+                                transform: Matrix4x4 {
+                                    matrix: Qt.matrix4x4(1, tileFace.slope, 0, -tileFace.bleed,
+                                                        0, 1, 0, 0,
+                                                        0, 0, 1, 0,
+                                                        0, 0, 0, 1)
+                                }
                                 source: !tile.isDirectory && !tile.video && tile.filePath.length
                                     ? "file://" + tile.filePath : ""
                                 sourceSize.width: 660
@@ -503,6 +511,14 @@ Item {
                             Image {
                                 id: videoPoster
                                 anchors.fill: parent
+                                anchors.leftMargin: -tileFace.bleed
+                                anchors.rightMargin: -tileFace.bleed
+                                transform: Matrix4x4 {
+                                    matrix: Qt.matrix4x4(1, tileFace.slope, 0, -tileFace.bleed,
+                                                        0, 1, 0, 0,
+                                                        0, 0, 1, 0,
+                                                        0, 0, 0, 1)
+                                }
                                 visible: tile.video && status === Image.Ready
                                 source: tile.video && root.thumbnailsReady
                                     ? root.thumbnailUrl(tile.filePath) : ""

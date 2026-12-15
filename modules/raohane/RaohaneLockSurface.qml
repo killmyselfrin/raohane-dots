@@ -325,7 +325,7 @@ Item {
                     Layout.fillWidth: true
                     text: root.context.fingerprintsConfigured
                         ? qsTr("Enter your password or touch the fingerprint sensor to unlock.")
-                        : qsTr("Enter your password to unlock the Raohane session.")
+                        : qsTr("Enter your password to unlock the Velora session.")
                     color: RaohaneTheme.textMuted
                     font.pixelSize: 9
                     lineHeight: 1.28

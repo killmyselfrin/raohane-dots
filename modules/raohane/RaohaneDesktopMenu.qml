@@ -300,7 +300,7 @@ Scope {
                         MenuAction {
                             icon: "settings"
                             title: qsTr("Settings")
-                            detail: qsTr("Configure Raohane")
+                            detail: qsTr("Configure Velora")
                             onTriggered: RaohaneSettingsRouter.request("home", "")
                         }
 

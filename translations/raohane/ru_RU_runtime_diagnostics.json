@@ -3,7 +3,7 @@
   "Runtime health not checked": "Состояние среды ещё не проверено",
   "Runtime smoke passed": "Проверка среды пройдена",
   "Runtime smoke needs attention": "Проверка среды требует внимания",
-  "Checking live IPC and recent Quickshell/QML errors from the current Raohane session.": "Проверяем live IPC и последние ошибки Quickshell/QML в текущем сеансе Raohane.",
+  "Checking live IPC and recent Quickshell/QML errors from the current Velora session.": "Проверяем live IPC и последние ошибки Quickshell/QML в текущем сеансе Velora.",
   "Run the non-destructive smoke check to verify live IPC and recent runtime errors.": "Запустите безопасную smoke-проверку, чтобы проверить live IPC и последние ошибки среды выполнения.",
   "No high-signal QML or runtime failures were found in the current session.": "В текущем сеансе не обнаружено критичных ошибок QML или среды выполнения.",
   "The current session reported a runtime problem. Copy the output for details.": "В текущем сеансе обнаружена проблема среды выполнения. Скопируйте вывод для подробностей.",

@@ -79,7 +79,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Save the complete Raohane-owned setup as one portable file, then restore it after a reinstall or on another machine.")
+                text: qsTr("Save the complete Velora-owned setup as one portable file, then restore it after a reinstall or on another machine.")
                 color: RaohaneTheme.textMuted
                 font.pixelSize: 9
                 lineHeight: 1.2
@@ -340,7 +340,7 @@ Item {
                     ActionButton {
                         visible: RaohaneBackup.lastSucceeded && RaohaneBackup.operation === "restore"
                         icon: "restart_alt"
-                        label: qsTr("Restart Raohane")
+                        label: qsTr("Restart Velora")
                         emphasized: true
                         onTriggered: RaohaneBackup.restartShell()
                     }
@@ -354,7 +354,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Before every restore, Raohane automatically stores your current configuration in ~/.local/state/raohane/restore-points.")
+                text: qsTr("Before every restore, Velora automatically stores your current configuration in ~/.local/state/raohane/restore-points.")
                 color: RaohaneTheme.textFaint
                 font.pixelSize: 8
                 lineHeight: 1.18

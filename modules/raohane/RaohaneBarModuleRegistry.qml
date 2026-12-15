@@ -121,8 +121,8 @@ QtObject {
 
     readonly property var defaultLayout: ({
         left: ["launcher", "separator", "workspaces"],
-        center: ["context"],
-        right: ["tray", "system", "separator", "clock", "control"]
+        center: ["clock", "context"],
+        right: ["tray", "system", "separator", "network", "audio", "control"]
     })
 
     readonly property var defaultVerticalLayout: ({
