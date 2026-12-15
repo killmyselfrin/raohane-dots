@@ -119,7 +119,7 @@ Item {
         ColumnLayout {
             id: content
             width: parent.width
-            spacing: 16
+            spacing: root.appearanceOnly ? 8 : 16
 
             Rectangle {
                 visible: !root.appearanceOnly
@@ -206,6 +206,7 @@ Item {
                     spacing: 2
 
                     Text {
+                        font.family: RaohaneTheme.interfaceFont
                         text: qsTr("Theme Library")
                         color: RaohaneTheme.text
                         font.pixelSize: 17
@@ -213,6 +214,7 @@ Item {
                     }
 
                     Text {
+                        font.family: RaohaneTheme.interfaceFont
                         Layout.fillWidth: true
                         text: qsTr("Choose a base mood, then tune the whole shell without changing its layout or behavior.")
                         color: RaohaneTheme.textMuted
@@ -246,6 +248,7 @@ Item {
 
                         TextInput {
                             id: themeSearch
+                            font.family: RaohaneTheme.interfaceFont
                             Layout.fillWidth: true
                             text: root.themeQuery
                             color: RaohaneTheme.text
@@ -304,6 +307,7 @@ Item {
                         }
 
                         Text {
+                            font.family: RaohaneTheme.interfaceFont
                             id: activeLabel
                             anchors.verticalCenter: parent.verticalCenter
                             text: qsTr("Active · %1").arg(RaohaneTheme.presetName)
@@ -315,8 +319,159 @@ Item {
                 }
             }
 
+            RowLayout {
+                id: modeRow
+                visible: root.appearanceOnly
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                Layout.topMargin: 12
+                spacing: 4
+                property string darkId: "raohane-dark"
+                property string lightId: "paper"
+                function selectMode(dark: bool): void {
+                    if (dark === RaohaneTheme.dark)
+                        return
+                    if (RaohaneTheme.dark)
+                        darkId = RaohaneTheme.activePreset.id
+                    else
+                        lightId = RaohaneTheme.activePreset.id
+                    RaohaneConfig.themePreset = dark ? darkId : lightId
+                }
+                RaohaneIcon {
+                    iconSize: 20
+                    text: RaohaneTheme.dark ? "dark_mode" : "light_mode"
+                    color: RaohaneTheme.accent
+                }
+                Text {
+                    font.family: RaohaneTheme.interfaceFont
+                    Layout.leftMargin: RaohaneTheme.spacingSmall
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    text: qsTr("Shell color mode")
+                    color: RaohaneTheme.text
+                    elide: Text.ElideRight
+                    font.pixelSize: RaohaneTheme.typeBody
+                    font.weight: Font.DemiBold
+                }
+                Repeater {
+                    model: [false, true]
+                    delegate: RaohaneSurface {
+                        id: option
+                        required property bool modelData
+                        Layout.preferredWidth: root.width < 460 ? 78 : 104
+                        Layout.preferredHeight: 34
+                        surfaceRadius: RaohaneTheme.radiusSmall
+                        active: RaohaneTheme.dark === modelData
+                        activeColor: RaohaneTheme.accent
+                        hovered: modeMouse.containsMouse || activeFocus
+                        activeFocusOnTab: true
+                        Accessible.name: modeLabel.text
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.checked: active
+                        Accessible.onPressAction: modeRow.selectMode(option.modelData)
+                        Keys.onSpacePressed: modeRow.selectMode(option.modelData)
+                        Keys.onReturnPressed: modeRow.selectMode(option.modelData)
+                        Text {
+                            font.family: RaohaneTheme.interfaceFont
+                            id: modeLabel
+                            anchors.centerIn: parent
+                            text: option.modelData ? qsTr("Dark") : qsTr("Light")
+                            font.pixelSize: RaohaneTheme.typeClock
+                            color: option.active ? RaohaneTheme.onAccent : RaohaneTheme.text
+                        }
+                        MouseArea {
+                            id: modeMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: modeRow.selectMode(option.modelData)
+                        }
+                    }
+                }
+            }
+
+            SectionHeader {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                title: qsTr("Style Studio")
+                detail: qsTr("Global material, geometry and motion. Every value is saved in native.json.")
+                actionText: qsTr("Reset style")
+                onAction: RaohaneTheme.resetStyle()
+            }
+
             GridLayout {
-                visible: !root.appearanceOnly
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                columns: 1
+                columnSpacing: 10
+                rowSpacing: 2
+                RaohaneSurface {
+                    visible: root.appearanceOnly
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 54
+                    surfaceRadius: RaohaneTheme.radiusSmall
+                    idleColor: RaohaneTheme.surfaceSubtle
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 14
+                        anchors.rightMargin: 14
+                        spacing: 12
+                        RaohaneIcon { text: "font_download"; iconSize: 19; color: RaohaneTheme.textMuted }
+                        Text {
+                            font.family: RaohaneTheme.interfaceFont
+                            Layout.fillWidth: true
+                            text: qsTr("Interface font")
+                            font.pixelSize: RaohaneTheme.typeBody
+                            color: RaohaneTheme.text
+                        }
+                        ComboBox {
+                            id: fontChoice
+                            Layout.preferredWidth: Math.min(256, root.width * 0.44)
+                            model: ["Sans Serif", ...Qt.fontFamilies().filter(name => !name.startsWith("Material Symbols"))]
+                            currentIndex: Math.max(0, model.indexOf(RaohaneTheme.interfaceFont))
+                            onActivated: index => root.setStyle("interfaceFont", index === 0 ? "" : model[index])
+                            contentItem: Text {
+                                text: fontChoice.displayText
+                                font.family: RaohaneTheme.interfaceFont
+                                color: RaohaneTheme.text
+                                verticalAlignment: Text.AlignVCenter
+                                leftPadding: 10
+                                rightPadding: 28
+                                elide: Text.ElideRight
+                            }
+                            background: Rectangle { radius: 8; color: RaohaneTheme.surfaceRaised }
+                        }
+                    }
+                }
+                StyleToggle {
+                    visible: root.appearanceOnly
+                    Layout.fillWidth: true
+                    title: "Matugen"
+                    detail: qsTr("Apply wallpaper colors to the entire shell")
+                    checked: RaohaneConfig.wallpaperAdaptiveTheme
+                    onUserToggled: value => RaohaneConfig.wallpaperAdaptiveTheme = value
+                }
+
+                StyleSlider { icon: "opacity"; Layout.fillWidth: true; title: qsTr("Glass opacity"); detail: qsTr("How solid the frosted surfaces feel"); value: Number(root.styleValue("glassOpacity", 1.0)); minimum: 0.55; maximum: 1.0; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("glassOpacity", value) }
+                StyleSlider { icon: "border_style"; Layout.fillWidth: true; title: qsTr("Border strength"); detail: qsTr("Hairline contrast around cards and islands"); value: Number(root.styleValue("borderStrength", 1.0)); minimum: 0.45; maximum: 1.5; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("borderStrength", value) }
+                StyleSlider { icon: "rounded_corner"; Layout.fillWidth: true; title: qsTr("Corner radius"); detail: qsTr("Global roundness without changing layout"); value: Number(root.styleValue("radiusScale", 1.0)); minimum: 0.7; maximum: 1.4; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("radiusScale", value) }
+                StyleSlider { icon: "density_medium"; Layout.fillWidth: true; title: qsTr("Interface density"); detail: qsTr("Compact or airy shared spacing"); value: Number(root.styleValue("densityScale", 1.0)); minimum: 0.82; maximum: 1.18; step: 0.03; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("densityScale", value) }
+                StyleSlider { icon: "motion_photos_on"; Layout.fillWidth: true; title: qsTr("Motion"); detail: qsTr("0 disables shared motion"); value: Number(root.styleValue("motionScale", 1.0)); minimum: 0.0; maximum: 1.4; step: 0.1; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("motionScale", value) }
+                StyleSlider { icon: "contrast"; Layout.fillWidth: true; title: qsTr("Selection emphasis"); detail: qsTr("Strength of active states and selection"); value: Number(root.styleValue("accentStrength", 1.0)); minimum: 0.45; maximum: 1.5; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("accentStrength", value) }
+            }
+
+            RaohaneShellColors {
+                visible: root.appearanceOnly
+                showEditorLink: true
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+            }
+
+            GridLayout {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -388,6 +543,7 @@ Item {
                                     spacing: 1
 
                                     Text {
+                                        font.family: RaohaneTheme.interfaceFont
                                         Layout.fillWidth: true
                                         text: themeCard.modelData.name
                                         color: themeCard.modelData.text
@@ -397,6 +553,7 @@ Item {
                                     }
 
                                     Text {
+                                        font.family: RaohaneTheme.interfaceFont
                                         Layout.fillWidth: true
                                         text: themeCard.modelData.tone
                                         color: themeCard.modelData.textMuted
@@ -427,110 +584,6 @@ Item {
                 }
             }
 
-            RowLayout {
-                id: modeRow
-                visible: root.appearanceOnly
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.topMargin: 12
-                spacing: 4
-                property string darkId: "raohane-dark"
-                property string lightId: "paper"
-                function selectMode(dark: bool): void {
-                    if (dark === RaohaneTheme.dark)
-                        return
-                    if (RaohaneTheme.dark)
-                        darkId = RaohaneTheme.activePreset.id
-                    else
-                        lightId = RaohaneTheme.activePreset.id
-                    RaohaneConfig.themePreset = dark ? darkId : lightId
-                }
-                RaohaneIcon {
-                    iconSize: 20
-                    text: RaohaneTheme.dark ? "dark_mode" : "light_mode"
-                    color: RaohaneTheme.accent
-                }
-                Text {
-                    Layout.leftMargin: RaohaneTheme.spacingSmall
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    text: qsTr("Shell color mode")
-                    color: RaohaneTheme.text
-                    elide: Text.ElideRight
-                    font.pixelSize: RaohaneTheme.typeBody
-                    font.weight: Font.DemiBold
-                }
-                Repeater {
-                    model: [false, true]
-                    delegate: RaohaneSurface {
-                        id: option
-                        required property bool modelData
-                        Layout.preferredWidth: root.width < 460 ? 78 : 104
-                        Layout.preferredHeight: 34
-                        surfaceRadius: RaohaneTheme.radiusSmall
-                        active: RaohaneTheme.dark === modelData
-                        activeColor: RaohaneTheme.accent
-                        hovered: modeMouse.containsMouse || activeFocus
-                        activeFocusOnTab: true
-                        Accessible.name: modeLabel.text
-                        Accessible.role: Accessible.RadioButton
-                        Accessible.checked: active
-                        Accessible.onPressAction: modeRow.selectMode(option.modelData)
-                        Keys.onSpacePressed: modeRow.selectMode(option.modelData)
-                        Keys.onReturnPressed: modeRow.selectMode(option.modelData)
-                        Text {
-                            id: modeLabel
-                            anchors.centerIn: parent
-                            text: option.modelData ? qsTr("Dark") : qsTr("Light")
-                            font.pixelSize: RaohaneTheme.typeClock
-                            color: option.active ? RaohaneTheme.onAccent : RaohaneTheme.text
-                        }
-                        MouseArea {
-                            id: modeMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: modeRow.selectMode(option.modelData)
-                        }
-                    }
-                }
-            }
-
-            RaohaneShellColors {
-                visible: root.appearanceOnly
-                showEditorLink: true
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-            }
-
-            SectionHeader {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                title: qsTr("Style Studio")
-                detail: qsTr("Global material, geometry and motion. Every value is saved in native.json.")
-                actionText: qsTr("Reset style")
-                onAction: RaohaneTheme.resetStyle()
-            }
-
-            GridLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                columns: 1
-                columnSpacing: 10
-                rowSpacing: 2
-
-                StyleSlider { icon: "opacity"; Layout.fillWidth: true; title: qsTr("Glass opacity"); detail: qsTr("How solid the frosted surfaces feel"); value: Number(root.styleValue("glassOpacity", 1.0)); minimum: 0.55; maximum: 1.0; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("glassOpacity", value) }
-                StyleSlider { icon: "border_style"; Layout.fillWidth: true; title: qsTr("Border strength"); detail: qsTr("Hairline contrast around cards and islands"); value: Number(root.styleValue("borderStrength", 1.0)); minimum: 0.45; maximum: 1.5; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("borderStrength", value) }
-                StyleSlider { icon: "rounded_corner"; Layout.fillWidth: true; title: qsTr("Corner radius"); detail: qsTr("Global roundness without changing layout"); value: Number(root.styleValue("radiusScale", 1.0)); minimum: 0.7; maximum: 1.4; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("radiusScale", value) }
-                StyleSlider { icon: "density_medium"; Layout.fillWidth: true; title: qsTr("Interface density"); detail: qsTr("Compact or airy shared spacing"); value: Number(root.styleValue("densityScale", 1.0)); minimum: 0.82; maximum: 1.18; step: 0.03; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("densityScale", value) }
-                StyleSlider { icon: "motion_photos_on"; Layout.fillWidth: true; title: qsTr("Motion"); detail: qsTr("0 disables shared motion"); value: Number(root.styleValue("motionScale", 1.0)); minimum: 0.0; maximum: 1.4; step: 0.1; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("motionScale", value) }
-                StyleSlider { icon: "contrast"; Layout.fillWidth: true; title: qsTr("Selection emphasis"); detail: qsTr("Strength of active states and selection"); value: Number(root.styleValue("accentStrength", 1.0)); minimum: 0.45; maximum: 1.5; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("accentStrength", value) }
-            }
-
             RaohaneSurface {
                 visible: !root.appearanceOnly
                 Layout.fillWidth: true
@@ -557,6 +610,7 @@ Item {
                         Layout.fillWidth: true
 
                         Text {
+                            font.family: RaohaneTheme.interfaceFont
                             text: qsTr("Accent color")
                             color: RaohaneTheme.text
                             font.pixelSize: 11
@@ -566,6 +620,7 @@ Item {
                         Item { Layout.fillWidth: true }
 
                         Text {
+                            font.family: RaohaneTheme.interfaceFont
                             text: qsTr("one accent across the whole shell")
                             color: RaohaneTheme.textFaint
                             font.pixelSize: 9
@@ -614,6 +669,7 @@ Item {
                                     }
 
                                     Text {
+                                        font.family: RaohaneTheme.interfaceFont
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: accentButton.modelData.name
                                         color: accentButton.selected ? RaohaneTheme.text : RaohaneTheme.textMuted
@@ -723,6 +779,7 @@ Item {
                         }
 
                         Text {
+                            font.family: RaohaneTheme.interfaceFont
                             text: qsTr("Press Enter to apply any #RRGGBB color")
                             color: RaohaneTheme.textFaint
                             font.pixelSize: 9
@@ -798,6 +855,7 @@ Item {
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
@@ -825,6 +883,7 @@ Item {
             spacing: 2
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 text: header.title
                 color: RaohaneTheme.text
                 font.pixelSize: 14
@@ -832,6 +891,7 @@ Item {
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.fillWidth: true
                 text: header.detail
                 color: RaohaneTheme.textMuted
@@ -859,6 +919,7 @@ Item {
             border.color: actionButton.hovered ? RaohaneTheme.borderStrong : RaohaneTheme.borderFaint
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 id: actionLabel
                 anchors.centerIn: parent
                 text: header.actionText
@@ -914,6 +975,7 @@ Item {
                 spacing: 1
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: toggle.title
                     color: RaohaneTheme.text
@@ -923,6 +985,7 @@ Item {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: toggle.detail
                     color: RaohaneTheme.textMuted
@@ -982,6 +1045,7 @@ Item {
                 Layout.minimumWidth: 0
                 spacing: 2
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: control.title
                     font.pixelSize: RaohaneTheme.typeBody
@@ -990,6 +1054,7 @@ Item {
                     elide: Text.ElideRight
                 }
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.fillWidth: true
                     text: control.detail
                     font.pixelSize: RaohaneTheme.typeLabel
@@ -1000,6 +1065,7 @@ Item {
                 }
             }
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 Layout.minimumWidth: 46
                 horizontalAlignment: Text.AlignRight
                 text: control.shownValue

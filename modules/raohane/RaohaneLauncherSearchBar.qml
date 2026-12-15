@@ -51,6 +51,7 @@ RowLayout {
 
             TextInput {
                 id: searchInput
+                font.family: RaohaneTheme.interfaceFont
 
                 Layout.fillWidth: true
                 color: RaohaneTheme.text
@@ -61,6 +62,7 @@ RowLayout {
                 text: root.queryText
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     anchors.verticalCenter: parent.verticalCenter
                     visible: searchInput.text.length === 0
                     text: qsTr("Search Velora")

@@ -138,7 +138,9 @@ with tempfile.TemporaryDirectory() as directory:
     image.write_bytes(b"fixture")
     fake = bin_dir / "matugen"
     fake.write_text(
-        "#!/bin/sh\nprintf '%s' '" + json.dumps(current) + "'\n",
+        "#!/bin/sh\nfor arg in \"$@\"; do config=$arg; done\n"
+        "grep -Fxq '[templates]' \"$config\" || exit 1\n"
+        "printf '%s' '" + json.dumps(current) + "'\n",
         encoding="utf-8",
     )
     fake.chmod(0o755)

@@ -19,6 +19,30 @@ Item {
     readonly property bool desktopEditActive: root.shown && !RaohaneState.screenLocked
         && RaohaneState.desktopWidgetEditMode
         && RaohaneState.desktopWidgetEditScreenName === root.monitorName
+    readonly property bool flying: root.shown && RaohaneConfig.desktopWidgetVela
+        && !root.desktopEditActive && RaohaneMotion.transformMotionEnabled
+    Loader {
+        active: root.flying
+        z: 3
+        anchors.fill: parent
+        sourceComponent: Item {
+            id: sky
+            property real phase: 0
+            NumberAnimation on phase {
+                from: 0; to: Math.PI * 2; duration: 44000
+                loops: Animation.Infinite
+            }
+            RaohaneDesktopVelaWidget {
+                width: 154
+                height: 138
+                flutter: true
+                scale: 0.65 * (RaohaneConfig.desktopWidgetPlacement(root.monitorName, "vela")?.size ?? 1)
+                x: (sky.width - width) * (0.50 + 0.44 * Math.sin(sky.phase))
+                y: (sky.height - height) * (0.5 + 0.33 * Math.sin(2 * sky.phase) + 0.08 * Math.cos(5 * sky.phase))
+                rotation: 28 * Math.cos(sky.phase)
+            }
+        }
+    }
     readonly property int editGridStep: 32
 
     Keys.onPressed: event => {
@@ -49,7 +73,7 @@ Item {
         root.shown && root.layoutPreset !== "free" ? secondaryColumn.height * root.railScale : 0)
 
     function freeHitRect(id: string): rect {
-        if (!root.shown || root.layoutPreset !== "free")
+        if (!root.shown || root.layoutPreset !== "free" || (id === "vela" && root.flying))
             return Qt.rect(0, 0, 0, 0)
         const def = RaohaneDesktopWidgetRegistry.definition(id)
         if (!def || !RaohaneConfig[def.key])
@@ -194,7 +218,7 @@ Item {
                     anchors.right: parent.right
                     widgetId: placedWidget.widgetId
                     compact: root.compact
-                    shown: root.shown && root.layoutPreset === "free"
+                    shown: root.shown && root.layoutPreset === "free" && !(root.flying && placedWidget.widgetId === "vela")
                     onWidgetMenuRequested: (id, px, py) => root.openWidgetContext(id, px, py)
                 }
 
@@ -325,7 +349,7 @@ Item {
 
                 widgetId: String(modelData)
                 compact: root.compact
-                shown: root.shown && root.layoutPreset !== "free"
+                shown: root.shown && root.layoutPreset !== "free" && !(root.flying && widgetId === "vela")
                 onWidgetMenuRequested: (id, x, y) => root.openWidgetContext(id, x, y)
             }
         }
@@ -350,7 +374,7 @@ Item {
 
                 widgetId: String(modelData)
                 compact: root.compact
-                shown: root.shown && root.layoutPreset !== "free"
+                shown: root.shown && root.layoutPreset !== "free" && !(root.flying && widgetId === "vela")
                 onWidgetMenuRequested: (id, x, y) => root.openWidgetContext(id, x, y)
             }
         }

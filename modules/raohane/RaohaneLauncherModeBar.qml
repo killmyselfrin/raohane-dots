@@ -28,10 +28,11 @@ RowLayout {
         Layout.preferredHeight: 34
         surfaceRadius: RaohaneTheme.radius
         active: selected
+        activeColor: RaohaneTheme.accent
         hovered: chipMouse.containsMouse || activeFocus
         pressed: chipMouse.pressed
         interactive: true
-        transparentIdle: !selected && !hovered
+        idleColor: RaohaneTheme.surfaceRaised
         showSheen: false
         showInnerRim: selected
         hoverScale: 1
@@ -51,13 +52,15 @@ RowLayout {
                 iconSize: 12
                 fill: chip.selected ? 1 : 0
                 symbolWeight: chip.selected ? 540 : 430
-                color: chip.selected ? RaohaneTheme.accent : RaohaneTheme.textMuted
+                color: chip.selected ? RaohaneTheme.onAccent : RaohaneTheme.textMuted
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 text: chip.label
-                color: chip.selected ? RaohaneTheme.text : RaohaneTheme.textMuted
-                font.pixelSize: 7
+                color: chip.selected ? RaohaneTheme.onAccent : RaohaneTheme.textMuted
+                font.pixelSize: 11
+                visible: chip.width > implicitWidth + 26
                 font.weight: chip.selected ? Font.DemiBold : Font.Medium
             }
         }

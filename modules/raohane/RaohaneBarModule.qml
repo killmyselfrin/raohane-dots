@@ -159,7 +159,8 @@ Item {
         case "session": return verticalSessionComponent
         case "launcher": return launcherComponent
         case "workspaces": return workspacesComponent
-        case "context": return contextComponent
+        case "context": return RaohaneConfig.barStylePreset === "mosaic" && root.densityMode !== "icon"
+            && ["idle", "media", "window"].includes(RaohaneContext.mode) ? mosaicPlayer : contextComponent
         case "tray": return trayComponent
         case "system": return systemComponent
         case "clock": return clockComponent
@@ -171,7 +172,8 @@ Item {
 
     RaohaneSurface {
         anchors.fill: parent
-        visible: root.individualSurface
+        visible: root.individualSurface || (root.moduleId === "context" && root.showBackground
+            && contentLoader.sourceComponent === mosaicPlayer)
         surfaceRadius: root.groupStyle === "segmented"
             ? Math.min(7, height / 2)
             : Math.min(Math.max(10, RaohaneConfig.barRadius), height / 2)
@@ -238,6 +240,48 @@ Item {
             orientation: "horizontal"
             compactMode: root.compactWorkspaces
             minimalMode: root.minimalWorkspaces
+        }
+    }
+
+    Component {
+        id: mosaicPlayer
+        RowLayout {
+            spacing: 3
+            RaohaneIconButton {
+                buttonSize: 28
+                iconSize: 16
+                icon: "music_note"
+                onClicked: root.activateContextPrimary()
+            }
+            Text {
+                font.family: RaohaneTheme.interfaceFont
+                Layout.preferredWidth: root.densityMode === "compact" ? 64 : 106
+                text: RaohaneMedia.title || qsTr("Nothing is playing")
+                elide: Text.ElideRight
+                color: RaohaneTheme.text
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+            }
+            RaohaneIconButton {
+                visible: root.densityMode !== "compact"
+                buttonSize: 26
+                iconSize: 16
+                icon: "skip_previous"
+                onClicked: RaohaneMedia.previous()
+            }
+            RaohaneIconButton {
+                buttonSize: 28
+                iconSize: 17
+                icon: RaohaneMedia.isPlaying ? "pause" : "play_arrow"
+                onClicked: RaohaneMedia.togglePlaying()
+            }
+            RaohaneIconButton {
+                visible: root.densityMode !== "compact"
+                buttonSize: 26
+                iconSize: 16
+                icon: "skip_next"
+                onClicked: RaohaneMedia.next()
+            }
         }
     }
 
@@ -455,6 +499,7 @@ Item {
                 spacing: -2
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatTime(verticalClock.now, "HH")
                     color: RaohaneTheme.text
@@ -463,6 +508,7 @@ Item {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatTime(verticalClock.now, "mm")
                     color: RaohaneTheme.text
@@ -471,6 +517,7 @@ Item {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     visible: root.showDate
                     Layout.alignment: Qt.AlignHCenter
                     text: Qt.formatDate(verticalClock.now, "dd")
@@ -567,6 +614,7 @@ Item {
             scale: button.badgeCount > 0 ? 1 : 0.45
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 anchors.centerIn: parent
                 text: Math.min(9, button.badgeCount) + (button.badgeCount > 9 ? "+" : "")
                 color: RaohaneTheme.onAccent

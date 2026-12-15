@@ -274,6 +274,7 @@
     "workspaceDistance": 14
   },
   "style": {
+    "interfaceFont": "",
     "glassOpacity": 1,
     "borderStrength": 1,
     "radiusScale": 1,

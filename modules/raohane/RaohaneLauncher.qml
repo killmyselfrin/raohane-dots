@@ -13,7 +13,21 @@ Scope {
 
     readonly property var focusedScreen: Quickshell.screens.find(screen => screen.name === Hyprland.focusedMonitor?.name)
         ?? Quickshell.screens[0]
-    readonly property var results: RaohaneSearch.results.slice(0, RaohaneConfig.launcherResults)
+    readonly property bool browsing: RaohaneSearch.query.trim().length === 0
+    readonly property var results: {
+        if (!browsing) return RaohaneSearch.results.slice(0, RaohaneConfig.launcherResults)
+        const seen = new Set()
+        const entries = []
+        for (const app of [...pinnedApps, ...RaohaneSearch.applications]) {
+            if (!app || seen.has(app.id)) continue
+            seen.add(app.id)
+            entries.push({name: app.name, iconName: app.icon || "application-x-executable",
+                iconType: "system", comment: app.comment || app.genericName || "",
+                execute: () => RaohaneSearch.executeApplication(app)})
+            if (entries.length >= RaohaneConfig.launcherResults) break
+        }
+        return entries
+    }
     readonly property var idleActions: RaohaneSearch.actionResults("").slice(0, 6)
     readonly property var pinnedApps: {
         if (!RaohaneConfig.launcherPinned) return []
@@ -115,7 +129,7 @@ Scope {
             left: true
             right: true
         }
-        margins.top: RaohaneTheme.barHeight + 3 * RaohaneTheme.panelPadding + RaohaneTheme.spacingSmall
+        margins.top: RaohaneTheme.barHeight + RaohaneTheme.spacingSmall
 
         function present(): void {
             closeHold.stop()
@@ -180,7 +194,7 @@ Scope {
 
             width: Math.max(0, Math.min(RaohaneConfig.launcherWidth, parent.width - 2 * RaohaneTheme.panelPadding))
             implicitHeight: content.implicitHeight + 2 * inset
-            surfaceRadius: RaohaneTheme.radiusHero
+            surfaceRadius: RaohaneTheme.radiusLarge
             raised: true
             showSheen: false
             idleBorderColor: RaohaneTheme.borderStrong
@@ -257,7 +271,7 @@ Scope {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.min(idleContent.implicitHeight, launcherSurface.bodyBudget)
-                    visible: RaohaneSearch.query.trim().length === 0
+                    visible: root.browsing && !root.results.length
                     clip: true
                     contentWidth: width
                     contentHeight: idleContent.implicitHeight
@@ -293,7 +307,7 @@ Scope {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.min(implicitHeight, launcherSurface.bodyBudget)
-                    visible: RaohaneSearch.query.trim().length > 0
+                    visible: !root.browsing || root.results.length > 0
                     results: root.results
                     selectedIndex: selection.currentIndex
                     onSelectionHovered: index => selection.select(index)

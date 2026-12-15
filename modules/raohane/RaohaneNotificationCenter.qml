@@ -64,6 +64,7 @@ RaohaneSurface {
                 spacing: Math.max(1, RaohaneTheme.spacingTiny - 2)
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     text: qsTr("Notifications")
                     color: RaohaneTheme.text
                     font.pixelSize: RaohaneTheme.typeClock
@@ -72,6 +73,7 @@ RaohaneSurface {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     text: RaohaneNotifications.unread > 0
                         ? qsTr("%1 unread").arg(RaohaneNotifications.unread)
                         : qsTr("You're all caught up")
@@ -90,6 +92,7 @@ RaohaneSurface {
                 showInnerRim: false
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     id: unreadText
                     anchors.centerIn: parent
                     text: String(RaohaneNotifications.unread)
@@ -176,63 +179,29 @@ RaohaneSurface {
                 spacing: RaohaneTheme.spacingSmall
                 visible: RaohaneNotifications.list.length === 0
 
-                Canvas {
+                Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: 144
-                    height: 88
-                    visible: parent.parent.height >= 136
-                    readonly property color fur: RaohaneTheme.accent
-                    readonly property color ink: RaohaneTheme.onAccent
-                    readonly property color light: RaohaneTheme.accentSecondary
-                    onFurChanged: requestPaint()
-                    onInkChanged: requestPaint()
-                    onLightChanged: requestPaint()
-                    onPaint: {
-                        const c = getContext("2d")
-                        c.reset()
-                        function oval(x, y, w, h, color) {
-                            c.beginPath()
-                            c.fillStyle = color
-                            c.ellipse(x, y, w, h)
-                            c.fill()
+                    height: Math.max(0, Math.min(96, parent.parent.height - 52))
+                    visible: height >= 32
+                    RaohaneDesktopVelaWidget {
+                        anchors.centerIn: parent
+                        width: 154
+                        height: 138
+                        scale: parent.height / 150
+                        id: restingVela
+                        flutter: true
+                        rotation: -9
+                        SequentialAnimation on rotation {
+                            running: restingVela.visible && RaohaneMotion.transformMotionEnabled
+                            loops: Animation.Infinite
+                            NumberAnimation { to: 9; duration: 1700; easing.type: Easing.InOutSine }
+                            NumberAnimation { to: -9; duration: 1700; easing.type: Easing.InOutSine }
                         }
-                        // A curled cat on a crescent cushion.
-                        oval(12, 57, 120, 26, light)
-                        oval(56, 27, 62, 43, fur)
-                        c.fillStyle = fur
-                        c.beginPath()
-                        c.moveTo(29, 48)
-                        c.lineTo(32, 23)
-                        c.lineTo(47, 35)
-                        c.lineTo(63, 35)
-                        c.lineTo(80, 23)
-                        c.lineTo(81, 50)
-                        c.fill()
-                        oval(28, 33, 54, 35, fur)
-                        c.strokeStyle = ink
-                        c.lineWidth = 2
-                        c.lineCap = "round"
-                        for (const x of [39, 61]) {
-                            c.beginPath()
-                            c.moveTo(x, 50)
-                            c.quadraticCurveTo(x + 5, 55, x + 10, 50)
-                            c.stroke()
-                        }
-                        oval(53, 55, 4, 3, ink)
-                        c.strokeStyle = Qt.darker(fur, 1.18)
-                        c.lineWidth = 11
-                        c.beginPath()
-                        c.moveTo(114, 51)
-                        c.bezierCurveTo(120, 71, 94, 72, 75, 66)
-                        c.stroke()
-                        c.fillStyle = light
-                        c.font = "bold 12px sans-serif"
-                        c.fillText("z", 85, 23)
-                        c.font = "bold 16px sans-serif"
-                        c.fillText("Z", 95, 16)
                     }
                 }
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: qsTr("No notifications")
                     color: RaohaneTheme.textMuted
@@ -241,6 +210,7 @@ RaohaneSurface {
                 }
 
                 Text {
+                    font.family: RaohaneTheme.interfaceFont
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: qsTr("New activity will appear here")
                     color: RaohaneTheme.textFaint

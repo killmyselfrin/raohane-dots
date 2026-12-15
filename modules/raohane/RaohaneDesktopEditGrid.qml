@@ -14,7 +14,7 @@ Item {
     property bool editing: true
     property string monitorName: ""
     readonly property int gridStep: 32
-    property bool gridVisible: true
+    property bool gridVisible: false
     readonly property bool compact: width < 790
 
     signal doneRequested()
@@ -57,8 +57,14 @@ Item {
         anchors.bottom: toolbar.top
         anchors.bottomMargin: 6
         anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(root.width - 24, 490)
-        height: 56
+        width: Math.min(root.width - 24, 348)
+        height: 94
+        scale: visible ? 1 : 0.85
+        transformOrigin: Item.Bottom
+        Behavior on scale {
+            enabled: RaohaneMotion.transformMotionEnabled
+            NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+        }
         visible: root.category >= 0
         idleColor: RaohaneTheme.surfaceRaised
         surfaceRadius: RaohaneTheme.radiusLarge
@@ -82,26 +88,30 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 110
                     Layout.minimumWidth: 26
-                    Layout.preferredHeight: 35
+                    Layout.preferredHeight: 76
                     radius: 10
                     color: selected ? RaohaneTheme.accentSoft : RaohaneTheme.surfaceDeep
                     border.width: selected ? 2 : 1
                     border.color: selected ? RaohaneTheme.accentBorder : RaohaneTheme.borderFaint
                     opacity: enabledWidget ? 1 : 0.6
 
-                    RowLayout {
+                    ColumnLayout {
                         anchors.fill: parent
+                        anchors.topMargin: 8
+                        anchors.bottomMargin: 8
                         anchors.leftMargin: root.compact ? 0 : 7
                         anchors.rightMargin: root.compact ? 0 : 7
                         spacing: 5
                         RaohaneIcon {
                             Layout.alignment: Qt.AlignCenter
                             text: typeChip.modelData.icon
-                            iconSize: 17
+                            iconSize: 28
                             color: typeChip.selected ? RaohaneTheme.accent : RaohaneTheme.textMuted
                         }
                         Text {
-                            visible: typeChip.width > 84
+                            font.family: RaohaneTheme.interfaceFont
+                            horizontalAlignment: Text.AlignHCenter
+                            visible: typeChip.width > 55
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             text: typeChip.modelData.title
@@ -132,7 +142,7 @@ Item {
         height: 54
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 64
+        anchors.bottomMargin: 24
         z: 40
         surfaceRadius: RaohaneTheme.radiusLarge
         idleColor: RaohaneTheme.surfaceRaised
@@ -206,6 +216,7 @@ Item {
     }
 
     Text {
+        font.family: RaohaneTheme.interfaceFont
         anchors {
             horizontalCenter: parent.horizontalCenter
             bottom: parent.bottom
@@ -249,6 +260,7 @@ Item {
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 visible: !root.compact
                 text: action.label
                 font.pixelSize: 10

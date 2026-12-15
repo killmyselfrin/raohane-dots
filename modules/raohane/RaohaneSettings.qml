@@ -157,6 +157,7 @@ Scope {
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 x: 22
                 y: 18
                 width: Math.max(0, workspace.width - settingsSearch.width - 110)

@@ -83,7 +83,8 @@ Scope {
             // Geometry is independent of the look: all presets use the same
             // collision-proof zones, while Halo/Cinematic/Float have their
             // own maximum content widths for an intentional silhouette.
-            readonly property real contentWidthLimit: RaohaneConfig.barStylePreset === "orbit" ? 1040 : haloPreset ? 1240
+            readonly property real contentWidthLimit: RaohaneConfig.barStylePreset === "mosaic" ? barWindow.width
+                : RaohaneConfig.barStylePreset === "orbit" ? 1040 : haloPreset ? 1240
                 : cinematicPreset ? 1360
                 : compactPreset ? 1200
                 : islandsPreset ? 1320
@@ -180,6 +181,13 @@ Scope {
 
             Item {
                 id: barContent
+                readonly property bool radioActive: RaohaneState.radioPanelOpen
+                    && RaohaneState.radioPanelOutput === barWindow.screen?.name
+                property real radioShift: radioActive ? Math.min(42, width * 0.035) : 0
+                Behavior on radioShift {
+                    enabled: barWindow.surfaceMotionAllowed
+                    NumberAnimation { duration: 320; easing.type: Easing.OutCubic }
+                }
                 width: Math.min(parent.width, barWindow.contentWidthLimit)
                 anchors.horizontalCenter: parent.horizontalCenter
                 height: barWindow.implicitHeight
@@ -457,7 +465,7 @@ Scope {
                     visible: root.activeLayout.right.length > 0
                     anchors {
                         right: parent.right
-                        rightMargin: barContent.sideInset
+                        rightMargin: barContent.sideInset + Math.min(barContent.radioShift, Math.max(0, barContent.sideIslandLimit - rightIsland.width))
                         verticalCenter: parent.verticalCenter
                     }
                     width: visible

@@ -4,6 +4,7 @@ import QtQuick
 Item {
     id: root
     property bool compact: false
+    property bool flutter: false
     implicitHeight: 138
     readonly property bool moving: visible && RaohaneMotion.transformMotionEnabled
     readonly property color tip: RaohaneTheme.accent
@@ -23,7 +24,7 @@ Item {
         Behavior on rotation { NumberAnimation { duration: 260 } }
         property real spread: 1
         SequentialAnimation on spread {
-            running: root.moving && pointer.hovered
+            running: root.moving && (pointer.hovered || root.flutter)
             loops: Animation.Infinite
             NumberAnimation { to: 0.52; duration: 240; easing.type: Easing.InOutSine }
             NumberAnimation { to: 1; duration: 340; easing.type: Easing.InOutSine }

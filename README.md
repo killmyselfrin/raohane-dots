@@ -87,10 +87,11 @@ The forest desktop wallpaper is “Path” by Risto Saukonpää from KDE Plasma 
 | **Bar & Dock** | Mosaic by default on new installations, horizontal and vertical layouts, configurable module order, workspace indicators, auto-hide, clock styles, Context Island and multiple visual presets. |
 | **Wallpaper Studio** | Classic, Grid and Gallery pickers, favorites, saved folder collections, per-monitor overrides, video previews, slideshow scheduling and adaptive colors. |
 | **Themes & appearance** | Shared Raohane theme system, built-in presets, user theme import/export, configurable visual density and motion preferences. |
-| **Dynamic color** | Built-in wallpaper palette extraction, optional Matugen provider, accent-only coloring and full Material You role mapping. |
+| **Dynamic color** | Built-in wallpaper palette extraction, Matugen provider, accent-only coloring and full Material You role mapping. |
 | **Wallpaper transitions** | Random or fixed effects for still images, with duration and strength controls. Choose Fade, Wipe, Circle, Dissolve, Zoom, Silk wave, Lens or Glass blinds. |
+| **Mosaic and search** | Open Wi-Fi or Bluetooth from the bar or the compact Control Center. The controls slide aside when space allows. Open the launcher to browse pinned apps first, then type to filter. |
 | **Day panel** | Press Super+S or click the clock for a calendar, daylight arc and five-day forecast. Choose a city in Weather settings to enable the forecast. |
-| **Widget Studio** | Right-click the desktop to edit widgets. Choose a category, add a widget, then drag or resize it. The Vela butterfly, seven-day calendar, city weather and 25-minute focus timer are opt-in. The timer resets when the shell restarts. |
+| **Widget Studio** | Right-click the desktop to edit widgets. Choose a category, add a widget, then drag or resize it. The Vela butterfly flies across the desktop when motion is enabled and returns to its placement during editing. The butterfly, seven-day calendar, city weather and 25-minute focus timer are opt-in. The timer resets when the shell restarts. |
 | **Launcher & Overview** | Keyboard-oriented app/action search, workspace navigation and running-window overview. |
 | **Control Center** | Network, Bluetooth, audio, microphone, brightness, notifications and quick system actions. |
 | **Media** | MPRIS playback controls, album art, lyrics, media capsule and fullscreen overlay. |
@@ -191,14 +192,14 @@ See [Theme format](docs/THEMES.md) for the JSON schema and validation rules.
 
 ### Wallpaper colors and Matugen
 
-Wallpaper Studio supports the built-in palette extractor and an optional **Matugen** provider. Matugen is not required to run Raohane.
+The Arch installer includes **Matugen**. Enable it under Appearance to apply wallpaper colors to the shell.
 
 - The built-in provider remains the fallback when Matugen is not installed or returns unusable output.
 - Matugen is invoked in a bounded, non-interactive dry-run using a temporary isolated configuration; the user's Matugen templates and hooks are not loaded.
 - The extracted palette can drive Adaptive Accent / Bar Chromatic Flow. The full Material You option maps validated Material roles into the shared Raohane theme.
 - Video wallpapers use a bounded still-frame sample; there is no continuous video color analysis daemon.
 
-Install Matugen separately using the [upstream instructions](https://github.com/InioX/matugen). Implementation notes and limitations are documented in [Wallpaper Studio redesign](docs/WALLPAPER-STUDIO-MATERIAL-REDESIGN.md).
+For existing Arch installations without Matugen, run `sudo pacman -S --needed matugen` and retry palette extraction in Appearance. Implementation notes and limitations are documented in [Wallpaper Studio redesign](docs/WALLPAPER-STUDIO-MATERIAL-REDESIGN.md).
 
 ## Project status and validation
 
