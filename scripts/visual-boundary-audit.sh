@@ -85,13 +85,13 @@ rg -q 'property string themePreset:[[:space:]]*"raohane-dark"' "$config" || fail
 rg -q '"themePreset"[[:space:]]*:[[:space:]]*"raohane-dark"' "$defaults" || fail 'native defaults do not select Raohane'
 # Raohane's primary material is intentionally implemented with existing QML
 # color/shape tokens without expensive shader dependencies.
-rg -Fq 'background: "#0c101c", backgroundElevated: "#161b2d"' "$theme" \
-  || fail 'Velora lost its layered charcoal palette'
-rg -Fq 'accent: "#b8baff"' "$theme" \
+rg -Fq 'background: "#1d1d2b", backgroundElevated: "#252536"' "$theme" \
+  || fail 'Velora lost its layered matte palette'
+rg -Fq 'accent: "#d2afff"' "$theme" \
   || fail 'Velora lost its subdued mauve accent'
-rg -Fq 'Math.round(16 * radiusScale)' "$theme" \
+rg -Fq 'Math.round((mattePreset ? 8 : 16) * radiusScale)' "$theme" \
   || fail 'Raohane modular surface radius regressed'
-rg -Fq 'Math.round(20 * radiusScale)' "$theme" \
+rg -Fq 'Math.round((mattePreset ? 10 : 20) * radiusScale)' "$theme" \
   || fail 'Raohane raised surface radius regressed'
 rg -Fq 'root.raised ? 0.095 : 0.055' "$surface" \
   || fail 'Raohane soft raised glass rim regressed'
