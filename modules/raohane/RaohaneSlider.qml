@@ -10,6 +10,7 @@ FocusScope {
     property bool wheelEnabled: true
     property bool showHandle: true
     property int trackHeight: 8
+    property color fillColor: RaohaneTheme.accent
     // Retained for compatibility with older call sites. The refreshed control
     // uses a slim Material-style thumb rather than a large circular knob.
     property int handleSize: 12
@@ -82,7 +83,7 @@ FocusScope {
             width: Math.max(parent.height, Math.min(parent.width, root.shownRatio * parent.width))
             height: parent.height
             radius: parent.radius
-            color: RaohaneTheme.accent
+            color: root.fillColor
             opacity: root.enabled ? 1 : 0.42
 
             Behavior on width {
@@ -103,7 +104,7 @@ FocusScope {
         radius: width / 2
         anchors.verticalCenter: parent.verticalCenter
         x: Math.max(0, Math.min(root.width - width, root.shownRatio * root.width - width / 2))
-        color: RaohaneTheme.accent
+        color: root.fillColor
         border.width: 0
 
         Behavior on width {

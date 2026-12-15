@@ -9,15 +9,19 @@ RaohaneSurface {
     id: root
 
     property bool showEditorLink: false
+    property bool embedded: false
+    readonly property int padding: embedded ? 0 : RaohaneTheme.spacingLarge
     readonly property bool adaptive: RaohaneConfig.wallpaperAdaptiveTheme
     readonly property bool waiting: adaptive && RaohaneWallpapers.palettePending
     readonly property bool failed: adaptive && !waiting && RaohaneWallpapers.paletteFailed
     readonly property bool fallback: adaptive && !waiting && !RaohaneTheme.wallpaperAdaptiveThemeActive
     readonly property bool compact: width < 440
 
-    implicitHeight: content.implicitHeight + 2 * RaohaneTheme.spacingLarge
+    implicitHeight: content.implicitHeight + 2 * padding
     surfaceRadius: RaohaneTheme.radiusLarge
-    idleColor: RaohaneTheme.surfaceSubtle
+    transparentIdle: embedded
+    showInnerRim: !embedded
+    idleColor: embedded ? "transparent" : RaohaneTheme.surfaceSubtle
     idleBorderColor: RaohaneTheme.borderFaint
     showSheen: false
 
@@ -26,7 +30,7 @@ RaohaneSurface {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: RaohaneTheme.spacingLarge
+        anchors.margins: root.padding
         spacing: RaohaneTheme.spacing
 
         RowLayout {

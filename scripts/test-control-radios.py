@@ -143,6 +143,7 @@ def singleton(folder, name, body):
 def prepare(folder):
     for name in ("QuickControlTile", "ConnectionMap", "Surface", "IconButton", "Icon", "QuickControlRegistry", "ControlCenterHeader"):
         shutil.copy(SOURCE / f"Raohane{name}.qml", folder)
+    shutil.copy(SOURCE / "RaohaneRoseVine.js", folder)
     shutil.copy(SOURCE / "services/NetworkSnapshot.js", folder)
     (folder / "qmldir").write_text("singleton RaohaneQuickControlRegistry 1.0 RaohaneQuickControlRegistry.qml\n")
     services = folder / "qs/modules/raohane/services"
@@ -176,6 +177,8 @@ def prepare(folder):
     singleton(folder, "RaohaneMotion", """
         property bool transformMotionEnabled: false
         property bool panelMotionEnabled: false
+        property bool panelTransformEnabled: panelMotionEnabled
+        property int panelEnterDuration: 220
         property int micro: 0
         property int easeStandard: 0
         property int easeEmphasized: 0

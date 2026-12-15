@@ -70,6 +70,8 @@ RaohaneControlCenterMediaCard 1.0 RaohaneControlCenterMediaCard.qml
 RaohaneQuickControls 1.0 RaohaneQuickControls.qml
 RaohaneQuickControlsStudio 1.0 RaohaneQuickControlsStudio.qml
 RaohaneConnectionMap 1.0 RaohaneConnectionMap.qml
+RaohanePanelChrome 1.0 RaohanePanelChrome.qml
+RaohaneRadioPanel 1.0 RaohaneRadioPanel.qml
 RaohaneDevicePicker 1.0 RaohaneDevicePicker.qml
 RaohaneNotificationCard 1.0 RaohaneNotificationCard.qml
 RaohaneNotificationCenter 1.0 RaohaneNotificationCenter.qml
@@ -137,6 +139,7 @@ RaohaneNotificationPopup 1.0 RaohaneNotificationPopup.qml
 RaohaneWallpaperSelector 1.0 RaohaneWallpaperSelector.qml
 RaohaneWallpaperTransitionEffect 1.0 RaohaneWallpaperTransitionEffect.qml
 RaohaneWallpaperStudio 1.0 RaohaneWallpaperStudio.qml
+RaohaneWallpaperHero 1.0 RaohaneWallpaperHero.qml
 RaohaneWallpaperCinema 1.0 RaohaneWallpaperCinema.qml
 RaohaneDesktopMenu 1.0 RaohaneDesktopMenu.qml
 RaohaneSessionScreen 1.0 RaohaneSessionScreen.qml

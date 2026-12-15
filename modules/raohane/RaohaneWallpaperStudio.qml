@@ -56,114 +56,19 @@ Item {
 
         ColumnLayout {
             id: studioColumn
-            width: Math.min(parent.width - 36, 1080)
+            width: Math.max(1, Math.min(parent.width - 36, 1080))
             anchors.horizontalCenter: parent.horizontalCenter
             y: 16
             spacing: 12
 
-            // Current wallpaper hero
-            Item {
+            RaohaneWallpaperHero {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 204
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 16
-                    color: RaohaneTheme.surfaceSubtle
-                    border.color: RaohaneTheme.borderFaint
-                    clip: true
-                }
-
-                Image {
-                    anchors.fill: parent
-                    source: root.currentPreviewSource
-                    sourceSize: Qt.size(1500, 420)
-                    asynchronous: true
-                    cache: true
-                    smooth: true
-                    fillMode: Image.PreserveAspectCrop
-                    visible: status === Image.Ready
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#08090f00" }
-                        GradientStop { position: 0.45; color: "#22080a12" }
-                        GradientStop { position: 1.0; color: "#e6080a12" }
-                    }
-                }
-
-                ColumnLayout {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    anchors.margins: 14
-                    spacing: 8
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 12
-
-                        RaohaneSurface {
-                            Layout.preferredHeight: 34
-                            Layout.preferredWidth: 142
-                            surfaceRadius: 17
-                            active: true
-                            interactive: true
-                            showSheen: false
-                            activeColor: RaohaneTheme.accent
-                            activeBorderColor: "transparent"
-                            Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Select wallpaper")
-                            Accessible.onPressAction: root.chooseWallpaper()
-                            RowLayout {
-                                anchors.centerIn: parent
-                                spacing: 7
-                                RaohaneIcon { text: "wallpaper"; iconSize: 14; color: RaohaneTheme.text }
-                                Text { text: qsTr("Select wallpaper"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeMicro; font.weight: Font.DemiBold }
-                            }
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.chooseWallpaper() }
-                        }
-
-                        Item { Layout.fillWidth: true }
-
-                        ColumnLayout {
-                            Layout.maximumWidth: studioColumn.width * 0.52
-                            spacing: 2
-                            Text {
-                                Layout.fillWidth: true
-                                text: root.currentPath.length > 0 ? root.currentPath.split("/").pop() : qsTr("No wallpaper selected")
-                                color: "#ffffff"
-                                font.pixelSize: RaohaneTheme.typeCaption
-                                font.weight: Font.DemiBold
-                                horizontalAlignment: Text.AlignRight
-                                elide: Text.ElideMiddle
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                text: root.currentPath
-                                color: "#c9cbd4"
-                                font.pixelSize: RaohaneTheme.typeTiny
-                                horizontalAlignment: Text.AlignRight
-                                elide: Text.ElideMiddle
-                            }
-                        }
-                    }
-                }
-
-                ColumnLayout {
-                    anchors.centerIn: parent
-                    visible: root.currentPreviewSource.length === 0
-                    RaohaneIcon { Layout.alignment: Qt.AlignHCenter; text: "wallpaper"; iconSize: 28; color: RaohaneTheme.textMuted }
-                    Text { Layout.alignment: Qt.AlignHCenter; text: qsTr("Wallpaper preview unavailable"); color: RaohaneTheme.textMuted; font.pixelSize: RaohaneTheme.typeMicro }
-                }
-            }
-
-            // Wallpaper directory
-            RaohaneShellColors {
-                Layout.fillWidth: true
-                showEditorLink: true
+                Layout.preferredHeight: implicitHeight
+                wallpaperName: root.currentPath.split("/").pop() ?? ""
+                previewSource: root.currentPreviewSource
+                video: root.currentIsVideo
+                onChooseRequested: root.chooseWallpaper()
+                onEditColorsRequested: RaohaneSettingsRouter.request("themes", "")
             }
 
             RaohaneSurface {

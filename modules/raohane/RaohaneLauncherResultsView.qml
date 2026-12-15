@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-ColumnLayout {
+Flickable {
     id: root
 
     property var results: []
@@ -12,14 +12,39 @@ ColumnLayout {
     signal selectionHovered(int index)
     signal activateRequested(int index)
 
-    spacing: RaohaneTheme.spacingSmall - 1
+    implicitHeight: resultsColumn.implicitHeight
+    contentHeight: resultsColumn.height
+    contentWidth: width
+    clip: true
+    flickableDirection: Flickable.VerticalFlick
+    boundsBehavior: Flickable.StopAtBounds
+
+    function reveal(index: int): void {
+        const row = rows.itemAt(index);
+        if (!row || height <= 0)
+            return;
+        const top = row.mapToItem(contentItem, 0, 0).y;
+        const bottom = top + row.height;
+        if (top < contentY || row.height > height)
+            contentY = Math.max(0, Math.min(top, contentHeight - height));
+        else if (bottom > contentY + height)
+            contentY = Math.max(0, Math.min(bottom - height, contentHeight - height));
+    }
+
+    function revealSelected(): void {
+        reveal(selectedIndex)
+    }
+
+    onHeightChanged: Qt.callLater(root.revealSelected)
+    onResultsChanged: contentY = 0
 
     ColumnLayout {
-        Layout.fillWidth: true
+        id: resultsColumn
+        width: root.width
         spacing: RaohaneTheme.spacingSmall - 1
-        visible: root.results.length > 0
 
         Repeater {
+            id: rows
             model: root.results
 
             delegate: ResultRow {
@@ -32,49 +57,49 @@ ColumnLayout {
                 selected: index === root.selectedIndex
             }
         }
-    }
 
-    Item {
-        Layout.fillWidth: true
-        Layout.preferredHeight: 100
-        visible: root.results.length === 0
+        Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 100
+            visible: root.results.length === 0
 
-        Column {
-            anchors.centerIn: parent
-            spacing: RaohaneTheme.spacingSmall
+            Column {
+                anchors.centerIn: parent
+                spacing: RaohaneTheme.spacingSmall
 
-            RaohaneSurface {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 40
-                height: 40
-                surfaceRadius: RaohaneTheme.radiusLarge
-                raised: false
-                showSheen: false
-                showInnerRim: false
-                idleColor: RaohaneTheme.surfaceSubtle
-                idleBorderColor: RaohaneTheme.borderFaint
+                RaohaneSurface {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 40
+                    height: 40
+                    surfaceRadius: RaohaneTheme.radiusLarge
+                    raised: false
+                    showSheen: false
+                    showInnerRim: false
+                    idleColor: RaohaneTheme.surfaceSubtle
+                    idleBorderColor: RaohaneTheme.borderFaint
 
-                RaohaneIcon {
-                    anchors.centerIn: parent
-                    text: "search_off"
-                    iconSize: 20
-                    color: RaohaneTheme.textFaint
+                    RaohaneIcon {
+                        anchors.centerIn: parent
+                        text: "search_off"
+                        iconSize: 20
+                        color: RaohaneTheme.textFaint
+                    }
                 }
-            }
 
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("No results")
-                color: RaohaneTheme.text
-                font.pixelSize: 11
-                font.weight: Font.DemiBold
-            }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("No results")
+                    color: RaohaneTheme.text
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
+                }
 
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("/ actions    > commands    = math    : clipboard")
-                color: RaohaneTheme.textFaint
-                font.pixelSize: 8
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("/ actions    > commands    = math    : clipboard")
+                    color: RaohaneTheme.textFaint
+                    font.pixelSize: 8
+                }
             }
         }
     }
@@ -123,12 +148,12 @@ ColumnLayout {
                     height: 28
                     sourceComponent: {
                         if (row.resultData?.iconType === "system")
-                            return systemIcon
+                            return systemIcon;
                         if (row.resultData?.iconType === "material")
-                            return materialIcon
+                            return materialIcon;
                         if (row.resultData?.iconType === "text")
-                            return textIcon
-                        return fallbackIcon
+                            return textIcon;
+                        return fallbackIcon;
                     }
                 }
 
@@ -183,7 +208,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: String(row.resultData?.name ?? "")
                     color: RaohaneTheme.text
-                    font.pixelSize: 9
+                    font.pixelSize: 13
                     font.weight: row.selected ? Font.DemiBold : Font.Medium
                     elide: Text.ElideRight
                 }
@@ -192,7 +217,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     text: String(row.resultData?.comment || row.resultData?.type || "")
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: 7
+                    font.pixelSize: 11
                     elide: Text.ElideRight
                 }
             }
@@ -200,7 +225,7 @@ ColumnLayout {
             Text {
                 text: String(row.resultData?.verb ?? "")
                 color: row.selected ? RaohaneTheme.accent : RaohaneTheme.textFaint
-                font.pixelSize: 7
+                font.pixelSize: 11
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.4
             }
@@ -216,10 +241,13 @@ ColumnLayout {
             onClicked: root.activateRequested(row.rowIndex)
         }
 
+        onActiveFocusChanged: if (activeFocus)
+                                  root.reveal(rowIndex)
+
         Keys.onPressed: event => {
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-                root.activateRequested(row.rowIndex)
-                event.accepted = true
+                root.activateRequested(row.rowIndex);
+                event.accepted = true;
             }
         }
     }

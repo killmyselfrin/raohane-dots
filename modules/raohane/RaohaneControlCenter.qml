@@ -9,6 +9,7 @@ import Quickshell.Wayland
 
 import qs.modules.raohane.config
 import qs.modules.raohane.services
+import "RaohanePanelPlacement.js" as Placement
 
 Scope {
     id: root
@@ -30,22 +31,15 @@ Scope {
     // beyond the currently focused output (including fractional scaling).
     readonly property int screenWidth: Math.max(1, Math.round(root.focusedScreen?.width ?? 1600))
     readonly property int screenHeight: Math.max(1, Math.round(root.focusedScreen?.height ?? 900))
+    readonly property var placement: Placement.systemPanel(screenWidth, screenHeight,
+        RaohaneConfig.barVertical, RaohaneConfig.barRight, RaohaneConfig.barBottom, RaohaneConfig.barHeight, 0)
     property bool expanded: false
-    readonly property int panelWidth: Math.max(1, Math.min(root.screenWidth - 32,
+    readonly property int panelWidth: Math.max(1, Math.min(root.placement.width,
         !root.expanded ? 496 : Math.min(1240, Math.max(820, Math.round(root.screenWidth * 0.74)))))
-    readonly property int panelHeight: Math.max(1, Math.min(root.screenHeight - 32,
-        !root.expanded ? root.screenHeight - 32 : Math.min(760, Math.max(650, root.screenHeight - 64))))
+    readonly property int panelHeight: Math.max(1, Math.min(root.placement.height,
+        !root.expanded ? root.placement.height : 760))
     readonly property int dashboardColumns: root.panelWidth < 1080 ? 1 : root.panelWidth < 1220 ? 2 : 3
     readonly property bool compactPanel: root.dashboardColumns === 1
-    function consumePicker(): void {
-        const mode = RaohaneState.controlPickerRequest
-        if (!RaohaneState.controlCenterOpen || !mode)
-            return
-        RaohaneState.controlPickerRequest = ""
-        quickControls.pickerMode = mode
-        panelScroll.contentY = 0
-    }
-
     property date now: new Date()
 
     Timer {
@@ -58,11 +52,8 @@ Scope {
     Connections {
         target: RaohaneState
 
-        function onControlPickerRequestChanged(): void { root.consumePicker() }
-
         function onControlCenterOpenChanged(): void {
             if (RaohaneState.controlCenterOpen) {
-                root.consumePicker()
                 closeHold.stop()
                 openRefresh.stop()
                 panelScroll.contentY = 0
@@ -99,8 +90,12 @@ Scope {
         visible: heldVisible
         screen: root.focusedScreen
         exclusiveZone: 0
-        implicitWidth: root.panelWidth + 12
-        implicitHeight: root.panelHeight + 12
+        implicitWidth: root.panelWidth
+        implicitHeight: root.panelHeight
+        mask: Region {
+            width: RaohaneState.controlCenterOpen ? panelWindow.width : 0
+            height: RaohaneState.controlCenterOpen ? panelWindow.height : 0
+        }
         color: "transparent"
 
         WlrLayershell.namespace: "quickshell:raohane-control-center"
@@ -110,12 +105,16 @@ Scope {
             : WlrKeyboardFocus.None
 
         anchors {
-            top: true
-            right: true
+            top: !root.placement.bottom
+            bottom: root.placement.bottom
+            right: root.placement.right
+            left: !root.placement.right
         }
         margins {
-            top: 14
-            right: 14
+            top: root.placement.topMargin
+            bottom: root.placement.bottomMargin
+            right: root.placement.rightMargin
+            left: root.placement.leftMargin
         }
 
         function hide(): void {
@@ -134,11 +133,15 @@ Scope {
 
         Component.onCompleted: {
             if (RaohaneState.controlCenterOpen) {
-                root.consumePicker()
                 heldVisible = true
-                panelSurface.entered = true
                 RaohaneFocusGrab.addDismissable(panelWindow)
-                openRefresh.restart()
+                Qt.callLater(() => {
+                    if (!RaohaneState.controlCenterOpen)
+                        return
+                    panelSurface.entered = true
+                    panelSurface.forceActiveFocus()
+                    openRefresh.restart()
+                })
             }
         }
 
@@ -172,28 +175,25 @@ Scope {
             onTriggered: panelWindow.heldVisible = false
         }
 
-        RaohaneSurface {
+        RaohanePanelChrome {
             id: panelSurface
             property bool entered: false
 
-            width: root.panelWidth
-            height: root.panelHeight
-            anchors {
-                top: parent.top
-                right: parent.right
-            }
-            surfaceRadius: RaohaneTheme.radiusHero
-            raised: true
-            showSheen: true
-            showInnerRim: true
-            idleColor: RaohaneTheme.surface
-            idleBorderColor: RaohaneTheme.borderFaint
-            clip: true
+            anchors.fill: parent
             opacity: entered ? 1 : 0
             focus: RaohaneState.controlCenterOpen
 
             transform: Translate {
-                x: panelSurface.entered || !RaohaneMotion.panelTransformEnabled ? 0 : 8
+                x: panelSurface.entered || !RaohaneMotion.panelTransformEnabled ? 0 : root.placement.enterX
+                y: panelSurface.entered || !RaohaneMotion.panelTransformEnabled ? 0 : root.placement.enterY
+                Behavior on y {
+                    enabled: RaohaneMotion.panelTransformEnabled
+                    NumberAnimation {
+                        duration: panelSurface.entered
+                            ? RaohaneMotion.panelEnterDuration : RaohaneMotion.panelExitDuration
+                        easing.type: panelSurface.entered ? RaohaneMotion.easeEnter : RaohaneMotion.easeExit
+                    }
+                }
                 Behavior on x {
                     enabled: RaohaneMotion.panelTransformEnabled
                     NumberAnimation {
