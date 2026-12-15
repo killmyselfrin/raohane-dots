@@ -209,7 +209,8 @@ jobs:
             modules/raohane/RaohaneOskKey.qml
             modules/raohane/osk/layouts.js
             modules/raohane/RaohaneOverlay.qml
-            modules/raohane/RaohaneSidebarLeft.qml
+            modules/raohane/shaders/reveal.frag
+            modules/raohane/shaders/reveal.frag.qsb
             modules/raohane/RaohaneRegionSelector.qml
             modules/raohane/RaohaneScreenTranslator.qml
             modules/raohane/RaohaneVerticalBar.qml
