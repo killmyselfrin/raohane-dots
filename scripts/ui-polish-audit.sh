@@ -173,10 +173,17 @@ rg -q 'readonly property int panelHeight:' "$control" \
 # Small logical outputs must not clip the dashboard or create duplicate controls.
 rg -q 'readonly property bool compactPanel:' "$control" \
   || fail 'Control Center lost compact-output layout policy'
-rg -Fq 'root.screenWidth - 32' "$control" \
+placement='modules/raohane/RaohanePanelPlacement.js'
+rg -Fq 'Placement.systemPanel(screenWidth, screenHeight,' "$control" \
+  || fail 'Control Center no longer derives its limits from the focused output'
+rg -Fq 'Math.min(root.placement.width,' "$control" \
   || fail 'Control Center width can exceed the output again'
-rg -Fq 'root.screenHeight - 32' "$control" \
+rg -Fq 'Math.min(root.placement.height,' "$control" \
   || fail 'Control Center height can exceed the output again'
+rg -Fq 'screenWidth - 2 * gap - (vertical ? reserve : 0)' "$placement" \
+  || fail 'shared panel width must account for margins and a vertical bar'
+rg -Fq 'screenHeight - 2 * gap - (vertical ? 0 : reserve)' "$placement" \
+  || fail 'shared panel height must account for margins and a horizontal bar'
 rg -Fq 'Flickable {' "$control" \
   || fail 'Control Center lost overflow scrolling'
 rg -Fq 'columns: root.dashboardColumns' "$control" \

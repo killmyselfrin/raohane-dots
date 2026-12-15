@@ -30,7 +30,7 @@ for contract in \
   rg -q "$contract" "$state" || fail "RaohaneState lost coordinator contract: $contract"
 done
 
-primary_pattern='RaohaneState\.(launcherOpen|wallpaperSelectorOpen|overviewOpen|controlCenterOpen|leftSidebarOpen|overlayOpen|screenTranslatorOpen|settingsOpen|sessionOpen|taskManagerOpen|desktopMenuOpen)[[:space:]]*='
+primary_pattern='RaohaneState\.(launcherOpen|wallpaperSelectorOpen|overviewOpen|controlCenterOpen|radioPanelOpen|leftSidebarOpen|overlayOpen|screenTranslatorOpen|settingsOpen|sessionOpen|taskManagerOpen|desktopMenuOpen)[[:space:]]*='
 mapfile -t qml_files < <(find modules/raohane -type f -name '*.qml' ! -path "$state" -print | sort)
 
 if rg -n "$primary_pattern" "${qml_files[@]}"; then
@@ -40,6 +40,7 @@ fi
 coordinated_surfaces=(
   modules/raohane/RaohaneLauncher.qml
   modules/raohane/RaohaneControlCenter.qml
+  modules/raohane/RaohaneRadioPanel.qml
   modules/raohane/RaohaneSettings.qml
   modules/raohane/RaohaneOverview.qml
   modules/raohane/RaohaneSidebarLeft.qml

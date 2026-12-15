@@ -88,7 +88,10 @@ Item {
             width: parent.width
             spacing: 18
 
-            RowLayout {
+            GridLayout {
+                id: studioHeader
+                readonly property bool compact: width < 430
+                columns: compact ? 1 : 2
                 Layout.fillWidth: true
                 Layout.leftMargin: 20
                 Layout.rightMargin: 20
@@ -96,13 +99,56 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 3
-                    Text { text: qsTr("Material You Studio"); color: RaohaneTheme.text; font.pixelSize: 22; font.weight: Font.DemiBold }
-                    Text { text: qsTr("A complete semantic color system for the whole shell."); color: RaohaneTheme.textMuted; font.pixelSize: 12 }
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Material You Studio"); color: RaohaneTheme.text; font.pixelSize: 22; font.weight: Font.DemiBold }
+                    Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("A complete semantic color system for the whole shell."); color: RaohaneTheme.textMuted; font.pixelSize: 12 }
                 }
                 Controls.Button {
+                    Layout.alignment: studioHeader.compact ? Qt.AlignLeft : Qt.AlignRight
                     text: qsTr("Reset overrides")
                     enabled: Object.keys(root.overrides()).length > 0
                     onClicked: root.writeOverrides({})
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.leftMargin: 20
+                Layout.rightMargin: 20
+                radius: 18
+                color: RaohaneTheme.surfaceRaised
+                border.color: RaohaneTheme.border
+                implicitHeight: sourcePanel.implicitHeight + 28
+                ColumnLayout {
+                    id: sourcePanel
+                    anchors.fill: parent
+                    anchors.margins: 14
+                    spacing: 8
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { Layout.fillWidth: true; text: qsTr("Color source"); color: RaohaneTheme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
+                        Item { Layout.fillWidth: true }
+                        Text {
+                            text: qsTr("MATUGEN")
+                            color: RaohaneTheme.accent
+                            font.pixelSize: 10
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                    Controls.Switch {
+                        Layout.fillWidth: true
+                        text: qsTr("Wallpaper adaptive theme")
+                        checked: RaohaneConfig.wallpaperAdaptiveTheme
+                        onToggled: RaohaneConfig.wallpaperAdaptiveTheme = checked
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: RaohaneConfig.wallpaperAdaptiveTheme
+                            ? qsTr("Matugen generates the full dark and light Material You schemes from your wallpaper. Manual role overrides have priority.")
+                            : qsTr("Enable adaptive colors to let Matugen apply wallpaper-derived semantic roles across Raohane.")
+                        color: RaohaneTheme.textMuted
+                        font.pixelSize: 11
+                        wrapMode: Text.WordWrap
+                    }
                 }
             }
 
@@ -125,12 +171,37 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 14
                     spacing: 10
-                    RowLayout {
+                    GridLayout {
+                        id: previewHeader
+                        readonly property bool compact: width < 330
+                        columns: compact ? 2 : 3
+                        columnSpacing: 6
                         Layout.fillWidth: true
-                        Text { text: qsTr("Live preview"); color: RaohaneTheme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
-                        Item { Layout.fillWidth: true }
-                        Controls.Button { text: qsTr("Dark"); checkable: true; checked: root.selectedMode === "dark"; onClicked: root.selectedMode = "dark" }
-                        Controls.Button { text: qsTr("Light"); checkable: true; checked: root.selectedMode === "light"; onClicked: root.selectedMode = "light" }
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.columnSpan: previewHeader.compact ? 2 : 1
+                            text: qsTr("Live preview")
+                            color: RaohaneTheme.text
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                            wrapMode: Text.WordWrap
+                        }
+                        Controls.Button {
+                            Layout.fillWidth: previewHeader.compact
+                            Layout.minimumWidth: 0
+                            text: qsTr("Dark")
+                            checkable: true
+                            checked: root.selectedMode === "dark"
+                            onClicked: root.selectedMode = "dark"
+                        }
+                        Controls.Button {
+                            Layout.fillWidth: previewHeader.compact
+                            Layout.minimumWidth: 0
+                            text: qsTr("Light")
+                            checkable: true
+                            checked: root.selectedMode === "light"
+                            onClicked: root.selectedMode = "light"
+                        }
                     }
                     Rectangle {
                         Layout.fillWidth: true
@@ -143,6 +214,7 @@ Item {
                             anchors.margins: 12
                             spacing: 12
                             Rectangle {
+                                visible: preview.width >= 390
                                 Layout.preferredWidth: 82
                                 Layout.fillHeight: true
                                 radius: 13
@@ -156,15 +228,15 @@ Item {
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
-                                Text { text: qsTr("Your color system"); color: root.colorFor("on_surface"); font.pixelSize: 15; font.weight: Font.DemiBold }
-                                Text { text: qsTr("Surfaces, hierarchy and semantic accents"); color: root.colorFor("on_surface_variant"); font.pixelSize: 11 }
+                                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Your color system"); color: root.colorFor("on_surface"); font.pixelSize: 15; font.weight: Font.DemiBold }
+                                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: qsTr("Surfaces, hierarchy and semantic accents"); color: root.colorFor("on_surface_variant"); font.pixelSize: 11 }
                                 RowLayout {
                                     spacing: 6
                                     Repeater {
                                         model: ["primary", "secondary", "tertiary", "error"]
                                         delegate: Rectangle {
                                             required property string modelData
-                                            Layout.preferredWidth: 30
+                                            Layout.preferredWidth: preview.width < 390 ? 24 : 30
                                             Layout.preferredHeight: 20
                                             radius: 7
                                             color: root.colorFor(modelData)
@@ -186,47 +258,6 @@ Item {
                         text: qsTr("Changes are saved to native.json and immediately update components using the shared theme roles.")
                         color: RaohaneTheme.textFaint
                         font.pixelSize: 10
-                        wrapMode: Text.WordWrap
-                    }
-                }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.leftMargin: 20
-                Layout.rightMargin: 20
-                radius: 18
-                color: RaohaneTheme.surfaceRaised
-                border.color: RaohaneTheme.border
-                implicitHeight: sourcePanel.implicitHeight + 28
-                ColumnLayout {
-                    id: sourcePanel
-                    anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 8
-                    Text { text: qsTr("Color source"); color: RaohaneTheme.text; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Controls.Switch {
-                            text: qsTr("Wallpaper adaptive theme")
-                            checked: RaohaneConfig.wallpaperAdaptiveTheme
-                            onToggled: RaohaneConfig.wallpaperAdaptiveTheme = checked
-                        }
-                        Item { Layout.fillWidth: true }
-                        Text {
-                            text: qsTr("MATUGEN")
-                            color: RaohaneTheme.accent
-                            font.pixelSize: 10
-                            font.weight: Font.DemiBold
-                        }
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: RaohaneConfig.wallpaperAdaptiveTheme
-                            ? qsTr("Matugen generates the full dark and light Material You schemes from your wallpaper. Manual role overrides have priority.")
-                            : qsTr("Enable adaptive colors to let Matugen apply wallpaper-derived semantic roles across Raohane.")
-                        color: RaohaneTheme.textMuted
-                        font.pixelSize: 11
                         wrapMode: Text.WordWrap
                     }
                 }

@@ -53,7 +53,7 @@ for contract in \
   'function startBluetoothDiscovery\(\): void' \
   'function stopBluetoothDiscovery\(\): void' \
   'Qt\.callLater\(\(\) => root\.startBluetoothDiscovery\(\)\)' \
-  'if \(!root\.bluetoothMode \|\| !RaohaneBluetooth\.enabled \|\| RaohaneBluetooth\.discovering\)' \
+  'if \(root\.mode !== "bluetooth" \|\| !RaohaneBluetooth\.enabled \|\| RaohaneBluetooth\.discovering\)' \
   'Component\.onDestruction: root\.stopBluetoothDiscovery\(\)' \
   'running: root\.busy && root\.visible && RaohaneMotion\.panelMotionEnabled' \
   'running: row\.waiting && root\.visible && RaohaneMotion\.panelMotionEnabled'; do

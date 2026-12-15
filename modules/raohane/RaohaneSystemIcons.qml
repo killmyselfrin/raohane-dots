@@ -9,6 +9,7 @@ Item {
     id: root
 
     property bool compact: false
+    property string openRadio: ""
     signal activated()
     signal radioRequested(string mode)
 
@@ -23,6 +24,7 @@ Item {
         StatusChip {
             symbol: RaohaneAudio.muted ? "volume_off" : "volume_up"
             label: RaohaneAudio.muted ? qsTr("Muted") : Math.round(RaohaneAudio.volume * 100) + "%"
+            accessibleLabel: qsTr("Volume")
             highlighted: !RaohaneAudio.muted
             onClicked: root.activated()
         }
@@ -37,6 +39,8 @@ Item {
             label: RaohaneNetwork.ethernet ? qsTr("Ethernet")
                 : RaohaneNetwork.wifiConnected ? RaohaneNetwork.networkStrength + "%"
                 : RaohaneNetwork.wifiEnabled ? qsTr("On") : qsTr("Off")
+            accessibleLabel: qsTr("Wi-Fi")
+            selected: root.openRadio === "wifi"
             highlighted: RaohaneNetwork.wifiConnected || RaohaneNetwork.ethernet
             onClicked: root.radioRequested("wifi")
         }
@@ -45,6 +49,8 @@ Item {
             symbol: RaohaneBluetooth.connected ? "bluetooth_connected"
                 : RaohaneBluetooth.enabled ? "bluetooth" : "bluetooth_disabled"
             label: ""
+            accessibleLabel: qsTr("Bluetooth")
+            selected: root.openRadio === "bluetooth"
             highlighted: RaohaneBluetooth.connected
             onClicked: root.radioRequested("bluetooth")
         }
@@ -90,13 +96,24 @@ Item {
         required property string symbol
         required property string label
         required property bool highlighted
+        required property string accessibleLabel
+        property bool selected: false
         signal clicked()
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: label.length > 0 ? accessibleLabel + ": " + label : accessibleLabel
+        Accessible.onPressAction: clicked()
+        Keys.onSpacePressed: clicked()
+        Keys.onReturnPressed: clicked()
         readonly property bool detailed: !root.compact && label.length > 0
         implicitWidth: row.implicitWidth + (detailed ? 14 : 2)
         implicitHeight: 25
         radius: Math.min(9, RaohaneTheme.radiusSmall)
-        color: highlighted && detailed ? RaohaneTheme.accent
-            : pointer.containsMouse ? RaohaneTheme.surfaceHover : "transparent"
+        color: selected ? RaohaneTheme.accentSoft
+            : highlighted && detailed ? RaohaneTheme.accent
+            : pointer.containsMouse || activeFocus ? RaohaneTheme.surfaceHover : "transparent"
+        border.width: selected || activeFocus ? 1 : 0
+        border.color: selected ? RaohaneTheme.accentBorder : RaohaneTheme.borderStrong
         Row {
             id: row
             anchors.centerIn: parent
@@ -105,7 +122,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: chip.symbol
                 iconSize: 16
-                color: chip.highlighted ? (chip.detailed ? RaohaneTheme.onAccent : RaohaneTheme.accent) : RaohaneTheme.textMuted
+                color: chip.selected ? RaohaneTheme.accent
+                    : chip.highlighted ? (chip.detailed ? RaohaneTheme.onAccent : RaohaneTheme.accent) : RaohaneTheme.textMuted
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -113,7 +131,7 @@ Item {
                 text: chip.label
                 font.pixelSize: RaohaneTheme.typeLabel
                 font.weight: Font.DemiBold
-                color: chip.highlighted ? RaohaneTheme.onAccent : RaohaneTheme.text
+                color: !chip.selected && chip.highlighted ? RaohaneTheme.onAccent : RaohaneTheme.text
             }
         }
         MouseArea {

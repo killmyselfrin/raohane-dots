@@ -17,14 +17,27 @@ QtObject {
 
     property bool barOpen: true
     property bool controlCenterOpen: false
-    // A one-shot route also works while the panel loader is still cold.
-    property string controlPickerRequest: ""
-    function showRadioPicker(mode: string): void {
-        if (mode !== "wifi" && mode !== "bluetooth")
+    property bool radioPanelOpen: false
+    property string radioPanelMode: "wifi"
+    property string radioPanelOutput: ""
+    property int radioPanelBarInset: 0
+
+    function setRadioPanelMode(mode: string): void {
+        if (mode === "wifi" || mode === "bluetooth")
+            root.radioPanelMode = mode
+    }
+
+    function showRadioPicker(mode: string, output: string, barInset: int): void {
+        if (root.screenLocked || (mode !== "wifi" && mode !== "bluetooth"))
             return
-        root.controlPickerRequest = mode
-        if (!root.controlCenterOpen)
-            root.setPrimaryOpen("controlCenter", true)
+        if (root.radioPanelOpen && mode === root.radioPanelMode && output === root.radioPanelOutput) {
+            root.setPrimaryOpen("radioPanel", false)
+            return
+        }
+        root.setRadioPanelMode(mode)
+        root.radioPanelOutput = output
+        root.radioPanelBarInset = Math.max(0, barInset)
+        root.setPrimaryOpen("radioPanel", true)
     }
     property bool leftSidebarOpen: false
     property bool overlayOpen: false
