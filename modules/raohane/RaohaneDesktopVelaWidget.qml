@@ -5,6 +5,26 @@ Item {
     id: root
     property bool compact: false
     property bool flutter: false
+    property bool airborne: false
+    property bool resting: false
+    property bool gliding: false
+    property real effort: 0
+    property real tilt: 0
+    property real beat: 0
+    property real fold: 0
+    FrameAnimation {
+        running: root.moving && (root.flutter || pointer.hovered)
+        onTriggered: {
+            const dt = Math.min(frameTime, 0.05)
+            const hz = !root.airborne ? 1.6 : root.resting ? 0.52 : 4.4 + 2.8 * root.effort
+            root.beat = (root.beat + dt * hz * 2 * Math.PI) % (2 * Math.PI)
+            const stroke = (1 - Math.cos(root.beat)) / 2
+            const target = !root.airborne ? 58 * stroke : root.resting ? 48 + stroke * 22
+                : root.gliding ? 12 : 4 + 78 * stroke
+            root.fold += (target - root.fold) * (1 - Math.exp(-dt * 48))
+        }
+        onRunningChanged: if (!running) root.fold = 0
+    }
     implicitHeight: 138
     readonly property bool moving: visible && RaohaneMotion.transformMotionEnabled
     readonly property color tip: RaohaneTheme.accent
@@ -22,15 +42,6 @@ Item {
         Behavior on x { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
         Behavior on y { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
         Behavior on rotation { NumberAnimation { duration: 260 } }
-        property real spread: 1
-        SequentialAnimation on spread {
-            running: root.moving && (pointer.hovered || root.flutter)
-            loops: Animation.Infinite
-            NumberAnimation { to: 0.52; duration: 240; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 1; duration: 340; easing.type: Easing.InOutSine }
-            onStopped: butterfly.spread = 1
-        }
-
         Repeater {
             model: 2
             delegate: Canvas {
@@ -39,7 +50,13 @@ Item {
                 width: 77
                 height: 110
                 x: 77
-                transform: Scale { xScale: (wing.index ? 1 : -1) * butterfly.spread }
+                transform: [
+                    Scale { xScale: wing.index ? 1 : -1 },
+                    Rotation {
+                        axis { x: 0; y: 1; z: 0 }
+                        angle: (wing.index ? 1 : -1) * Math.min(83 - Math.abs(root.tilt), root.fold) + root.tilt
+                    }
+                ]
                 Connections {
                     target: root
                     function onTipChanged(): void { wing.requestPaint() }
@@ -75,6 +92,21 @@ Item {
                         c.arc(point[0], point[1], point[2], 0, Math.PI * 2)
                         c.fill()
                     }
+                }
+            }
+        }
+        Canvas {
+            width: 154
+            height: 110
+            onPaint: {
+                const c = getContext("2d")
+                c.strokeStyle = "#f3ddff"
+                c.lineWidth = 1.5
+                for (const sign of [-1, 1]) {
+                    c.beginPath()
+                    c.moveTo(77, 59)
+                    c.quadraticCurveTo(77 + sign * 2, 41, 77 + sign * 13, 36)
+                    c.stroke()
                 }
             }
         }

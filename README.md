@@ -33,8 +33,13 @@ Open **Settings → Appearance → Interface font**. Search by family name and c
 For an existing Arch installation, add the same font families as the full installer and restart Velora.
 
 ```bash
-sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jetbrains-mono ttf-lato ttf-roboto ttf-ubuntu-font-family
+sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jetbrains-mono ttf-lato ttf-roboto ttf-ubuntu-font-family \
+  ttf-fira-code ttf-0xproto-nerd ttf-agave-nerd ttf-inconsolata-go-nerd ttf-daddytime-mono-nerd otf-comicshanns-nerd otf-opendyslexic-nerd
 ```
+
+## Widget editor
+
+Right-click the desktop and choose **Edit widgets**. Pick a category at the bottom. A dot marks widgets already on the desktop. Select one to resize it or change its style where available. The grid button enables 32-pixel snapping. Choose **Done** or press **Esc** to finish.
 
 ## Gallery
 

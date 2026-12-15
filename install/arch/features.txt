@@ -37,3 +37,10 @@ ttf-jetbrains-mono
 ttf-lato
 ttf-roboto
 ttf-ubuntu-font-family
+ttf-fira-code
+ttf-0xproto-nerd
+ttf-agave-nerd
+ttf-inconsolata-go-nerd
+ttf-daddytime-mono-nerd
+otf-comicshanns-nerd
+otf-opendyslexic-nerd

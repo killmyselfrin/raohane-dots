@@ -27,19 +27,79 @@ Item {
         anchors.fill: parent
         sourceComponent: Item {
             id: sky
-            property real phase: 0
-            NumberAnimation on phase {
-                from: 0; to: Math.PI * 2; duration: 44000
-                loops: Animation.Infinite
+            readonly property var home: RaohaneConfig.desktopWidgetPlacement(root.monitorName, "vela")
+            readonly property real margin: Math.min(width / 2, height / 2, 60 + 96 * insect.scale)
+            property real px: width * (home?.x ?? 0.5)
+            property real py: height * (home?.y ?? 0.4)
+            property real vx: 0
+            property real vy: 0
+            property real destX: 0
+            property real destY: 0
+            property real heading: 0
+            property real bank: 0
+            property real elapsed: 0
+            property real rest: 0
+            property real glide: 0
+            property real burst: 0
+            property real speed: 170
+            property bool seeking: false
+
+            function fly(dt) {
+                if (width <= 0 || height <= 0) return
+                elapsed += dt
+                rest = Math.max(0, rest - dt)
+                glide = Math.max(0, glide - dt)
+                burst -= dt
+                if (!seeking && !rest) {
+                    destX = margin + Math.random() * (width - 2 * margin)
+                    destY = margin + Math.random() * (height - 2 * margin)
+                    speed = Math.min(350, Math.max(140, width * 0.17)) * (0.72 + Math.random() * 0.58)
+                    seeking = true
+                    glide = 0
+                    burst = 0.6
+                }
+                const dx = destX - px, dy = destY - py
+                const distance = Math.hypot(dx, dy)
+                if (seeking && distance < 24) {
+                    seeking = false
+                    rest = Math.random() < 0.38 ? 0.8 + Math.random() * 1.8 : 0
+                }
+                if (burst <= 0) {
+                    glide = 0.14 + Math.random() * 0.28
+                    burst = glide + 0.45 + Math.random() * 0.72
+                }
+                // Vary steering across the direction of travel, easing off near a landing.
+                const turn = Math.min(1, distance / 140) * (0.48 * Math.sin(elapsed * 4.7) + 0.21 * Math.sin(elapsed * 8.3))
+                const rate = seeking ? Math.min(speed, distance * 3.8) / Math.max(1, distance) : 0
+                const response = 1 - Math.exp(-dt * (glide && seeking ? 2 : 7))
+                vx += ((dx - dy * turn) * rate - vx) * response
+                vy += ((dy + dx * turn) * rate + (glide && seeking ? 84 : 0) - vy) * response
+                px = Math.max(margin, Math.min(width - margin, px + vx * dt))
+                py = Math.max(margin, Math.min(height - margin, py + vy * dt))
+                const angle = Math.atan2(vx, -vy) - heading
+                const delta = Math.hypot(vx, vy) > 18 ? Math.atan2(Math.sin(angle), Math.cos(angle)) : 0
+                heading += delta * (1 - Math.exp(-dt * 8))
+                bank += (Math.max(-24, Math.min(24, delta * 32)) - bank) * response
+            }
+
+            FrameAnimation {
+                running: sky.visible
+                onTriggered: sky.fly(Math.min(0.05, frameTime))
             }
             RaohaneDesktopVelaWidget {
+                id: insect
                 width: 154
                 height: 138
                 flutter: true
-                scale: 0.65 * (RaohaneConfig.desktopWidgetPlacement(root.monitorName, "vela")?.size ?? 1)
-                x: (sky.width - width) * (0.50 + 0.44 * Math.sin(sky.phase))
-                y: (sky.height - height) * (0.5 + 0.33 * Math.sin(2 * sky.phase) + 0.08 * Math.cos(5 * sky.phase))
-                rotation: 28 * Math.cos(sky.phase)
+                airborne: true
+                gliding: sky.glide > 0
+                resting: sky.rest > 0
+                effort: Math.min(1, Math.hypot(sky.vx, sky.vy) / 280)
+                tilt: sky.bank
+                scale: (0.5 + 0.07 * effort) * (sky.home?.size ?? 1)
+                x: sky.px - width / 2
+                y: sky.py - height / 2 - 3 * effort * Math.sin(beat)
+                rotation: sky.heading * 180 / Math.PI
             }
         }
     }
@@ -125,6 +185,7 @@ Item {
         visible: root.layoutPreset === "free"
 
         Repeater {
+            id: freeWidgets
             model: RaohaneDesktopWidgetRegistry.widgetIds
 
             delegate: Item {
@@ -165,6 +226,7 @@ Item {
                 z: editMode && selected ? 5 : 1
 
                 function beginInteraction(px: real, py: real): void {
+                    if (editGridLoader.item) editGridLoader.item.category = -1
                     RaohaneState.desktopWidgetEditWidgetId = widgetId
                     workingX = x
                     workingY = y
@@ -201,9 +263,9 @@ Item {
                 function finishInteraction(): void {
                     if (!editingInteraction)
                         return
-                    const snapX = Math.max(0, Math.min(travelX,
+                    const snapX = !editGridLoader.item?.gridVisible ? workingX : Math.max(0, Math.min(travelX,
                         Math.round(workingX / root.editGridStep) * root.editGridStep))
-                    const snapY = Math.max(0, Math.min(travelY,
+                    const snapY = !editGridLoader.item?.gridVisible ? workingY : Math.max(0, Math.min(travelY,
                         Math.round(workingY / root.editGridStep) * root.editGridStep))
                     const xFraction = travelX > 0 ? snapX / travelX : 0
                     const yFraction = travelY > 0 ? snapY / travelY : 0
@@ -229,7 +291,7 @@ Item {
                     visible: placedWidget.editMode && widgetContent.visible
                     radius: 12
                     color: "transparent"
-                    border.width: placedWidget.selected ? 2 : 1
+                    border.width: placedWidget.selected ? 2 : 0
                     border.color: placedWidget.selected ? RaohaneTheme.accent : RaohaneTheme.accentBorder
                     z: 7
 
@@ -252,6 +314,7 @@ Item {
                     }
 
                     Rectangle {
+                        visible: placedWidget.selected
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
                         width: 25
@@ -307,6 +370,16 @@ Item {
                     RaohaneState.desktopWidgetEditMode = false
                 }
             }
+        }
+
+        Binding {
+            target: editGridLoader.item
+            property: "selectedItem"
+            value: {
+                const index = RaohaneDesktopWidgetRegistry.widgetIds.indexOf(RaohaneState.desktopWidgetEditWidgetId)
+                return index >= 0 && index < freeWidgets.count ? freeWidgets.itemAt(index) : null
+            }
+            when: editGridLoader.item !== null
         }
 
         Binding {

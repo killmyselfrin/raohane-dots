@@ -15,11 +15,12 @@ Item {
     property string monitorName: ""
     readonly property int gridStep: 32
     property bool gridVisible: false
-    readonly property bool compact: width < 790
+    readonly property bool compact: width < 600
 
     signal doneRequested()
 
     visible: editing
+    Component.onCompleted: if (!currentId) category = 0
 
     Repeater {
         model: !root.gridVisible ? 0 : Math.max(0, Math.ceil(root.width / root.gridStep) - 1)
@@ -46,235 +47,251 @@ Item {
         }
     }
 
-    property int category: 0
+    property int category: -1
     readonly property var categories: [
         { title: qsTr("Time and date"), icon: "schedule", ids: ["clock", "calendar", "timer"] },
         { title: qsTr("Personal"), icon: "spa", ids: ["vela", "motto", "context"] },
         { title: qsTr("System"), icon: "tune", ids: ["system", "weather"] }
     ]
 
-    RaohaneSurface {
-        anchors.bottom: toolbar.top
-        anchors.bottomMargin: 6
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(root.width - 24, 348)
-        height: 94
-        scale: visible ? 1 : 0.85
-        transformOrigin: Item.Bottom
-        Behavior on scale {
-            enabled: RaohaneMotion.transformMotionEnabled
-            NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
-        }
-        visible: root.category >= 0
-        idleColor: RaohaneTheme.surfaceRaised
-        surfaceRadius: RaohaneTheme.radiusLarge
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: 8
-            spacing: 5
-            // Clicking a hidden type enables it. Clicking a visible type
-            // selects it, without opening another catalog window.
-            Repeater {
-                model: RaohaneDesktopWidgetRegistry.definitions()
+    property Item selectedItem: null
+    readonly property string currentId: RaohaneState.desktopWidgetEditWidgetId
+    onCurrentIdChanged: if (currentId) category = -1
+    readonly property var definition: RaohaneDesktopWidgetRegistry.definition(currentId)
+    readonly property bool canStyle: ["clock", "context", "system"].includes(currentId)
+    readonly property var placement: RaohaneConfig.desktopWidgetPlacement(monitorName, currentId)
 
-                delegate: Rectangle {
-                    id: typeChip
-                    required property var modelData
-                    readonly property string widgetId: String(modelData.id)
-                    readonly property bool enabledWidget: Boolean(RaohaneConfig[modelData.key])
-                    readonly property bool selected: RaohaneState.desktopWidgetEditWidgetId === widgetId
-
-                    visible: root.categories[root.category]?.ids.includes(widgetId) ?? false
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 110
-                    Layout.minimumWidth: 26
-                    Layout.preferredHeight: 76
-                    radius: 10
-                    color: selected ? RaohaneTheme.accentSoft : RaohaneTheme.surfaceDeep
-                    border.width: selected ? 2 : 1
-                    border.color: selected ? RaohaneTheme.accentBorder : RaohaneTheme.borderFaint
-                    opacity: enabledWidget ? 1 : 0.6
-
-                    ColumnLayout {
-                        anchors.fill: parent
-                        anchors.topMargin: 8
-                        anchors.bottomMargin: 8
-                        anchors.leftMargin: root.compact ? 0 : 7
-                        anchors.rightMargin: root.compact ? 0 : 7
-                        spacing: 5
-                        RaohaneIcon {
-                            Layout.alignment: Qt.AlignCenter
-                            text: typeChip.modelData.icon
-                            iconSize: 28
-                            color: typeChip.selected ? RaohaneTheme.accent : RaohaneTheme.textMuted
-                        }
-                        Text {
-                            font.family: RaohaneTheme.interfaceFont
-                            horizontalAlignment: Text.AlignHCenter
-                            visible: typeChip.width > 55
-                            Layout.fillWidth: true
-                            Layout.minimumWidth: 0
-                            text: typeChip.modelData.title
-                            color: RaohaneTheme.text
-                            font.pixelSize: RaohaneTheme.typeLabel
-                            elide: Text.ElideRight
-                        }
-                    }
-                    Accessible.name: modelData.title
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (!typeChip.enabledWidget)
-                                RaohaneConfig[typeChip.modelData.key] = true
-                            RaohaneState.desktopWidgetEditWidgetId = typeChip.widgetId
-                        }
-                    }
-                }
-            }
-
-        }
+    function resizeBy(delta) {
+        const p = placement
+        if (p) RaohaneConfig.setDesktopWidgetPlacement(monitorName, currentId, p.x, p.y, p.size + delta)
     }
 
-    RaohaneSurface {
-        id: toolbar
-        width: Math.min(Math.max(1, root.width - 24), 840)
-        height: 54
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 24
-        z: 40
-        surfaceRadius: RaohaneTheme.radiusLarge
-        idleColor: RaohaneTheme.surfaceRaised
-        showSheen: false
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: 8
-            spacing: 5
-            Repeater {
-                model: root.categories
-                delegate: ToolAction {
-                    required property var modelData
-                    required property int index
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: root.compact ? 34 : 114
-                    label: modelData.title
-                    icon: modelData.icon
-                    emphasized: root.category === index
-                    onTriggered: root.category = root.category === index ? -1 : index
-                }
+    // Only the active widget gets a contextual strip. Flip above near the shelf.
+    Rectangle {
+        id: inspector
+        readonly property Item target: root.selectedItem
+        visible: root.category < 0 && !!target && target.height > 0 && !target.editingInteraction && !!root.definition
+        width: Math.min(root.width - 16, controls.implicitWidth + 12)
+        height: 46
+        x: !target ? 0 : Math.max(8, Math.min(root.width - width - 8,
+            target.x + (target.width * target.scale - width) / 2))
+        y: {
+            if (!target) return 0
+            const below = target.y + target.height * target.scale + 10
+            const limit = (shelf.visible ? shelf.y : toolbar.y) - height - 12
+            if (below <= limit) return below
+            return Math.max(10, Math.min(limit, target.y - height - 10))
+        }
+        color: RaohaneTheme.background
+        radius: 15
+        border.color: RaohaneTheme.borderStrong
+        Row {
+            id: controls
+            anchors.centerIn: parent
+            spacing: 4
+            Action { icon: "remove"; label: qsTr("Smaller"); enabled: root.placement?.size > 0.65; onTriggered: root.resizeBy(-0.05) }
+            Text {
+                width: 52; height: 34
+                text: Math.round((root.placement?.size ?? 1) * 100) + "%"
+                font.family: RaohaneTheme.interfaceFont
+                font.pixelSize: 13
+                color: RaohaneTheme.text
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
             }
-
-            ToolAction {
-                icon: root.gridVisible ? "grid_on" : "grid_off"
-                label: qsTr("Grid")
-                onTriggered: root.gridVisible = !root.gridVisible
-            }
-
-            ToolAction {
+            Action { icon: "add"; label: qsTr("Larger"); enabled: root.placement?.size < 1.4; onTriggered: root.resizeBy(0.05) }
+            Action {
+                visible: root.canStyle
                 icon: "palette"
                 label: qsTr("Style")
-                enabled: ["clock", "context", "system"].includes(RaohaneState.desktopWidgetEditWidgetId)
-                opacity: enabled ? 1 : 0.35
                 onTriggered: {
-                    const id = RaohaneState.desktopWidgetEditWidgetId
-                    const styles = ["classic", "minimal", "aurora"]
-                    const current = RaohaneConfig.desktopWidgetStyle(id)
-                    const next = styles[(styles.indexOf(current) + 1) % styles.length]
-                    RaohaneConfig.setDesktopWidgetStyle(id, next)
+                    const styles = RaohaneDesktopWidgetRegistry.faceStyles.map(face => face.key)
+                    const i = styles.indexOf(RaohaneConfig.desktopWidgetStyle(root.currentId))
+                    RaohaneConfig.setDesktopWidgetStyle(root.currentId, styles[(i + 1) % styles.length])
                 }
             }
-
-            ToolAction {
+            Action {
                 icon: "restart_alt"
                 label: qsTr("Reset")
                 onTriggered: {
-                    const id = RaohaneState.desktopWidgetEditWidgetId
-                    const p = RaohaneConfig.defaultDesktopWidgetFreePlacements()[id]
-                    if (p)
-                        RaohaneConfig.setDesktopWidgetPlacement(root.monitorName, id, p.x, p.y, p.size)
+                    const p = RaohaneConfig.defaultDesktopWidgetFreePlacements()[root.currentId]
+                    if (p) RaohaneConfig.setDesktopWidgetPlacement(root.monitorName, root.currentId, p.x, p.y, p.size)
                 }
             }
-
-            ToolAction {
+            Action {
                 icon: "visibility_off"
                 label: qsTr("Hide")
                 onTriggered: {
-                    const def = RaohaneDesktopWidgetRegistry.definition(RaohaneState.desktopWidgetEditWidgetId)
-                    if (def?.key)
-                        RaohaneConfig[def.key] = false
+                    if (root.definition) RaohaneConfig[root.definition.key] = false
+                    RaohaneState.desktopWidgetEditWidgetId = ""
                 }
             }
+        }
+    }
 
-            ToolAction {
-                icon: "check"
-                label: qsTr("Done")
-                emphasized: true
-                onTriggered: root.doneRequested()
+    Rectangle {
+        id: shelf
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: toolbar.top
+        anchors.bottomMargin: 12
+        visible: root.category >= 0
+        width: cards.implicitWidth + 14
+        height: 94
+        radius: 20
+        color: RaohaneTheme.background
+        border.color: RaohaneTheme.borderFaint
+        transformOrigin: Item.Bottom
+        onVisibleChanged: if (visible && RaohaneMotion.transformMotionEnabled) reveal.restart()
+        NumberAnimation { id: reveal; target: shelf; property: "scale"; from: 0.92; to: 1; duration: 200; easing.type: Easing.OutCubic }
+        Row {
+            id: cards
+            anchors.centerIn: parent
+            spacing: 6
+            Repeater {
+                model: RaohaneDesktopWidgetRegistry.definitions()
+                delegate: Rectangle {
+                    id: card
+                    required property var modelData
+                    readonly property bool selected: root.currentId === modelData.id
+                    readonly property bool present: Boolean(RaohaneConfig[modelData.key])
+                    visible: root.categories[root.category]?.ids.includes(modelData.id) ?? false
+                    width: Math.min(108, Math.floor((root.width - 48) / 3))
+                    height: 80
+                    radius: 14
+                    color: selected ? RaohaneTheme.accentSoft : hover.containsMouse ? RaohaneTheme.surfaceHover : RaohaneTheme.surfaceRaised
+                    border.color: selected || activeFocus ? RaohaneTheme.accent : "transparent"
+                    function selectWidget() {
+                        RaohaneConfig[modelData.key] = true
+                        RaohaneState.desktopWidgetEditWidgetId = modelData.id
+                        root.category = -1
+                    }
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: modelData.title
+                    Accessible.onPressAction: selectWidget()
+                    Keys.onReturnPressed: selectWidget()
+                    Keys.onSpacePressed: selectWidget()
+                    RaohaneIcon {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 9
+                        text: card.modelData.icon
+                        iconSize: 26
+                        color: card.present ? RaohaneTheme.accent : RaohaneTheme.text
+                    }
+                    Rectangle {
+                        anchors { right: parent.right; top: parent.top; margins: 9 }
+                        radius: 3; width: 6; height: 6
+                        color: RaohaneTheme.accent
+                        visible: card.present
+                    }
+                    Text {
+                        x: 4; y: 40; width: parent.width - 8; height: 34
+                        font.family: RaohaneTheme.interfaceFont
+                        text: card.modelData.title
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                        font.pixelSize: 12
+                        color: RaohaneTheme.text
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    MouseArea {
+                        id: hover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: card.selectWidget()
+                    }
+                }
             }
         }
     }
 
-    Text {
-        font.family: RaohaneTheme.interfaceFont
-        anchors {
-            horizontalCenter: parent.horizontalCenter
-            bottom: parent.bottom
-            bottomMargin: 30
+    Rectangle {
+        id: toolbar
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 22
+        width: strip.implicitWidth + 16
+        height: 50
+        radius: 18
+        color: RaohaneTheme.background
+        border.color: RaohaneTheme.borderStrong
+        Row {
+            id: strip
+            anchors.centerIn: parent
+            spacing: 5
+            Repeater {
+                model: root.categories
+                delegate: Action {
+                    required property var modelData
+                    required property int index
+                    label: modelData.title
+                    icon: modelData.icon
+                    showLabel: !root.compact
+                    emphasized: root.category === index
+                    onTriggered: root.category = emphasized ? -1 : index
+                }
+            }
+            Rectangle { width: 1; height: 20; y: 7; color: RaohaneTheme.borderStrong }
+            Action { icon: "grid_on"; label: qsTr("Grid"); emphasized: root.gridVisible; onTriggered: root.gridVisible = !root.gridVisible }
+            Action { icon: "check"; label: qsTr("Done"); emphasized: true; showLabel: root.width > 330; onTriggered: root.doneRequested() }
         }
-        text: qsTr("Drag widgets to move · Drag the corner to resize · Esc to finish")
-        color: RaohaneTheme.textMuted
-        font.pixelSize: 11
-        style: Text.Outline
-        styleColor: RaohaneTheme.background
     }
 
-    component ToolAction: Rectangle {
+    component Action: Rectangle {
         id: action
         required property string icon
         required property string label
+        property bool showLabel: false
         property bool emphasized: false
         signal triggered()
-
-        Layout.preferredWidth: root.compact ? 32 : 82
-        Accessible.name: action.label
-        Accessible.role: Accessible.Button
-        Accessible.onPressAction: action.triggered()
+        height: 34
+        width: showLabel ? line.implicitWidth + 24 : 34
+        radius: 11
+        opacity: enabled ? 1 : 0.36
         activeFocusOnTab: true
+        Accessible.name: label
+        Accessible.role: Accessible.Button
+        Accessible.onPressAction: triggered()
         Keys.onSpacePressed: triggered()
         Keys.onReturnPressed: triggered()
-        Layout.preferredHeight: 35
-        radius: 10
-        color: emphasized ? RaohaneTheme.accent
-            : actionMouse.containsMouse ? RaohaneTheme.surfaceHover : RaohaneTheme.surfaceDeep
-        border.color: emphasized ? RaohaneTheme.accentBorder : RaohaneTheme.borderFaint
-
+        color: emphasized ? RaohaneTheme.accent : hit.containsMouse || activeFocus ? RaohaneTheme.surfaceHover : "transparent"
         Row {
+            id: line
             anchors.centerIn: parent
-            spacing: 4
-
+            spacing: 6
             RaohaneIcon {
                 text: action.icon
-                iconSize: 14
+                iconSize: 17
                 color: action.emphasized ? RaohaneTheme.onAccent : RaohaneTheme.textMuted
             }
-
             Text {
-                font.family: RaohaneTheme.interfaceFont
-                visible: !root.compact
+                visible: action.showLabel
                 text: action.label
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
+                font.family: RaohaneTheme.interfaceFont
+                font.pixelSize: 13
                 color: action.emphasized ? RaohaneTheme.onAccent : RaohaneTheme.text
             }
         }
-
         MouseArea {
-            id: actionMouse
+            id: hit
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: action.triggered()
+        }
+        Rectangle {
+            visible: !action.showLabel && hit.containsMouse
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.top
+            anchors.bottomMargin: 10
+            width: caption.implicitWidth + 18
+            height: 28
+            color: RaohaneTheme.background
+            radius: 9
+            Text { id: caption; anchors.centerIn: parent; text: action.label; color: RaohaneTheme.text; font.pixelSize: 12 }
         }
     }
 }

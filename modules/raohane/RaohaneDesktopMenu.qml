@@ -43,7 +43,7 @@ Scope {
         const id = RaohaneState.desktopMenuWidgetId
         RaohaneState.desktopWidgetEditScreenName = String(screen.name)
         RaohaneState.desktopWidgetEditWidgetId =
-            RaohaneDesktopWidgetRegistry.definition(id) ? id : "clock"
+            RaohaneDesktopWidgetRegistry.definition(id) ? id : ""
         // Free placement is additive: the previous rail composition is saved.
         RaohaneConfig.desktopWidgetsEnabled = true
         RaohaneConfig.desktopWidgetsLayout = "free"
@@ -82,10 +82,10 @@ Scope {
                 id: menuCard
                 property bool entered: false
 
-                width: Math.max(1, Math.min(menuWindow.width - 24, 330))
+                width: Math.max(1, Math.min(menuWindow.width - 24, 266))
                 implicitHeight: menuContent.implicitHeight + 22
-                x: Math.max(12, Math.min(RaohaneState.desktopMenuX - width / 2, menuWindow.width - width - 12))
-                y: Math.max(12, Math.min(RaohaneState.desktopMenuY - implicitHeight / 2, menuWindow.height - implicitHeight - 12))
+                x: Math.max(12, Math.min(RaohaneState.desktopMenuX, menuWindow.width - width - 12))
+                y: Math.max(12, Math.min(RaohaneState.desktopMenuY, menuWindow.height - implicitHeight - 12))
                 surfaceRadius: 15
                 raised: true
                 showSheen: false
@@ -134,94 +134,17 @@ Scope {
                         Layout.fillWidth: true
                         spacing: 5
 
-                        RaohaneSurface {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 80
-                            surfaceRadius: 11
-                            raised: false
-                            showSheen: false
-                            clip: true
-                            color: RaohaneTheme.surfaceDeep
-                            border.color: RaohaneTheme.borderFaint
-
-                            Image {
-                                anchors.fill: parent
-                                source: RaohaneConfig.wallpaperPath.length > 0 ? "file://" + RaohaneConfig.wallpaperPath : ""
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
-                                cache: false
-                                opacity: status === Image.Ready ? (RaohaneTheme.dark ? 0.46 : 0.34) : 0
-                            }
-
-                            Rectangle {
-                                anchors.fill: parent
-                                gradient: Gradient {
-                                    GradientStop { position: 0.16; color: "#22000000" }
-                                    GradientStop { position: 1.0; color: RaohaneTheme.dark ? "#dc0a0d14" : "#d8f5f2ec" }
-                                }
-                            }
-
-                            RowLayout {
-                                anchors {
-                                    left: parent.left
-                                    right: parent.right
-                                    top: parent.top
-                                    bottom: parent.bottom
-                                    margins: 11
-                                }
-                                spacing: 9
-
-                                Rectangle {
-                                    Layout.preferredWidth: 2
-                                    Layout.preferredHeight: 34
-                                    radius: 1
-                                    color: RaohaneTheme.accent
-                                }
-
-                                RaohaneSurface {
-                                    Layout.preferredWidth: 34
-                                    Layout.preferredHeight: 34
-                                    surfaceRadius: 10
-                                    active: true
-                                    showSheen: false
-
-                                    RaohaneIcon {
-                                        anchors.centerIn: parent
-                                        text: "desktop_windows"
-                                        iconSize: 18
-                                        fill: 1
-                                        symbolWeight: 540
-                                        color: RaohaneTheme.accent
-                                    }
-                                }
-
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 1
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: qsTr("Desktop")
-                                        color: RaohaneTheme.text
-                                        font.pixelSize: 10
-                                        font.weight: Font.DemiBold
-                                        elide: Text.ElideRight
-                                    }
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: RaohaneConfig.wallpaperPath.split("/").pop() || qsTr("Wallpaper")
-                                        color: RaohaneTheme.textFaint
-                                        font.pixelSize: 8
-                                        elide: Text.ElideMiddle
-                                    }
-                                }
-                            }
+                        MenuAction {
+                            icon: "widgets"
+                            title: qsTr("Edit widgets")
+                            detail: qsTr("Position, size and visibility")
+                            onTriggered: root.startWidgetEditing()
                         }
 
                         MenuAction {
                             icon: "wallpaper"
                             title: qsTr("Wallpaper")
+                            value: RaohaneConfig.wallpaperPath.split("/").pop() || ""
                             detail: qsTr("Browse and preview backgrounds")
                             onTriggered: {
                                 RaohaneState.wallpaperSelectorTarget = "wallpaper"
@@ -263,13 +186,6 @@ Scope {
                         }
 
                         MenuAction {
-                            icon: "widgets"
-                            title: qsTr("Desktop widgets")
-                            detail: qsTr("Position, size and visibility")
-                            onTriggered: root.startWidgetEditing()
-                        }
-
-                        MenuAction {
                             icon: "stacks"
                             title: qsTr("DropShelf")
                             detail: RaohaneDropShelf.items.length > 0
@@ -285,9 +201,9 @@ Scope {
 
                         MenuAction {
                             icon: "space_dashboard"
-                            title: qsTr("Desktop & Spaces")
+                            title: qsTr("Desktop settings")
                             detail: qsTr("Wallpaper and workspace configuration")
-                            onTriggered: RaohaneSettingsRouter.request("Desktop & Spaces", "")
+                            onTriggered: RaohaneSettingsRouter.request("desktop", "")
                         }
 
                         MenuAction {
@@ -363,10 +279,15 @@ Scope {
         required property string icon
         required property string title
         property string detail: ""
+        property string value: ""
+        Accessible.name: title
+        Accessible.description: detail
+        Accessible.role: Accessible.Button
+        Accessible.onPressAction: triggered()
         signal triggered()
 
         Layout.fillWidth: true
-        Layout.preferredHeight: 48
+        Layout.preferredHeight: 34
         surfaceRadius: 9
         transparentIdle: !hovered
         showSheen: false
@@ -377,8 +298,8 @@ Scope {
         hoverScale: 1
         pressedScale: 1
         activeFocusOnTab: true
-        border.color: hovered ? RaohaneTheme.borderStrong : RaohaneTheme.borderFaint
-        color: hovered ? RaohaneTheme.surfaceSubtle : RaohaneTheme.surfaceDeep
+        border.color: "transparent"
+        color: hovered ? RaohaneTheme.surfaceHover : "transparent"
 
         Rectangle {
             anchors {
@@ -413,34 +334,24 @@ Scope {
                 Behavior on color { ColorAnimation { duration: RaohaneMotion.micro } }
             }
 
-            ColumnLayout {
+            Text {
                 Layout.fillWidth: true
-                spacing: 0
-
-                Text {
-                    Layout.fillWidth: true
-                    text: action.title
-                    color: RaohaneTheme.text
-                    font.pixelSize: 9
-                    font.weight: Font.DemiBold
-                    elide: Text.ElideRight
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    text: action.detail
-                    color: RaohaneTheme.textFaint
-                    font.pixelSize: 7
-                    elide: Text.ElideRight
-                }
+                Layout.minimumWidth: 0
+                text: action.title
+                color: RaohaneTheme.text
+                font.family: RaohaneTheme.interfaceFont
+                font.pixelSize: 13
+                elide: Text.ElideRight
             }
-
-            RaohaneIcon {
-                text: "chevron_right"
-                iconSize: 12
-                color: action.hovered || action.activeFocus ? RaohaneTheme.accent : RaohaneTheme.textFaint
-
-                Behavior on color { ColorAnimation { duration: RaohaneMotion.micro } }
+            Text {
+                visible: action.value.length > 0
+                Layout.maximumWidth: action.width * 0.47
+                text: action.value
+                textFormat: Text.PlainText
+                elide: Text.ElideMiddle
+                font.family: RaohaneTheme.interfaceFont
+                font.pixelSize: 11
+                color: RaohaneTheme.textMuted
             }
         }
 
@@ -500,9 +411,10 @@ Scope {
             }
 
             Text {
+                font.family: RaohaneTheme.interfaceFont
                 text: compact.title
                 color: compact.accent ? RaohaneTheme.accent : RaohaneTheme.text
-                font.pixelSize: 8
+                font.pixelSize: 11
                 font.weight: Font.Medium
             }
         }
