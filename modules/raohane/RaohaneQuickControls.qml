@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as Controls
 
 import qs.modules.raohane.config
 import qs.modules.raohane.services
@@ -118,7 +119,7 @@ Item {
             id: toggleGrid
             visible: !root.pickerOpen
             Layout.fillWidth: true
-            columns: root.drawer && root.width >= 370 ? 4 : Math.min(Math.max(1, root.tileColumns), Math.max(1, Math.floor((root.width + columnSpacing) / (184 + columnSpacing))))
+            columns: root.drawer ? Math.max(1, Math.min(root.tileLayout.length, Math.floor((root.width + columnSpacing) / (58 + columnSpacing)))) : Math.min(Math.max(1, root.tileColumns), Math.max(1, Math.floor((root.width + columnSpacing) / (184 + columnSpacing))))
             columnSpacing: RaohaneTheme.spacingSmall
             rowSpacing: RaohaneTheme.spacingSmall
 
@@ -131,8 +132,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.minimumWidth: 0
-                    Layout.columnSpan: root.drawer && toggleGrid.columns === 4 && showMenu ? 2 : 1
-                    iconOnly: root.drawer && !showMenu
+                    iconOnly: root.drawer
                     tileId: String(modelData)
                     pickerMode: root.pickerMode
                     onPickerRequested: mode => root.togglePicker(mode)
@@ -170,7 +170,9 @@ Item {
             || (control.iconEnabled && (iconButton.hovered || iconButton.activeFocus))
             || (control.pickerEnabled && pickerButton.hovered)
 
-        implicitHeight: 42
+        Controls.ToolTip.visible: root.drawer && (control.rowHovered || valueSlider.activeFocus)
+        Controls.ToolTip.text: control.title + " · " + control.displayText
+        implicitHeight: root.drawer ? 32 : 42
         surfaceRadius: RaohaneTheme.radius
         transparentIdle: true
         showSheen: false
@@ -222,6 +224,7 @@ Item {
             }
 
             ColumnLayout {
+                visible: !root.drawer
                 Layout.preferredWidth: control.width < 340 ? 100 : 128
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 0
@@ -265,7 +268,7 @@ Item {
                 from: 0
                 to: 1
                 stepSize: 0.01
-                trackHeight: 7
+                trackHeight: root.drawer ? 16 : 7
                 value: control.clampedLiveValue
                 showHandle: control.rowHovered || activeFocus || control.pickerActive
                 onMoved: value => control.valueChangedByUser(value)

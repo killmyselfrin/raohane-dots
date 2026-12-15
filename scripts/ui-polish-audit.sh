@@ -198,10 +198,10 @@ for contract in \
   'Layout.preferredWidth: root.compactPanel ? -1 : (visible ? 300 : 0)' \
   'Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1' \
   'Layout.preferredWidth: root.compactPanel ? -1 : 280' \
-  'Layout.preferredHeight: root.compactPanel ? Math.max(150, Math.min(320, panelScroll.height - 430)) : 520' \
+  'Layout.preferredHeight: !root.expanded ? 172 : root.compactPanel ? 260 : 520' \
   'idleColor: RaohaneTheme.surfaceRaised' \
-  'showSheen: true' \
-  'showInnerRim: true'; do
+  'showSheen: root.expanded' \
+  'showInnerRim: root.expanded'; do
   rg -Fq "$contract" "$control" \
     || fail "Control Center lost three-lane visual architecture: $contract"
 done
