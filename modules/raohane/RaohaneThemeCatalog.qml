@@ -419,7 +419,9 @@ Item {
                     readonly property var families: {
                         if (!expanded) return []
                         const preferred = ["Inter", "IBM Plex Sans", "IBM Plex Serif", "IBM Plex Mono",
-                            "Ubuntu", "Fira Sans", "Lato", "Roboto", "JetBrains Mono", "Noto Sans", "DejaVu Serif"]
+                            "Ubuntu", "Fira Sans", "Lato", "Roboto", "JetBrains Mono", "Noto Sans", "DejaVu Serif",
+                            "Fira Code", "0xProto Nerd Font", "Agave Nerd Font", "InconsolataGo Nerd Font",
+                            "DaddyTimeMono Nerd Font", "ComicShannsMono Nerd Font", "OpenDyslexic Nerd Font"]
                         const blocked = ["emoji", "symbol", "dingbat", "cursor", "awesome", "icons", ".notdef"]
                         const all = Qt.fontFamilies().filter(f => !blocked.some(b => f.toLowerCase().includes(b)))
                         const query = filterField.text.trim().toLowerCase()

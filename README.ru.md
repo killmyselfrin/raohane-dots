@@ -33,8 +33,13 @@ Velora сохраняет команду `raohane`, имя службы и пу�
 На существующей установке Arch можно добавить те же семейства, что и при полной установке. После этого перезапустите Velora.
 
 ```bash
-sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jetbrains-mono ttf-lato ttf-roboto ttf-ubuntu-font-family
+sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jetbrains-mono ttf-lato ttf-roboto ttf-ubuntu-font-family \
+  ttf-fira-code ttf-0xproto-nerd ttf-agave-nerd ttf-inconsolata-go-nerd ttf-daddytime-mono-nerd otf-comicshanns-nerd otf-opendyslexic-nerd
 ```
+
+## Редактор виджетов
+
+Нажмите правой кнопкой на рабочем столе и выберите **Редактировать виджеты**. Категории находятся внизу, точка на карточке отмечает уже добавленный виджет. Выберите его для изменения размера и стиля. Кнопка сетки включает привязку к шагу 32 пикселя. Нажмите **Готово** или **Esc** для выхода.
 
 ## Галерея
 
