@@ -206,6 +206,7 @@ Singleton {
             settings: "SUPER + Escape",
             controlCenter: "SUPER + C",
             overview: "SUPER + Tab",
+            calendar: "SUPER + S",
             clipboardSearch: "SUPER + V",
             wallpaper: "SUPER + W",
             randomWallpaper: "",

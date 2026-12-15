@@ -13,7 +13,10 @@ Singleton {
     readonly property bool available: Number.isFinite(result.celsius)
     readonly property string temperature: {
         if (!available) return ""
-        const t = result.celsius
+        return formatTemperature(result.celsius)
+    }
+    function formatTemperature(t): string {
+        if (!Number.isFinite(t)) return "—"
         if (RaohaneConfig.weatherUnit === "fahrenheit") return Math.round(t * 1.8 + 32) + " °F"
         if (RaohaneConfig.weatherUnit === "kelvin") return Math.round(t + 273.15) + " K"
         return Math.round(t) + " °C"

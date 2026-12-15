@@ -305,6 +305,11 @@ Item {
         id: clockComponent
 
         RaohaneClock {
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.requestPrimary("calendar")
+            }
             showDate: root.showDate
             compactMode: root.compactClock
             active: root.hostActive
@@ -427,6 +432,11 @@ Item {
 
         Item {
             id: verticalClock
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.requestPrimary("calendar")
+            }
             property date now: new Date()
 
             implicitWidth: 38

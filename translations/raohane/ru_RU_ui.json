@@ -1,4 +1,13 @@
 {
+  "Humidity": "Влажность",
+  "Wind": "Ветер",
+  "Today": "Сегодня",
+  "km/h": "км/ч",
+  "Clock and weather forecast": "Часы и прогноз погоды",
+  "Previous month": "Предыдущий месяц",
+  "Next month": "Следующий месяц",
+  "Feels like": "Ощущается",
+  "Rain chance": "Осадки",
   "Adjust shell feedback independently of media volume.": "Регулируйте звуки оболочки независимо от громкости мультимедиа.",
   "App focus time in this session": "Время в активных приложениях за сеанс",
   "Button feedback": "Отклик кнопок",

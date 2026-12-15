@@ -30,7 +30,7 @@ for contract in \
   rg -q "$contract" "$state" || fail "RaohaneState lost coordinator contract: $contract"
 done
 
-primary_pattern='RaohaneState\.(launcherOpen|wallpaperSelectorOpen|overviewOpen|controlCenterOpen|radioPanelOpen|overlayOpen|screenTranslatorOpen|settingsOpen|sessionOpen|taskManagerOpen|desktopMenuOpen)[[:space:]]*='
+primary_pattern='RaohaneState\.(launcherOpen|calendarOpen|wallpaperSelectorOpen|overviewOpen|controlCenterOpen|radioPanelOpen|overlayOpen|screenTranslatorOpen|settingsOpen|sessionOpen|taskManagerOpen|desktopMenuOpen)[[:space:]]*='
 mapfile -t qml_files < <(find modules/raohane -type f -name '*.qml' ! -path "$state" -print | sort)
 
 if rg -n "$primary_pattern" "${qml_files[@]}"; then
