@@ -72,6 +72,7 @@ Item {
                 }
 
                 RaohaneDivider {
+                    visible: !root.modulesOnly
                     Layout.fillWidth: true
                     height: 1
                     color: RaohaneTheme.borderFaint
@@ -79,6 +80,7 @@ Item {
                 }
 
                 RaohaneDockPreview {
+                    visible: !root.modulesOnly
                     Layout.fillWidth: true
                 }
             }

@@ -53,7 +53,6 @@ fi
 for symbol in \
   'readonly property var actionIds:' \
   'dropShelf' \
-  'aliases:[[:space:]]*\["sidebarLeftOpen"\]' \
   'aliases:[[:space:]]*\["sidebarRightOpen"\]' \
   'function normalize\(value: string\): string' \
   'function hotCornerOptions\(\): var' \
@@ -91,7 +90,7 @@ rg -q 'corners:[[:space:]]*\{' "$config" \
 
 # RaohaneState remains the stateful-surface coordinator used by ActionRegistry;
 # service-backed actions are intentionally not represented as fake state flags.
-for property_name in leftSidebarOpen overlayOpen regionSelectorOpen screenTranslatorOpen oskOpen; do
+for property_name in overlayOpen regionSelectorOpen screenTranslatorOpen oskOpen; do
   rg -q "property bool ${property_name}:" "$state" \
     || fail "RaohaneState missing native transient state: $property_name"
 done

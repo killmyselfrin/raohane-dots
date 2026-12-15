@@ -9,6 +9,7 @@ QtObject {
     id: root
 
     readonly property var moduleIds: [
+        "settings",
         "launcher",
         "workspaces",
         "context",
@@ -25,6 +26,10 @@ QtObject {
     ]
 
     readonly property var definitions: ({
+        "settings": {
+            icon: "settings", role: "action", preferredZone: "left",
+            horizontal: true, vertical: false
+        },
         "launcher": {
             icon: "apps",
             role: "action",
@@ -64,21 +69,21 @@ QtObject {
             icon: "wifi",
             role: "system",
             preferredZone: "right",
-            horizontal: false,
+            horizontal: true,
             vertical: true
         },
         "bluetooth": {
             icon: "bluetooth",
             role: "system",
             preferredZone: "right",
-            horizontal: false,
+            horizontal: true,
             vertical: true
         },
         "notifications": {
             icon: "notifications",
             role: "system",
             preferredZone: "right",
-            horizontal: false,
+            horizontal: true,
             vertical: true
         },
         "clock": {
@@ -92,7 +97,7 @@ QtObject {
             icon: "volume_up",
             role: "system",
             preferredZone: "right",
-            horizontal: false,
+            horizontal: true,
             vertical: true
         },
         "control": {
@@ -106,7 +111,7 @@ QtObject {
             icon: "power_settings_new",
             role: "action",
             preferredZone: "right",
-            horizontal: false,
+            horizontal: true,
             vertical: true
         },
         "separator": {
@@ -120,9 +125,9 @@ QtObject {
     })
 
     readonly property var defaultLayout: ({
-        left: ["launcher", "separator", "workspaces"],
+        left: ["settings", "launcher", "workspaces"],
         center: ["clock", "context"],
-        right: ["tray", "system", "separator", "network", "audio", "control"]
+        right: ["tray", "network", "bluetooth", "audio", "notifications", "control", "session"]
     })
 
     readonly property var defaultVerticalLayout: ({
@@ -157,6 +162,7 @@ QtObject {
 
     function label(id: string): string {
         switch (id) {
+        case "settings": return qsTr("Settings")
         case "launcher": return qsTr("Launcher")
         case "workspaces": return qsTr("Workspaces")
         case "context": return qsTr("Context Island")
@@ -176,6 +182,7 @@ QtObject {
 
     function description(id: string): string {
         switch (id) {
+        case "settings": return qsTr("Open settings")
         case "launcher": return qsTr("Open the application launcher")
         case "workspaces": return qsTr("Show and switch Hyprland workspaces")
         case "context": return qsTr("Media, privacy and active-window context")

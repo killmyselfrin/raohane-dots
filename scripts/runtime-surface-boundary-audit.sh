@@ -25,7 +25,6 @@ aoverlay='modules/raohane/RaohaneOverlay.qml'
 
 native_surfaces=(
   modules/raohane/RaohaneOverlay.qml
-  modules/raohane/RaohaneSidebarLeft.qml
   modules/raohane/RaohaneRegionSelector.qml
   modules/raohane/RaohaneScreenTranslator.qml
   modules/raohane/RaohaneVerticalBar.qml
@@ -53,7 +52,6 @@ active_roots=(
   modules/raohane/RaohaneRegionSelector.qml
   modules/raohane/RaohaneScreenCorners.qml
   modules/raohane/RaohaneScreenTranslator.qml
-  modules/raohane/RaohaneSidebarLeft.qml
   modules/raohane/RaohaneLauncher.qml
   modules/raohane/RaohaneControlCenter.qml
   modules/raohane/RaohaneSettings.qml
@@ -98,7 +96,6 @@ for native_type in \
   RaohaneOverlay \
   RaohaneRegionSelector \
   RaohaneScreenTranslator \
-  RaohaneSidebarLeft \
   RaohaneVerticalBar \
   RaohaneDropShelfPanel; do
   rg -q "^${native_type} .*${native_type}\.qml$" "$qmldir" \

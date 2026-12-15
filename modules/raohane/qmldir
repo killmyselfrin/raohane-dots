@@ -125,7 +125,6 @@ RaohaneMediaLyricsStatus 1.0 RaohaneMediaLyricsStatus.qml
 RaohaneMediaLyricsViewport 1.0 RaohaneMediaLyricsViewport.qml
 RaohaneMediaLyricsStage 1.0 RaohaneMediaLyricsStage.qml
 RaohaneOverlay 1.0 RaohaneOverlay.qml
-RaohaneSidebarLeft 1.0 RaohaneSidebarLeft.qml
 RaohaneRegionSelector 1.0 RaohaneRegionSelector.qml
 RaohaneScreenTranslator 1.0 RaohaneScreenTranslator.qml
 RaohaneDropShelfPanel 1.0 RaohaneDropShelfPanel.qml

@@ -16,7 +16,7 @@ RaohaneSurface {
         : RaohaneConfig.barModuleLayout
     readonly property var layout: RaohaneBarModuleRegistry.sanitizeLayout(sourceLayout, orientation)
 
-    implicitHeight: vertical ? 250 : 124
+    implicitHeight: vertical ? 220 : 76
     surfaceRadius: RaohaneTheme.radiusLarge
     raised: false
     transparentIdle: true
@@ -27,7 +27,7 @@ RaohaneSurface {
 
     Item {
         anchors.fill: parent
-        anchors.margins: 14
+        anchors.margins: root.vertical ? 14 : 6
 
         RaohaneSurface {
             id: horizontalBar
@@ -37,8 +37,8 @@ RaohaneSurface {
                 right: parent.right
                 top: !RaohaneConfig.barBottom ? parent.top : undefined
                 bottom: RaohaneConfig.barBottom ? parent.bottom : undefined
-                topMargin: RaohaneConfig.barBottom ? 0 : 10
-                bottomMargin: RaohaneConfig.barBottom ? 10 : 0
+                topMargin: 0
+                bottomMargin: 0
             }
             height: Math.max(42, Math.min(64, RaohaneConfig.barHeight + 10))
             surfaceRadius: Math.max(0, Math.min(RaohaneConfig.barRadius, height / 2))

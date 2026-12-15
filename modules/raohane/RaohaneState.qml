@@ -16,6 +16,7 @@ QtObject {
     property bool overviewOpen: false
 
     property bool barOpen: true
+    signal focusPowerActions()
     property bool controlCenterOpen: false
     property bool radioPanelOpen: false
     property string radioPanelMode: "wifi"
@@ -39,7 +40,6 @@ QtObject {
         root.radioPanelBarInset = Math.max(0, barInset)
         root.setPrimaryOpen("radioPanel", true)
     }
-    property bool leftSidebarOpen: false
     property bool overlayOpen: false
     property bool regionSelectorOpen: false
     property bool screenTranslatorOpen: false

@@ -105,7 +105,7 @@ Scope {
             readonly property int effectiveRadius: surfaceStyle === "hug" ? Math.min(10, podRadius) : podRadius
             readonly property int moduleSpacing: Math.max(0, Math.round(RaohaneConfig.barModuleSpacing))
             readonly property int effectiveModuleSpacing: narrowWidth ? Math.min(3, moduleSpacing)
-                : groupStyle === "segmented" ? 1 : moduleSpacing
+                : groupStyle === "segmented" && RaohaneConfig.barStylePreset !== "mosaic" ? 1 : moduleSpacing
             readonly property int horizontalPadding: Math.max(2, Math.round(RaohaneConfig.barHorizontalPadding))
             readonly property int effectivePadding: ultraNarrow ? 3
                 : narrowWidth ? Math.min(6, horizontalPadding) : horizontalPadding

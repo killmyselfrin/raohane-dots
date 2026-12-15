@@ -45,6 +45,7 @@ required=(
   modules/raohane/RaohaneDesktopEditGrid.qml
   modules/raohane/RaohaneWallpaperCinema.qml
   modules/raohane/RaohaneBarChromaticWash.qml
+  modules/raohane/shaders/reveal.frag.qsb
   modules/raohane/RaohaneDesktopClockStyles.qml
   modules/raohane/RaohaneDesktopMediaStyles.qml
   modules/raohane/RaohaneDesktopSystemStyles.qml

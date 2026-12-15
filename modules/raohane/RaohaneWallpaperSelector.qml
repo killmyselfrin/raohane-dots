@@ -120,7 +120,10 @@ Scope {
                 selector.entered = false
                 Qt.callLater(() => selector.entered = true)
             }
-            Component.onDestruction: RaohaneFocusGrab.removeDismissable(panelWindow)
+            Component.onDestruction: {
+                RaohaneWallpapers.stopPreview()
+                RaohaneFocusGrab.removeDismissable(panelWindow)
+            }
 
             Connections {
                 target: RaohaneFocusGrab
@@ -149,7 +152,7 @@ Scope {
             RaohaneSurface {
                 id: selector
                 property bool entered: false
-                property bool cinematicMode: true
+                readonly property bool cinematicMode: RaohaneConfig.wallpaperPickerStyle !== "grid"
 
                 width: Math.max(1, Math.min(parent.width - 32, cinematicMode ? 1400 : 1040))
                 height: Math.max(1, Math.min(parent.height - 48, cinematicMode ? 790 : 720))
@@ -317,8 +320,10 @@ Scope {
 
                             FooterButton {
                                 icon: selector.cinematicMode ? "grid_view" : "view_carousel"
-                                label: selector.cinematicMode ? qsTr("Grid") : qsTr("Cinematic")
-                                onTriggered: selector.cinematicMode = !selector.cinematicMode
+                                label: RaohaneConfig.wallpaperPickerStyle === "classic" ? qsTr("Grid")
+                                    : RaohaneConfig.wallpaperPickerStyle === "grid" ? qsTr("Gallery") : qsTr("Classic")
+                                onTriggered: RaohaneConfig.wallpaperPickerStyle = RaohaneConfig.wallpaperPickerStyle === "classic"
+                                    ? "grid" : RaohaneConfig.wallpaperPickerStyle === "grid" ? "gallery" : "classic"
                             }
 
                             NavButton {
@@ -653,7 +658,7 @@ Scope {
                                             Qt.callLater(() => {
                                                 if (selector.cinematicMode
                                                         && cinemaLoader.status === Loader.Error)
-                                                    selector.cinematicMode = false
+                                                    RaohaneConfig.wallpaperPickerStyle = "grid"
                                             })
                                         }
                                     }
@@ -673,7 +678,7 @@ Scope {
                                                 && RaohaneWallpapers.folderModel.count > 0
                                                 && (!gallery.hasCurrentCard || gallery.width < 2 || gallery.height < 2)) {
                                             console.warn("[Raohane] Cinematic cards are unavailable; reverting to Grid")
-                                            selector.cinematicMode = false
+                                            RaohaneConfig.wallpaperPickerStyle = "grid"
                                         }
                                     }
                                 }

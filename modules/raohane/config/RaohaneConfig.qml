@@ -39,6 +39,9 @@ Singleton {
     property bool wallpaperHideWhenFullscreen: true
     property int wallpaperTransitionDuration: 650
     property string wallpaperTransitionMode: "random"
+    property string wallpaperPickerStyle: "classic"
+    property real wallpaperTransitionStrength: 0.65
+    readonly property var wallpaperEffects: ["fade", "wipe", "circle", "dissolve", "wave", "lens", "blinds", "zoom"]
     property string wallpaperTransitionEffect: "fade"
     property real wallpaperDim: 0.06
     property real lockWallpaperDim: 0.28
@@ -66,11 +69,11 @@ Singleton {
     property bool barShowDate: true
     property var barModuleLayout: root.defaultBarModuleLayout()
     property var barVerticalModuleLayout: root.defaultVerticalBarModuleLayout()
-    property string barStylePreset: "floating"
-    property string barSurfaceStyle: "float"
-    property string barGroupStyle: "pills"
+    property string barStylePreset: "mosaic"
+    property string barSurfaceStyle: "hug"
+    property string barGroupStyle: "segmented"
     property bool barShowBackground: true
-    property bool barShadow: true
+    property bool barShadow: false
     // Chromatic Flow is independent from the optional adaptive accent theme.
     property bool barChromaticFlow: false
     property real barChromaticIntensity: 0.20
@@ -78,11 +81,11 @@ Singleton {
     property string barDividerStyle: "line"
     property int barDividerSpacing: 20
     property int barHeight: 44
-    property int barRadius: 18
-    property real barOpacity: 0.94
-    property int barEdgeMargin: 16
+    property int barRadius: 7
+    property real barOpacity: 1
+    property int barEdgeMargin: 0
     property int barModuleSpacing: 5
-    property int barHorizontalPadding: 8
+    property int barHorizontalPadding: 6
     property int barWorkspaceCount: 6
     property string barWorkspaceStyle: "dots"
     property bool barClock24Hour: true
@@ -102,7 +105,7 @@ Singleton {
     property bool hotCornerClickless: false
     property int hotCornerRegionWidth: 250
     property int hotCornerRegionHeight: 5
-    property string hotCornerBottomLeftAction: "sidebarLeftOpen"
+    property string hotCornerBottomLeftAction: "none"
     property string hotCornerBottomRightAction: "sidebarRightOpen"
     property bool hotCornerVisualize: false
     property bool hotCornerClicklessEnd: true
@@ -198,7 +201,6 @@ Singleton {
             launcher: "SUPER + R",
             settings: "SUPER + Escape",
             controlCenter: "SUPER + C",
-            leftSidebar: "SUPER + A",
             overview: "SUPER + Tab",
             clipboardSearch: "SUPER + V",
             wallpaper: "SUPER + W",
@@ -266,9 +268,9 @@ Singleton {
 
     function defaultBarModuleLayout(): var {
         return {
-            left: ["launcher", "separator", "workspaces"],
+            left: ["settings", "launcher", "workspaces"],
             center: ["clock", "context"],
-            right: ["tray", "system", "separator", "network", "audio", "control"]
+            right: ["tray", "network", "bluetooth", "audio", "notifications", "control", "session"]
         }
     }
 
@@ -679,6 +681,8 @@ Singleton {
                 flowColorA: root.wallpaperFlowColorA,
                 flowColorB: root.wallpaperFlowColorB,
                 hideWhenFullscreen: root.wallpaperHideWhenFullscreen,
+                pickerStyle: root.wallpaperPickerStyle,
+                transitionStrength: root.wallpaperTransitionStrength,
                 transitionDuration: root.wallpaperTransitionDuration,
                 transitionMode: root.wallpaperTransitionMode,
                 transitionEffect: root.wallpaperTransitionEffect,
@@ -898,10 +902,12 @@ Singleton {
         })
         root.assignIfPresent(wallpaper, "hideWhenFullscreen", value => root.wallpaperHideWhenFullscreen = Boolean(value))
         root.assignIfPresent(wallpaper, "transitionDuration", value => root.wallpaperTransitionDuration = Math.max(0, Math.min(3000, Number.isFinite(Number(value)) ? Number(value) : 650)))
+        root.assignIfPresent(wallpaper, "pickerStyle", value => root.wallpaperPickerStyle = ["classic", "grid", "gallery"].includes(value) ? value : "classic")
+        root.assignIfPresent(wallpaper, "transitionStrength", value => root.wallpaperTransitionStrength = root.clampNumber(value, 0, 1, 0.65))
         root.assignIfPresent(wallpaper, "transitionMode", value => root.wallpaperTransitionMode = value === "custom" ? "custom" : "random")
         root.assignIfPresent(wallpaper, "transitionEffect", value => {
             const effect = String(value ?? "fade")
-            root.wallpaperTransitionEffect = ["fade", "wipe", "circle", "dissolve"].includes(effect) ? effect : "fade"
+            root.wallpaperTransitionEffect = root.wallpaperEffects.includes(effect) ? effect : "fade"
         })
         root.assignIfPresent(wallpaper, "dim", value => root.wallpaperDim = Math.max(0, Math.min(0.8, Number(value) || 0)))
         root.assignIfPresent(wallpaper, "lockDim", value => root.lockWallpaperDim = Math.max(0, Math.min(0.9, Number(value) || 0)))
@@ -931,7 +937,7 @@ Singleton {
         root.assignIfPresent(bar, "verticalModules", value => root.barVerticalModuleLayout = root.sanitizeVerticalBarModuleLayout(value))
         root.assignIfPresent(bar, "stylePreset", value => {
             const requested = String(value ?? "floating")
-            root.barStylePreset = ["classic", "floating", "cinematic", "halo", "orbit", "ribbon", "ink", "islands", "compact", "panel", "pill", "flat", "custom"].includes(requested) ? requested : "floating"
+            root.barStylePreset = ["mosaic", "classic", "floating", "cinematic", "halo", "orbit", "ribbon", "ink", "islands", "compact", "panel", "pill", "flat", "custom"].includes(requested) ? requested : "floating"
         })
         root.assignIfPresent(bar, "surfaceStyle", value => {
             const requested = String(value ?? "float")
@@ -984,7 +990,7 @@ Singleton {
         root.assignIfPresent(corners, "clickless", value => root.hotCornerClickless = Boolean(value))
         root.assignIfPresent(corners, "regionWidth", value => root.hotCornerRegionWidth = Math.max(12, Math.min(600, Number(value) || 250)))
         root.assignIfPresent(corners, "regionHeight", value => root.hotCornerRegionHeight = Math.max(2, Math.min(80, Number(value) || 5)))
-        root.assignIfPresent(corners, "bottomLeftAction", value => root.hotCornerBottomLeftAction = String(value ?? "sidebarLeftOpen"))
+        root.assignIfPresent(corners, "bottomLeftAction", value => root.hotCornerBottomLeftAction = ["sidebarLeftOpen", "leftSidebar"].includes(value) ? "none" : String(value ?? "none"))
         root.assignIfPresent(corners, "bottomRightAction", value => root.hotCornerBottomRightAction = String(value ?? "sidebarRightOpen"))
         root.assignIfPresent(corners, "visualize", value => root.hotCornerVisualize = Boolean(value))
         root.assignIfPresent(corners, "clicklessEnd", value => root.hotCornerClicklessEnd = Boolean(value))
@@ -1115,6 +1121,8 @@ Singleton {
     onWallpaperFlowColorAChanged: scheduleSave()
     onWallpaperFlowColorBChanged: scheduleSave()
     onWallpaperHideWhenFullscreenChanged: scheduleSave()
+    onWallpaperPickerStyleChanged: scheduleSave()
+    onWallpaperTransitionStrengthChanged: scheduleSave()
     onWallpaperTransitionDurationChanged: scheduleSave()
     onWallpaperTransitionModeChanged: scheduleSave()
     onWallpaperTransitionEffectChanged: scheduleSave()

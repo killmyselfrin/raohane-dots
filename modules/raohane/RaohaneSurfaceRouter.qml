@@ -66,14 +66,6 @@ Scope {
     }
 
     IpcHandler {
-        target: "sidebarLeft"
-
-        function toggle(): void { RaohaneState.togglePrimary("leftSidebar") }
-        function open(): void { RaohaneState.setPrimaryOpen("leftSidebar", true) }
-        function close(): void { RaohaneState.setPrimaryOpen("leftSidebar", false) }
-    }
-
-    IpcHandler {
         target: "screenTranslator"
 
         function translate(): void { root.startScreenTranslation() }
@@ -132,12 +124,6 @@ Scope {
         name: "settingsToggle"
         description: "Toggles Raohane settings"
         onPressed: RaohaneState.togglePrimary("settings")
-    }
-
-    CompositorGlobalShortcut {
-        name: "sidebarLeftToggle"
-        description: "Toggle the Raohane left sidebar"
-        onPressed: RaohaneState.togglePrimary("leftSidebar")
     }
 
     CompositorGlobalShortcut {

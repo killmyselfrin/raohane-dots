@@ -64,15 +64,6 @@ QtObject {
             loadPolicy: "on-demand",
             deferredUnload: true
         },
-        "leftSidebar": {
-            stateProperty: "leftSidebarOpen",
-            kind: "primary",
-            component: "RaohaneSidebarLeft",
-            role: "sidebar",
-            layer: "overlay",
-            placement: "left",
-            loadPolicy: "on-demand"
-        },
         "overlay": {
             stateProperty: "overlayOpen",
             kind: "primary",
@@ -200,7 +191,6 @@ QtObject {
         "overview",
         "controlCenter",
         "radioPanel",
-        "leftSidebar",
         "overlay",
         "screenTranslator",
         "settings",
@@ -219,7 +209,6 @@ QtObject {
     ]
 
     readonly property var actionAliases: ({
-        "sidebarLeftOpen": "leftSidebar",
         "sidebarRightOpen": "controlCenter",
         "overviewOpen": "overview",
         "wallpaperSelectorOpen": "wallpaper",

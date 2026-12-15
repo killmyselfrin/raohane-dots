@@ -34,7 +34,6 @@ Scope {
     RaohanePanelLoader { surfaceId: "regionSelector"; component: RaohaneRegionSelector {} }
     RaohanePanelLoader { component: RaohaneScreenCorners {} }
     RaohanePanelLoader { surfaceId: "screenTranslator"; component: RaohaneScreenTranslator {} }
-    RaohanePanelLoader { surfaceId: "leftSidebar"; component: RaohaneSidebarLeft {} }
 
     RaohanePanelLoader { surfaceId: "launcher"; component: RaohaneLauncher {} }
     RaohanePanelLoader { surfaceId: "controlCenter"; component: RaohaneControlCenter {} }

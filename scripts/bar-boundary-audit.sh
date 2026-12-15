@@ -42,7 +42,7 @@ for registration in \
   rg -q "^${registration}$" "$qmldir" || fail "missing qmldir registration: $registration"
 done
 
-for module_id in launcher workspaces context tray system network bluetooth notifications clock audio control session separator; do
+for module_id in settings launcher workspaces context tray system network bluetooth notifications clock audio control session separator; do
   rg -q "\"${module_id}\"[[:space:]]*:" "$module_registry" \
     || fail "bar module registry lost module id: $module_id"
 done
@@ -72,7 +72,7 @@ for contract in \
   'onBarVerticalModuleLayoutChanged:[[:space:]]*scheduleSave\(\)'; do
   rg -q "$contract" "$config" || fail "native config lost persisted vertical bar-module contract: $contract"
 done
-for module_id in launcher workspaces context tray system clock control separator; do
+for module_id in settings launcher workspaces context tray system clock control separator; do
   rg -q "\"${module_id}\"" "$defaults" || fail "native defaults lost horizontal bar module id: $module_id"
 done
 for module_id in network bluetooth notifications audio session; do

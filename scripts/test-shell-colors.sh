@@ -7,7 +7,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 mkdir -p qs/modules/raohane/{config,services}
-cp "$src"/Raohane{ShellColors,MaterialYouEditor,WallpaperStudio,Theme,Surface,Icon,IconButton,BarFlow,BarChromaticWash}.qml "$src/RaohaneColor.js" .
+cp "$src"/Raohane{ShellColors,MaterialYouEditor,WallpaperStudio,WallpaperHero,Slider,Theme,Surface,Icon,IconButton,BarFlow,BarChromaticWash}.qml "$src/RaohaneColor.js" .
 cat > RaohaneThemeLibrary.qml <<'QML'
 pragma Singleton
 import QtQuick
@@ -45,6 +45,8 @@ QtObject {
     property var wallpaperCollections: []
     property string wallpaperTransitionMode: "random"
     property string wallpaperTransitionEffect: "fade"
+    property real wallpaperTransitionStrength: 0.65
+    property string wallpaperPickerStyle: "classic"
     property bool ready: true
     property int wallpaperTransitionDuration: 0
     property string themePreset: ""
@@ -79,7 +81,7 @@ QtObject {
 QML
 cat > RaohaneWallpaperTransitionEffect.qml <<'QML'
 import QtQuick
-Item { property string source; property string effectType; property real progress }
+Item { property string source; property string effectType; property real progress; property real strength }
 QML
 cat > qs/modules/raohane/services/RaohanePerformance.qml <<'QML'
 pragma Singleton

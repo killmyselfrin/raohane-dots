@@ -36,7 +36,7 @@ RaohaneSurface {
         Rectangle {
             objectName: "wallpaperPreview"
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.max(144, Math.min(290, Math.round(width * 0.42)))
+            Layout.preferredHeight: Math.max(144, Math.min(186, Math.round(width * 0.24)))
             color: RaohaneTheme.backgroundElevated
             clip: true
 

@@ -125,7 +125,6 @@ Scope {
                 hotCornersEnabled: RaohaneConfig.hotCornersEnabled,
                 overlayOpen: RaohaneState.overlayOpen,
                 oskOpen: RaohaneState.oskOpen,
-                sidebarLeftOpen: RaohaneState.leftSidebarOpen,
                 dropShelfOpen: RaohaneDropShelf.open
             },
             capture: {

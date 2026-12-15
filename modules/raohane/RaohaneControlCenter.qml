@@ -54,6 +54,8 @@ Scope {
     Connections {
         target: RaohaneState
 
+        function onFocusPowerActions(): void { Qt.callLater(() => powerStrip.focusActions()) }
+
         function onControlCenterOpenChanged(): void {
             if (RaohaneState.controlCenterOpen) {
                 closeHold.stop()

@@ -74,7 +74,7 @@ Variants {
         function chooseTransitionType(): string {
             if (RaohaneConfig.wallpaperTransitionMode === "custom")
                 return RaohaneConfig.wallpaperTransitionEffect
-            const choices = ["fade", "wipe", "circle", "dissolve"]
+            const choices = RaohaneConfig.wallpaperEffects
             return choices[Math.floor(Math.random() * choices.length)]
         }
 
@@ -184,6 +184,7 @@ Variants {
                 source: backgroundWindow.currentPath.length > 0 && !backgroundWindow.currentIsVideo
                     ? root.fileUrl(backgroundWindow.currentPath) : ""
                 effectType: backgroundWindow.activeTransitionType
+                strength: RaohaneConfig.wallpaperTransitionStrength
                 progress: backgroundWindow.transitionProgress
             }
 

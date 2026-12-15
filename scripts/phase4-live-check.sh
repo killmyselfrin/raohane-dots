@@ -28,7 +28,7 @@ Default mode is non-destructive and validates the live Hyprland/Quickshell
 runtime, native source tree, IPC probe, monitor state and feature backends.
 
 Optional runtime exercises:
-  --exercise   open/close Settings, OSK, Overlay, SidebarLeft, DropShelf and Translator
+  --exercise   open/close Settings, OSK, Overlay, DropShelf and Translator
   --vertical   temporarily enable the vertical bar, verify its real IPC runtime, then restore config
   --lock       perform a real lock/unlock cycle; you must unlock normally
   --capture    perform a real region screenshot and verify clipboard image data
@@ -381,12 +381,6 @@ echo 'Non-destructive surface exercises'
   fi
   ipc overlay close >/dev/null 2>&1 || true
 
-  if ipc sidebarLeft open >/dev/null 2>&1 && wait_for_json_value chrome.sidebarLeftOpen true 5; then
-    ok 'left sidebar opened through live IPC'
-  else
-    bad 'left sidebar did not open through live IPC'
-  fi
-  ipc sidebarLeft close >/dev/null 2>&1 || true
 
   if ipc dropShelf open >/dev/null 2>&1 && wait_for_json_value chrome.dropShelfOpen true 5; then
     ok 'DropShelf opened through live IPC'

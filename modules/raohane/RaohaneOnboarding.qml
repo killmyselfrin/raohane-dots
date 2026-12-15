@@ -57,16 +57,6 @@ Scope {
             hint: qsTr("Use this for quick changes instead of opening Settings.")
         },
         {
-            key: "sidebar",
-            target: "sidebar",
-            card: "rightCenter",
-            icon: "view_sidebar",
-            eyebrow: qsTr("AT A GLANCE"),
-            title: qsTr("Left Sidebar"),
-            description: qsTr("The left side holds glanceable information and secondary tools while keeping the center of the desktop focused."),
-            hint: qsTr("Large supporting surfaces stay at the screen edges.")
-        },
-        {
             key: "overview",
             target: "overview",
             card: "bottomCenter",
@@ -190,14 +180,6 @@ Scope {
                 radius: 14
             }
         }
-        case "sidebar":
-            return {
-                x: 8,
-                y: 8,
-                width: Math.min(384, w - 16),
-                height: Math.max(0, h - 16),
-                radius: 14
-            }
         case "overview": {
             const overviewW = Math.min(w - 96, 1040)
             const overviewH = Math.min(h - 112, 680)
