@@ -23,6 +23,7 @@ Scope {
         RaohanePaths.join(RaohanePaths.assetsPath, "icons/raohane-emblem.png"))
 
     property int setupStep: 0
+    onSetupStepChanged: setupScroll.contentY = 0
     readonly property var stepNames: [qsTr("Welcome"), qsTr("Appearance"), qsTr("Wallpaper"), qsTr("Bar"), qsTr("Ready when you are")]
 
     function advance(): void {
@@ -234,9 +235,9 @@ Scope {
                                 Image {
                                     visible: root.setupStep === 0 || root.setupStep === 4
                                     Layout.alignment: Qt.AlignHCenter
-                                    Layout.topMargin: 24
-                                    Layout.preferredWidth: 140
-                                    Layout.preferredHeight: 140
+                                    Layout.topMargin: root.compactLayout ? 12 : 24
+                                    Layout.preferredWidth: root.compactLayout ? 96 : 140
+                                    Layout.preferredHeight: Layout.preferredWidth
                                     source: root.logoUrl
                                     sourceSize: Qt.size(280, 280)
                                 }
@@ -298,22 +299,44 @@ Scope {
                                 }
                             }
                         }
-                        RowLayout {
+                        GridLayout {
+                            id: setupFooter
+                            readonly property bool stackedActions: root.setupStep === 4 && width < 470
+                            readonly property bool singleColumn: stackedActions && width < 260
+                            columns: singleColumn ? 1 : stackedActions ? 2 : 4
+                            columnSpacing: 8
+                            rowSpacing: 6
                             Layout.fillWidth: true
+
                             WelcomeButton {
                                 visible: root.setupStep > 0
+                                Layout.row: 0
+                                Layout.column: 0
+                                Layout.fillWidth: setupFooter.stackedActions
                                 label: qsTr("Back")
                                 icon: "arrow_back"
                                 onTriggered: root.previous()
                             }
-                            Item { Layout.fillWidth: true }
+                            Item {
+                                visible: !setupFooter.stackedActions
+                                Layout.row: 0
+                                Layout.column: 1
+                                Layout.fillWidth: true
+                            }
                             WelcomeButton {
                                 visible: root.setupStep === 4
+                                Layout.row: setupFooter.singleColumn ? 2 : setupFooter.stackedActions ? 1 : 0
+                                Layout.column: setupFooter.stackedActions ? 0 : 2
+                                Layout.columnSpan: setupFooter.stackedActions && !setupFooter.singleColumn ? 2 : 1
+                                Layout.fillWidth: setupFooter.stackedActions
                                 label: qsTr("Show me around")
                                 icon: "explore"
                                 onTriggered: root.startTour()
                             }
                             WelcomeButton {
+                                Layout.row: setupFooter.singleColumn ? 1 : 0
+                                Layout.column: setupFooter.singleColumn ? 0 : setupFooter.stackedActions ? 1 : 3
+                                Layout.fillWidth: setupFooter.stackedActions
                                 emphasized: true
                                 label: root.setupStep === 4 ? qsTr("Finish setup") : qsTr("Continue")
                                 icon: "arrow_forward"
