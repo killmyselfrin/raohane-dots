@@ -51,6 +51,9 @@ an explicit D-Bus failure.
   extend or prematurely expire a lease.
 - For a group with multiple leases, use the fastest valid requested interval.
 - When the last lease disappears, cancel the group's sampler.
+- Publish the effective interval under the registry lock, including after failed
+  operations that may have expired leases. Notify the sampler only when the
+  effective interval changes; renewals and expiry sweeps must not reset its timer.
 - Use Tokio's missed-tick skip behavior. A delayed event loop must not trigger a
   burst of catch-up reads.
 - Read a metric snapshot once per sampling tick and fan the same snapshot out to
