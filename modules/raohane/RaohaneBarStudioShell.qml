@@ -5,6 +5,7 @@ import QtQuick.Layouts
 
 Item {
     id: root
+    property bool modulesOnly: false
 
     implicitHeight: shellColumn.implicitHeight
 
@@ -71,6 +72,7 @@ Item {
                 }
 
                 RaohaneDivider {
+                    visible: !root.modulesOnly
                     Layout.fillWidth: true
                     height: 1
                     color: RaohaneTheme.borderFaint
@@ -78,6 +80,7 @@ Item {
                 }
 
                 RaohaneDockPreview {
+                    visible: !root.modulesOnly
                     Layout.fillWidth: true
                 }
             }
@@ -85,6 +88,7 @@ Item {
 
         RaohaneBarStudio {
             id: editor
+            modulesOnly: root.modulesOnly
             Layout.fillWidth: true
             Layout.preferredHeight: implicitHeight
         }

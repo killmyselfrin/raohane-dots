@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 import qs.modules.raohane.config
+import qs.modules.raohane.services
 
 // Owns the ordering of shell intro and first-run setup. Welcome completion,
 // language selection and the optional guided tour remain separate state.

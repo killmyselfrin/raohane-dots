@@ -191,10 +191,40 @@ Window {
                           "open roses must sway after the entrance")
                 map.visible = false
                 win.check(!map.swayRunning && !map.bloomAnimating, "hidden panel must not animate")
+                RaohaneBluetooth.connected = false
+                RaohaneNetwork.availableNetworks = [{ssid: "Studio", secure: true, strength: 85}]
+                RaohaneNetwork.wifiEnabled = true
+                RaohaneNetwork.scanning = true
+                picker.mode = "wifi"
+                picker.visible = true
+                break
+            case 15: {
+                const card = win.items(picker, "connectionTelemetry")[0].parent
+                win.check(card.title === "Studio" && card.selectable, "Wi-Fi shortcut unavailable")
+                card.choose()
+                win.check(picker.entriesExpanded && picker.selectedWifi === "Studio",
+                          "secured shortcut did not open the password form")
+                picker.interactionActive = false
+                win.check(!card.selectable, "closing picker still accepts shortcuts")
+                picker.interactionActive = true
+                RaohaneBluetooth.devices = [{name: "Headphones", state: 9}]
+                picker.mode = "bluetooth"
+                break
+            }
+            case 16: {
+                const card = win.items(picker, "connectionTelemetry")[0].parent
+                win.check(card.title === "Test device" && card.selectable, "Bluetooth shortcut unavailable")
+                win.check(win.items(picker, "connectionTelemetry").filter(item => item.visible).length === 1,
+                          "empty radio slots should stay hidden")
+                card.choose()
+                win.check(RaohaneBluetooth.chosen === "Headphones", "wrong Bluetooth shortcut")
+                RaohaneBluetooth.connected = true
+                win.check(!card.selectable, "connected telemetry remains interactive")
                 probe.stop()
                 console.log("connection orbit checks passed")
                 Qt.quit()
                 break
+            }
             }
         }
     }
@@ -240,6 +270,8 @@ def prepare_picker(folder):
             function startDiscovery() { discovering = true }
             function stopDiscovery() { discovering = false }
             function setEnabled(value) { enabled = value }
+            property string chosen: ""
+            function toggleDevice(device) { chosen = device.name }
             function deviceLabel(device) { return "Test device" }
         """,
         folder / "RaohaneTheme.qml": """

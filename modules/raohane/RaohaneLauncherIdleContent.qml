@@ -16,6 +16,7 @@ ColumnLayout {
     spacing: RaohaneTheme.spacing + 1
 
     RowLayout {
+        visible: root.pinnedApps.length > 0
         Layout.fillWidth: true
         Layout.leftMargin: RaohaneTheme.spacingTiny
         Layout.rightMargin: RaohaneTheme.spacingTiny
@@ -38,6 +39,7 @@ ColumnLayout {
     }
 
     GridLayout {
+        visible: root.pinnedApps.length > 0
         Layout.fillWidth: true
         columns: root.width < 430 ? 3 : 6
         columnSpacing: RaohaneTheme.spacingSmall + 2
@@ -55,6 +57,7 @@ ColumnLayout {
     }
 
     Rectangle {
+        visible: root.pinnedApps.length > 0
         Layout.fillWidth: true
         Layout.preferredHeight: 1
         Layout.topMargin: RaohaneTheme.spacingTiny

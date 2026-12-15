@@ -13,7 +13,6 @@ focused_surfaces=(
   modules/raohane/RaohaneLauncher.qml
   modules/raohane/RaohaneControlCenter.qml
   modules/raohane/RaohaneSettings.qml
-  modules/raohane/RaohaneSidebarLeft.qml
   modules/raohane/RaohaneMediaOverlay.qml
   modules/raohane/RaohaneOverview.qml
   modules/raohane/RaohaneOverlay.qml

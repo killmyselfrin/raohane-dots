@@ -53,7 +53,7 @@ for registration in \
 done
 
 # Widget context menus must reuse the existing desktop popup and Qt input
-# masks: wallpaper remains clickable outside the four widget bounds.
+# masks: wallpaper remains clickable outside widget bounds.
 rg -Fq 'RaohaneDesktopEditGrid 1.0 RaohaneDesktopEditGrid.qml' "$qmldir" \
   || fail 'desktop grid is not registered in native qmldir'
 [[ -f "$edit_grid" ]] || fail 'desktop editing component is missing from the checkout'
@@ -62,7 +62,7 @@ rg -Fq 'source: active ? Qt.resolvedUrl("RaohaneDesktopEditGrid.qml") : ""' "$wi
 rg -Fq 'status === Loader.Error' "$widgets" \
   || fail 'desktop edit grid load failure does not leave edit mode safely'
 rg -Fq 'mask: Region {' "$canvas" || fail 'widget canvas traps clicks across the wallpaper'
-for widget in clock context system motto; do
+for widget in clock context system motto vela calendar weather timer; do
   rg -Fq "desktopWidgets.freeHitRect(\"$widget\")" "$canvas" \
     || fail "free $widget widget is missing from input mask"
 done
@@ -129,13 +129,13 @@ rg -Fq 'active: root.desktopEditActive' "$widgets" \
 rg -Fq 'desktopWidgetEditMode' "$host" \
   || fail 'widget host may open context menu during a drag'
 
-rg -q 'readonly property var widgetIds:[[:space:]]*\["clock", "context", "system", "motto"\]' "$widget_registry" \
+rg -q 'readonly property var widgetIds:[[:space:]]*\["clock", "context", "system", "motto", "vela", "calendar", "weather", "timer"\]' "$widget_registry" \
   || fail 'Desktop Widget Registry lost the native widget ids'
-for widget_id in clock context system motto; do
+for widget_id in clock context system motto vela calendar weather timer; do
   rg -q "${widget_id}:[[:space:]]*\{" "$widget_registry" \
     || fail "Desktop Widget Registry lost ${widget_id} metadata"
 done
-for source in RaohaneDesktopClockWidget.qml RaohaneDesktopContextWidget.qml RaohaneDesktopSystemWidget.qml RaohaneDesktopMottoWidget.qml; do
+for source in RaohaneDesktopClockWidget.qml RaohaneDesktopContextWidget.qml RaohaneDesktopSystemWidget.qml RaohaneDesktopMottoWidget.qml RaohaneDesktopVelaWidget.qml RaohaneDesktopCalendarWidget.qml RaohaneDesktopWeatherWidget.qml RaohaneDesktopTimerWidget.qml; do
   rg -q "source:[[:space:]]*\"${source}\"" "$widget_registry" \
     || fail "Desktop Widget Registry lost runtime source ${source}"
 done
@@ -163,8 +163,8 @@ jq -e '
   (.desktopWidgets.showContext | type == "boolean") and
   (.desktopWidgets.showSystem | type == "boolean") and
   (.desktopWidgets.showMotto | type == "boolean") and
-  (.desktopWidgets.composition.primary == ["clock", "context"]) and
-  (.desktopWidgets.composition.secondary == ["system", "motto"]) and
+  (.desktopWidgets.composition.primary == ["clock", "context", "vela", "timer"]) and
+  (.desktopWidgets.composition.secondary == ["system", "motto", "calendar", "weather"]) and
   (.desktopWidgets.compact | type == "boolean") and
   (.desktopWidgets.layout == "balanced") and
   (.desktopWidgets.freeLayouts == {}) and

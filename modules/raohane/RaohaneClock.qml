@@ -43,22 +43,25 @@ Item {
         onTriggered: root.now = new Date()
     }
 
-    RowLayout {
+    readonly property bool stacked: RaohaneConfig.barStylePreset === "mosaic" && effectiveShowDate
+    GridLayout {
         id: clockRow
+        columns: root.stacked ? 1 : 3
+        rowSpacing: 0
         anchors.centerIn: parent
-        spacing: 7
+        columnSpacing: 7
 
         Text {
             Layout.alignment: Qt.AlignVCenter
             text: root.timeText
-            color: RaohaneTheme.text
-            font.pixelSize: root.compactMode ? RaohaneTheme.typeLabel : RaohaneTheme.typeClock
+            color: root.stacked ? RaohaneTheme.accent : RaohaneTheme.text
+            font.pixelSize: root.stacked ? 15 : root.compactMode ? RaohaneTheme.typeLabel : RaohaneTheme.typeClock
             font.weight: Font.DemiBold
             font.letterSpacing: -0.15
         }
 
         Rectangle {
-            visible: root.effectiveShowDate
+            visible: root.effectiveShowDate && !root.stacked
             Layout.alignment: Qt.AlignVCenter
             Layout.preferredWidth: 1
             Layout.preferredHeight: 13
@@ -70,7 +73,7 @@ Item {
             Layout.alignment: Qt.AlignVCenter
             text: root.dateText
             color: RaohaneTheme.textMuted
-            font.pixelSize: RaohaneTheme.typeTiny
+            font.pixelSize: root.stacked ? 10 : RaohaneTheme.typeTiny
             font.weight: Font.Medium
         }
     }

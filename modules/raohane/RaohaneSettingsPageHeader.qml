@@ -11,7 +11,7 @@ Item {
     property bool compact: false
     property int direction: 1
 
-    implicitHeight: 64
+    implicitHeight: 56
 
     function syncImmediately(): void {
         headerSwap.stop()

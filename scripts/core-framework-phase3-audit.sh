@@ -101,7 +101,7 @@ for registration in \
 done
 rg -q 'RaohaneSurface[[:space:]]*\{' "$launcher" || fail 'active Launcher is not consuming Raohane common widgets'
 
-for surface_id in launcher wallpaper overview controlCenter leftSidebar overlay screenTranslator settings displaySettings welcome session taskManager desktopMenu mediaOverlay regionSelector osk osd; do
+for surface_id in launcher wallpaper overview controlCenter overlay screenTranslator settings displaySettings welcome session taskManager desktopMenu mediaOverlay regionSelector osk osd; do
   rg -q "\"${surface_id}\"[[:space:]]*:" "$surface_registry" || fail "surface registry lost product surface: $surface_id"
 done
 for contract in primarySurfaceIds transientSurfaceIds actionAliases normalizeId definition stateProperty isPrimary isTransient; do

@@ -120,7 +120,10 @@ Scope {
                 selector.entered = false
                 Qt.callLater(() => selector.entered = true)
             }
-            Component.onDestruction: RaohaneFocusGrab.removeDismissable(panelWindow)
+            Component.onDestruction: {
+                RaohaneWallpapers.stopPreview()
+                RaohaneFocusGrab.removeDismissable(panelWindow)
+            }
 
             Connections {
                 target: RaohaneFocusGrab
@@ -131,14 +134,7 @@ Scope {
                 anchors.fill: parent
                 // Let the actual wallpaper show around the selector instead
                 // of covering the desktop in an opaque full-screen scrim.
-                color: RaohaneTheme.dark
-                    ? Qt.rgba(0.01, 0.015, 0.035, 0.24)
-                    : Qt.rgba(0.18, 0.17, 0.15, 0.10)
-                opacity: selector.entered ? 1 : 0
-
-                Behavior on opacity {
-                    NumberAnimation { duration: RaohaneMotion.standard; easing.type: RaohaneMotion.easeStandard }
-                }
+                color: "transparent"
 
                 MouseArea {
                     anchors.fill: parent
@@ -149,24 +145,18 @@ Scope {
             RaohaneSurface {
                 id: selector
                 property bool entered: false
-                property bool cinematicMode: true
+                readonly property bool cinematicMode: RaohaneConfig.wallpaperPickerStyle !== "grid"
 
                 width: Math.max(1, Math.min(parent.width - 32, cinematicMode ? 1400 : 1040))
                 height: Math.max(1, Math.min(parent.height - 48, cinematicMode ? 790 : 720))
                 anchors.centerIn: parent
                 surfaceRadius: RaohaneTheme.radiusHero
-                raised: !cinematicMode
-                showSheen: !cinematicMode
-                showInnerRim: !cinematicMode
-                transparentIdle: cinematicMode
-                // Cinematic is an immersive overlay on the real wallpaper,
-                // while Grid retains a denser glass panel for search/folders.
-                // Only material alpha changes: thumbnails/buttons stay crisp.
-                idleColor: Qt.rgba(RaohaneTheme.background.r,
-                    RaohaneTheme.background.g, RaohaneTheme.background.b,
-                    cinematicMode ? (RaohaneTheme.dark ? 0.10 : 0.20)
-                        : (RaohaneTheme.dark ? 0.53 : 0.76))
-                idleBorderColor: RaohaneTheme.borderStrong
+                raised: false
+                showSheen: false
+                showInnerRim: false
+                transparentIdle: true
+                idleColor: "transparent"
+                idleBorderColor: "transparent"
                 clip: true
                 opacity: entered ? 1 : 0
 
@@ -317,8 +307,10 @@ Scope {
 
                             FooterButton {
                                 icon: selector.cinematicMode ? "grid_view" : "view_carousel"
-                                label: selector.cinematicMode ? qsTr("Grid") : qsTr("Cinematic")
-                                onTriggered: selector.cinematicMode = !selector.cinematicMode
+                                label: RaohaneConfig.wallpaperPickerStyle === "classic" ? qsTr("Grid")
+                                    : RaohaneConfig.wallpaperPickerStyle === "grid" ? qsTr("Gallery") : qsTr("Classic")
+                                onTriggered: RaohaneConfig.wallpaperPickerStyle = RaohaneConfig.wallpaperPickerStyle === "classic"
+                                    ? "grid" : RaohaneConfig.wallpaperPickerStyle === "grid" ? "gallery" : "classic"
                             }
 
                             NavButton {
@@ -653,7 +645,7 @@ Scope {
                                             Qt.callLater(() => {
                                                 if (selector.cinematicMode
                                                         && cinemaLoader.status === Loader.Error)
-                                                    selector.cinematicMode = false
+                                                    RaohaneConfig.wallpaperPickerStyle = "grid"
                                             })
                                         }
                                     }
@@ -673,7 +665,7 @@ Scope {
                                                 && RaohaneWallpapers.folderModel.count > 0
                                                 && (!gallery.hasCurrentCard || gallery.width < 2 || gallery.height < 2)) {
                                             console.warn("[Raohane] Cinematic cards are unavailable; reverting to Grid")
-                                            selector.cinematicMode = false
+                                            RaohaneConfig.wallpaperPickerStyle = "grid"
                                         }
                                     }
                                 }

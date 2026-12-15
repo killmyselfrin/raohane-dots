@@ -39,6 +39,9 @@ Singleton {
     property bool wallpaperHideWhenFullscreen: true
     property int wallpaperTransitionDuration: 650
     property string wallpaperTransitionMode: "random"
+    property string wallpaperPickerStyle: "classic"
+    property real wallpaperTransitionStrength: 0.65
+    readonly property var wallpaperEffects: ["fade", "wipe", "circle", "dissolve", "wave", "lens", "blinds", "zoom"]
     property string wallpaperTransitionEffect: "fade"
     property real wallpaperDim: 0.06
     property real lockWallpaperDim: 0.28
@@ -66,11 +69,11 @@ Singleton {
     property bool barShowDate: true
     property var barModuleLayout: root.defaultBarModuleLayout()
     property var barVerticalModuleLayout: root.defaultVerticalBarModuleLayout()
-    property string barStylePreset: "floating"
-    property string barSurfaceStyle: "float"
-    property string barGroupStyle: "pills"
+    property string barStylePreset: "mosaic"
+    property string barSurfaceStyle: "hug"
+    property string barGroupStyle: "segmented"
     property bool barShowBackground: true
-    property bool barShadow: true
+    property bool barShadow: false
     // Chromatic Flow is independent from the optional adaptive accent theme.
     property bool barChromaticFlow: false
     property real barChromaticIntensity: 0.20
@@ -78,11 +81,11 @@ Singleton {
     property string barDividerStyle: "line"
     property int barDividerSpacing: 20
     property int barHeight: 44
-    property int barRadius: 18
-    property real barOpacity: 0.94
-    property int barEdgeMargin: 16
+    property int barRadius: 7
+    property real barOpacity: 1
+    property int barEdgeMargin: 0
     property int barModuleSpacing: 5
-    property int barHorizontalPadding: 8
+    property int barHorizontalPadding: 6
     property int barWorkspaceCount: 6
     property string barWorkspaceStyle: "dots"
     property bool barClock24Hour: true
@@ -102,7 +105,7 @@ Singleton {
     property bool hotCornerClickless: false
     property int hotCornerRegionWidth: 250
     property int hotCornerRegionHeight: 5
-    property string hotCornerBottomLeftAction: "sidebarLeftOpen"
+    property string hotCornerBottomLeftAction: "none"
     property string hotCornerBottomRightAction: "sidebarRightOpen"
     property bool hotCornerVisualize: false
     property bool hotCornerClicklessEnd: true
@@ -111,6 +114,20 @@ Singleton {
     property bool oskPinned: false
     property string oskLayout: "English (US)"
 
+    property int launcherWidth: 680
+    property int launcherResults: 8
+    property bool launcherPinned: true
+    property bool captureNotification: true
+    property bool captureSave: false
+    property bool awakeDuringMedia: false
+    property bool awakeDuringRecording: false
+    property bool weatherEnabled: false
+    property string weatherLocation: ""
+    property string weatherUnit: "celsius"
+    property int weatherMinutes: 30
+    property bool trackFocusTime: false
+    property bool uiSounds: true
+    property real uiSoundVolume: 0.42
     property int osdTimeout: 1000
 
     property int colorTemperature: 5000
@@ -134,6 +151,10 @@ Singleton {
     property bool desktopWidgetClock: true
     property bool desktopWidgetContext: true
     property bool desktopWidgetSystem: true
+    property bool desktopWidgetVela: false
+    property bool desktopWidgetCalendar: false
+    property bool desktopWidgetWeather: false
+    property bool desktopWidgetTimer: false
     property bool desktopWidgetMotto: true
     property var desktopWidgetComposition: root.defaultDesktopWidgetComposition()
     // Per-monitor positions are used only by the opt-in free layout.
@@ -184,7 +205,6 @@ Singleton {
             launcher: "SUPER + R",
             settings: "SUPER + Escape",
             controlCenter: "SUPER + C",
-            leftSidebar: "SUPER + A",
             overview: "SUPER + Tab",
             clipboardSearch: "SUPER + V",
             wallpaper: "SUPER + W",
@@ -252,9 +272,9 @@ Singleton {
 
     function defaultBarModuleLayout(): var {
         return {
-            left: ["launcher", "separator", "workspaces"],
+            left: ["settings", "launcher", "workspaces"],
             center: ["clock", "context"],
-            right: ["tray", "system", "separator", "network", "audio", "control"]
+            right: ["tray", "network", "bluetooth", "audio", "notifications", "control", "session"]
         }
     }
 
@@ -316,8 +336,8 @@ Singleton {
 
     function defaultDesktopWidgetComposition(): var {
         return {
-            primary: ["clock", "context"],
-            secondary: ["system", "motto"]
+            primary: ["clock", "context", "vela", "timer"],
+            secondary: ["system", "motto", "calendar", "weather"]
         }
     }
 
@@ -359,8 +379,12 @@ Singleton {
     function defaultDesktopWidgetFreePlacements(): var {
         return {
             clock: { x: 0.03, y: 0.08, size: 1.0 },
-            context: { x: 0.03, y: 0.32, size: 1.0 },
+            context: { x: 0.03, y: 0.46, size: 1.0 },
             system: { x: 0.97, y: 0.62, size: 1.0 },
+            vela: { x: 0.51, y: 0.19, size: 1.0 },
+            calendar: { x: 0.96, y: 0.12, size: 1.0 },
+            weather: { x: 0.96, y: 0.38, size: 1.0 },
+            timer: { x: 0.5, y: 0.63, size: 1.0 },
             motto: { x: 0.97, y: 0.87, size: 1.0 }
         }
     }
@@ -431,7 +455,7 @@ Singleton {
     }
 
     function sanitizeDesktopWidgetZone(value, used): var {
-        const validIds = ["clock", "context", "system", "motto"]
+        const validIds = ["clock", "context", "system", "motto", "vela", "calendar", "weather", "timer"]
         const input = Array.isArray(value) ? value : []
         const result = []
         for (let i = 0; i < input.length && result.length < validIds.length; ++i) {
@@ -665,6 +689,8 @@ Singleton {
                 flowColorA: root.wallpaperFlowColorA,
                 flowColorB: root.wallpaperFlowColorB,
                 hideWhenFullscreen: root.wallpaperHideWhenFullscreen,
+                pickerStyle: root.wallpaperPickerStyle,
+                transitionStrength: root.wallpaperTransitionStrength,
                 transitionDuration: root.wallpaperTransitionDuration,
                 transitionMode: root.wallpaperTransitionMode,
                 transitionEffect: root.wallpaperTransitionEffect,
@@ -744,6 +770,32 @@ Singleton {
                 pinned: root.oskPinned,
                 layout: root.oskLayout
             },
+            launcher: {
+                width: root.launcherWidth,
+                results: root.launcherResults,
+                pinned: root.launcherPinned
+            },
+            screenshot: {
+                notify: root.captureNotification,
+                save: root.captureSave
+            },
+            idle: {
+                media: root.awakeDuringMedia,
+                recording: root.awakeDuringRecording
+            },
+            weather: {
+                enabled: root.weatherEnabled,
+                location: root.weatherLocation,
+                unit: root.weatherUnit,
+                minutes: root.weatherMinutes
+            },
+            wellbeing: {
+                trackFocusTime: root.trackFocusTime
+            },
+            feedback: {
+                enabled: root.uiSounds,
+                volume: root.uiSoundVolume
+            },
             osd: {
                 timeout: root.osdTimeout
             },
@@ -773,6 +825,10 @@ Singleton {
                 showClock: root.desktopWidgetClock,
                 showContext: root.desktopWidgetContext,
                 showSystem: root.desktopWidgetSystem,
+                showVela: root.desktopWidgetVela,
+                showCalendar: root.desktopWidgetCalendar,
+                showWeather: root.desktopWidgetWeather,
+                showTimer: root.desktopWidgetTimer,
                 showMotto: root.desktopWidgetMotto,
                 composition: root.sanitizeDesktopWidgetComposition(root.desktopWidgetComposition),
                 freeLayouts: root.sanitizeDesktopWidgetFreeLayouts(root.desktopWidgetFreeLayouts),
@@ -858,10 +914,12 @@ Singleton {
         })
         root.assignIfPresent(wallpaper, "hideWhenFullscreen", value => root.wallpaperHideWhenFullscreen = Boolean(value))
         root.assignIfPresent(wallpaper, "transitionDuration", value => root.wallpaperTransitionDuration = Math.max(0, Math.min(3000, Number.isFinite(Number(value)) ? Number(value) : 650)))
+        root.assignIfPresent(wallpaper, "pickerStyle", value => root.wallpaperPickerStyle = ["classic", "grid", "gallery"].includes(value) ? value : "classic")
+        root.assignIfPresent(wallpaper, "transitionStrength", value => root.wallpaperTransitionStrength = root.clampNumber(value, 0, 1, 0.65))
         root.assignIfPresent(wallpaper, "transitionMode", value => root.wallpaperTransitionMode = value === "custom" ? "custom" : "random")
         root.assignIfPresent(wallpaper, "transitionEffect", value => {
             const effect = String(value ?? "fade")
-            root.wallpaperTransitionEffect = ["fade", "wipe", "circle", "dissolve"].includes(effect) ? effect : "fade"
+            root.wallpaperTransitionEffect = root.wallpaperEffects.includes(effect) ? effect : "fade"
         })
         root.assignIfPresent(wallpaper, "dim", value => root.wallpaperDim = Math.max(0, Math.min(0.8, Number(value) || 0)))
         root.assignIfPresent(wallpaper, "lockDim", value => root.lockWallpaperDim = Math.max(0, Math.min(0.9, Number(value) || 0)))
@@ -891,7 +949,7 @@ Singleton {
         root.assignIfPresent(bar, "verticalModules", value => root.barVerticalModuleLayout = root.sanitizeVerticalBarModuleLayout(value))
         root.assignIfPresent(bar, "stylePreset", value => {
             const requested = String(value ?? "floating")
-            root.barStylePreset = ["classic", "floating", "cinematic", "halo", "orbit", "ribbon", "ink", "islands", "compact", "panel", "pill", "flat", "custom"].includes(requested) ? requested : "floating"
+            root.barStylePreset = ["mosaic", "classic", "floating", "cinematic", "halo", "orbit", "ribbon", "ink", "islands", "compact", "panel", "pill", "flat", "custom"].includes(requested) ? requested : "floating"
         })
         root.assignIfPresent(bar, "surfaceStyle", value => {
             const requested = String(value ?? "float")
@@ -944,7 +1002,7 @@ Singleton {
         root.assignIfPresent(corners, "clickless", value => root.hotCornerClickless = Boolean(value))
         root.assignIfPresent(corners, "regionWidth", value => root.hotCornerRegionWidth = Math.max(12, Math.min(600, Number(value) || 250)))
         root.assignIfPresent(corners, "regionHeight", value => root.hotCornerRegionHeight = Math.max(2, Math.min(80, Number(value) || 5)))
-        root.assignIfPresent(corners, "bottomLeftAction", value => root.hotCornerBottomLeftAction = String(value ?? "sidebarLeftOpen"))
+        root.assignIfPresent(corners, "bottomLeftAction", value => root.hotCornerBottomLeftAction = ["sidebarLeftOpen", "leftSidebar"].includes(value) ? "none" : String(value ?? "none"))
         root.assignIfPresent(corners, "bottomRightAction", value => root.hotCornerBottomRightAction = String(value ?? "sidebarRightOpen"))
         root.assignIfPresent(corners, "visualize", value => root.hotCornerVisualize = Boolean(value))
         root.assignIfPresent(corners, "clicklessEnd", value => root.hotCornerClicklessEnd = Boolean(value))
@@ -953,6 +1011,20 @@ Singleton {
         root.assignIfPresent(osk, "pinned", value => root.oskPinned = Boolean(value))
         root.assignIfPresent(osk, "layout", value => root.oskLayout = String(value || "English (US)"))
 
+        root.assignIfPresent(document?.launcher ?? {}, "width", value => root.launcherWidth = Math.round(root.clampNumber(value, 520, 920, 680)))
+        root.assignIfPresent(document?.launcher ?? {}, "results", value => root.launcherResults = Math.round(root.clampNumber(value, 3, 12, 8)))
+        root.assignIfPresent(document?.launcher ?? {}, "pinned", value => root.launcherPinned = value === true)
+        root.assignIfPresent(document?.screenshot ?? {}, "notify", value => root.captureNotification = value === true)
+        root.assignIfPresent(document?.screenshot ?? {}, "save", value => root.captureSave = value === true)
+        root.assignIfPresent(document?.idle ?? {}, "media", value => root.awakeDuringMedia = value === true)
+        root.assignIfPresent(document?.idle ?? {}, "recording", value => root.awakeDuringRecording = value === true)
+        root.assignIfPresent(document?.weather ?? {}, "enabled", value => root.weatherEnabled = value === true)
+        root.assignIfPresent(document?.weather ?? {}, "location", value => root.weatherLocation = String(value ?? "").trim().slice(0, 100))
+        root.assignIfPresent(document?.weather ?? {}, "unit", value => root.weatherUnit = ["celsius", "fahrenheit", "kelvin"].includes(value) ? value : "celsius")
+        root.assignIfPresent(document?.weather ?? {}, "minutes", value => root.weatherMinutes = root.clampNumber(value, 15, 180, 30))
+        root.assignIfPresent(document?.wellbeing ?? {}, "trackFocusTime", value => root.trackFocusTime = value === true)
+        root.assignIfPresent(document?.feedback ?? {}, "enabled", value => root.uiSounds = value === true)
+        root.assignIfPresent(document?.feedback ?? {}, "volume", value => root.uiSoundVolume = root.clampNumber(value, 0, 1, 0.42))
         root.assignIfPresent(osd, "timeout", value => root.osdTimeout = Math.max(250, Math.min(10000, Number(value) || 1000)))
 
         root.assignIfPresent(display, "colorTemperature", value => root.colorTemperature = Math.max(1000, Math.min(10000, Number(value) || 5000)))
@@ -976,6 +1048,10 @@ Singleton {
         root.assignIfPresent(desktopWidgets, "showClock", value => root.desktopWidgetClock = Boolean(value))
         root.assignIfPresent(desktopWidgets, "showContext", value => root.desktopWidgetContext = Boolean(value))
         root.assignIfPresent(desktopWidgets, "showSystem", value => root.desktopWidgetSystem = Boolean(value))
+        root.assignIfPresent(desktopWidgets, "showVela", value => root.desktopWidgetVela = Boolean(value))
+        root.assignIfPresent(desktopWidgets, "showCalendar", value => root.desktopWidgetCalendar = Boolean(value))
+        root.assignIfPresent(desktopWidgets, "showWeather", value => root.desktopWidgetWeather = Boolean(value))
+        root.assignIfPresent(desktopWidgets, "showTimer", value => root.desktopWidgetTimer = Boolean(value))
         root.assignIfPresent(desktopWidgets, "showMotto", value => root.desktopWidgetMotto = Boolean(value))
         root.assignIfPresent(desktopWidgets, "composition", value => root.desktopWidgetComposition = root.sanitizeDesktopWidgetComposition(value))
         root.assignIfPresent(desktopWidgets, "freeLayouts", value => root.desktopWidgetFreeLayouts = root.sanitizeDesktopWidgetFreeLayouts(value))
@@ -1061,6 +1137,8 @@ Singleton {
     onWallpaperFlowColorAChanged: scheduleSave()
     onWallpaperFlowColorBChanged: scheduleSave()
     onWallpaperHideWhenFullscreenChanged: scheduleSave()
+    onWallpaperPickerStyleChanged: scheduleSave()
+    onWallpaperTransitionStrengthChanged: scheduleSave()
     onWallpaperTransitionDurationChanged: scheduleSave()
     onWallpaperTransitionModeChanged: scheduleSave()
     onWallpaperTransitionEffectChanged: scheduleSave()
@@ -1127,6 +1205,20 @@ Singleton {
     onHotCornerVerticalOffsetChanged: scheduleSave()
     onOskPinnedChanged: scheduleSave()
     onOskLayoutChanged: scheduleSave()
+    onLauncherWidthChanged: scheduleSave()
+    onLauncherResultsChanged: scheduleSave()
+    onLauncherPinnedChanged: scheduleSave()
+    onCaptureNotificationChanged: scheduleSave()
+    onCaptureSaveChanged: scheduleSave()
+    onAwakeDuringMediaChanged: scheduleSave()
+    onAwakeDuringRecordingChanged: scheduleSave()
+    onWeatherEnabledChanged: scheduleSave()
+    onWeatherLocationChanged: scheduleSave()
+    onWeatherUnitChanged: scheduleSave()
+    onWeatherMinutesChanged: scheduleSave()
+    onTrackFocusTimeChanged: scheduleSave()
+    onUiSoundsChanged: scheduleSave()
+    onUiSoundVolumeChanged: scheduleSave()
     onOsdTimeoutChanged: scheduleSave()
     onColorTemperatureChanged: scheduleSave()
     onNightLightAutomaticChanged: scheduleSave()
@@ -1145,6 +1237,10 @@ Singleton {
     onDesktopWidgetClockChanged: scheduleSave()
     onDesktopWidgetContextChanged: scheduleSave()
     onDesktopWidgetSystemChanged: scheduleSave()
+    onDesktopWidgetVelaChanged: scheduleSave()
+    onDesktopWidgetCalendarChanged: scheduleSave()
+    onDesktopWidgetWeatherChanged: scheduleSave()
+    onDesktopWidgetTimerChanged: scheduleSave()
     onDesktopWidgetMottoChanged: scheduleSave()
     onDesktopWidgetCompositionChanged: scheduleSave()
     onDesktopWidgetFreeLayoutsChanged: scheduleSave()

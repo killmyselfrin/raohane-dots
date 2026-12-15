@@ -14,7 +14,7 @@ Scope {
 
     function actionForCorner(corner: int): string {
         if (corner === RaohaneRoundCorner.Corner.TopLeft)
-            return "leftSidebar"
+            return "none"
         if (corner === RaohaneRoundCorner.Corner.TopRight)
             return "controlCenter"
         if (corner === RaohaneRoundCorner.Corner.BottomLeft)

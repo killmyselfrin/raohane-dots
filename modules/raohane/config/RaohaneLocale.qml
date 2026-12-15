@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQml.Models
 import Quickshell
 import Quickshell.Io
 
@@ -16,6 +17,41 @@ Singleton {
     property var russianOS: ({})
     property var russianTZ: ({})
     property var russianUI: ({})
+
+    // Load the specialized catalogs only when Russian is selected.
+    // Keep precedence deterministic even when FileView completes out of order.
+    readonly property var extraCatalogs: [
+        "bar", "bar_studio_cloud", "cloud_sync", "control_center",
+        "desktop_preview", "graphics", "hot_corner_actions", "media_v13",
+        "overview_v2", "quick_controls_studio", "reference_redesign", "runtime_diagnostics",
+        "runtime_feedback", "scenes", "settings_home_dashboard", "settings_routes",
+        "style_profiles", "theme_presets", "wallpaper_studio", "welcome_mascot",
+        "widget_layout_studio"
+    ]
+    property var fragments: ({})
+    Instantiator {
+        active: root.language === "ru_RU"
+        model: root.extraCatalogs
+        delegate: FileView {
+            required property string modelData
+            path: Quickshell.shellPath("translations/raohane/ru_RU_" + modelData + ".json")
+            watchChanges: true
+            onLoaded: {
+                root.fragments[modelData] = root.parse(text())
+                root.revision++
+            }
+            onFileChanged: reload()
+        }
+    }
+
+    function extraTranslation(key: string): var {
+        for (let i = root.extraCatalogs.length - 1; i >= 0; --i) {
+            const value = root.fragments[root.extraCatalogs[i]]?.[key]
+            if (typeof value === "string")
+                return value
+        }
+        return undefined
+    }
 
     function parse(contents: string): var {
         try {
@@ -42,6 +78,7 @@ Singleton {
             ?? root.russianOS?.[text]
             ?? root.russianGN?.[text]
             ?? root.russianA?.[text]
+            ?? root.extraTranslation(text)
             ?? root.russianBase?.[text]
             ?? text
     }

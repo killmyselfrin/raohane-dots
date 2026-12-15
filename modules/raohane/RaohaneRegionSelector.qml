@@ -53,8 +53,17 @@ Scope {
                 + "trap finish_capture EXIT; "
                 + "geometry=\"$(slurp 2>/dev/null)\" || exit 0; "
                 + "[ -n \"$geometry\" ] || exit 0; "
-                + "grim -g \"$geometry\" - | wl-copy --type image/png && "
-                + "notify-send 'Screenshot copied' 'Selected region copied to clipboard' -a 'Raohane Capture' >/dev/null 2>&1 || true"
+                + "set -o pipefail; "
+                + "if [ \"$1\" = save ]; then "
+                + "umask 077; pictures=$(xdg-user-dir PICTURES 2>/dev/null || true); "
+                + "dir=\"${pictures:-$HOME/Pictures}/Screenshots\"; mkdir -p -- \"$dir\" || exit 1; "
+                + "file=$(mktemp --suffix=.png \"$dir/Velora-$(date +%Y%m%d-%H%M%S)-XXXXXX\") || exit 1; "
+                + "grim -g \"$geometry\" \"$file\" || { rm -f -- \"$file\"; exit 1; }; "
+                + "wl-copy --type image/png < \"$file\" || exit 1; "
+                + "else grim -g \"$geometry\" - | wl-copy --type image/png || exit 1; fi; "
+                + "if [ \"$2\" = notify ]; then notify-send 'Screenshot copied' 'Selected region copied to clipboard' -a 'Velora' >/dev/null 2>&1 || true; fi",
+            "velora-capture", RaohaneConfig.captureSave ? "save" : "clipboard",
+            RaohaneConfig.captureNotification ? "notify" : "quiet"
         ])
     }
 

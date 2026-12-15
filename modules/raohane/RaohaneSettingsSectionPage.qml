@@ -19,12 +19,21 @@ Item {
     readonly property string extensionSource: RaohaneSettingsSectionRegistry.source(root.sectionKey)
     readonly property bool compactLayout: width < 700
 
+    readonly property var tabs: RaohaneSettingsSectionRegistry.extension(sectionKey)?.tabs ?? []
+    property int subpage: 0
+
+    function selectTab(index: int): void {
+        subpage = index
+        settingsFlick.contentY = 0
+        highlightedControl = ""
+    }
+
     function entryHeight(entry): int {
         if (entry?.type === "number")
-            return 80
+            return root.compactLayout ? 80 : 56
         if (entry?.type === "text")
-            return 70
-        return 62
+            return 64
+        return 56
     }
 
     function entryOffset(index: int): real {
@@ -46,10 +55,10 @@ Item {
         if (needle === "")
             return
         if (RaohaneSettingsSectionRegistry.ownsControl(root.sectionKey, needle)) {
-            settingsFlick.contentY = Math.max(0, Math.min(Math.max(0, settingsFlick.contentHeight - settingsFlick.height),
-                sectionColumn.y + extensionHost.y - RaohaneTheme.spacingLarge))
+            root.selectTab(["barModuleLayout", "barVerticalModuleLayout"].includes(needle) ? 2 : 1)
             return
         }
+        root.selectTab(0)
         const normalized = needle.toLowerCase()
         const index = root.entries.findIndex(entry => String(entry.label).toLowerCase().includes(normalized) || entry.key.toLowerCase().includes(normalized))
         if (index >= 0) {
@@ -63,7 +72,10 @@ Item {
         }
     }
 
-    onSectionKeyChanged: Qt.callLater(root.replayEntrance)
+    onSectionKeyChanged: {
+        root.selectTab(0)
+        Qt.callLater(root.replayEntrance)
+    }
     Component.onCompleted: root.replayEntrance()
 
 
@@ -88,9 +100,61 @@ Item {
         onTriggered: root.extensionEntered = true
     }
 
+    RowLayout {
+        id: tabBar
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 8
+        visible: root.tabs.length > 0
+        width: Math.min(parent.width - 24, 540)
+        height: 36
+        spacing: 4
+        Repeater {
+            model: root.tabs
+            delegate: RaohaneSurface {
+                id: tab
+                required property string modelData
+                required property int index
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.fillHeight: true
+                active: root.subpage === index
+                activeColor: RaohaneTheme.accentSoft
+                activeBorderColor: RaohaneTheme.accentBorder
+                hovered: tabMouse.containsMouse || activeFocus
+                activeFocusOnTab: true
+                surfaceRadius: RaohaneTheme.radiusSmall
+                Accessible.role: Accessible.PageTab
+                Accessible.name: modelData
+                Accessible.selected: active
+                Accessible.onPressAction: root.selectTab(index)
+                Keys.onSpacePressed: root.selectTab(index)
+                Keys.onReturnPressed: root.selectTab(index)
+                Text {
+                    anchors.centerIn: parent
+                    width: parent.width - 10
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    text: tab.modelData
+                    color: tab.active ? RaohaneTheme.accent : RaohaneTheme.textMuted
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                }
+                MouseArea {
+                    id: tabMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.selectTab(tab.index)
+                }
+            }
+        }
+    }
+
     Flickable {
         id: settingsFlick
         anchors.fill: parent
+        anchors.topMargin: tabBar.visible ? 52 : 0
         contentWidth: width
         contentHeight: sectionColumn.implicitHeight + RaohaneTheme.panelPadding * 3
         clip: true
@@ -115,13 +179,14 @@ Item {
             y: RaohaneTheme.spacing
             width: Math.min(
                 Math.max(0, settingsFlick.width - (root.compactLayout ? RaohaneTheme.panelPadding * 2 : 52)),
-                root.compactLayout ? 680 : 820
+                root.compactLayout ? 680 : 1080
             )
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: RaohaneTheme.spacing
 
 
             Column {
+                visible: root.subpage === 0
                 width: parent.width
                 spacing: 2
 
@@ -144,6 +209,13 @@ Item {
             }
 
             Loader {
+                width: parent.width
+                active: ["notifications", "lockscreen", "weather", "wellbeing"].includes(root.sectionKey)
+                visible: active
+                sourceComponent: RaohaneSettingsPreview { sectionKey: root.sectionKey }
+            }
+
+            Loader {
                 id: desktopPreviewLoader
                 width: parent.width
                 active: root.sectionKey === "desktop"
@@ -154,13 +226,15 @@ Item {
 
             RaohaneSurface {
                 id: settingsSurface
+                visible: root.subpage === 0
                 width: parent.width
                 height: settingsList.implicitHeight
                 surfaceRadius: RaohaneTheme.radiusLarge
                 raised: false
                 showSheen: false
-                idleColor: RaohaneTheme.surfaceSubtle
-                border.color: RaohaneTheme.borderFaint
+                transparentIdle: true
+                showInnerRim: false
+                border.color: "transparent"
                 clip: true
                 opacity: root.settingsEntered ? 1 : 0
 
@@ -184,7 +258,7 @@ Item {
                 Column {
                     id: settingsList
                     width: parent.width
-                    spacing: 0
+                    spacing: 5
 
                     Repeater {
                         id: settingsRows
@@ -230,12 +304,12 @@ Item {
                 Loader {
                     id: extensionLoader
                     width: parent.width
-                    active: root.extensionSource !== ""
+                    active: root.subpage > 0 && root.extensionSource !== ""
                     source: root.extensionSource
 
                     onLoaded: {
-                        if (item && item.hasOwnProperty("width"))
-                            item.width = width
+                        if (item && item.hasOwnProperty("modulesOnly"))
+                            item.modulesOnly = Qt.binding(() => root.subpage === 2)
                     }
                 }
             }

@@ -63,6 +63,13 @@ Item {
         return value.length > 0 ? String(Qt.resolvedUrl(value)) : ""
     }
 
+    function isLoaded(source: string): bool {
+        // Quickshell may resolve the same URL with a qs: or file: prefix.
+        // Registry pages are siblings with unique filenames.
+        return source !== "" && pageLoader.item !== null
+            && String(pageLoader.source).split("/").pop() === root.resolvedSource(source).split("/").pop()
+    }
+
     function preparePageEnter(): void {
         pageFrame.opacity = 0
         pageTranslate.x = RaohaneMotion.transformMotionEnabled ? root.transitionDirection * 14 : 0
@@ -74,7 +81,7 @@ Item {
         pageEnter.stop()
 
         const nextSource = String(root.currentPageInfo?.source ?? "")
-        const sameSource = String(pageLoader.source) === root.resolvedSource(nextSource)
+        const sameSource = root.isLoaded(nextSource)
 
         if (!animated || !RaohaneMotion.enabled || String(pageLoader.source) === "") {
             pageFrame.opacity = 1
@@ -239,7 +246,7 @@ Item {
                                 return
                             }
 
-                            if (String(pageLoader.source) === root.resolvedSource(nextSource) && pageLoader.item) {
+                            if (root.isLoaded(nextSource) && pageLoader.item) {
                                 root.configureLoadedPage()
                                 root.preparePageEnter()
                             } else {

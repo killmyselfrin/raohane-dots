@@ -81,13 +81,13 @@ Item {
     width: implicitWidth
     height: implicitHeight
     Layout.preferredWidth: implicitWidth
-    Layout.preferredHeight: implicitHeight
-    // Keep the host present while a component is loading so RowLayout does not
-    // collapse it to zero. Once ready, honour components such as an unavailable
-    // Bluetooth slot that intentionally hide themselves.
+    Layout.preferredHeight: !root.vertical && RaohaneConfig.barStylePreset === "mosaic" ? 40 : implicitHeight
+    // Item.visible inherits the host visibility. Reading it back here can
+    // permanently hide a loaded module after the bar has been hidden.
     visible: root.canShow && root.known
         && contentLoader.status !== Loader.Error
-        && (contentLoader.status !== Loader.Ready || (contentLoader.item?.visible ?? true))
+        && (moduleId !== "bluetooth" || RaohaneBluetooth.available)
+        && (moduleId !== "tray" || loadedWidth > 0)
 
     function requestPrimary(surfaceId: string): void {
         if (typeof root.primaryAction === "function") {
@@ -151,6 +151,12 @@ Item {
         }
 
         switch (id) {
+        case "settings": return settingsComponent
+        case "network": return verticalNetworkComponent
+        case "bluetooth": return verticalBluetoothComponent
+        case "notifications": return verticalNotificationsComponent
+        case "audio": return verticalAudioComponent
+        case "session": return verticalSessionComponent
         case "launcher": return launcherComponent
         case "workspaces": return workspacesComponent
         case "context": return contextComponent
@@ -190,6 +196,18 @@ Item {
     }
 
     Component {
+        id: settingsComponent
+        RaohaneIconButton {
+            buttonSize: 34
+            iconSize: 18
+            icon: "settings"
+            transparentIdle: true
+            Accessible.name: qsTr("Settings")
+            onClicked: RaohaneSettingsRouter.request("home", "")
+        }
+    }
+
+    Component {
         id: launcherComponent
 
         RaohaneIconButton {
@@ -197,9 +215,10 @@ Item {
             implicitHeight: 30
             buttonSize: 30
             iconSize: 17
-            icon: ""
+            icon: RaohaneConfig.barStylePreset === "mosaic" ? "search" : ""
             Accessible.name: qsTr("Open launcher")
             Image {
+                visible: RaohaneConfig.barStylePreset !== "mosaic"
                 anchors.centerIn: parent
                 width: 22; height: 22
                 source: RaohanePaths.fileUrl(RaohanePaths.join(RaohanePaths.assetsPath, "icons/raohane-logo.svg"))
@@ -479,7 +498,14 @@ Item {
 
         VerticalButton {
             icon: "power_settings_new"
-            onTriggered: RaohaneState.setPrimaryOpen("session", true)
+            onTriggered: {
+                if (root.vertical) {
+                    RaohaneState.setPrimaryOpen("session", true)
+                } else {
+                    RaohaneState.setPrimaryOpen("controlCenter", true)
+                    RaohaneState.focusPowerActions()
+                }
+            }
         }
     }
 

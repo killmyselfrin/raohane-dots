@@ -40,7 +40,6 @@ systray='modules/raohane/RaohaneSysTray.qml'
 adaptive_icon='modules/raohane/RaohaneAdaptiveIcon.qml'
 icon_resolver='modules/raohane/RaohaneIconResolver.qml'
 workspaces='modules/raohane/RaohaneWorkspaces.qml'
-sidebar='modules/raohane/RaohaneSidebarLeft.qml'
 
 for file in \
   "$wallpaper_studio" "$wallpaper_selector" \
@@ -48,7 +47,7 @@ for file in \
   "$settings_section" "$settings_control" "$settings_search" "$settings_home" "$settings_about" "$settings_graphics" \
   "$control" "$control_header" "$control_footer" "$control_status" "$control_actions" "$control_media" \
   "$quick" "$quick_tile" "$device_picker" "$bluetooth" "$context" "$context_island" "$performance" "$notifications" \
-  "$osd" "$systray" "$adaptive_icon" "$icon_resolver" "$workspaces" "$sidebar"; do
+  "$osd" "$systray" "$adaptive_icon" "$icon_resolver" "$workspaces"; do
   [[ -f "$file" ]] || fail "missing polished UI/runtime surface: $file"
 done
 
@@ -198,10 +197,10 @@ for contract in \
   'Layout.preferredWidth: root.compactPanel ? -1 : (visible ? 300 : 0)' \
   'Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1' \
   'Layout.preferredWidth: root.compactPanel ? -1 : 280' \
-  'Layout.preferredHeight: root.compactPanel ? 320 : 520' \
+  'Layout.preferredHeight: !root.expanded ? 172 : root.compactPanel ? 260 : 520' \
   'idleColor: RaohaneTheme.surfaceRaised' \
-  'showSheen: true' \
-  'showInnerRim: true'; do
+  'showSheen: root.expanded' \
+  'showInnerRim: root.expanded'; do
   rg -Fq "$contract" "$control" \
     || fail "Control Center lost three-lane visual architecture: $contract"
 done
@@ -277,7 +276,7 @@ done
 for contract in \
   'onLauncherRequested: panelWindow\.openSurface\("launcher"\)' \
   'onSettingsRequested: panelWindow\.openSurface\("settings"\)' \
-  'onPowerRequested: panelWindow\.openSurface\("session"\)' \
+  'onPowerRequested: powerStrip\.focusActions\(\)' \
   'onReloadRequested: RaohaneSession\.reloadDesktop\(\)' \
   'onCloseRequested: panelWindow\.hide\(\)'; do
   rg -q "$contract" "$control" \
@@ -614,7 +613,6 @@ for generic in applications-system preferences-system preferences-desktop-theme 
 done
 
 # Keep the rest of the major visible surfaces on shared motion/components.
-rg -q 'RaohaneMotion\.' "$sidebar" || fail 'Sidebar lost shared motion'
 rg -q 'RaohaneMotion\.' "$workspaces" || fail 'Workspaces lost shared motion'
 rg -q 'RaohaneMotion\.standard' "$notifications" || fail 'Notification Center lost shared motion'
 rg -q 'id:[[:space:]]*cardTranslate' "$osd" || fail 'OSD lost runtime-safe translate target'

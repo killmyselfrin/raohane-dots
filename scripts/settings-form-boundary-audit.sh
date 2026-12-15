@@ -21,7 +21,7 @@ for contract in \
   'function entryHeight\(entry\): int' \
   'function entryOffset\(index: int\): real' \
   'root\.entryOffset\(index\)' \
-  'root\.compactLayout \? 680 : 820' \
+  'root\.compactLayout \? 680 : 1080' \
   'RaohaneSettingsControlRow[[:space:]]*\{'; do
   grep -Eq "$contract" "$section" || fail "Settings section lost form-layout contract: $contract"
 done
@@ -31,7 +31,7 @@ if grep -Eq 'index[[:space:]]*\*[[:space:]]*72' "$section"; then
 fi
 
 for contract in \
-  'height:[[:space:]]*root\.numberRow \? 80 : root\.textRow \? 70 : 62' \
+  'height:[[:space:]]*root\.numberRow && root\.compactRow \? 80 : root\.textRow \? 64 : 56' \
   'RaohaneSlider[[:space:]]*\{' \
   'Controls\.ComboBox[[:space:]]*\{' \
   'activeFocusOnTab:[[:space:]]*root\.toggleRow \|\| root\.numberRow \|\| root\.choiceRow' \

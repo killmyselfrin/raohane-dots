@@ -103,8 +103,8 @@ RaohaneSurface {
 
     visible: root.available
     enabled: root.available && root.serviceAvailable && !root.tileBusy
-    Layout.preferredHeight: visible ? (root.iconOnly ? 52 : root.showMenu ? 64 : 56) : 0
-    surfaceRadius: root.showMenu ? Math.min(28, height / 2) : RaohaneTheme.radiusLarge
+    Layout.preferredHeight: visible ? (root.iconOnly ? 62 : root.showMenu ? 64 : 56) : 0
+    surfaceRadius: root.iconOnly ? RaohaneTheme.radiusSmall : root.showMenu ? Math.min(28, height / 2) : RaohaneTheme.radiusLarge
     active: root.tileActive
     showSheen: false
     transparentIdle: false
@@ -136,6 +136,14 @@ RaohaneSurface {
     function triggerPrimary(): void {
         if (!root.enabled || root.tileBusy)
             return
+        if (root.iconOnly && root.showMenu) {
+            root.openPicker()
+            return
+        }
+        root.toggleState()
+    }
+
+    function toggleState(): void {
         switch (root.tileId) {
         case "network":
             RaohaneNetwork.toggleWifi()
@@ -170,6 +178,10 @@ RaohaneSurface {
     function triggerSecondary(): void {
         if (!root.enabled || root.tileBusy)
             return
+        if (root.iconOnly && root.showMenu) {
+            root.toggleState()
+            return
+        }
         switch (root.tileId) {
         case "network":
             root.openPicker()
@@ -193,7 +205,7 @@ RaohaneSurface {
         anchors.centerIn: parent
         width: root.iconOnly ? 32 : parent.width - RaohaneTheme.spacing - (root.showMenu ? 48 : RaohaneTheme.spacing)
         height: parent.height
-        anchors.horizontalCenterOffset: root.showMenu ? (RaohaneTheme.spacing - 48) / 2 : 0
+        anchors.horizontalCenterOffset: root.showMenu && !root.iconOnly ? (RaohaneTheme.spacing - 48) / 2 : 0
         spacing: RaohaneTheme.spacingSmall
 
         RaohaneSurface {
@@ -280,7 +292,7 @@ RaohaneSurface {
 
     RaohaneIconButton {
         id: details
-        visible: root.showMenu
+        visible: root.showMenu && !root.iconOnly
         anchors.right: parent.right
         anchors.rightMargin: 6
         anchors.verticalCenter: parent.verticalCenter
@@ -303,7 +315,7 @@ RaohaneSurface {
     MouseArea {
         id: pointer
         anchors.fill: parent
-        anchors.rightMargin: root.showMenu ? details.width + details.anchors.rightMargin : 0
+        anchors.rightMargin: details.visible ? details.width + details.anchors.rightMargin : 0
         enabled: root.enabled
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton

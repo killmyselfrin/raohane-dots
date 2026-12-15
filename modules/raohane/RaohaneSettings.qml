@@ -99,19 +99,7 @@ Scope {
 
         Rectangle {
             anchors.fill: parent
-            color: RaohaneTheme.dark
-                ? Qt.rgba(0.01, 0.015, 0.035, 0.62)
-                : Qt.rgba(0.18, 0.17, 0.15, 0.26)
-            opacity: workspace.entered ? 1 : 0
-
-            Behavior on opacity {
-                enabled: RaohaneMotion.panelMotionEnabled
-                NumberAnimation {
-                    duration: workspace.entered
-                        ? RaohaneMotion.panelEnterDuration : RaohaneMotion.panelExitDuration
-                    easing.type: workspace.entered ? RaohaneMotion.easeEnter : RaohaneMotion.easeExit
-                }
-            }
+            color: "transparent"
 
             MouseArea {
                 anchors.fill: parent
@@ -184,7 +172,7 @@ Scope {
                 id: settingsSearch
                 visible: true
                 z: 50
-                width: Math.min(420, Math.max(160, workspace.width - 128))
+                width: Math.min(690, Math.max(160, workspace.width - 275))
                 maximumResultsHeight: Math.max(120, workspace.height - 110)
                 height: 34
                 anchors {

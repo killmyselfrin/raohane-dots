@@ -38,7 +38,7 @@ Window {
             repeat: true
             running: true
             property int step: 0
-            readonly property var widths: [260, 310, 460, 778, 780, 1120, 460]
+            readonly property var widths: [260, 310, 460, 778, 780, 1120, 460, 480, 340, 310]
             onTriggered: {
                 const actions = header.children.find(child => child.children.some(
                     row => row.objectName === "controlCenterActions")).children.find(
@@ -53,8 +53,9 @@ Window {
                 const right = power.mapToItem(header, power.width, power.height)
                 tile.check(right.x <= header.width && right.y <= header.height, "header clipping at " + header.width)
                 const top = actions.mapToItem(header, 0, 0)
-                tile.check(header.width < 780 ? top.y >= 38 : top.y < 38, "action row reflow at " + header.width)
+                tile.check(header.width < 780 && !(header.drawer && header.width >= 340) ? top.y >= 38 : top.y < 38, "action row reflow at " + header.width)
                 step += 1
+                header.drawer = step >= 7
                 if (step < widths.length)
                     header.width = widths[step]
                 else {
@@ -90,6 +91,17 @@ Window {
             check(filled && picked === "wifi" && ink == RaohaneTheme.onAccentSecondary, "Bluetooth power")
             openPicker()
             check(picked === "bluetooth" && RaohaneBluetooth.enabled, "Bluetooth details")
+            iconOnly = true
+            picked = ""
+            triggerPrimary()
+            check(picked === "bluetooth" && RaohaneBluetooth.enabled, "drawer Bluetooth picker")
+            triggerSecondary()
+            check(!RaohaneBluetooth.enabled, "drawer Bluetooth toggle")
+            triggerSecondary()
+            tileId = "network"
+            triggerPrimary()
+            check(picked === "wifi" && RaohaneNetwork.wifiEnabled, "drawer Wi-Fi picker")
+            tileId = "bluetooth"
             RaohaneBluetooth.available = false
             triggerPrimary()
             check(!enabled && !filled && RaohaneBluetooth.enabled, "missing adapter")
@@ -190,6 +202,7 @@ def prepare(folder):
     sizes = "typeClock typeCaption radiusSmall radius radiusLarge spacing spacingSmall spacingTiny typeLabel typeBody typeTitle typeDisplay"
     singleton(folder, "RaohaneTheme", """
         property bool sheenEnabled: false
+        property bool mattePreset: true
         readonly property color onAccent: Qt.rgba(0,0,0,1)
         readonly property color onAccentSecondary: Qt.rgba(1,1,1,1)
     """ + "\n".join(f'property color {key}: "gray"' for key in colors.split())

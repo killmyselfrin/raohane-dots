@@ -47,7 +47,6 @@ switch='modules/raohane/RaohaneSwitch.qml'
 clock='modules/raohane/RaohaneClock.qml'
 quick='modules/raohane/RaohaneQuickControls.qml'
 quick_tile='modules/raohane/RaohaneQuickControlTile.qml'
-sidebar='modules/raohane/RaohaneSidebarLeft.qml'
 session='modules/raohane/RaohaneSessionScreen.qml'
 task_manager='modules/raohane/RaohaneTaskManager.qml'
 overlay='modules/raohane/RaohaneOverlay.qml'
@@ -62,7 +61,7 @@ for file in \
   "$theme" "$catalog" "$config" "$defaults" "$launcher" "$launcher_search" "$launcher_mode" "$launcher_idle" "$launcher_results" "$launcher_footer" \
   "$media" "$media_hud" "$media_header" "$media_status" "$control" "$control_header" "$control_footer" "$settings" "$settings_content" \
   "$settings_navigation" "$settings_header" "$settings_section" "$settings_control" "$settings_home" "$bar" "$bar_module" "$vertical" "$dock" \
-  "$context" "$notification" "$surface" "$icon_button" "$motion" "$slider" "$switch" "$clock" "$quick" "$quick_tile" "$sidebar" \
+  "$context" "$notification" "$surface" "$icon_button" "$motion" "$slider" "$switch" "$clock" "$quick" "$quick_tile" \
   "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk" "$osk_key"; do
   [[ -f "$file" ]] || fail "missing visual surface: $file"
 done
@@ -85,13 +84,13 @@ rg -q 'property string themePreset:[[:space:]]*"raohane-dark"' "$config" || fail
 rg -q '"themePreset"[[:space:]]*:[[:space:]]*"raohane-dark"' "$defaults" || fail 'native defaults do not select Raohane'
 # Raohane's primary material is intentionally implemented with existing QML
 # color/shape tokens without expensive shader dependencies.
-rg -Fq 'background: "#0c101c", backgroundElevated: "#161b2d"' "$theme" \
-  || fail 'Velora lost its layered charcoal palette'
-rg -Fq 'accent: "#b8baff"' "$theme" \
+rg -Fq 'background: "#1d1d2b", backgroundElevated: "#252536"' "$theme" \
+  || fail 'Velora lost its layered matte palette'
+rg -Fq 'accent: "#d2afff"' "$theme" \
   || fail 'Velora lost its subdued mauve accent'
-rg -Fq 'Math.round(16 * radiusScale)' "$theme" \
+rg -Fq 'Math.round((mattePreset ? 8 : 16) * radiusScale)' "$theme" \
   || fail 'Raohane modular surface radius regressed'
-rg -Fq 'Math.round(20 * radiusScale)' "$theme" \
+rg -Fq 'Math.round((mattePreset ? 10 : 20) * radiusScale)' "$theme" \
   || fail 'Raohane raised surface radius regressed'
 rg -Fq 'root.raised ? 0.095 : 0.055' "$surface" \
   || fail 'Raohane soft raised glass rim regressed'
@@ -155,7 +154,7 @@ rg -q 'RaohaneSettingsControlRow[[:space:]]*\{' "$settings_section" || fail 'Set
 # Control Center frame buttons live in its extracted Header/Footer components.
 shared_surfaces=(
   "$launcher" "$media" "$control" "$settings" "$settings_navigation" "$settings_header" "$settings_section" "$settings_home" \
-  "$bar" "$vertical" "$dock" "$sidebar" "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk"
+  "$bar" "$vertical" "$dock" "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk"
 )
 for file in "${shared_surfaces[@]}"; do
   rg -q 'RaohaneSurface[[:space:]]*\{' "$file" || fail "$file no longer uses the shared RaohaneSurface primitive"
@@ -165,7 +164,7 @@ done
 # The boundary audit intentionally checks shared RaohaneSurface/theme ownership
 # instead of freezing every shell surface to one raised/matte treatment.
 
-for file in "$context" "$dock" "$control" "$media" "$sidebar" "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk"; do
+for file in "$context" "$dock" "$control" "$media" "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk"; do
   rg -q 'RaohaneTheme\.(accent|accentSecondary|accentGlow|accentBorder)' "$file" || fail "$file lost the centralized Raohane accent system"
 done
 
@@ -185,17 +184,17 @@ rg -q 'RaohaneTheme\.presetSurfaceDeep' "$settings_content" || fail 'Settings co
 rg -q 'RaohaneSettingsNavigation[[:space:]]*\{' "$settings_content" || fail 'Settings coordinator no longer composes extracted navigation'
 rg -q 'RaohaneSettingsPageHeader[[:space:]]*\{' "$settings_content" || fail 'Settings coordinator no longer composes extracted page header'
 
-edge_surfaces=("$sidebar" "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk" "$osk_key")
+edge_surfaces=("$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk" "$osk_key")
 if rg -n '#18ffffff|#20ffffff|#24ffffff|#10ffffff|#12ffffff|#14ffffff|#2affffff|#35ffffff|#63171320|#3814111c|#74120f19|#1fc56cff|#2cff668c|#32ff668c' "${edge_surfaces[@]}"; then
   fail 'a system/edge surface reintroduced retired one-off glass/neon colors'
 fi
 
-for file in "$sidebar" "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk"; do
+for file in "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk"; do
   rg -q 'RaohaneIcon(Button)?[[:space:]]*\{' "$file" || fail "$file no longer uses the shared Material-symbol icon system"
 done
 
 if rg -n 'RAOHANE / SIDE|RAOHANE / SESSION|RAOHANE / LOCK|RAOHANE / POLKIT|RAOHANE / OVERLAY|text:[[:space:]]*"[⌕◎▧文⚙⏻⏮⏭♪⌨ラ⌫↵]"' \
-  "$sidebar" "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk" "$osk_key" "$launcher" "$bar" "$vertical"; then
+  "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator" "$osk" "$osk_key" "$launcher" "$bar" "$vertical"; then
   fail 'an active surface regressed to decorative legacy labels or arbitrary glyph controls'
 fi
 
@@ -233,7 +232,7 @@ if rg -n 'RAOHANE / LAUNCHER|LIVE CONFIG|id:[[:space:]]*hero' "$launcher" "$medi
   fail 'a primary surface regressed to legacy one-off chrome'
 fi
 
-for file in "$control" "$dock" "$sidebar" "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator"; do
+for file in "$control" "$dock" "$session" "$task_manager" "$overlay" "$lock_surface" "$polkit" "$dropshelf" "$translator"; do
   rg -q 'RaohaneTheme\.(textMuted|textFaint)' "$file" || fail "$file lost restrained secondary text hierarchy"
 done
 for file in "$launcher_search" "$launcher_mode" "$launcher_idle" "$launcher_results" "$launcher_footer"; do

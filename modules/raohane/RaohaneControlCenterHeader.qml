@@ -16,12 +16,12 @@ Item {
     signal settingsRequested()
     signal powerRequested()
 
-    // The drawer gets a dedicated action row; the desktop dashboard uses
-    // the same controls in one line. The narrow mode only hides search text.
-    readonly property bool compactHeader: width < 780
-    readonly property bool iconSearch: width < 300
+    property bool drawer: false
+    readonly property bool singleRow: drawer && width >= 340
+    readonly property bool compactHeader: !singleRow && width < 780
+    readonly property bool iconSearch: singleRow || width < 300
 
-    implicitHeight: headerLayout.implicitHeight + 2 * RaohaneTheme.spacing
+    implicitHeight: headerLayout.implicitHeight + 2 * headerLayout.anchors.margins
 
     RaohaneSurface {
         anchors.fill: parent
@@ -34,7 +34,7 @@ Item {
     GridLayout {
         id: headerLayout
         anchors.fill: parent
-        anchors.margins: RaohaneTheme.spacing
+        anchors.margins: root.singleRow ? 7 : RaohaneTheme.spacing
         columnSpacing: RaohaneTheme.spacingSmall
         rowSpacing: RaohaneTheme.spacing
         columns: root.compactHeader ? 2 : 3
@@ -70,7 +70,7 @@ Item {
 
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("Control Center")
+                    text: root.singleRow && root.identityText ? root.identityText : qsTr("Control Center")
                     textFormat: Text.PlainText
                     color: RaohaneTheme.text
                     font.pixelSize: RaohaneTheme.typeTitle
@@ -80,7 +80,7 @@ Item {
 
                 Text {
                     Layout.fillWidth: true
-                    text: root.identityText
+                    text: root.singleRow ? root.dateText : root.identityText
                     textFormat: Text.PlainText
                     visible: text.length > 0
                     color: RaohaneTheme.textMuted
@@ -91,6 +91,7 @@ Item {
         }
 
         ColumnLayout {
+            visible: !root.singleRow
             Layout.row: 0
             Layout.column: 1
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
@@ -131,7 +132,7 @@ Item {
                 objectName: "controlCenterSearch"
                 Layout.fillWidth: root.compactHeader
                 Layout.minimumWidth: 36
-                Layout.preferredWidth: root.compactHeader ? 36 : 210
+                Layout.preferredWidth: root.compactHeader || root.singleRow ? 36 : 210
                 Layout.preferredHeight: 36
                 surfaceRadius: RaohaneTheme.radius
                 interactive: true
@@ -169,7 +170,7 @@ Item {
                     }
 
                     Text {
-                        visible: !root.compactHeader
+                        visible: !root.compactHeader && !root.singleRow
                         text: "SUPER + R"
                         color: RaohaneTheme.textFaint
                         font.pixelSize: RaohaneTheme.typeCaption

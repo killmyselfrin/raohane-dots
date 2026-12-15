@@ -13,6 +13,11 @@ Item {
 
     readonly property var presets: [
         {
+            id: "mosaic", label: qsTr("Mosaic"), detail: qsTr("Compact modules with a two-line clock"),
+            surface: "hug", group: "segmented", height: 44, radius: 7,
+            opacity: 1, margin: 0, spacing: 5, padding: 6, background: true, shadow: false
+        },
+        {
             id: "classic", label: qsTr("Classic"), detail: qsTr("Calm edge-hugging groups with consistent spacing"),
             surface: "hug", group: "pills", height: 42, radius: 12,
             opacity: 0.96, margin: 0, spacing: 6, padding: 8, background: true, shadow: false
@@ -134,6 +139,10 @@ Item {
         RaohaneConfig.barHorizontalPadding = Number(preset.padding)
         RaohaneConfig.barShowBackground = Boolean(preset.background)
         RaohaneConfig.barShadow = Boolean(preset.shadow)
+        if (preset.id === "mosaic") {
+            RaohaneConfig.barVertical = false
+            RaohaneConfig.barModuleLayout = RaohaneConfig.defaultBarModuleLayout()
+        }
         if (preset.id === "halo" || preset.id === "orbit") {
             // Preset composition uses the existing native modules and keeps
             // context/music accessible without introducing duplicate widgets.

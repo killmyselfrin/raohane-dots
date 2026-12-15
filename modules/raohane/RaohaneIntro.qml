@@ -39,7 +39,7 @@ Scope {
             if (visible) {
                 logoOpacity = 0
                 wordmarkOpacity = 0
-                opacity = 1
+                window.contentItem.opacity = 1
                 Qt.callLater(() => {
                     if (window.visible)
                         reveal.restart()
@@ -64,13 +64,12 @@ Scope {
 
         Rectangle {
             anchors.centerIn: parent
-            width: Math.min(parent.width * 0.62, 560) * (0.82 + window.logoOpacity * 0.18)
-            height: width
-            radius: width / 2
-            color: "transparent"
-            border.width: 1
-            border.color: RaohaneTheme.accentBorder
-            opacity: window.logoOpacity * 0.42
+            width: Math.min(parent.width - 36, 580)
+            scale: 0.96 + window.logoOpacity * 0.04
+            height: Math.min(parent.height - 60, 364)
+            radius: RaohaneTheme.radiusHero
+            color: RaohaneTheme.surfaceDeep
+            opacity: window.logoOpacity
         }
 
         Column {
@@ -79,7 +78,7 @@ Scope {
 
             Image {
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: Math.min(148, window.width * 0.22)
+                width: Math.min(110, window.width * 0.22, window.height * 0.2)
                 height: width
                 source: root.logoUrl
                 sourceSize: Qt.size(320, 320)
@@ -94,8 +93,8 @@ Scope {
                 text: "VELORA"
                 color: RaohaneTheme.text
                 font.pixelSize: Math.min(44, Math.max(28, window.width * 0.035))
-                font.weight: Font.Light
-                font.letterSpacing: 12
+                font.weight: Font.DemiBold
+                font.letterSpacing: 5
                 opacity: window.wordmarkOpacity
             }
 
@@ -114,7 +113,7 @@ Scope {
             anchors.bottomMargin: 30
             text: qsTr("Click or press any key to continue")
             color: RaohaneTheme.textFaint
-            font.pixelSize: 10
+            font.pixelSize: 12
             opacity: window.wordmarkOpacity
         }
 
@@ -134,7 +133,7 @@ Scope {
             NumberAnimation { target: window; property: "logoOpacity"; from: 0; to: 1; duration: 720; easing.type: Easing.OutCubic }
             NumberAnimation { target: window; property: "wordmarkOpacity"; from: 0; to: 1; duration: 580; easing.type: Easing.OutCubic }
             PauseAnimation { duration: 1900 }
-            NumberAnimation { target: window; property: "opacity"; from: 1; to: 0; duration: 360 }
+            NumberAnimation { target: window.contentItem; property: "opacity"; from: 1; to: 0; duration: 360 }
             onFinished: root.finish()
         }
 

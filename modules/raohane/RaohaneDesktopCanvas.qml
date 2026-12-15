@@ -21,6 +21,7 @@ Variants {
             workspace.active && workspace.toplevels.values.some(window => window.wayland?.fullscreen))
         readonly property bool canvasVisible: RaohaneConfig.desktopWidgetsEnabled
             && !RaohaneState.screenLocked
+            && !RaohaneState.wallpaperSelectorOpen
             && !(RaohaneConfig.wallpaperHideWhenFullscreen && fullscreenActive)
         readonly property bool editInputEnabled: canvasVisible && !fullscreenActive
             && RaohaneState.desktopWidgetEditMode
@@ -42,7 +43,6 @@ Variants {
                 Qt.callLater(() => {
                     if (!desktopWindow.editInputEnabled)
                         return
-                    desktopWindow.requestActivate()
                     desktopWidgets.forceActiveFocus()
                 })
             }
@@ -104,6 +104,30 @@ Variants {
                 y: desktopWidgets.freeHitRect("system").y
                 width: desktopWidgets.freeHitRect("system").width
                 height: desktopWidgets.freeHitRect("system").height
+            }
+            Region {
+                x: desktopWidgets.freeHitRect("vela").x
+                y: desktopWidgets.freeHitRect("vela").y
+                width: desktopWidgets.freeHitRect("vela").width
+                height: desktopWidgets.freeHitRect("vela").height
+            }
+            Region {
+                x: desktopWidgets.freeHitRect("calendar").x
+                y: desktopWidgets.freeHitRect("calendar").y
+                width: desktopWidgets.freeHitRect("calendar").width
+                height: desktopWidgets.freeHitRect("calendar").height
+            }
+            Region {
+                x: desktopWidgets.freeHitRect("weather").x
+                y: desktopWidgets.freeHitRect("weather").y
+                width: desktopWidgets.freeHitRect("weather").width
+                height: desktopWidgets.freeHitRect("weather").height
+            }
+            Region {
+                x: desktopWidgets.freeHitRect("timer").x
+                y: desktopWidgets.freeHitRect("timer").y
+                width: desktopWidgets.freeHitRect("timer").width
+                height: desktopWidgets.freeHitRect("timer").height
             }
             Region {
                 x: desktopWidgets.freeHitRect("motto").x

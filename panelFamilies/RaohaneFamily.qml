@@ -13,6 +13,7 @@ Scope {
     // Keep the updater singleton alive with the product runtime rather than
     // lazily creating it only after the About page is opened.
     readonly property bool updaterAutomatic: RaohaneUpdater.automaticUpdates
+    Binding { target: RaohaneFocusTime; property: "locked"; value: RaohaneState.screenLocked }
 
     Component.onCompleted: RaohaneAutostart.runOnce()
 
@@ -33,7 +34,6 @@ Scope {
     RaohanePanelLoader { surfaceId: "regionSelector"; component: RaohaneRegionSelector {} }
     RaohanePanelLoader { component: RaohaneScreenCorners {} }
     RaohanePanelLoader { surfaceId: "screenTranslator"; component: RaohaneScreenTranslator {} }
-    RaohanePanelLoader { surfaceId: "leftSidebar"; component: RaohaneSidebarLeft {} }
 
     RaohanePanelLoader { surfaceId: "launcher"; component: RaohaneLauncher {} }
     RaohanePanelLoader { surfaceId: "controlCenter"; component: RaohaneControlCenter {} }

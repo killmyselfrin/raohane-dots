@@ -15,7 +15,7 @@ Singleton {
     property bool completed: false
     property bool active: false
     property int step: 0
-    readonly property int totalSteps: 11
+    readonly property int totalSteps: 10
 
     signal finished()
 
@@ -62,25 +62,22 @@ Singleton {
         case 3: // Control Center
             RaohaneState.setPrimaryOpen("controlCenter", true)
             break
-        case 4: // Left sidebar
-            RaohaneState.setPrimaryOpen("leftSidebar", true)
-            break
-        case 5: // Overview
+        case 4: // Overview
             RaohaneState.setPrimaryOpen("overview", true)
             break
-        case 6: // Wallpaper selector
+        case 5: // Wallpaper selector
             RaohaneState.wallpaperSelectorTarget = "wallpaper"
             RaohaneState.setPrimaryOpen("wallpaper", true)
             break
-        case 7: // Settings
+        case 6: // Settings
             RaohaneSettingsRouter.request("themes", "")
             break
-        case 8: // Context Island
+        case 7: // Context Island
             break
-        case 9: // Session screen
+        case 8: // Session screen
             RaohaneState.setPrimaryOpen("session", true)
             break
-        case 10: // Finish
+        case 9: // Finish
             break
         default:
             console.warn("[RaohaneOnboarding] Unknown step:", root.step)

@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import qs.modules.raohane.config
 import Quickshell
 import Quickshell.Wayland
 
@@ -17,8 +18,12 @@ Singleton {
         root.inhibit = !root.inhibit
     }
 
+    // Keep temporary policies separate from the user's toggle and scene baseline.
+    readonly property bool automatic: (RaohaneConfig.awakeDuringMedia && RaohaneMedia.isPlaying)
+        || (RaohaneConfig.awakeDuringRecording && RaohaneRecorder.recording)
+
     IdleInhibitor {
-        enabled: root.inhibit
+        enabled: root.inhibit || root.automatic
         window: PanelWindow {
             implicitWidth: 0
             implicitHeight: 0

@@ -17,15 +17,15 @@ RaohaneSurface {
     readonly property bool numberRow: root.entry?.type === "number"
     readonly property bool textRow: root.entry?.type === "text"
     readonly property bool choiceRow: root.entry?.type === "choice"
-    readonly property var choiceOptions: Array.isArray(root.entry?.options) ? root.entry.options : []
+    readonly property var choiceOptions: root.entry?.options ?? []
     readonly property bool rowHovered: rowHover.hovered || activeFocus
     readonly property bool compactRow: width < 620
 
-    height: root.numberRow ? 80 : root.textRow ? 70 : 62
+    height: root.numberRow && root.compactRow ? 80 : root.textRow ? 64 : 56
     activeFocusOnTab: root.toggleRow || root.numberRow || root.choiceRow
     surfaceRadius: RaohaneTheme.radiusSmall
     active: root.highlighted
-    transparentIdle: !root.highlighted
+    idleColor: RaohaneTheme.surfaceDeep
     showSheen: false
     showInnerRim: false
     hovered: root.rowHovered
@@ -35,19 +35,33 @@ RaohaneSurface {
     border.width: 0
     showStateRail: false
 
+    readonly property var currentValue: !entry ? undefined
+        : entry.style ? RaohaneConfig.style[entry.key] : RaohaneConfig[entry.key]
+
+    function writeValue(value): void {
+        if (!entry) return
+        if (entry.style) {
+            const next = Object.assign({}, RaohaneConfig.style)
+            next[entry.key] = value
+            RaohaneConfig.style = RaohaneConfig.sanitizeStyle(next)
+        } else {
+            RaohaneConfig[root.entry.key] = value
+        }
+    }
+
     function changeNumber(delta: real): void {
         if (!root.entry)
             return
-        const current = Number(RaohaneConfig[root.entry.key] ?? 0)
+        const current = Number(root.currentValue ?? 0)
         const minimum = Number(root.entry.min)
         const maximum = Number(root.entry.max)
-        RaohaneConfig[root.entry.key] = Math.max(minimum, Math.min(maximum, current + delta))
+        root.writeValue(Math.max(minimum, Math.min(maximum, current + delta)))
     }
 
     function numberText(): string {
         if (!root.entry)
             return ""
-        const value = Number(RaohaneConfig[root.entry.key] ?? 0)
+        const value = Number(root.currentValue ?? 0)
         const step = Number(root.entry.step ?? 1)
         if (step > 0 && step < 0.1)
             return value.toFixed(2)
@@ -89,6 +103,23 @@ RaohaneSurface {
         root.setChoice((current + delta + root.choiceOptions.length) % root.choiceOptions.length)
     }
 
+    readonly property string rowIcon: {
+        const key = String(entry?.key ?? "").toLowerCase()
+        if (key.includes("volume")) return "volume_up"
+        if (key.includes("mic")) return "mic"
+        if (key.includes("brightness")) return "brightness_6"
+        if (key.includes("night") || key.includes("temperature")) return "nightlight"
+        if (key.includes("wallpaper")) return "wallpaper"
+        if (key.includes("dock")) return "dock_to_bottom"
+        if (key.includes("notification")) return "notifications"
+        if (key.includes("capture")) return "screenshot"
+        if (key.includes("awake")) return "bedtime"
+        if (key.includes("launcher")) return "search"
+        if (key.includes("media")) return "music_note"
+        if (key.includes("profile")) return "person"
+        return numberRow ? "tune" : textRow ? "edit" : "settings"
+    }
+
     RowLayout {
         id: standardRow
         visible: !root.numberRow
@@ -97,15 +128,22 @@ RaohaneSurface {
         anchors.rightMargin: RaohaneTheme.panelPadding
         spacing: root.compactRow ? RaohaneTheme.spacing : RaohaneTheme.spacing + RaohaneTheme.spacingSmall
 
+        RaohaneIcon {
+            visible: !root.compactRow
+            text: root.rowIcon
+            iconSize: 18
+            color: root.highlighted ? RaohaneTheme.accent : RaohaneTheme.textMuted
+        }
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.minimumWidth: 0
             spacing: 2
 
             Text {
                 Layout.fillWidth: true
                 text: root.entry?.label ?? ""
                 color: RaohaneTheme.text
-                font.pixelSize: 10
+                font.pixelSize: 13
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -114,7 +152,7 @@ RaohaneSurface {
                 Layout.fillWidth: true
                 text: root.entry?.detail ?? ""
                 color: RaohaneTheme.textMuted
-                font.pixelSize: 8
+                font.pixelSize: 11
                 lineHeight: 1.16
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
@@ -126,7 +164,7 @@ RaohaneSurface {
             visible: root.toggleRow
             Layout.preferredWidth: 44
             Layout.preferredHeight: 26
-            checked: root.entry ? Boolean(RaohaneConfig[root.entry.key]) : false
+            checked: root.entry ? Boolean(root.currentValue) : false
             enabled: false
             opacity: 1
         }
@@ -183,9 +221,9 @@ RaohaneSurface {
 
                 Text {
                     Layout.fillWidth: true
-                    text: root.currentChoice()?.label ?? ""
+                    text: choiceCombo.displayText
                     color: RaohaneTheme.text
-                    font.pixelSize: 9
+                    font.pixelSize: 13
                     font.weight: Font.Medium
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
@@ -245,7 +283,7 @@ RaohaneSurface {
                         Layout.fillWidth: true
                         text: String(optionDelegate.modelData?.label ?? "")
                         color: RaohaneTheme.text
-                        font.pixelSize: 9
+                        font.pixelSize: 12
                         font.weight: optionDelegate.index === root.currentChoiceIndex()
                             ? Font.DemiBold : Font.Normal
                         elide: Text.ElideRight
@@ -310,7 +348,7 @@ RaohaneSurface {
                 color: RaohaneTheme.text
                 selectionColor: RaohaneTheme.accentSoft
                 selectedTextColor: RaohaneTheme.text
-                font.pixelSize: 9
+                font.pixelSize: 12
                 clip: true
                 onEditingFinished: {
                     if (root.entry)
@@ -320,29 +358,38 @@ RaohaneSurface {
         }
     }
 
-    ColumnLayout {
+    GridLayout {
         id: numberRowLayout
+        columns: root.compactRow ? 1 : 2
         visible: root.numberRow
         anchors.fill: parent
         anchors.leftMargin: RaohaneTheme.panelPadding
         anchors.rightMargin: RaohaneTheme.panelPadding
         anchors.topMargin: 7
         anchors.bottomMargin: 7
-        spacing: 3
+        columnSpacing: 14
+        rowSpacing: 3
 
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
 
+            RaohaneIcon {
+                visible: !root.compactRow
+                text: root.rowIcon
+                iconSize: 18
+                color: root.highlighted ? RaohaneTheme.accent : RaohaneTheme.textMuted
+            }
             ColumnLayout {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
                 spacing: 1
 
                 Text {
                     Layout.fillWidth: true
                     text: root.entry?.label ?? ""
                     color: RaohaneTheme.text
-                    font.pixelSize: 10
+                    font.pixelSize: 13
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
@@ -351,7 +398,7 @@ RaohaneSurface {
                     Layout.fillWidth: true
                     text: root.entry?.detail ?? ""
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: 8
+                    font.pixelSize: 11
                     elide: Text.ElideRight
                 }
             }
@@ -371,31 +418,32 @@ RaohaneSurface {
                     anchors.centerIn: parent
                     text: root.numberText()
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: 8
+                    font.pixelSize: 11
                     font.weight: Font.DemiBold
                 }
             }
         }
 
         RaohaneSlider {
-            Layout.fillWidth: true
+            Layout.fillWidth: root.compactRow
+            Layout.preferredWidth: root.compactRow ? -1 : Math.min(256, root.width * 0.32)
             Layout.preferredHeight: 24
             from: Number(root.entry?.min ?? 0)
             to: Number(root.entry?.max ?? 1)
             stepSize: Number(root.entry?.step ?? 1)
-            value: root.entry ? Number(RaohaneConfig[root.entry.key] ?? 0) : 0
-            trackHeight: 8
-            handleWidth: 3
-            handleHeight: 18
+            value: root.entry ? Number(root.currentValue ?? 0) : 0
+            trackHeight: 12
+            handleWidth: 12
+            handleHeight: 12
             onMoved: value => {
                 if (root.entry)
-                    RaohaneConfig[root.entry.key] = value
+                    root.writeValue(value)
             }
         }
     }
 
     RaohaneDivider {
-        visible: !root.lastRow
+        visible: !root.lastRow && !RaohaneTheme.mattePreset
         anchors {
             left: parent.left
             right: parent.right
@@ -421,7 +469,7 @@ RaohaneSurface {
         onPressed: root.forceActiveFocus()
         onClicked: {
             if (root.entry)
-                RaohaneConfig[root.entry.key] = !Boolean(RaohaneConfig[root.entry.key])
+                root.writeValue(!Boolean(root.currentValue))
         }
     }
 
@@ -429,7 +477,7 @@ RaohaneSurface {
         if (!root.entry)
             return
         if (root.toggleRow && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
-            RaohaneConfig[root.entry.key] = !Boolean(RaohaneConfig[root.entry.key])
+            root.writeValue(!Boolean(root.currentValue))
             event.accepted = true
         } else if (root.numberRow && event.key === Qt.Key_Left) {
             root.changeNumber(-Number(root.entry?.step ?? 0))

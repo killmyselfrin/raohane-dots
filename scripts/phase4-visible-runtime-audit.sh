@@ -39,7 +39,6 @@ phase4_surfaces=(
   modules/raohane/RaohaneBar.qml
   modules/raohane/RaohaneVerticalBar.qml
   modules/raohane/RaohaneOverlay.qml
-  modules/raohane/RaohaneSidebarLeft.qml
   modules/raohane/RaohaneRegionSelector.qml
   modules/raohane/RaohaneScreenTranslator.qml
   modules/raohane/RaohaneScreenFrame.qml
@@ -73,7 +72,7 @@ fi
 for type in \
   RaohaneBackground RaohaneDesktopCanvas RaohaneOverview RaohaneDock \
   RaohaneMediaOverlay RaohaneLock RaohaneVerticalBar RaohaneOverlay \
-  RaohaneSidebarLeft RaohaneRegionSelector RaohaneScreenTranslator \
+  RaohaneRegionSelector RaohaneScreenTranslator \
   RaohaneScreenFrame RaohaneScreenCorners RaohaneDropShelfPanel \
   RaohaneOnScreenKeyboard RaohaneSettings RaohaneRuntimeProbe; do
   rg -q "^${type} .*${type}\.qml$" "$qmldir" \
@@ -120,7 +119,6 @@ rg -q 'return[[:space:]]+"vertical"' modules/raohane/RaohaneVerticalBar.qml \
 
 for file in \
   modules/raohane/RaohaneOverlay.qml \
-  modules/raohane/RaohaneSidebarLeft.qml \
   modules/raohane/RaohaneRegionSelector.qml \
   modules/raohane/RaohaneScreenTranslator.qml \
   modules/raohane/RaohaneScreenFrame.qml \
@@ -138,7 +136,7 @@ rg -q 'RaohaneScreenTranslation\.' modules/raohane/RaohaneScreenTranslator.qml \
   || fail 'screen translator presentation no longer consumes the native translation service'
 if rg -n -i 'still being migrated|migration placeholder|temporary compatibility' \
   modules/raohane/RaohaneRegionSelector.qml modules/raohane/RaohaneScreenTranslator.qml \
-  modules/raohane/RaohaneSidebarLeft.qml modules/raohane/RaohaneVerticalBar.qml; then
+  modules/raohane/RaohaneVerticalBar.qml; then
   fail 'Phase 4 visible surface regressed to migration-only UX'
 fi
 
@@ -244,7 +242,6 @@ for symbol in \
   'set_config_vertical' \
   'restore_vertical_config' \
   'trap cleanup EXIT' \
-  'ipc sidebarLeft open' \
   'ipc dropShelf open' \
   'ipc bar close' \
   'ipc bar open' \

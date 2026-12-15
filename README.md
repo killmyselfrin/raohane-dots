@@ -84,12 +84,12 @@ The forest desktop wallpaper is “Path” by Risto Saukonpää from KDE Plasma 
 
 | Area | Capabilities |
 | --- | --- |
-| **Bar & Dock** | Horizontal and vertical layouts, configurable module order, workspace indicators, auto-hide, clock styles, Context Island and multiple visual presets. |
-| **Wallpaper Studio** | Wallpaper library, favorites, saved folder collections, per-monitor overrides, video previews, slideshow scheduling and adaptive colors. |
+| **Bar & Dock** | Mosaic by default on new installations, horizontal and vertical layouts, configurable module order, workspace indicators, auto-hide, clock styles, Context Island and multiple visual presets. |
+| **Wallpaper Studio** | Classic, Grid and Gallery pickers, favorites, saved folder collections, per-monitor overrides, video previews, slideshow scheduling and adaptive colors. |
 | **Themes & appearance** | Shared Raohane theme system, built-in presets, user theme import/export, configurable visual density and motion preferences. |
 | **Dynamic color** | Built-in wallpaper palette extraction, optional Matugen provider, accent-only coloring and full Material You role mapping. |
-| **Wallpaper transitions** | Random or custom transition selection; Fade, Wipe, Circle and Dissolve for still wallpapers. |
-| **Widget Studio** | Desktop clock, media/context and system widgets; Classic, Minimal and Aurora visual faces; editable desktop placement. |
+| **Wallpaper transitions** | Random or fixed effects for still images, with duration and strength controls. Choose Fade, Wipe, Circle, Dissolve, Zoom, Silk wave, Lens or Glass blinds. |
+| **Widget Studio** | Right-click the desktop to edit widgets. Choose a category, add a widget, then drag or resize it. The Vela butterfly, seven-day calendar, city weather and 25-minute focus timer are opt-in. The timer resets when the shell restarts. |
 | **Launcher & Overview** | Keyboard-oriented app/action search, workspace navigation and running-window overview. |
 | **Control Center** | Network, Bluetooth, audio, microphone, brightness, notifications and quick system actions. |
 | **Media** | MPRIS playback controls, album art, lyrics, media capsule and fullscreen overlay. |
@@ -152,6 +152,14 @@ Pulling source changes alone does not replace the installed runtime under `~/.co
 | `raohane doctor all` | Inspect installation and runtime dependencies |
 | `raohane doctor performance` | Inspect process CPU, RSS, threads and service restarts |
 | `raohane validate smoke` | Check current-session IPC and significant QML errors |
+
+### Panel and wallpaper controls
+
+In **Settings → Bar & Dock → Bar Studio**, select **Mosaic** for a modular top bar and a stacked clock. Applying Mosaic resets the horizontal module arrangement. Reorder it under **Bar modules**. Existing saved layouts are kept until you apply the preset.
+
+The left sidebar and its managed Super+A binding have been retired. The shell leaves that shortcut free after Hyprland preferences are synced. Super+C opens Control Center.
+
+Use **Settings → Wallpapers** to select a persistent picker layout. Under **Transition**, hover a card to preview it or select one to switch from random to fixed mode. Duration zero disables desktop transitions. Strength controls distortion in Silk wave, Lens and Glass blinds, and the scale of Zoom. Videos use a fade. Qt Quick's software renderer substitutes a zoom fade for the three shader effects. The compiled shader is shipped with its source in `modules/raohane/shaders`.
 
 Launcher search supports app names, `/` for actions, `>` for commands, `=` for calculations and `:` for clipboard history.
 

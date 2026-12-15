@@ -40,6 +40,8 @@ Scope {
         !root.expanded ? root.placement.height : 760))
     readonly property int dashboardColumns: root.panelWidth < 1080 ? 1 : root.panelWidth < 1220 ? 2 : 3
     readonly property bool compactPanel: root.dashboardColumns === 1
+    readonly property int inset: expanded ? RaohaneTheme.spacingLarge : 8
+    readonly property int gap: expanded ? RaohaneTheme.spacing : 6
     property date now: new Date()
 
     Timer {
@@ -51,6 +53,8 @@ Scope {
 
     Connections {
         target: RaohaneState
+
+        function onFocusPowerActions(): void { Qt.callLater(() => powerStrip.focusActions()) }
 
         function onControlCenterOpenChanged(): void {
             if (RaohaneState.controlCenterOpen) {
@@ -160,6 +164,7 @@ Scope {
             onTriggered: {
                 if (!RaohaneState.controlCenterOpen)
                     return
+                RaohaneSessionWarnings.refresh()
                 RaohaneAudio.refresh()
                 RaohaneNetwork.refresh()
                 RaohaneBluetooth.refresh()
@@ -177,6 +182,7 @@ Scope {
 
         RaohanePanelChrome {
             id: panelSurface
+            idleColor: opaqueFallback ? Qt.alpha(matte, 1) : Qt.alpha(RaohaneTheme.surface, 0.98)
             property bool entered: false
 
             anchors.fill: parent
@@ -215,13 +221,51 @@ Scope {
 
             // A single content tree adapts to output changes without cloning
             // controls or leaving off-screen, unreachable actions.
+            RaohaneSceneSwitcher {
+                id: sceneDock
+                visible: !root.expanded && !quickControls.pickerOpen && root.panelHeight >= 480
+                enabled: powerStrip.pending < 0
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: root.inset
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: powerStrip.width
+            }
+
+            RaohanePowerStrip {
+                id: powerStrip
+                anchors {
+                    bottom: parent.bottom
+                    horizontalCenter: parent.horizontalCenter
+                    bottomMargin: sceneDock.visible ? sceneDock.height + root.gap + root.inset : root.inset
+                }
+                width: Math.min(540, Math.max(1, parent.width - 2 * root.inset))
+                enabled: RaohaneState.controlCenterOpen && !RaohaneState.screenLocked
+                warning: RaohaneSessionWarnings.packageManagerRunning || RaohaneSessionWarnings.downloadRunning
+                onExecute: key => {
+                    if (!enabled) return
+                    panelWindow.hide()
+                    switch (key) {
+                    case "lock": RaohaneSession.lock(); break
+                    case "sleep": RaohaneSession.suspend(); break
+                    case "hibernate": RaohaneSession.hibernate(); break
+                    case "logout": RaohaneSession.logout(); break
+                    case "reboot": RaohaneSession.reboot(); break
+                    case "shutdown": RaohaneSession.poweroff(); break
+                    }
+                }
+            }
+
             Flickable {
                 id: panelScroll
-                anchors.fill: parent
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: powerStrip.top
+                enabled: powerStrip.pending < 0
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 contentWidth: width
-                contentHeight: contentLayout.y + contentLayout.height + RaohaneTheme.spacingLarge
+                contentHeight: contentLayout.y + contentLayout.height + root.inset
 
                 Controls.ScrollBar.vertical: Controls.ScrollBar {
                     policy: panelScroll.contentHeight > panelScroll.height
@@ -230,16 +274,17 @@ Scope {
 
                 ColumnLayout {
                     id: contentLayout
-                    x: RaohaneTheme.spacingLarge
-                    y: RaohaneTheme.spacingLarge
-                    width: Math.max(1, panelScroll.width - 2 * RaohaneTheme.spacingLarge)
-                    height: Math.max(implicitHeight, panelScroll.height - 2 * RaohaneTheme.spacingLarge)
-                    spacing: RaohaneTheme.spacing
+                    x: root.inset
+                    y: root.inset
+                    width: Math.max(1, panelScroll.width - 2 * root.inset)
+                    height: Math.max(implicitHeight, panelScroll.height - 2 * root.inset)
+                    spacing: root.gap
 
                     RaohaneControlCenterHeader {
                         Layout.fillWidth: true
                         Layout.preferredHeight: implicitHeight
 
+                        drawer: !root.expanded
                         expanded: root.expanded
                         onLayoutRequested: {
                             root.expanded = !root.expanded
@@ -248,11 +293,11 @@ Scope {
                         identityText: root.profileDisplayName.length > 0
                             ? root.profileDisplayName : root.systemIdentity
                         timeText: Qt.formatTime(root.now, "HH:mm")
-                        dateText: Qt.formatDate(root.now, "ddd, d MMM")
+                        dateText: Qt.formatDate(root.now, "ddd, d MMM") + (RaohaneWeather.available ? " · " + RaohaneWeather.temperature : "")
 
                         onLauncherRequested: panelWindow.openSurface("launcher")
                         onSettingsRequested: panelWindow.openSurface("settings")
-                        onPowerRequested: panelWindow.openSurface("session")
+                        onPowerRequested: powerStrip.focusActions()
                     }
 
                     GridLayout {
@@ -262,28 +307,30 @@ Scope {
                         // medium displays, and a dedicated activity lane when
                         // the output can support three cards without squeezing.
                         columns: root.dashboardColumns
-                        rowSpacing: RaohaneTheme.spacing
+                        rowSpacing: root.gap
                         columnSpacing: RaohaneTheme.spacing
 
                         RaohaneSurface {
+                            readonly property int padding: root.expanded ? RaohaneTheme.spacing : 0
+                            transparentIdle: !root.expanded
                             Layout.preferredWidth: root.compactPanel ? -1 : 380
                             Layout.fillWidth: true
                             // A Bluetooth/Wi-Fi picker needs the whole row;
                             // there is still only one live Quick Controls tree.
                             Layout.columnSpan: quickControls.pickerOpen && !root.compactPanel ? root.dashboardColumns : 1
                             Layout.fillHeight: !root.compactPanel
-                            Layout.maximumHeight: !root.expanded ? quickControls.implicitHeight + 2 * RaohaneTheme.spacing : Infinity
-                            Layout.preferredHeight: !root.expanded ? quickControls.implicitHeight + 2 * RaohaneTheme.spacing : Math.max(520, quickControls.implicitHeight + 68)
+                            Layout.maximumHeight: !root.expanded ? quickControls.implicitHeight + 2 * padding : Infinity
+                            Layout.preferredHeight: !root.expanded ? quickControls.implicitHeight + 2 * padding : Math.max(520, quickControls.implicitHeight + 68)
                             surfaceRadius: RaohaneTheme.radiusHero
-                            raised: true
-                            showSheen: true
-                            showInnerRim: true
+                            raised: root.expanded
+                            showSheen: root.expanded
+                            showInnerRim: root.expanded
                             idleColor: RaohaneTheme.surfaceRaised
                             idleBorderColor: RaohaneTheme.borderFaint
 
                             ColumnLayout {
                                 anchors.fill: parent
-                                anchors.margins: RaohaneTheme.spacing
+                                anchors.margins: parent.padding
                                 spacing: RaohaneTheme.spacingSmall
 
                                 RowLayout {
@@ -372,7 +419,7 @@ Scope {
                                 onTranslatorRequested: panelWindow.openSurface("screenTranslator")
                                 onOskRequested: panelWindow.openTransient("osk")
                                 onWallpaperRequested: panelWindow.openSurface("wallpaper")
-                                onPowerRequested: panelWindow.openSurface("session")
+                                onPowerRequested: powerStrip.focusActions()
                             }
 
                             Item { Layout.fillHeight: !root.compactPanel }
@@ -384,18 +431,19 @@ Scope {
                             Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1
                             Layout.preferredWidth: root.compactPanel ? -1 : 280
                             Layout.fillHeight: !root.compactPanel || !root.expanded
-                            Layout.preferredHeight: root.compactPanel ? 320 : 520
+                            Layout.preferredHeight: !root.expanded ? 172 : root.compactPanel ? 260 : 520
                             Layout.minimumWidth: 0
                         }
                     }
 
                     RaohaneSceneSwitcher {
-                        visible: !root.expanded && !quickControls.pickerOpen
+                        visible: !root.expanded && !quickControls.pickerOpen && !sceneDock.visible
                         Layout.fillWidth: true
                         Layout.preferredHeight: visible ? implicitHeight : 0
                     }
 
                     RaohaneControlCenterFooter {
+                        visible: root.expanded || root.privacyActive
                         Layout.fillWidth: true
                         Layout.preferredHeight: implicitHeight
                         privacyActive: root.privacyActive
@@ -410,6 +458,11 @@ Scope {
             Keys.onPressed: event => {
                 if (event.key !== Qt.Key_Escape)
                     return
+                if (powerStrip.pending >= 0) {
+                    powerStrip.cancel()
+                    event.accepted = true
+                    return
+                }
                 if (quickControls.pickerOpen) {
                     quickControls.pickerMode = ""
                     event.accepted = true

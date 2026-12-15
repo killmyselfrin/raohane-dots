@@ -132,7 +132,6 @@ active_surfaces=(
   RaohaneRegionSelector
   RaohaneScreenCorners
   RaohaneScreenTranslator
-  RaohaneSidebarLeft
   RaohaneLauncher
   RaohaneControlCenter
   RaohaneSettings

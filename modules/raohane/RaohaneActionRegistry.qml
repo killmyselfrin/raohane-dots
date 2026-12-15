@@ -12,7 +12,6 @@ QtObject {
 
     readonly property var actionIds: [
         "none",
-        "leftSidebar",
         "controlCenter",
         "overview",
         "launcher",
@@ -27,13 +26,6 @@ QtObject {
             label: qsTr("None"),
             icon: "block",
             aliases: []
-        },
-        leftSidebar: {
-            id: "leftSidebar",
-            label: qsTr("Left sidebar"),
-            icon: "left_panel_open",
-            surface: "leftSidebar",
-            aliases: ["sidebarLeftOpen"]
         },
         controlCenter: {
             id: "controlCenter",

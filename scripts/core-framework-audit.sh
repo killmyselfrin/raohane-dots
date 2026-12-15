@@ -100,7 +100,7 @@ for property_name in \
 done
 
 for property_name in \
-  barOpen controlCenterOpen leftSidebarOpen overlayOpen regionSelectorOpen screenTranslatorOpen oskOpen settingsOpen \
+  barOpen controlCenterOpen overlayOpen regionSelectorOpen screenTranslatorOpen oskOpen settingsOpen \
   sessionOpen osdOpen screenLocked superDown desktopMenuOpen; do
   rg -q "property bool ${property_name}:" "$state" || fail "RaohaneState missing runtime property: $property_name"
 done

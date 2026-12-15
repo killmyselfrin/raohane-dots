@@ -13,6 +13,7 @@ import qs.modules.raohane.config
 Item {
     id: root
 
+    readonly property bool galleryMode: RaohaneConfig.wallpaperPickerStyle === "gallery"
     property var folderModel: null
     property string selectedPath: ""
     property string appliedPath: ""
@@ -38,8 +39,8 @@ Item {
     signal previewRequested(string path)
     signal applyRequested()
 
-    readonly property int cardWidth: Math.min(388, Math.max(174, Math.round(width * 0.30)))
-    readonly property int cardHeight: Math.max(180, Math.min(458, Math.round(height * 0.70)))
+    readonly property int cardWidth: root.galleryMode ? Math.max(172, Math.round(width * 0.24)) : Math.min(388, Math.max(174, Math.round(width * 0.30)))
+    readonly property int cardHeight: root.galleryMode ? Math.round(height * 0.55) : Math.max(180, Math.min(458, Math.round(height * 0.70)))
     readonly property int cardCount: carousel.count
     readonly property bool hasCurrentCard: carousel.count === 0
         || (carousel.currentItem !== null && carousel.currentItem.filePath.length > 0)
@@ -252,20 +253,11 @@ Item {
         thumbnailQueue.stop()
     }
 
-    Rectangle {
+    // Decode before committing the live desktop preview. Never composite
+    // a second scaled copy of the wallpaper over the desktop.
+    Item {
         anchors.fill: parent
-        radius: 18
-        // Transparent presentation glass: the live desktop remains visible
-        // between cinematic cards. The wallpaper previews themselves stay
-        // fully opaque and legible.
-        color: Qt.rgba(RaohaneTheme.background.r, RaohaneTheme.background.g,
-            RaohaneTheme.background.b, RaohaneTheme.dark ? 0.10 : 0.18)
-        border.color: RaohaneTheme.borderFaint
-        clip: true
-
-        // Two bounded asynchronous layers crossfade only after the incoming
-        // image is decoded. This avoids flashes and redundant full-size loads
-        // when the user flicks across several wallpapers.
+        visible: false
         Image {
             id: displayedPreview
             anchors.fill: parent
@@ -309,14 +301,6 @@ Item {
             }
         }
 
-        Rectangle {
-            anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0; color: RaohaneTheme.dark ? "#48090d18" : "#70f1eff5" }
-                GradientStop { position: 0.52; color: RaohaneTheme.dark ? "#26080b13" : "#38f6f4f9" }
-                GradientStop { position: 1; color: RaohaneTheme.dark ? "#72080b12" : "#7cf7f5fa" }
-            }
-        }
     }
 
     ColumnLayout {
@@ -359,7 +343,7 @@ Item {
                 }
 
                 Text {
-                    text: qsTr("CINEMATIC")
+                    text: root.galleryMode ? qsTr("Gallery") : qsTr("CINEMATIC")
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
                     font.letterSpacing: 1.6
@@ -455,7 +439,7 @@ Item {
                         width: tile.width - 7
                         height: root.cardHeight
                         anchors.centerIn: parent
-                        scale: tile.focused ? 1 : 0.96
+                        scale: tile.focused ? 1 : root.galleryMode ? 0.82 : 0.96
                         opacity: tile.focused ? 1 : 0.69
 
                         Behavior on scale {
@@ -469,14 +453,26 @@ Item {
 
                         // Shear the clipping frame around its midpoint. Invert
                         // the transform on the artwork so horizons stay level.
-                        readonly property real slope: Math.min(0.30, width * 0.34 / Math.max(1, height))
+                        readonly property real slope: root.galleryMode ? 0 : Math.min(0.30, width * 0.34 / Math.max(1, height))
                         readonly property real bleed: slope * height / 2
-                        transform: Matrix4x4 {
+                        transform: [
+                            Rotation {
+                                origin.x: tileFace.width / 2
+                                origin.y: tileFace.height / 2
+                                axis { x: 0; y: 1; z: 0 }
+                                angle: root.galleryMode ? 22 * Math.sign(carousel.currentIndex - tile.index) : 0
+                                Behavior on angle {
+                                    enabled: root.animateMotion
+                                    NumberAnimation { duration: root.cardTransitionDuration }
+                                }
+                            },
+                            Matrix4x4 {
                             matrix: Qt.matrix4x4(1, -tileFace.slope, 0, tileFace.bleed,
                                                 0, 1, 0, 0,
                                                 0, 0, 1, 0,
                                                 0, 0, 0, 1)
-                        }
+                            }
+                        ]
 
                         RaohaneSurface {
                             id: face

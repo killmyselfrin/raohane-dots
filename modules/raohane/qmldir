@@ -45,6 +45,10 @@ RaohaneDesktopSystemStyles 1.0 RaohaneDesktopSystemStyles.qml
 RaohaneDesktopWidgetStyleStudio 1.0 RaohaneDesktopWidgetStyleStudio.qml
 RaohaneDesktopContextWidget 1.0 RaohaneDesktopContextWidget.qml
 RaohaneDesktopSystemWidget 1.0 RaohaneDesktopSystemWidget.qml
+RaohaneDesktopVelaWidget 1.0 RaohaneDesktopVelaWidget.qml
+RaohaneDesktopCalendarWidget 1.0 RaohaneDesktopCalendarWidget.qml
+RaohaneDesktopWeatherWidget 1.0 RaohaneDesktopWeatherWidget.qml
+RaohaneDesktopTimerWidget 1.0 RaohaneDesktopTimerWidget.qml
 RaohaneDesktopMottoWidget 1.0 RaohaneDesktopMottoWidget.qml
 RaohaneDesktopWidgetLayoutStudio 1.0 RaohaneDesktopWidgetLayoutStudio.qml
 RaohaneFreeWidgetStudio 1.0 RaohaneFreeWidgetStudio.qml
@@ -70,6 +74,8 @@ RaohaneControlCenterMediaCard 1.0 RaohaneControlCenterMediaCard.qml
 RaohaneQuickControls 1.0 RaohaneQuickControls.qml
 RaohaneQuickControlsStudio 1.0 RaohaneQuickControlsStudio.qml
 RaohaneConnectionMap 1.0 RaohaneConnectionMap.qml
+RaohaneHoldArea 1.0 RaohaneHoldArea.qml
+RaohanePowerStrip 1.0 RaohanePowerStrip.qml
 RaohanePanelChrome 1.0 RaohanePanelChrome.qml
 RaohaneRadioPanel 1.0 RaohaneRadioPanel.qml
 RaohaneDevicePicker 1.0 RaohaneDevicePicker.qml
@@ -86,6 +92,7 @@ RaohaneSettingsSearch 1.0 RaohaneSettingsSearch.qml
 RaohaneSettingsContentV3 1.0 RaohaneSettingsContentV3.qml
 RaohaneSettingsNavigation 1.0 RaohaneSettingsNavigation.qml
 RaohaneSettingsPageHeader 1.0 RaohaneSettingsPageHeader.qml
+RaohaneSettingsPreview 1.0 RaohaneSettingsPreview.qml
 RaohaneSettingsSectionPage 1.0 RaohaneSettingsSectionPage.qml
 RaohaneDesktopPreview 1.0 RaohaneDesktopPreview.qml
 RaohaneSettingsControlRow 1.0 RaohaneSettingsControlRow.qml
@@ -122,7 +129,6 @@ RaohaneMediaLyricsStatus 1.0 RaohaneMediaLyricsStatus.qml
 RaohaneMediaLyricsViewport 1.0 RaohaneMediaLyricsViewport.qml
 RaohaneMediaLyricsStage 1.0 RaohaneMediaLyricsStage.qml
 RaohaneOverlay 1.0 RaohaneOverlay.qml
-RaohaneSidebarLeft 1.0 RaohaneSidebarLeft.qml
 RaohaneRegionSelector 1.0 RaohaneRegionSelector.qml
 RaohaneScreenTranslator 1.0 RaohaneScreenTranslator.qml
 RaohaneDropShelfPanel 1.0 RaohaneDropShelfPanel.qml

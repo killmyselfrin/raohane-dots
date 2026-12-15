@@ -8,6 +8,8 @@
     "columns": 4,
     "changeInterval": 0,
     "hideWhenFullscreen": true,
+    "pickerStyle": "classic",
+    "transitionStrength": 0.65,
     "transitionDuration": 650,
     "transitionMode": "random",
     "transitionEffect": "fade",
@@ -51,8 +53,8 @@
     "showDate": true,
     "modules": {
       "left": [
+        "settings",
         "launcher",
-        "separator",
         "workspaces"
       ],
       "center": [
@@ -61,11 +63,12 @@
       ],
       "right": [
         "tray",
-        "system",
-        "separator",
         "network",
+        "bluetooth",
         "audio",
-        "control"
+        "notifications",
+        "control",
+        "session"
       ]
     },
     "verticalModules": {
@@ -96,7 +99,10 @@
     "workspaceStyle": "dots",
     "clock24Hour": true,
     "clockShowSeconds": false,
-    "clockDateFormat": "short"
+    "clockDateFormat": "short",
+    "stylePreset": "mosaic",
+    "surfaceStyle": "hug",
+    "groupStyle": "segmented"
   },
   "frame": {
     "enabled": false,
@@ -113,7 +119,7 @@
     "clickless": false,
     "regionWidth": 250,
     "regionHeight": 5,
-    "bottomLeftAction": "sidebarLeftOpen",
+    "bottomLeftAction": "none",
     "bottomRightAction": "sidebarRightOpen",
     "visualize": false,
     "clicklessEnd": true,
@@ -122,6 +128,32 @@
   "osk": {
     "pinned": false,
     "layout": "English (US)"
+  },
+  "launcher": {
+    "width": 680,
+    "results": 8,
+    "pinned": true
+  },
+  "screenshot": {
+    "notify": true,
+    "save": false
+  },
+  "idle": {
+    "media": false,
+    "recording": false
+  },
+  "weather": {
+    "enabled": false,
+    "location": "",
+    "unit": "celsius",
+    "minutes": 30
+  },
+  "wellbeing": {
+    "trackFocusTime": false
+  },
+  "feedback": {
+    "enabled": true,
+    "volume": 0.42
   },
   "osd": {
     "timeout": 1000
@@ -163,11 +195,15 @@
     "composition": {
       "primary": [
         "clock",
-        "context"
+        "context",
+        "vela",
+        "timer"
       ],
       "secondary": [
         "system",
-        "motto"
+        "motto",
+        "calendar",
+        "weather"
       ]
     },
     "compact": false,
@@ -179,7 +215,11 @@
       "clock": "classic",
       "context": "classic",
       "system": "classic"
-    }
+    },
+    "showVela": false,
+    "showCalendar": false,
+    "showWeather": false,
+    "showTimer": false
   },
   "features": {
     "contextIsland": true,
@@ -196,7 +236,6 @@
     "launcher": "SUPER + R",
     "settings": "SUPER + Escape",
     "controlCenter": "SUPER + C",
-    "leftSidebar": "SUPER + A",
     "overview": "SUPER + Tab",
     "clipboardSearch": "SUPER + V",
     "wallpaper": "SUPER + W",

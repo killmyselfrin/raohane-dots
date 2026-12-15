@@ -12,6 +12,12 @@ Item {
     property url source: ""
     property string effectType: "fade"
     property real progress: 1
+    property real strength: 0.65
+    readonly property int variant: ["wave", "lens", "blinds"].indexOf(effectType)
+    readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
+    readonly property bool shaderActive: variant >= 0 && !software && progress < 1
+    readonly property bool plainImage: effectType === "fade" || effectType === "zoom"
+        || variant >= 0 || (effectType === "circle" && (software || progress >= 1))
     property int dissolveColumns: 8
     property int dissolveRows: 5
 
@@ -22,14 +28,29 @@ Item {
     Image {
         id: fadeImage
         anchors.fill: parent
-        source: root.effectType === "fade" ? root.source : ""
+        source: root.plainImage ? root.source : ""
         sourceSize: Qt.size(Math.max(1, root.width), Math.max(1, root.height))
         asynchronous: true
         cache: true
         smooth: true
         fillMode: Image.PreserveAspectCrop
-        visible: root.effectType === "fade"
-        opacity: root.progress
+        visible: root.plainImage && (!root.shaderActive || reveal.status === ShaderEffect.Error)
+        opacity: root.shaderActive && reveal.status !== ShaderEffect.Error ? 1 : root.progress
+        scale: root.effectType === "zoom" || (root.software && root.variant >= 0)
+            ? 1 + (1 - root.progress) * 0.16 * root.strength : 1
+        layer.enabled: root.shaderActive
+    }
+
+    ShaderEffect {
+        id: reveal
+        anchors.fill: parent
+        visible: root.shaderActive && status !== ShaderEffect.Error
+        property variant source: fadeImage
+        property real phase: root.progress
+        property real variant: root.variant
+        property real strength: root.strength
+        property real aspect: width / Math.max(1, height)
+        fragmentShader: root.shaderActive ? Qt.resolvedUrl("shaders/reveal.frag.qsb") : ""
     }
 
     Item {
@@ -57,7 +78,7 @@ Item {
     Image {
         id: circleSource
         anchors.fill: parent
-        source: root.effectType === "circle" ? root.source : ""
+        source: circleMask.layer.enabled ? root.source : ""
         sourceSize: Qt.size(Math.max(1, root.width), Math.max(1, root.height))
         asynchronous: true
         cache: true
@@ -68,6 +89,7 @@ Item {
 
     Item {
         id: circleMask
+        layer.enabled: root.effectType === "circle" && !root.software && root.progress < 1
         anchors.fill: parent
         visible: false
         Rectangle {
@@ -86,7 +108,7 @@ Item {
         source: circleSource
         maskEnabled: root.effectType === "circle"
         maskSource: circleMask
-        visible: root.effectType === "circle"
+        visible: circleMask.layer.enabled
     }
 
     Grid {
@@ -95,8 +117,8 @@ Item {
         rows: Math.max(1, root.dissolveRows)
         visible: root.effectType === "dissolve"
         Repeater {
-            model: root.tileCount
-            delegate: Image {
+            model: root.effectType === "dissolve" ? root.tileCount : 0
+            delegate: Item {
                 required property int index
                 readonly property int columnIndex: index % Math.max(1, root.dissolveColumns)
                 readonly property int rowIndex: Math.floor(index / Math.max(1, root.dissolveColumns))
@@ -106,19 +128,22 @@ Item {
                 }
                 width: root.width / Math.max(1, root.dissolveColumns)
                 height: root.height / Math.max(1, root.dissolveRows)
-                source: root.effectType === "dissolve" ? root.source : ""
-                sourceSize: Qt.size(Math.max(1, root.width), Math.max(1, root.height))
-                sourceClipRect: Qt.rect(
-                    columnIndex / Math.max(1, root.dissolveColumns),
-                    rowIndex / Math.max(1, root.dissolveRows),
-                    1 / Math.max(1, root.dissolveColumns),
-                    1 / Math.max(1, root.dissolveRows)
-                )
-                asynchronous: true
-                cache: true
-                smooth: true
-                fillMode: Image.Stretch
-                visible: threshold <= root.progress
+                // Clip one shared, aspect-cropped image in logical pixels.
+                // sourceClipRect uses image pixels, not normalized UV coordinates.
+                clip: true
+                opacity: Math.max(0, Math.min(1, (root.progress * 1.16 - threshold) / 0.16))
+                Image {
+                    x: -parent.x
+                    y: -parent.y
+                    width: root.width
+                    height: root.height
+                    source: root.source
+                    sourceSize: Qt.size(Math.max(1, root.width), Math.max(1, root.height))
+                    asynchronous: true
+                    cache: true
+                    smooth: true
+                    fillMode: Image.PreserveAspectCrop
+                }
             }
         }
     }

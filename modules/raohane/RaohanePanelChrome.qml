@@ -24,7 +24,7 @@ RaohaneSurface {
     Rectangle {
         anchors.fill: parent
         radius: root.surfaceRadius
-        visible: !root.opaqueFallback && RaohaneTheme.sheenEnabled
+        visible: !RaohaneTheme.mattePreset && !root.opaqueFallback && RaohaneTheme.sheenEnabled
         gradient: Gradient {
             GradientStop {
                 position: 0

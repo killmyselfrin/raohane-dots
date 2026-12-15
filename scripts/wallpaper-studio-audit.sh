@@ -87,9 +87,10 @@ rg -Fq 'RaohaneWallpapers.setDirectory' "$studio" || fail 'directory selection b
 rg -Fq 'RaohaneState.setPrimaryOpen' "$studio" || fail 'Select wallpaper does not open the existing selector'
 rg -Fq 'RaohaneWallpaperTransitionEffect {' "$background" || fail 'desktop renderer does not use the shared transition component'
 rg -Fq 'MultiEffect {' "$effect" || fail 'circle reveal effect is missing'
-rg -Fq 'sourceClipRect:' "$effect" || fail 'dissolve tile reveal is missing'
+rg -Fq 'model: root.effectType === "dissolve" ? root.tileCount : 0' "$effect" || fail 'dissolve tiles must load on demand'
+rg -Fq 'x: -parent.x' "$effect" && rg -Fq 'y: -parent.y' "$effect" || fail 'dissolve tiles must align with the full image'
 rg -Fq 'chooseTransitionType' "$background" || fail 'random/custom mode is not consumed by the desktop renderer'
-for effect_name in fade wipe circle dissolve; do
+for effect_name in fade wipe circle dissolve wave lens blinds zoom; do
   rg -Fq "id: \"$effect_name\"" "$studio" || fail "transition preview missing: $effect_name"
 done
 for key in wallpaperTransitionMode wallpaperTransitionEffect; do
@@ -289,3 +290,9 @@ PY
 fi
 
 printf 'wallpaper-studio-audit: native library, scoped monitors, opt-in scheduler, palette and video preview contracts verified\n'
+for key in wallpaperPickerStyle wallpaperTransitionStrength; do
+  rg -Fq "on${key^}Changed: scheduleSave()" "$config" || fail "missing persistence for $key"
+  rg -Fq "RaohaneConfig.$key" "$studio" || fail "missing studio control for $key"
+done
+test -s modules/raohane/shaders/reveal.frag.qsb || fail 'missing compiled transition shader'
+rg -Fq 'GraphicsInfo.Software' "$effect" || fail 'software renderer needs a shader fallback'
