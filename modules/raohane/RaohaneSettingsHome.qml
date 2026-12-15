@@ -98,6 +98,38 @@ Item {
             y: RaohaneTheme.spacingLarge
             spacing: RaohaneTheme.spacingLarge
 
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 14
+                RaohaneIcon {
+                    text: "spa"
+                    iconSize: 38
+                    color: RaohaneTheme.accent
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Text {
+                        text: "Velora"
+                        color: RaohaneTheme.text
+                        font.pixelSize: 26
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("Your desktop, your atmosphere")
+                        color: RaohaneTheme.textMuted
+                        font.pixelSize: 12
+                        elide: Text.ElideRight
+                    }
+                }
+                RaohaneIconButton {
+                    icon: "info"
+                    Accessible.name: qsTr("About")
+                    onClicked: root.openPage("about")
+                }
+            }
+
             SectionTitle {
                 title: qsTr("Current setup")
                 subtitle: qsTr("The settings that most often change during a session.")

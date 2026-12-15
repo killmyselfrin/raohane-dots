@@ -117,19 +117,33 @@ Scope {
                 height: Math.max(0, Math.min(parent.height - (root.compactLayout ? 24 : 80), 680))
                 anchors.centerIn: parent
                 surfaceRadius: RaohaneTheme.radiusHero
-                idleColor: RaohaneTheme.surfaceDeep
-                idleBorderColor: RaohaneTheme.borderStrong
+                idleColor: RaohaneTheme.background
+                idleBorderColor: RaohaneTheme.borderFaint
                 showSheen: false
                 showInnerRim: false
 
+                Rectangle {
+                    visible: !root.compactLayout
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    width: stepRail.width + 2 * setupLayout.anchors.margins
+                    radius: welcomeCard.surfaceRadius
+                    color: RaohaneTheme.surfaceDeep
+                }
+
                 RowLayout {
+                    id: setupLayout
                     anchors.fill: parent
                     anchors.margins: root.compactLayout ? 16 : 30
                     spacing: root.compactLayout ? 16 : 30
 
                     ColumnLayout {
                         visible: !root.compactLayout
-                        Layout.preferredWidth: 190
+                        id: stepRail
+                        Layout.minimumWidth: 218
+                        Layout.preferredWidth: 218
+                        Layout.maximumWidth: 218
                         Layout.fillHeight: true
                         spacing: 12
 
@@ -210,7 +224,7 @@ Scope {
                             Layout.fillWidth: true
                             text: root.setupStep === 0 ? qsTr("Welcome to Velora") : root.stepNames[root.setupStep]
                             color: RaohaneTheme.text
-                            font.pixelSize: root.compactLayout ? 28 : 38
+                            font.pixelSize: root.compactLayout ? 23 : 29
                             font.weight: Font.DemiBold
                             wrapMode: Text.WordWrap
                         }
@@ -264,7 +278,27 @@ Scope {
                                     delegate: WelcomeButton {
                                         required property var modelData
                                         Layout.fillWidth: true
+                                        id: paletteChoice
                                         label: modelData.name
+                                        transparentIdle: false
+                                        idleColor: RaohaneTheme.surfaceDeep
+                                        Row {
+                                            anchors.left: parent.left
+                                            anchors.leftMargin: 14
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            spacing: 4
+                                            visible: parent.width >= 300
+                                            Repeater {
+                                                model: [paletteChoice.modelData.background, paletteChoice.modelData.accent, paletteChoice.modelData.text]
+                                                delegate: Rectangle {
+                                                    required property string modelData
+                                                    width: 16
+                                                    height: width
+                                                    radius: 8
+                                                    color: modelData
+                                                }
+                                            }
+                                        }
                                         icon: RaohaneConfig.themePreset === modelData.id ? "check_circle" : "palette"
                                         emphasized: RaohaneConfig.themePreset === modelData.id
                                         onTriggered: RaohaneConfig.themePreset = modelData.id
@@ -407,9 +441,10 @@ Scope {
 
         implicitWidth: Math.max(120, buttonContent.implicitWidth + 32)
         Layout.preferredHeight: 46
-        surfaceRadius: 12
+        surfaceRadius: RaohaneTheme.radiusSmall
         raised: false
         active: emphasized
+        activeBorderColor: RaohaneTheme.accentSoft
         transparentIdle: !emphasized
         interactive: true
         activeFocusOnTab: true

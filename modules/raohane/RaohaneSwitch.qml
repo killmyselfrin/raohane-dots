@@ -16,7 +16,7 @@ FocusScope {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: root.checked ? RaohaneTheme.accentSoft : RaohaneTheme.surfaceDeep
+        color: root.checked ? RaohaneTheme.accent : RaohaneTheme.surfaceHover
         border.width: 1
         border.color: root.checked
             ? RaohaneTheme.accentBorder
@@ -35,7 +35,7 @@ FocusScope {
         radius: width / 2
         anchors.verticalCenter: parent.verticalCenter
         x: root.checked ? root.width - width - 3 : 3
-        color: root.checked ? RaohaneTheme.accent : RaohaneTheme.textMuted
+        color: root.checked ? RaohaneTheme.onAccent : RaohaneTheme.textMuted
         border.width: 0
 
         RaohaneIcon {
@@ -45,7 +45,7 @@ FocusScope {
             iconSize: 11
             fill: 1
             symbolWeight: 650
-            color: RaohaneTheme.surfaceDeep
+            color: RaohaneTheme.accent
         }
 
         Behavior on x {

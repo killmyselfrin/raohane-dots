@@ -202,6 +202,7 @@ def prepare(folder):
     sizes = "typeClock typeCaption radiusSmall radius radiusLarge spacing spacingSmall spacingTiny typeLabel typeBody typeTitle typeDisplay"
     singleton(folder, "RaohaneTheme", """
         property bool sheenEnabled: false
+        property bool mattePreset: true
         readonly property color onAccent: Qt.rgba(0,0,0,1)
         readonly property color onAccentSecondary: Qt.rgba(1,1,1,1)
     """ + "\n".join(f'property color {key}: "gray"' for key in colors.split())

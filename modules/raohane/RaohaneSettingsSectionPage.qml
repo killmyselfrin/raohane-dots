@@ -232,8 +232,9 @@ Item {
                 surfaceRadius: RaohaneTheme.radiusLarge
                 raised: false
                 showSheen: false
-                idleColor: RaohaneTheme.surfaceSubtle
-                border.color: RaohaneTheme.borderFaint
+                transparentIdle: true
+                showInnerRim: false
+                border.color: "transparent"
                 clip: true
                 opacity: root.settingsEntered ? 1 : 0
 
@@ -257,7 +258,7 @@ Item {
                 Column {
                     id: settingsList
                     width: parent.width
-                    spacing: 0
+                    spacing: 5
 
                     Repeater {
                         id: settingsRows

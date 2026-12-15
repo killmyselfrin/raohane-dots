@@ -25,7 +25,7 @@ RaohaneSurface {
     activeFocusOnTab: root.toggleRow || root.numberRow || root.choiceRow
     surfaceRadius: RaohaneTheme.radiusSmall
     active: root.highlighted
-    transparentIdle: !root.highlighted
+    idleColor: RaohaneTheme.surfaceDeep
     showSheen: false
     showInnerRim: false
     hovered: root.rowHovered
@@ -143,7 +143,7 @@ RaohaneSurface {
                 Layout.fillWidth: true
                 text: root.entry?.label ?? ""
                 color: RaohaneTheme.text
-                font.pixelSize: 12
+                font.pixelSize: 13
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -152,7 +152,7 @@ RaohaneSurface {
                 Layout.fillWidth: true
                 text: root.entry?.detail ?? ""
                 color: RaohaneTheme.textMuted
-                font.pixelSize: 10
+                font.pixelSize: 11
                 lineHeight: 1.16
                 wrapMode: Text.WordWrap
                 maximumLineCount: 2
@@ -223,7 +223,7 @@ RaohaneSurface {
                     Layout.fillWidth: true
                     text: choiceCombo.displayText
                     color: RaohaneTheme.text
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     font.weight: Font.Medium
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
@@ -283,7 +283,7 @@ RaohaneSurface {
                         Layout.fillWidth: true
                         text: String(optionDelegate.modelData?.label ?? "")
                         color: RaohaneTheme.text
-                        font.pixelSize: 9
+                        font.pixelSize: 12
                         font.weight: optionDelegate.index === root.currentChoiceIndex()
                             ? Font.DemiBold : Font.Normal
                         elide: Text.ElideRight
@@ -348,7 +348,7 @@ RaohaneSurface {
                 color: RaohaneTheme.text
                 selectionColor: RaohaneTheme.accentSoft
                 selectedTextColor: RaohaneTheme.text
-                font.pixelSize: 9
+                font.pixelSize: 12
                 clip: true
                 onEditingFinished: {
                     if (root.entry)
@@ -389,7 +389,7 @@ RaohaneSurface {
                     Layout.fillWidth: true
                     text: root.entry?.label ?? ""
                     color: RaohaneTheme.text
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
@@ -398,7 +398,7 @@ RaohaneSurface {
                     Layout.fillWidth: true
                     text: root.entry?.detail ?? ""
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     elide: Text.ElideRight
                 }
             }
@@ -418,7 +418,7 @@ RaohaneSurface {
                     anchors.centerIn: parent
                     text: root.numberText()
                     color: RaohaneTheme.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.weight: Font.DemiBold
                 }
             }
@@ -432,7 +432,7 @@ RaohaneSurface {
             to: Number(root.entry?.max ?? 1)
             stepSize: Number(root.entry?.step ?? 1)
             value: root.entry ? Number(root.currentValue ?? 0) : 0
-            trackHeight: 6
+            trackHeight: 12
             handleWidth: 12
             handleHeight: 12
             onMoved: value => {
@@ -443,7 +443,7 @@ RaohaneSurface {
     }
 
     RaohaneDivider {
-        visible: !root.lastRow
+        visible: !root.lastRow && !RaohaneTheme.mattePreset
         anchors {
             left: parent.left
             right: parent.right

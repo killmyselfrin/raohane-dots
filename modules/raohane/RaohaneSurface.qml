@@ -76,7 +76,7 @@ Rectangle {
     // Soft glass rim: one inexpensive 1px layer shared by all cards. Raised
     // surfaces reflect more light without animated blurs or frame shaders.
     Rectangle {
-        visible: root.showInnerRim && (!root.transparentIdle || root.active || root.hovered || root.pressed)
+        visible: !RaohaneTheme.mattePreset && root.showInnerRim && (!root.transparentIdle || root.active || root.hovered || root.pressed)
         z: 98
         anchors.fill: parent
         anchors.margins: 1
@@ -126,7 +126,7 @@ Rectangle {
     // A one-pixel top catch-light gives the smoky panels the same polished rim
     // across the shell without a compositor-expensive shadow/glow layer.
     Rectangle {
-        visible: root.showSheen && RaohaneTheme.sheenEnabled && !root.transparentIdle
+        visible: !RaohaneTheme.mattePreset && root.showSheen && RaohaneTheme.sheenEnabled && !root.transparentIdle
         z: 100
         anchors {
             left: parent.left
