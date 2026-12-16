@@ -206,7 +206,7 @@ rg -Fq 'print(f"THUMBNAIL {source}\t{thumbnail_path(source, args.size)}", flush=
 # Hidden QQuickImage items still evaluate and decode their source. Gallery image
 # sources therefore must be empty for directories and video files instead of
 # relying on visible:false, which produces noisy decode/open warnings at runtime.
-rg -U -q 'source:[[:space:]]*!cell\.isDirectory[[:space:]]*&&[[:space:]]*!cell\.video[[:space:]]*&&[[:space:]]*cell\.filePath\.length[[:space:]]*>[[:space:]]*0[[:space:]]*\n[[:space:]]*\?[[:space:]]*"file://"[[:space:]]*\+[[:space:]]*cell\.filePath[[:space:]]*\n[[:space:]]*:[[:space:]]*""' "$selector" \
+rg -U -q 'source:[[:space:]]*!cell\.isDirectory[[:space:]]*&&[[:space:]]*!cell\.video[[:space:]]*&&[[:space:]]*cell\.filePath\.length[[:space:]]*>[[:space:]]*0[[:space:]]*\n[[:space:]]*\?[[:space:]]*ValoraPaths\.fileUrl\(cell\.filePath\)[[:space:]]*\n[[:space:]]*:[[:space:]]*""' "$selector" \
   || fail 'wallpaper gallery image source is not guarded against directories/video files'
 
 if rg -n \

@@ -13,12 +13,6 @@ Variants {
     id: root
     model: Quickshell.screens
 
-    function fileUrl(path: string): string {
-        if (!path || path.length === 0)
-            return ""
-        return path.startsWith("file://") ? path : "file://" + path
-    }
-
     Timer {
         interval: Math.max(1000, ValoraConfig.wallpaperChangeInterval)
         running: ValoraConfig.wallpaperChangeInterval > 0
@@ -55,6 +49,11 @@ Variants {
             return configured.length > 0 ? configured : ValoraPaths.defaultWallpaperPath
         }
 
+        // Decode into the inactive layer. Swapping the layers preserves
+        // the outgoing texture even when the image cache evicts its entry.
+        property bool firstActive: true
+        readonly property var activeLayer: firstActive ? firstLayer : secondLayer
+        readonly property var idleLayer: firstActive ? secondLayer : firstLayer
         property string currentPath: ""
         property string previousPath: ""
         property real transitionProgress: 1.0
@@ -83,21 +82,28 @@ Variants {
             // Rapid selections do not promote a half-visible frame to the back layer.
             if (transitionAnimation.running)
                 return
-            // Keep the visible image until the replacement is decoded.
-            if (!ValoraWallpapers.isVideo(requestedPath)
-                    && requestedPath.length > 0
-                    && (pendingImage.source.toString() !== root.fileUrl(requestedPath)
-                        || pendingImage.status !== Image.Ready))
+            if (requestedPath === currentPath) {
+                idleLayer.path = ""
                 return
-            if (requestedPath === currentPath)
-                return
+            }
 
-            transitionAnimation.stop()
+            const video = ValoraWallpapers.isVideo(requestedPath)
+            if (!video && requestedPath.length > 0) {
+                if (idleLayer.path !== requestedPath)
+                    idleLayer.path = requestedPath
+                if (!idleLayer.ready)
+                    return
+            } else {
+                idleLayer.path = ""
+            }
+
             previousPath = currentPath
             currentPath = requestedPath
+            firstActive = !firstActive
             activeTransitionType = chooseTransitionType()
 
-            if (transitionDuration <= 0 || previousPath.length === 0 || currentPath.length === 0) {
+            if (transitionDuration <= 0 || previousIsVideo || previousPath.length === 0 || currentPath.length === 0) {
+                idleLayer.path = ""
                 previousPath = ""
                 transitionProgress = 1.0
                 return
@@ -107,7 +113,7 @@ Variants {
             transitionAnimation.restart()
         }
 
-        onRequestedPathChanged: switchToRequestedPath()
+        onRequestedPathChanged: Qt.callLater(switchToRequestedPath)
         Component.onCompleted: switchToRequestedPath()
 
         screen: modelData
@@ -138,6 +144,7 @@ Variants {
             }
 
             Rectangle {
+                z: -2
                 anchors.fill: parent
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: "#17111d" }
@@ -146,47 +153,25 @@ Variants {
                 }
             }
 
-            // Preload only the requested still; stale loads cannot commit a path.
-            Image {
-                id: pendingImage
-                visible: false
-                source: backgroundWindow.requestedPath.length > 0
-                    && !ValoraWallpapers.isVideo(backgroundWindow.requestedPath)
-                    ? root.fileUrl(backgroundWindow.requestedPath) : ""
-                asynchronous: true
-                cache: true
-                onStatusChanged: {
-                    if (status === Image.Ready)
-                        backgroundWindow.switchToRequestedPath()
+            component WallpaperLayer: ValoraWallpaperTransitionEffect {
+                id: layer
+                property string path: ""
+                readonly property bool foreground: backgroundWindow.activeLayer === layer
+                anchors.fill: parent
+                source: ValoraPaths.fileUrl(path)
+                visible: path.length > 0 && (foreground || backgroundWindow.previousPath.length > 0)
+                z: foreground ? 0 : -1
+                effectType: foreground ? backgroundWindow.activeTransitionType : "fade"
+                strength: ValoraConfig.wallpaperTransitionStrength
+                progress: foreground ? backgroundWindow.transitionProgress : 1
+                onReadyChanged: {
+                    if (ready && !foreground)
+                        Qt.callLater(backgroundWindow.switchToRequestedPath)
                 }
             }
 
-            Image {
-                id: previousImage
-                anchors.fill: parent
-                visible: backgroundWindow.previousPath.length > 0 && !backgroundWindow.previousIsVideo
-                source: backgroundWindow.previousPath.length > 0 && !backgroundWindow.previousIsVideo
-                    ? root.fileUrl(backgroundWindow.previousPath)
-                    : ""
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                cache: true
-                smooth: true
-                // Keep the old image opaque beneath the incoming image: fading
-                // both layers exposes the dark canvas halfway through.
-                opacity: 1.0
-            }
-
-            ValoraWallpaperTransitionEffect {
-                id: currentImage
-                anchors.fill: parent
-                visible: backgroundWindow.currentPath.length > 0 && !backgroundWindow.currentIsVideo
-                source: backgroundWindow.currentPath.length > 0 && !backgroundWindow.currentIsVideo
-                    ? root.fileUrl(backgroundWindow.currentPath) : ""
-                effectType: backgroundWindow.activeTransitionType
-                strength: ValoraConfig.wallpaperTransitionStrength
-                progress: backgroundWindow.transitionProgress
-            }
+            WallpaperLayer { id: firstLayer }
+            WallpaperLayer { id: secondLayer }
 
             Loader {
                 id: currentVideoLoader
@@ -210,7 +195,7 @@ Variants {
 
                     MediaPlayer {
                         id: videoPlayer
-                        source: root.fileUrl(backgroundWindow.currentPath)
+                        source: ValoraPaths.fileUrl(backgroundWindow.currentPath)
                         videoOutput: videoOutput
                         loops: MediaPlayer.Infinite
 
@@ -221,26 +206,19 @@ Variants {
                         activeAudioTrack: -1
                         onTracksChanged: activeAudioTrack = -1
 
-                        Component.onCompleted: {
-                            play()
-                            if (backgroundWindow.previewingVideo && ValoraWallpapers.videoPreviewPaused)
-                                Qt.callLater(() => videoPlayer.pause())
-                        }
-                        onSourceChanged: play()
-                    }
-
-                    // MediaPlayer has no default child-object property. Keep
-                    // this signal subscription alongside the player under Item.
-                    Connections {
-                        target: ValoraWallpapers
-                        function onVideoPreviewPausedChanged(): void {
-                            if (!backgroundWindow.previewingVideo)
-                                return
-                            if (ValoraWallpapers.videoPreviewPaused)
-                                videoPlayer.pause()
+                        // Applying a paused preview clears previewPath before
+                        // videoPreviewPaused. Observe both so the loop resumes.
+                        readonly property bool pausePreview: backgroundWindow.previewingVideo
+                            && ValoraWallpapers.videoPreviewPaused
+                        function syncPlayback(): void {
+                            if (pausePreview)
+                                pause()
                             else
-                                videoPlayer.play()
+                                play()
                         }
+                        Component.onCompleted: syncPlayback()
+                        onSourceChanged: Qt.callLater(syncPlayback)
+                        onPausePreviewChanged: Qt.callLater(syncPlayback)
                     }
                 }
             }
@@ -297,9 +275,10 @@ Variants {
             duration: backgroundWindow.transitionDuration
             easing.type: Easing.InOutCubic
             onFinished: {
+                backgroundWindow.idleLayer.path = ""
                 backgroundWindow.previousPath = ""
                 backgroundWindow.transitionProgress = 1.0
-                backgroundWindow.switchToRequestedPath()
+                Qt.callLater(backgroundWindow.switchToRequestedPath)
             }
         }
     }

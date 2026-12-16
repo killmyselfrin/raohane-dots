@@ -785,7 +785,7 @@ Scope {
                                                 anchors.fill: parent
                                                 visible: !cell.isDirectory && !cell.video
                                                 source: !cell.isDirectory && !cell.video && cell.filePath.length > 0
-                                                    ? "file://" + cell.filePath
+                                                    ? ValoraPaths.fileUrl(cell.filePath)
                                                     : ""
                                                 fillMode: Image.PreserveAspectCrop
                                                 asynchronous: true

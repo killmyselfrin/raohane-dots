@@ -16,7 +16,8 @@ Item {
     readonly property int variant: ["wave", "lens", "blinds", "swipe", "paint", "clock", "hex", "ink", "spiral", "curtain", "diamond", "tide", "petals", "prism", "ripple", "shutter", "rain"].indexOf(effectType)
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     readonly property bool shaderActive: variant >= 0 && !software && progress < 1
-    readonly property bool plainImage: effectType === "fade" || effectType === "zoom"
+    readonly property bool ready: fadeImage.status === Image.Ready
+    readonly property bool plainImage: progress >= 1 || effectType === "fade" || effectType === "zoom"
         || variant >= 0 || (effectType === "circle" && (software || progress >= 1))
     property int dissolveColumns: 8
     property int dissolveRows: 5
@@ -28,7 +29,7 @@ Item {
     Image {
         id: fadeImage
         anchors.fill: parent
-        source: root.plainImage ? root.source : ""
+        source: root.source
         sourceSize: Qt.size(Math.max(1, root.width), Math.max(1, root.height))
         asynchronous: true
         cache: true
@@ -57,7 +58,7 @@ Item {
         id: wipeViewport
         anchors.fill: parent
         clip: true
-        visible: root.effectType === "wipe"
+        visible: !root.plainImage && root.effectType === "wipe"
         Item {
             width: root.width * Math.max(0, Math.min(1, root.progress))
             height: root.height
@@ -65,7 +66,7 @@ Item {
             Image {
                 width: root.width
                 height: root.height
-                source: root.effectType === "wipe" ? root.source : ""
+                source: wipeViewport.visible ? root.source : ""
                 sourceSize: Qt.size(Math.max(1, root.width), Math.max(1, root.height))
                 asynchronous: true
                 cache: true
@@ -115,9 +116,9 @@ Item {
         anchors.fill: parent
         columns: Math.max(1, root.dissolveColumns)
         rows: Math.max(1, root.dissolveRows)
-        visible: root.effectType === "dissolve"
+        visible: !root.plainImage && root.effectType === "dissolve"
         Repeater {
-            model: root.effectType === "dissolve" ? root.tileCount : 0
+            model: !root.plainImage && root.effectType === "dissolve" ? root.tileCount : 0
             delegate: Item {
                 required property int index
                 readonly property int columnIndex: index % Math.max(1, root.dissolveColumns)

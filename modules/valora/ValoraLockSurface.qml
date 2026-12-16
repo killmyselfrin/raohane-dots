@@ -37,7 +37,7 @@ Item {
         anchors.fill: parent
         source: ValoraWallpapers.isVideo(root.wallpaperSource)
             ? (ValoraWallpapers.generatedVideoPosterUrl(root.wallpaperSource) || ValoraPaths.defaultWallpaperUrl)
-            : root.wallpaperSource
+            : ValoraPaths.fileUrl(root.wallpaperSource)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: false

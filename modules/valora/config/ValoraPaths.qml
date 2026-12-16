@@ -12,8 +12,10 @@ Singleton {
         if (value === null || value === undefined)
             return ""
         let path = String(value)
-        if (path.startsWith("file://"))
-            path = path.substring(7)
+        // A native filename may contain a literal %20 or %2F.
+        if (!path.startsWith("file://"))
+            return path
+        path = path.substring(7)
         try {
             return decodeURIComponent(path)
         } catch (error) {
@@ -33,7 +35,7 @@ Singleton {
 
     function fileUrl(path: string): string {
         const clean = root.cleanPath(path)
-        return clean.length > 0 ? "file://" + clean : ""
+        return clean.length > 0 ? "file://" + encodeURIComponent(clean).replace(/%2F/g, "/") : ""
     }
 
     readonly property string home: root.cleanPath(StandardPaths.standardLocations(StandardPaths.HomeLocation)[0] ?? "")
