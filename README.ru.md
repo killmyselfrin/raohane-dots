@@ -8,9 +8,9 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Установка](#установка) · [Плеер](#плеер-и-текст-песни) · [Документация](#документация)
 
-[![Рабочий стол Valora, текст песни и смена обоев](assets/showcase/valora/preview.gif)](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-Raining-Again.mp4)
+[![Рабочий стол Valora, текст песни и смена обоев](assets/showcase/valora/preview.gif)](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-After-Rain.mp4)
 
-**[▶ Смотреть Valora со звуком](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-Raining-Again.mp4)** · Staind — Raining Again · 0:44 · MP4 · 720p
+**[▶ Смотреть Valora — After Rain со звуком](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-After-Rain.mp4)** · Staind — Raining Again · 0:57 · MP4 · 720p
 
 </div>
 
@@ -73,7 +73,7 @@ sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jet
 
 ## Галерея
 
-В ролике звучит фрагмент **Staind — Raining Again**. Лицензия на код проекта не распространяется на аудиозапись. В виджете показан отдельный тестовый трек.
+В ролике After Rain звучат фрагменты песни **Staind — Raining Again**. Лицензия на код проекта не распространяется на аудиозапись. Для съёмки использовали тестовый MPRIS-плеер и демонстрационные данные о погоде. [Авторы обоев](assets/wallpapers/catalog.json).
 
 Снимки сделаны в Quickshell на тестовом рабочем столе Sway. Прогноз показан на тестовых данных. Для установки Valora нужен Hyprland.
 

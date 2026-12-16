@@ -8,9 +8,9 @@ A Quickshell desktop for **Hyprland**. Match the interface to your wallpaper, pl
 
 [English](README.md) · [Русский](README.ru.md) · [Installation](#installation) · [Music player](#music-player) · [Documentation](#documentation)
 
-[![Valora desktop, lyrics and wallpaper transitions](assets/showcase/valora/preview.gif)](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-Raining-Again.mp4)
+[![Valora desktop, lyrics and wallpaper transitions](assets/showcase/valora/preview.gif)](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-After-Rain.mp4)
 
-**[▶ Watch Valora with sound](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-Raining-Again.mp4)** · Staind — Raining Again · 0:44 · MP4 · 720p
+**[▶ Watch Valora — After Rain with sound](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-After-Rain.mp4)** · Staind — Raining Again · 0:57 · MP4 · 720p
 
 </div>
 
@@ -73,7 +73,7 @@ Right-click the desktop and choose **Edit widgets**. Pick a category at the bott
 
 ## Gallery
 
-The film uses an excerpt of **Staind — Raining Again**. The recording is excluded from the project’s software license. The lyrics widget shows a separate demo track.
+After Rain features excerpts from **Staind — Raining Again**. The recording is excluded from the project’s software license. The film uses a test MPRIS player and simulated weather. See the [wallpaper credits](assets/wallpapers/catalog.json).
 
 Captured in Quickshell on an isolated Sway test desktop. The forecast uses sample data. Valora targets Hyprland.
 
