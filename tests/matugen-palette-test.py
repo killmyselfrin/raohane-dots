@@ -7,7 +7,7 @@ import runpy
 import tempfile
 from pathlib import Path
 
-adapter = runpy.run_path(str(Path(__file__).with_name("matugen-palette.py")))
+adapter = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "matugen-palette.py"))
 extract_scheme = adapter["extract_scheme"]
 roles = adapter["ROLES"]
 

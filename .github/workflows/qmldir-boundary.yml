@@ -6,13 +6,13 @@ on:
     paths:
       - 'modules/valora/*.qml'
       - 'modules/valora/qmldir'
-      - 'scripts/qmldir-boundary-audit.sh'
+      - 'tests/qmldir-boundary-audit.sh'
       - '.github/workflows/qmldir-boundary.yml'
   pull_request:
     paths:
       - 'modules/valora/*.qml'
       - 'modules/valora/qmldir'
-      - 'scripts/qmldir-boundary-audit.sh'
+      - 'tests/qmldir-boundary-audit.sh'
       - '.github/workflows/qmldir-boundary.yml'
   workflow_dispatch:
 
@@ -29,5 +29,5 @@ jobs:
       - name: Validate QML module registration
         shell: bash
         run: |
-          bash -n scripts/qmldir-boundary-audit.sh
-          bash scripts/qmldir-boundary-audit.sh
+          bash -n tests/qmldir-boundary-audit.sh
+          bash tests/qmldir-boundary-audit.sh

@@ -6,7 +6,8 @@ import tempfile
 from PySide6.QtCore import QCoreApplication, QUrl
 from PySide6.QtQml import QQmlEngine, QQmlComponent
 
-scripts = Path(__file__).resolve().parent
+tests = Path(__file__).resolve().parent
+scripts = tests.parent / "scripts"
 forecast = runpy.run_path(str(scripts / "current-weather.py"))["forecast"]
 calls = []
 
@@ -47,7 +48,7 @@ app = QCoreApplication([])
 engine = QQmlEngine()
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
-    helpers = runpy.run_path(str(scripts / "test-control-radios.py"))
+    helpers = runpy.run_path(str(tests / "test-control-radios.py"))
     config = folder / "qs/modules/valora/config"
     helpers["singleton"](config, "ValoraConfig", "property bool trackFocusTime: false")
     helpers["singleton"](config, "ValoraScenes", 'property string activeAppId: "demo"')

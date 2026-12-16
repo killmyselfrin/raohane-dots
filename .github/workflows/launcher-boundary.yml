@@ -11,7 +11,7 @@ on:
       - 'modules/valora/ValoraLauncherResultsView.qml'
       - 'modules/valora/ValoraLauncherFooter.qml'
       - 'modules/valora/qmldir'
-      - 'scripts/launcher-boundary-audit.sh'
+      - 'tests/launcher-boundary-audit.sh'
       - '.github/workflows/launcher-boundary.yml'
   pull_request:
     paths:
@@ -22,7 +22,7 @@ on:
       - 'modules/valora/ValoraLauncherResultsView.qml'
       - 'modules/valora/ValoraLauncherFooter.qml'
       - 'modules/valora/qmldir'
-      - 'scripts/launcher-boundary-audit.sh'
+      - 'tests/launcher-boundary-audit.sh'
       - '.github/workflows/launcher-boundary.yml'
   workflow_dispatch:
 
@@ -39,5 +39,5 @@ jobs:
       - name: Validate Launcher ownership
         shell: bash
         run: |
-          bash -n scripts/launcher-boundary-audit.sh
-          bash scripts/launcher-boundary-audit.sh
+          bash -n tests/launcher-boundary-audit.sh
+          bash tests/launcher-boundary-audit.sh

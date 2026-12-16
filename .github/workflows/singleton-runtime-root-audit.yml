@@ -5,12 +5,12 @@ on:
     branches: [main]
     paths:
       - 'modules/valora/services/**'
-      - 'scripts/singleton-runtime-root-audit.sh'
+      - 'tests/singleton-runtime-root-audit.sh'
       - '.github/workflows/singleton-runtime-root-audit.yml'
   pull_request:
     paths:
       - 'modules/valora/services/**'
-      - 'scripts/singleton-runtime-root-audit.sh'
+      - 'tests/singleton-runtime-root-audit.sh'
       - '.github/workflows/singleton-runtime-root-audit.yml'
   workflow_dispatch:
 
@@ -30,5 +30,5 @@ jobs:
       - name: Validate singleton runtime roots
         shell: bash
         run: |
-          bash -n scripts/singleton-runtime-root-audit.sh
-          bash scripts/singleton-runtime-root-audit.sh
+          bash -n tests/singleton-runtime-root-audit.sh
+          bash tests/singleton-runtime-root-audit.sh

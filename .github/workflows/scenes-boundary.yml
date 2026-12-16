@@ -21,7 +21,7 @@ on:
       - 'modules/valora/ValoraMotion.qml'
       - 'modules/valora/qmldir'
       - 'scripts/videos/record.sh'
-      - 'scripts/scenes-boundary-audit.sh'
+      - 'tests/scenes-boundary-audit.sh'
       - '.github/workflows/scenes-boundary.yml'
   pull_request:
     paths:
@@ -42,7 +42,7 @@ on:
       - 'modules/valora/ValoraMotion.qml'
       - 'modules/valora/qmldir'
       - 'scripts/videos/record.sh'
-      - 'scripts/scenes-boundary-audit.sh'
+      - 'tests/scenes-boundary-audit.sh'
       - '.github/workflows/scenes-boundary.yml'
   workflow_dispatch:
 
@@ -60,7 +60,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ripgrep qt6-declarative-dev-tools
 
       - name: Validate audit syntax
-        run: bash -n scripts/scenes-boundary-audit.sh
+        run: bash -n tests/scenes-boundary-audit.sh
 
       - name: Parse scene QML integration
         shell: bash
@@ -84,4 +84,4 @@ jobs:
           done
 
       - name: Validate contextual scene boundary
-        run: bash scripts/scenes-boundary-audit.sh
+        run: bash tests/scenes-boundary-audit.sh

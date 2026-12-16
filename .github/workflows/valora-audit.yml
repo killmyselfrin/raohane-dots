@@ -12,7 +12,10 @@ on:
       - 'panelFamilies/**'
       - 'translations/**'
       - 'scripts/**'
+      - 'tests/**'
       - 'install-valora.sh'
+      - 'install.sh'
+      - 'install/install-valora.sh'
       - '.github/workflows/valora-audit.yml'
   pull_request:
     paths:
@@ -24,7 +27,10 @@ on:
       - 'panelFamilies/**'
       - 'translations/**'
       - 'scripts/**'
+      - 'tests/**'
       - 'install-valora.sh'
+      - 'install.sh'
+      - 'install/install-valora.sh'
       - '.github/workflows/valora-audit.yml'
   workflow_dispatch:
 
@@ -57,51 +63,53 @@ jobs:
         shell: bash
         run: |
           bash -n scripts/valora
-          bash -n scripts/valora-audit.sh
-          bash -n scripts/service-boundary-audit.sh
-          bash -n scripts/bar-boundary-audit.sh
-          bash -n scripts/core-framework-audit.sh
-          bash -n scripts/core-framework-phase3-audit.sh
-          bash -n scripts/phase4-visible-runtime-audit.sh
+          bash -n tests/valora-audit.sh
+          bash -n tests/service-boundary-audit.sh
+          bash -n tests/bar-boundary-audit.sh
+          bash -n tests/core-framework-audit.sh
+          bash -n tests/core-framework-phase3-audit.sh
+          bash -n tests/phase4-visible-runtime-audit.sh
           bash -n scripts/phase4-live-check.sh
-          bash -n scripts/multimonitor-boundary-audit.sh
-          bash -n scripts/fullscreen-boundary-audit.sh
-          bash -n scripts/primary-surface-boundary-audit.sh
-          bash -n scripts/overview-pointer-boundary-audit.sh
-          bash -n scripts/welcome-boundary-audit.sh
-          bash -n scripts/privacy-performance-audit.sh
-          bash -n scripts/pipewire-probe-performance-audit.sh
-          bash -n scripts/sidebar-performance-audit.sh
-          bash -n scripts/process-performance-audit.sh
-          bash -n scripts/bluetooth-performance-audit.sh
-          bash -n scripts/keyboard-layout-boundary-audit.sh
-          bash -n scripts/desktop-widget-boundary-audit.sh
-          bash -n scripts/wallpaper-boundary-audit.sh
-          bash -n scripts/wallpaper-studio-audit.sh
-          bash -n scripts/notification-boundary-audit.sh
-          bash -n scripts/lock-boundary-audit.sh
-          bash -n scripts/settings-boundary-audit.sh
-          bash -n scripts/polkit-boundary-audit.sh
-          bash -n scripts/frame-boundary-audit.sh
-          bash -n scripts/screen-corners-boundary-audit.sh
-          bash -n scripts/osk-boundary-audit.sh
-          bash -n scripts/runtime-surface-boundary-audit.sh
-          bash -n scripts/standalone-runtime-audit.sh
-          bash -n scripts/visual-boundary-audit.sh
-          bash -n scripts/ui-polish-audit.sh
+          bash -n tests/multimonitor-boundary-audit.sh
+          bash -n tests/fullscreen-boundary-audit.sh
+          bash -n tests/primary-surface-boundary-audit.sh
+          bash -n tests/overview-pointer-boundary-audit.sh
+          bash -n tests/welcome-boundary-audit.sh
+          bash -n tests/privacy-performance-audit.sh
+          bash -n tests/pipewire-probe-performance-audit.sh
+          bash -n tests/sidebar-performance-audit.sh
+          bash -n tests/process-performance-audit.sh
+          bash -n tests/bluetooth-performance-audit.sh
+          bash -n tests/keyboard-layout-boundary-audit.sh
+          bash -n tests/desktop-widget-boundary-audit.sh
+          bash -n tests/wallpaper-boundary-audit.sh
+          bash -n tests/wallpaper-studio-audit.sh
+          bash -n tests/notification-boundary-audit.sh
+          bash -n tests/lock-boundary-audit.sh
+          bash -n tests/settings-boundary-audit.sh
+          bash -n tests/polkit-boundary-audit.sh
+          bash -n tests/frame-boundary-audit.sh
+          bash -n tests/screen-corners-boundary-audit.sh
+          bash -n tests/osk-boundary-audit.sh
+          bash -n tests/runtime-surface-boundary-audit.sh
+          bash -n tests/standalone-runtime-audit.sh
+          bash -n tests/visual-boundary-audit.sh
+          bash -n tests/ui-polish-audit.sh
           bash -n scripts/screen-translate.sh
           bash -n scripts/region-ocr.sh
           bash -n scripts/region-search.sh
           bash -n scripts/install-deps.sh
           bash -n scripts/videos/record.sh
+          bash -n install.sh
           bash -n install-valora.sh
+          bash -n install/install-valora.sh
           python3 scripts/migrate-legacy-config.py --help >/dev/null
-          python3 -m py_compile scripts/hyprland-sync.py scripts/hyprland-motion-audit.py
-          python3 scripts/hyprland-motion-audit.py
-          node scripts/test-seasonal-calendar.cjs
-          node scripts/test-color-contrast.cjs
-          python3 scripts/matugen-palette-test.py
-          python3 -m py_compile scripts/matugen-palette.py scripts/matugen-palette-test.py
+          python3 -m py_compile scripts/hyprland-sync.py tests/hyprland-motion-audit.py
+          python3 tests/hyprland-motion-audit.py
+          node tests/test-seasonal-calendar.cjs
+          node tests/test-color-contrast.cjs
+          python3 tests/matugen-palette-test.py
+          python3 -m py_compile scripts/matugen-palette.py tests/matugen-palette-test.py
 
       - name: Exercise non-invasive performance diagnostics
         shell: bash
@@ -134,37 +142,37 @@ jobs:
         shell: bash
         run: |
           set -x
-          bash scripts/valora-audit.sh
-          bash scripts/service-boundary-audit.sh
-          bash scripts/bar-boundary-audit.sh
-          bash scripts/core-framework-audit.sh
-          bash scripts/core-framework-phase3-audit.sh
-          bash scripts/phase4-visible-runtime-audit.sh
-          bash scripts/multimonitor-boundary-audit.sh
-          bash scripts/fullscreen-boundary-audit.sh
-          bash scripts/primary-surface-boundary-audit.sh
-          bash scripts/overview-pointer-boundary-audit.sh
-          bash scripts/welcome-boundary-audit.sh
-          bash scripts/privacy-performance-audit.sh
-          bash scripts/pipewire-probe-performance-audit.sh
-          bash scripts/sidebar-performance-audit.sh
-          bash scripts/process-performance-audit.sh
-          bash scripts/bluetooth-performance-audit.sh
-          bash scripts/keyboard-layout-boundary-audit.sh
-          bash scripts/desktop-widget-boundary-audit.sh
-          bash scripts/wallpaper-boundary-audit.sh
-          bash scripts/wallpaper-studio-audit.sh
-          bash scripts/notification-boundary-audit.sh
-          bash scripts/lock-boundary-audit.sh
-          bash scripts/settings-boundary-audit.sh
-          bash scripts/polkit-boundary-audit.sh
-          bash scripts/frame-boundary-audit.sh
-          bash scripts/screen-corners-boundary-audit.sh
-          bash scripts/osk-boundary-audit.sh
-          bash scripts/runtime-surface-boundary-audit.sh
-          bash scripts/standalone-runtime-audit.sh
-          bash scripts/visual-boundary-audit.sh
-          bash scripts/ui-polish-audit.sh
+          bash tests/valora-audit.sh
+          bash tests/service-boundary-audit.sh
+          bash tests/bar-boundary-audit.sh
+          bash tests/core-framework-audit.sh
+          bash tests/core-framework-phase3-audit.sh
+          bash tests/phase4-visible-runtime-audit.sh
+          bash tests/multimonitor-boundary-audit.sh
+          bash tests/fullscreen-boundary-audit.sh
+          bash tests/primary-surface-boundary-audit.sh
+          bash tests/overview-pointer-boundary-audit.sh
+          bash tests/welcome-boundary-audit.sh
+          bash tests/privacy-performance-audit.sh
+          bash tests/pipewire-probe-performance-audit.sh
+          bash tests/sidebar-performance-audit.sh
+          bash tests/process-performance-audit.sh
+          bash tests/bluetooth-performance-audit.sh
+          bash tests/keyboard-layout-boundary-audit.sh
+          bash tests/desktop-widget-boundary-audit.sh
+          bash tests/wallpaper-boundary-audit.sh
+          bash tests/wallpaper-studio-audit.sh
+          bash tests/notification-boundary-audit.sh
+          bash tests/lock-boundary-audit.sh
+          bash tests/settings-boundary-audit.sh
+          bash tests/polkit-boundary-audit.sh
+          bash tests/frame-boundary-audit.sh
+          bash tests/screen-corners-boundary-audit.sh
+          bash tests/osk-boundary-audit.sh
+          bash tests/runtime-surface-boundary-audit.sh
+          bash tests/standalone-runtime-audit.sh
+          bash tests/visual-boundary-audit.sh
+          bash tests/ui-polish-audit.sh
 
       - name: Validate current integration graph
         shell: bash
@@ -239,38 +247,38 @@ jobs:
             translations
             scripts/valora
             scripts/process-snapshot.py
-            scripts/process-performance-audit.sh
-            scripts/pipewire-probe-performance-audit.sh
+            tests/process-performance-audit.sh
+            tests/pipewire-probe-performance-audit.sh
             scripts/lyrics-resolve.py
-            scripts/phase4-visible-runtime-audit.sh
+            tests/phase4-visible-runtime-audit.sh
             scripts/phase4-live-check.sh
-            scripts/multimonitor-boundary-audit.sh
-            scripts/fullscreen-boundary-audit.sh
-            scripts/primary-surface-boundary-audit.sh
-            scripts/overview-pointer-boundary-audit.sh
-            scripts/privacy-performance-audit.sh
-            scripts/sidebar-performance-audit.sh
-            scripts/bluetooth-performance-audit.sh
-            scripts/keyboard-layout-boundary-audit.sh
+            tests/multimonitor-boundary-audit.sh
+            tests/fullscreen-boundary-audit.sh
+            tests/primary-surface-boundary-audit.sh
+            tests/overview-pointer-boundary-audit.sh
+            tests/privacy-performance-audit.sh
+            tests/sidebar-performance-audit.sh
+            tests/bluetooth-performance-audit.sh
+            tests/keyboard-layout-boundary-audit.sh
             scripts/screen-translate.sh
             scripts/region-ocr.sh
             scripts/region-search.sh
             scripts/migrate-legacy-config.py
             scripts/install-deps.sh
-            scripts/core-framework-audit.sh
-            scripts/core-framework-phase3-audit.sh
-            scripts/wallpaper-boundary-audit.sh
-            scripts/notification-boundary-audit.sh
-            scripts/lock-boundary-audit.sh
-            scripts/settings-boundary-audit.sh
-            scripts/polkit-boundary-audit.sh
-            scripts/frame-boundary-audit.sh
-            scripts/screen-corners-boundary-audit.sh
-            scripts/osk-boundary-audit.sh
-            scripts/runtime-surface-boundary-audit.sh
-            scripts/standalone-runtime-audit.sh
-            scripts/visual-boundary-audit.sh
-            scripts/ui-polish-audit.sh
+            tests/core-framework-audit.sh
+            tests/core-framework-phase3-audit.sh
+            tests/wallpaper-boundary-audit.sh
+            tests/notification-boundary-audit.sh
+            tests/lock-boundary-audit.sh
+            tests/settings-boundary-audit.sh
+            tests/polkit-boundary-audit.sh
+            tests/frame-boundary-audit.sh
+            tests/screen-corners-boundary-audit.sh
+            tests/osk-boundary-audit.sh
+            tests/runtime-surface-boundary-audit.sh
+            tests/standalone-runtime-audit.sh
+            tests/visual-boundary-audit.sh
+            tests/ui-polish-audit.sh
           )
 
           for path in "${required_paths[@]}"; do

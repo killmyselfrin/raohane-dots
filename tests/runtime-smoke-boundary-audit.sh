@@ -12,7 +12,7 @@ fail() {
 smoke='scripts/runtime-smoke-check.sh'
 payload='scripts/validate-runtime-payload.sh'
 pruner='scripts/prune-runtime.sh'
-phase4_audit='scripts/phase4-visible-runtime-audit.sh'
+phase4_audit='tests/phase4-visible-runtime-audit.sh'
 cli='scripts/valora'
 diagnostics='modules/valora/services/ValoraDiagnostics.qml'
 services_qmldir='modules/valora/services/qmldir'

@@ -176,8 +176,8 @@ Unsupported hardware should remain marked **partial**, not silently treated as p
 After the relevant live gates pass and the release commit is clean:
 
 ```bash
-./scripts/source-lineage-audit.sh
-./scripts/runtime-payload-audit.sh
+./tests/source-lineage-audit.sh
+./tests/runtime-payload-audit.sh
 ./scripts/package-release.sh
 ```
 

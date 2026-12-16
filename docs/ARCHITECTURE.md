@@ -15,12 +15,13 @@ Production code must not import `modules/common`, `modules/ii`, root `services/`
 | `shell.qml`, `panelFamilies/` | Entry point and shell composition |
 | `modules/valora/` | UI, configuration, services, models and helpers |
 | `defaults/`, `assets/`, `translations/` | Configuration defaults and runtime resources |
-| `scripts/` | CLI, backend helpers, diagnostics and checks |
+| `scripts/` | CLI, backend helpers and diagnostics |
+| `tests/` | Automated tests and repository audits |
 | `core/` | Experimental Rust daemon, D-Bus contract and user service template |
-| `install/arch/`, `install-valora.sh` | Arch dependency manifests and installer |
+| `install/arch/`, `install/install-valora.sh` | Arch dependency manifests and installer. The root `install-valora.sh` forwards older commands and identifies source archives for installed updaters. |
 | `nix/`, `flake.nix` | Nix package and modules |
-| `display-manager/`, `login/` | Login themes and session setup |
-| `patches/` | Documented dependency fixes |
+| `display-manager/` | Login themes and session setup |
+| `install/patches/` | Documented dependency fixes |
 | `docs/` | Architecture, themes, roadmap and validation guides |
 
 ## Bootstrap and module boundary
@@ -173,7 +174,7 @@ Polkit uses Quickshell's native Polkit agent API and Valora-owned presentation.
 
 ## Installation
 
-`install-valora.sh` uses only this repository and the Valora Arch manifests:
+`install/install-valora.sh` uses only this repository and the Valora Arch manifests:
 
 ```text
 install/arch/required.txt
@@ -217,4 +218,4 @@ Static CI verifies shell syntax, native QML parsing, registrations, package cont
 
 Release-level validation still requires a real Hyprland + Quickshell session for startup, multi-monitor behavior, fullscreen/game overlay behavior, focus/input, launcher execution, notifications, audio/display controls, networking/Bluetooth, media, Settings, wallpapers/thumbnails, capture/OCR/translation, OSK/ydotool, lock/PAM/fingerprint, Polkit, session actions and NVIDIA/AMD/Intel hardware paths.
 
-See [Hyprland 0.57 integration notes](HYPRLAND-0.57.md), [provenance](../NOTICE-UPSTREAM.md), the [roadmap](ROADMAP.md) and [release validation](RELEASE-VALIDATION.md) for compositor compatibility, attribution, remaining work and live checks.
+See [Hyprland 0.57 integration notes](HYPRLAND-0.57.md), [provenance](licenses/NOTICE-UPSTREAM.md), the [roadmap](ROADMAP.md) and [release validation](RELEASE-VALIDATION.md) for compositor compatibility, attribution, remaining work and live checks.

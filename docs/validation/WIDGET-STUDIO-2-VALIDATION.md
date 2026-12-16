@@ -21,7 +21,7 @@ Back up the current settings before updating:
 test -f ~/.config/valora/native.json && cp ~/.config/valora/native.json ~/.config/valora/native.json.before-desktop-grid
 cd ~/Valora
 git pull --ff-only
-bash scripts/desktop-widget-boundary-audit.sh
+bash tests/desktop-widget-boundary-audit.sh
 ./install-valora.sh --no-deps --no-login-theme
 valora restart
 ```
@@ -38,7 +38,7 @@ Then verify:
 8. Check pointer hit boxes with global Widget scale at 0.75 and 1.25 and mixed-DPI setups.
 9. Run `valora validate smoke`, `valora doctor runtime`, and `valora doctor performance`. Inspect `valora logs` for QML errors.
 
-Source audits: `bash scripts/desktop-widget-boundary-audit.sh`, `bash scripts/valora-audit.sh`, `bash scripts/runtime-payload-audit.sh`. These are **not** a substitute for runtime/visual testing.
+Source audits: `bash tests/desktop-widget-boundary-audit.sh`, `bash tests/valora-audit.sh`, `bash tests/runtime-payload-audit.sh`. These are **not** a substitute for runtime/visual testing.
 
 ## Rollback
 
@@ -51,4 +51,4 @@ Exit edit mode with Done/Escape. To restore the previous visual arrangement, cho
 - Snapping is 32 px, and dragging only applies inside the selected output's bounds.
 - Live Quickshell/QML compilation and visual behavior have not been verified from this environment.
 
-See [Serpantinum reference](SERPANTINUM-REFERENCE.md) for future widget variants.
+See [Serpantinum reference](../SERPANTINUM-REFERENCE.md) for future widget variants.

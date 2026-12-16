@@ -15,7 +15,9 @@ required=(
   VERSION
   assets
   translations
+  install.sh
   install-valora.sh
+  install/install-valora.sh
   install/arch/required.txt
   install/arch/features.txt
   panelFamilies/ValoraFamily.qml
@@ -35,7 +37,7 @@ required=(
   scripts/phase4-live-check.sh
   scripts/release-live-check.sh
   scripts/validate-runtime-payload.sh
-  scripts/runtime-payload-audit.sh
+  tests/runtime-payload-audit.sh
 )
 for path in "${required[@]}"; do
   [[ -e "$path" ]] || fail "missing native runtime path: $path"
@@ -100,7 +102,7 @@ fi
 
 # Fresh installation must stage an explicit standalone payload. Never copy the
 # source checkout wholesale into ~/.config/quickshell/valora and prune it later.
-if rg -n 'cp[[:space:]]+-a[[:space:]]+"\$ROOT"/\.[[:space:]]+"\$RUNTIME"/?' install-valora.sh; then
+if rg -n 'cp[[:space:]]+-a[[:space:]]+"\$ROOT"/\.[[:space:]]+"\$RUNTIME"/?' install/install-valora.sh; then
   fail 'installer regressed to copying the whole source checkout into runtime'
 fi
 
@@ -115,18 +117,18 @@ staged_contracts=(
   'cp -a "\$ROOT/scripts" "\$RUNTIME/"'
 )
 for contract in "${staged_contracts[@]}"; do
-  rg -q "$contract" install-valora.sh || fail "installer lost explicit runtime staging contract: $contract"
+  rg -q "$contract" install/install-valora.sh || fail "installer lost explicit runtime staging contract: $contract"
 done
 
-for source_only in docs patches .github AGENTS.md ARCHITECTURE.md INDEPENDENCE-PLAN.md; do
-  if rg -n "cp[[:space:]]+-a.*\\\$ROOT/${source_only}([[:space:]]|\\\")" install-valora.sh; then
+for source_only in docs tests patches .github AGENTS.md ARCHITECTURE.md INDEPENDENCE-PLAN.md; do
+  if rg -n "cp[[:space:]]+-a.*\\\$ROOT/${source_only}([[:space:]]|\\\")" install/install-valora.sh; then
     fail "installer stages source-only path into runtime: $source_only"
   fi
 done
 
-rg -q '"scripts/prune-runtime\.sh"' install-valora.sh || fail 'installer does not require the runtime pruner'
-rg -q 'bash "\$ROOT/scripts/prune-runtime\.sh" "\$RUNTIME"' install-valora.sh || fail 'installer does not prune/normalize the staged runtime before startup'
-rg -q 'bash "\$ROOT/scripts/validate-runtime-payload\.sh" "\$RUNTIME"' install-valora.sh || fail 'installer does not validate the final staged runtime before startup'
+rg -q '"scripts/prune-runtime\.sh"' install/install-valora.sh || fail 'installer does not require the runtime pruner'
+rg -q 'bash "\$ROOT/scripts/prune-runtime\.sh" "\$RUNTIME"' install/install-valora.sh || fail 'installer does not prune/normalize the staged runtime before startup'
+rg -q 'bash "\$ROOT/scripts/validate-runtime-payload\.sh" "\$RUNTIME"' install/install-valora.sh || fail 'installer does not validate the final staged runtime before startup'
 rg -q '^prune_runtime_if_needed\(\)' scripts/valora || fail 'Valora CLI does not define installed-runtime pruning'
 rg -q '^[[:space:]]*prune_runtime_if_needed$' scripts/valora || fail 'valora run does not maintain runtime before qs starts'
 rg -q 'bash "\$pruner" "\$RUNTIME"' scripts/valora || fail 'Valora CLI does not route pruning through the dedicated script'
@@ -279,6 +281,6 @@ done
 root_qml_count="$(find "$tmp_runtime" -mindepth 1 -maxdepth 1 -type f -name '*.qml' -printf '.' | wc -c)"
 [[ "$root_qml_count" -eq 1 ]] || fail "pruned runtime still has $root_qml_count root QML files"
 
-bash scripts/runtime-payload-audit.sh
+bash tests/runtime-payload-audit.sh
 
 printf 'standalone-runtime-audit: source/runtime are native-only, current Task/Lyrics/graphics/product/smoke validators survive clean staging, doctor reuses strict payload validation and older settings upgrade safely to schema v18\n'

@@ -11,8 +11,10 @@ on:
       - 'scripts/install-login-theme.sh'
       - 'scripts/sync-login-wallpaper.sh'
       - 'install-valora.sh'
-      - 'scripts/sddm-theme-audit.sh'
-      - 'scripts/test-sddm-theme.py'
+      - 'install.sh'
+      - 'install/install-valora.sh'
+      - 'tests/sddm-theme-audit.sh'
+      - 'tests/test-sddm-theme.py'
       - 'install/arch/**'
       - '.github/workflows/sddm-theme-audit.yml'
   pull_request:
@@ -24,8 +26,10 @@ on:
       - 'scripts/install-login-theme.sh'
       - 'scripts/sync-login-wallpaper.sh'
       - 'install-valora.sh'
-      - 'scripts/sddm-theme-audit.sh'
-      - 'scripts/test-sddm-theme.py'
+      - 'install.sh'
+      - 'install/install-valora.sh'
+      - 'tests/sddm-theme-audit.sh'
+      - 'tests/test-sddm-theme.py'
       - 'install/arch/**'
       - '.github/workflows/sddm-theme-audit.yml'
   workflow_dispatch:
@@ -45,11 +49,11 @@ jobs:
 
       - name: Validate Valora SDDM theme and UI audio fallback
         shell: bash
-        run: bash scripts/sddm-theme-audit.sh
+        run: bash tests/sddm-theme-audit.sh
 
 
       - name: Exercise greeter with isolated SDDM models
         run: |
           python3 -m venv /tmp/sddm-test-env
           /tmp/sddm-test-env/bin/pip install PySide6-Essentials==6.11.2
-          /tmp/sddm-test-env/bin/python scripts/test-sddm-theme.py
+          /tmp/sddm-test-env/bin/python tests/test-sddm-theme.py

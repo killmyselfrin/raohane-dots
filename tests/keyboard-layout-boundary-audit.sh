@@ -9,8 +9,8 @@ fail() {
   exit 1
 }
 
-installer='install-valora.sh'
-[[ -f "$installer" ]] || fail 'install-valora.sh is missing'
+installer='install/install-valora.sh'
+[[ -f "$installer" ]] || fail 'install/install-valora.sh is missing'
 
 # Hyprland <=0.54 / hyprlang path. Keep the keyboard setup inside the managed
 # Valora snippet so the rest of the user's input configuration is untouched.

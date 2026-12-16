@@ -5,7 +5,7 @@ import runpy
 import tempfile
 from unittest.mock import patch
 
-resolver = runpy.run_path(str(Path(__file__).with_name("lyrics-resolve.py")))
+resolver = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "lyrics-resolve.py"))
 meta = dict(artist="Vela", title="Northern Lights", duration=192, album="Winter")
 record = dict(artistName="Vela", trackName=meta["title"], duration=192, syncedLyrics="[00:01]Снег")
 wrong = dict(record, duration=280)

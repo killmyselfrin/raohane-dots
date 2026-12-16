@@ -14,8 +14,8 @@ on:
       - 'modules/valora/ValoraDesktopMediaStyles.qml'
       - 'modules/valora/ValoraLyricTiming.js'
       - 'scripts/lyrics-resolve.py'
-      - 'scripts/test-lyrics-resolver.py'
-      - 'scripts/test-lyric-timing.cjs'
+      - 'tests/test-lyrics-resolver.py'
+      - 'tests/test-lyric-timing.cjs'
       - 'modules/valora/ValoraMediaLyricsHeader.qml'
       - 'modules/valora/ValoraMediaLyricsStatus.qml'
       - 'modules/valora/ValoraMediaLyricsViewport.qml'
@@ -28,13 +28,13 @@ on:
       - 'modules/valora/config/ValoraConfig.qml'
       - 'modules/valora/services/ValoraMedia.qml'
       - 'modules/valora/services/ValoraLyrics.qml'
-      - 'scripts/media-header-boundary-audit.sh'
-      - 'scripts/media-hud-boundary-audit.sh'
-      - 'scripts/media-lyric-boundary-audit.sh'
-      - 'scripts/media-status-boundary-audit.sh'
-      - 'scripts/media-viewport-boundary-audit.sh'
-      - 'scripts/media-stage-boundary-audit.sh'
-      - 'scripts/media-overlay-boundary-audit.sh'
+      - 'tests/media-header-boundary-audit.sh'
+      - 'tests/media-hud-boundary-audit.sh'
+      - 'tests/media-lyric-boundary-audit.sh'
+      - 'tests/media-status-boundary-audit.sh'
+      - 'tests/media-viewport-boundary-audit.sh'
+      - 'tests/media-stage-boundary-audit.sh'
+      - 'tests/media-overlay-boundary-audit.sh'
       - '.github/workflows/media-overlay-boundary.yml'
   pull_request:
     paths:
@@ -48,8 +48,8 @@ on:
       - 'modules/valora/ValoraDesktopMediaStyles.qml'
       - 'modules/valora/ValoraLyricTiming.js'
       - 'scripts/lyrics-resolve.py'
-      - 'scripts/test-lyrics-resolver.py'
-      - 'scripts/test-lyric-timing.cjs'
+      - 'tests/test-lyrics-resolver.py'
+      - 'tests/test-lyric-timing.cjs'
       - 'modules/valora/ValoraMediaLyricsHeader.qml'
       - 'modules/valora/ValoraMediaLyricsStatus.qml'
       - 'modules/valora/ValoraMediaLyricsViewport.qml'
@@ -62,13 +62,13 @@ on:
       - 'modules/valora/config/ValoraConfig.qml'
       - 'modules/valora/services/ValoraMedia.qml'
       - 'modules/valora/services/ValoraLyrics.qml'
-      - 'scripts/media-header-boundary-audit.sh'
-      - 'scripts/media-hud-boundary-audit.sh'
-      - 'scripts/media-lyric-boundary-audit.sh'
-      - 'scripts/media-status-boundary-audit.sh'
-      - 'scripts/media-viewport-boundary-audit.sh'
-      - 'scripts/media-stage-boundary-audit.sh'
-      - 'scripts/media-overlay-boundary-audit.sh'
+      - 'tests/media-header-boundary-audit.sh'
+      - 'tests/media-hud-boundary-audit.sh'
+      - 'tests/media-lyric-boundary-audit.sh'
+      - 'tests/media-status-boundary-audit.sh'
+      - 'tests/media-viewport-boundary-audit.sh'
+      - 'tests/media-stage-boundary-audit.sh'
+      - 'tests/media-overlay-boundary-audit.sh'
       - '.github/workflows/media-overlay-boundary.yml'
   workflow_dispatch:
 
@@ -99,13 +99,13 @@ jobs:
 
       - name: Validate audit syntax
         run: |
-          bash -n scripts/media-overlay-boundary-audit.sh
-          bash -n scripts/media-lyric-boundary-audit.sh
-          bash -n scripts/media-hud-boundary-audit.sh
-          bash -n scripts/media-header-boundary-audit.sh
-          bash -n scripts/media-status-boundary-audit.sh
-          bash -n scripts/media-viewport-boundary-audit.sh
-          bash -n scripts/media-stage-boundary-audit.sh
+          bash -n tests/media-overlay-boundary-audit.sh
+          bash -n tests/media-lyric-boundary-audit.sh
+          bash -n tests/media-hud-boundary-audit.sh
+          bash -n tests/media-header-boundary-audit.sh
+          bash -n tests/media-status-boundary-audit.sh
+          bash -n tests/media-viewport-boundary-audit.sh
+          bash -n tests/media-stage-boundary-audit.sh
 
       - name: Parse media placement QML
         shell: bash
@@ -126,10 +126,10 @@ jobs:
 
       - name: Validate media overlay boundary
         run: |
-          bash scripts/media-overlay-boundary-audit.sh
-          bash scripts/media-lyric-boundary-audit.sh
-          bash scripts/media-hud-boundary-audit.sh
-          bash scripts/media-header-boundary-audit.sh
-          bash scripts/media-status-boundary-audit.sh
-          bash scripts/media-viewport-boundary-audit.sh
-          bash scripts/media-stage-boundary-audit.sh
+          bash tests/media-overlay-boundary-audit.sh
+          bash tests/media-lyric-boundary-audit.sh
+          bash tests/media-hud-boundary-audit.sh
+          bash tests/media-header-boundary-audit.sh
+          bash tests/media-status-boundary-audit.sh
+          bash tests/media-viewport-boundary-audit.sh
+          bash tests/media-stage-boundary-audit.sh

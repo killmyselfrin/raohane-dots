@@ -6,7 +6,7 @@ on:
     paths:
       - 'VERSION'
       - 'LICENSE'
-      - 'NOTICE-UPSTREAM.md'
+      - 'docs/licenses/NOTICE-UPSTREAM.md'
       - 'shell.qml'
       - 'qmldir'
       - 'assets/**'
@@ -15,14 +15,17 @@ on:
       - 'modules/**'
       - 'panelFamilies/**'
       - 'scripts/**'
+      - 'tests/**'
       - 'translations/**'
       - 'install-valora.sh'
+      - 'install.sh'
+      - 'install/install-valora.sh'
       - '.github/workflows/release-boundary.yml'
   pull_request:
     paths:
       - 'VERSION'
       - 'LICENSE'
-      - 'NOTICE-UPSTREAM.md'
+      - 'docs/licenses/NOTICE-UPSTREAM.md'
       - 'shell.qml'
       - 'qmldir'
       - 'assets/**'
@@ -31,8 +34,11 @@ on:
       - 'modules/**'
       - 'panelFamilies/**'
       - 'scripts/**'
+      - 'tests/**'
       - 'translations/**'
       - 'install-valora.sh'
+      - 'install.sh'
+      - 'install/install-valora.sh'
       - '.github/workflows/release-boundary.yml'
   workflow_dispatch:
 
@@ -65,10 +71,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bash -n scripts/source-lineage-audit.sh
+          bash -n tests/source-lineage-audit.sh
           bash -n scripts/package-release.sh
           bash -n scripts/release-live-check.sh
-          bash -n scripts/runtime-payload-audit.sh
+          bash -n tests/runtime-payload-audit.sh
           bash -n scripts/prune-runtime.sh
           bash -n scripts/validate-runtime-payload.sh
           bash -n scripts/valora
@@ -79,7 +85,7 @@ jobs:
 
       - name: Validate source lineage
         shell: bash
-        run: bash scripts/source-lineage-audit.sh
+        run: bash tests/source-lineage-audit.sh
 
       - name: Build and verify source release archive
         shell: bash

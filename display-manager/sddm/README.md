@@ -34,8 +34,8 @@ Set `ReduceMotion=true` in the installed theme's `theme.conf.user` under
 
 ## Verification
 
-`bash scripts/sddm-theme-audit.sh` checks install/authentication contracts.
-`python3 scripts/test-sddm-theme.py` additionally exercises the actual QML with
+`bash tests/sddm-theme-audit.sh` checks install/authentication contracts.
+`python3 tests/test-sddm-theme.py` additionally exercises the actual QML with
 mock SDDM models using PySide6 (test dependency only). This does not test PAM.
 
 Before merging: test the Qt 6 SDDM greeter on the target machine, wrong/correct

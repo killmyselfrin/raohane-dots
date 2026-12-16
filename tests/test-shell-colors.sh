@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run with QML=/path/to/qt6/bin/qml bash scripts/test-shell-colors.sh.
+# Run with QML=/path/to/qt6/bin/qml bash tests/test-shell-colors.sh.
 # Load the real shared component and theme without a desktop or live services.
 set -euo pipefail
 src="$(cd "$(dirname "$0")/../modules/valora" && pwd)"

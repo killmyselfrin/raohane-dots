@@ -4,18 +4,22 @@ on:
   push:
     paths:
       - "install-valora.sh"
+      - 'install.sh'
+      - 'install/install-valora.sh'
       - "scripts/hyprland-config-mode.sh"
-      - "scripts/test-hyprland-config-mode.sh"
+      - "tests/test-hyprland-config-mode.sh"
       - "scripts/import-shell-profile.py"
-      - "scripts/test-profile-import.py"
+      - "tests/test-profile-import.py"
       - ".github/workflows/installer-check.yml"
   pull_request:
     paths:
       - "install-valora.sh"
+      - 'install.sh'
+      - 'install/install-valora.sh'
       - "scripts/hyprland-config-mode.sh"
-      - "scripts/test-hyprland-config-mode.sh"
+      - "tests/test-hyprland-config-mode.sh"
       - "scripts/import-shell-profile.py"
-      - "scripts/test-profile-import.py"
+      - "tests/test-profile-import.py"
       - ".github/workflows/installer-check.yml"
 
 permissions:
@@ -31,12 +35,14 @@ jobs:
 
       - name: Check shell syntax
         run: |
+          bash -n install.sh
           bash -n install-valora.sh
+          bash -n install/install-valora.sh
           bash -n scripts/hyprland-config-mode.sh
-          bash -n scripts/test-hyprland-config-mode.sh
+          bash -n tests/test-hyprland-config-mode.sh
 
       - name: Test Hyprland config selection
-        run: bash scripts/test-hyprland-config-mode.sh
+        run: bash tests/test-hyprland-config-mode.sh
 
       - name: Test profile upgrades
-        run: python3 scripts/test-profile-import.py
+        run: python3 tests/test-profile-import.py

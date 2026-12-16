@@ -77,11 +77,11 @@ In fish shell:
 ```fish
 cd ~/Valora
 git pull --ff-only
-bash scripts/wallpaper-boundary-audit.sh
+bash tests/wallpaper-boundary-audit.sh
 # When ffmpeg and Pillow are installed, this now also generates a real test
 # MP4 and verifies the exact cache thumbnail path/decoded image.
-bash scripts/bar-boundary-audit.sh
-bash scripts/runtime-payload-audit.sh
+bash tests/bar-boundary-audit.sh
+bash tests/runtime-payload-audit.sh
 ./install-valora.sh --no-deps --no-login-theme --no-start
 systemctl --user reset-failed valora.service
 systemctl --user start valora.service

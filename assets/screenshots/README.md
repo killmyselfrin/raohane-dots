@@ -49,4 +49,4 @@ collection listed in [online-anime.json](../wallpapers/online-anime.json);
 original artwork rights remain with their creators.
 
 The feather-nova emblem is AI-generated Valora artwork. Its simplified SVG
-companion and provenance are described in [NOTICE-UPSTREAM](../../NOTICE-UPSTREAM.md).
+companion and provenance are described in [NOTICE-UPSTREAM](../../docs/licenses/NOTICE-UPSTREAM.md).

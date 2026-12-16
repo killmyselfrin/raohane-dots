@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-script = Path(__file__).with_name('wallpaper-palette.py')
+script = Path(__file__).resolve().parents[1] / "scripts" / 'wallpaper-palette.py'
 with tempfile.TemporaryDirectory() as directory:
     path = Path(directory) / 'wallpaper.png'
     for color in ('#808080', '#ffffff', '#000000', '#ff0000', '#00ff00', '#0000ff'):

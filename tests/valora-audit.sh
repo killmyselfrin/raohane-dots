@@ -14,7 +14,7 @@ required_root=(
   qmldir
   VERSION
   LICENSE
-  NOTICE-UPSTREAM.md
+  docs/licenses/NOTICE-UPSTREAM.md
   panelFamilies/ValoraFamily.qml
   modules/valora/qmldir
   modules/valora/config/qmldir
@@ -34,34 +34,36 @@ required_root=(
   scripts/valora
   scripts/lyrics-resolve.py
   scripts/theme-catalog.py
-  scripts/valora-audit.sh
-  scripts/source-lineage-audit.sh
-  scripts/product-branding-audit.sh
-  scripts/theme-library-audit.sh
-  scripts/nix-boundary-audit.sh
-  scripts/runtime-payload-audit.sh
+  tests/valora-audit.sh
+  tests/source-lineage-audit.sh
+  tests/product-branding-audit.sh
+  tests/theme-library-audit.sh
+  tests/nix-boundary-audit.sh
+  tests/runtime-payload-audit.sh
   scripts/package-release.sh
   scripts/release-live-check.sh
-  scripts/runtime-surface-boundary-audit.sh
-  scripts/phase4-visible-runtime-audit.sh
+  tests/runtime-surface-boundary-audit.sh
+  tests/phase4-visible-runtime-audit.sh
   scripts/phase4-live-check.sh
-  scripts/multimonitor-boundary-audit.sh
-  scripts/fullscreen-boundary-audit.sh
-  scripts/primary-surface-boundary-audit.sh
-  scripts/overview-pointer-boundary-audit.sh
-  scripts/privacy-performance-audit.sh
-  scripts/sidebar-performance-audit.sh
-  scripts/bluetooth-performance-audit.sh
-  scripts/easyeffects-performance-audit.sh
-  scripts/keyboard-layout-boundary-audit.sh
-  scripts/desktop-widget-boundary-audit.sh
-  scripts/wallpaper-studio-audit.sh
+  tests/multimonitor-boundary-audit.sh
+  tests/fullscreen-boundary-audit.sh
+  tests/primary-surface-boundary-audit.sh
+  tests/overview-pointer-boundary-audit.sh
+  tests/privacy-performance-audit.sh
+  tests/sidebar-performance-audit.sh
+  tests/bluetooth-performance-audit.sh
+  tests/easyeffects-performance-audit.sh
+  tests/keyboard-layout-boundary-audit.sh
+  tests/desktop-widget-boundary-audit.sh
+  tests/wallpaper-studio-audit.sh
   scripts/install-deps.sh
   scripts/migrate-legacy-config.py
   scripts/screen-translate.sh
   scripts/region-ocr.sh
   scripts/region-search.sh
+  install.sh
   install-valora.sh
+  install/install-valora.sh
   install/arch/required.txt
   install/arch/features.txt
 )
@@ -256,45 +258,45 @@ rg -q '\$RUNTIME/scripts/release-live-check\.sh' scripts/valora \
 rg -q 'run_release_validator "\$@"' scripts/valora \
   || fail 'validate release route does not execute the release validator'
 
-rg -q 'VALORA_CONFIG_FILE="\$VALORA_CONFIG/native\.json"' install-valora.sh \
+rg -q 'VALORA_CONFIG_FILE="\$VALORA_CONFIG/native\.json"' install/install-valora.sh \
   || fail 'installer does not use native.json as the authoritative config'
-rg -q 'VALORA_AUTOSTART_FILE="\$VALORA_CONFIG/autostart\.conf"' install-valora.sh \
+rg -q 'VALORA_AUTOSTART_FILE="\$VALORA_CONFIG/autostart\.conf"' install/install-valora.sh \
   || fail 'installer does not use native Valora autostart'
-rg -q 'defaults/native\.json' install-valora.sh \
+rg -q 'defaults/native\.json' install/install-valora.sh \
   || fail 'installer does not seed native schema defaults'
-rg -q 'migrate-legacy-config\.py' install-valora.sh \
+rg -q 'migrate-legacy-config\.py' install/install-valora.sh \
   || fail 'installer lost safe legacy conversion'
-rg -q 'scripts/install-deps\.sh' install-valora.sh \
+rg -q 'scripts/install-deps\.sh' install/install-valora.sh \
   || fail 'main installer is not using the Valora dependency installer'
 
 # Nocturne Glass rules must stay scoped to designated floating layer surfaces.
 for namespace in valora-control-center valora-launcher valora-overview valora-radio-panel; do
-  rg -Fq "quickshell:$namespace" install-valora.sh \
+  rg -Fq "quickshell:$namespace" install/install-valora.sh \
     || fail "Nocturne Glass layer rule missing for $namespace"
 done
-rg -q 'hl\.layer_rule\(' install-valora.sh \
+rg -q 'hl\.layer_rule\(' install/install-valora.sh \
   || fail 'Hyprland Lua integration lost the scoped layer blur rules'
-rg -q 'layerrule = blur on, match:namespace' install-valora.sh \
+rg -q 'layerrule = blur on, match:namespace' install/install-valora.sh \
   || fail 'Hyprland 0.55–0.56 layer-rule syntax is missing'
-rg -q 'layerrule = blur, quickshell:valora-control-center' install-valora.sh \
+rg -q 'layerrule = blur, quickshell:valora-control-center' install/install-valora.sh \
   || fail 'Hyprland <=0.54 layer-rule compatibility is missing'
 for contract in \
   'layerrule = blur on, match:namespace ^quickshell:valora-radio-panel$' \
   'layerrule = blur, quickshell:valora-radio-panel' \
   'match = { namespace = "^quickshell:valora-radio-panel$" }'; do
-  rg -Fq "$contract" install-valora.sh || fail "radio panel glass missing version-specific rule: $contract"
+  rg -Fq "$contract" install/install-valora.sh || fail "radio panel glass missing version-specific rule: $contract"
 done
-if rg -n 'quickshell:valora-(bar|settings|wallpaper-selector)' install-valora.sh; then
+if rg -n 'quickshell:valora-(bar|settings|wallpaper-selector)' install/install-valora.sh; then
   fail 'Nocturne Glass must not blur Bar, Settings or Wallpaper Selector'
 fi
 
-if rg -n '^[[:space:]]+"(modules/common|modules/ii|services|panelFamilies/IllogicalImpulseFamily\.qml)"' install-valora.sh; then
+if rg -n '^[[:space:]]+"(modules/common|modules/ii|services|panelFamilies/IllogicalImpulseFamily\.qml)"' install/install-valora.sh; then
   fail 'installer still requires inherited runtime trees'
 fi
-if rg -n '\bAUTOSTART_SOURCE_LINE\b' install-valora.sh; then
+if rg -n '\bAUTOSTART_SOURCE_LINE\b' install/install-valora.sh; then
   fail 'installer can still source the retired Hyprland autostart path'
 fi
-if rg -n 'install-foundation-deps|sync-end4-foundation|git[[:space:]]+clone' install-valora.sh scripts/install-deps.sh scripts/valora; then
+if rg -n 'install-foundation-deps|sync-end4-foundation|git[[:space:]]+clone' install/install-valora.sh scripts/install-deps.sh scripts/valora; then
   fail 'normal install/doctor path executes upstream shell infrastructure'
 fi
 
@@ -303,50 +305,50 @@ rg -q '"schemaVersion"[[:space:]]*:[[:space:]]*18' defaults/native.json \
 python3 scripts/migrate-legacy-config.py --help >/dev/null
 
 bash -n scripts/valora
-bash -n scripts/valora-audit.sh
-bash -n scripts/source-lineage-audit.sh
-bash -n scripts/product-branding-audit.sh
-bash -n scripts/theme-library-audit.sh
-bash -n scripts/nix-boundary-audit.sh
-bash -n scripts/runtime-payload-audit.sh
+bash -n tests/valora-audit.sh
+bash -n tests/source-lineage-audit.sh
+bash -n tests/product-branding-audit.sh
+bash -n tests/theme-library-audit.sh
+bash -n tests/nix-boundary-audit.sh
+bash -n tests/runtime-payload-audit.sh
 bash -n scripts/package-release.sh
 bash -n scripts/release-live-check.sh
-bash -n scripts/runtime-surface-boundary-audit.sh
-bash -n scripts/phase4-visible-runtime-audit.sh
+bash -n tests/runtime-surface-boundary-audit.sh
+bash -n tests/phase4-visible-runtime-audit.sh
 bash -n scripts/phase4-live-check.sh
-bash -n scripts/multimonitor-boundary-audit.sh
-bash -n scripts/fullscreen-boundary-audit.sh
-bash -n scripts/primary-surface-boundary-audit.sh
-bash -n scripts/overview-pointer-boundary-audit.sh
-bash -n scripts/privacy-performance-audit.sh
-bash -n scripts/sidebar-performance-audit.sh
-bash -n scripts/bluetooth-performance-audit.sh
-bash -n scripts/easyeffects-performance-audit.sh
-bash -n scripts/keyboard-layout-boundary-audit.sh
-bash -n scripts/desktop-widget-boundary-audit.sh
-bash -n scripts/wallpaper-studio-audit.sh
+bash -n tests/multimonitor-boundary-audit.sh
+bash -n tests/fullscreen-boundary-audit.sh
+bash -n tests/primary-surface-boundary-audit.sh
+bash -n tests/overview-pointer-boundary-audit.sh
+bash -n tests/privacy-performance-audit.sh
+bash -n tests/sidebar-performance-audit.sh
+bash -n tests/bluetooth-performance-audit.sh
+bash -n tests/easyeffects-performance-audit.sh
+bash -n tests/keyboard-layout-boundary-audit.sh
+bash -n tests/desktop-widget-boundary-audit.sh
+bash -n tests/wallpaper-studio-audit.sh
 bash -n scripts/install-deps.sh
 bash -n scripts/screen-translate.sh
 bash -n scripts/region-ocr.sh
 bash -n scripts/region-search.sh
 bash -n scripts/videos/record.sh
-bash -n install-valora.sh
+bash -n install/install-valora.sh
 
-bash scripts/source-lineage-audit.sh
-bash scripts/product-branding-audit.sh
-bash scripts/theme-library-audit.sh
-bash scripts/nix-boundary-audit.sh
-bash scripts/phase4-visible-runtime-audit.sh
-bash scripts/multimonitor-boundary-audit.sh
-bash scripts/fullscreen-boundary-audit.sh
-bash scripts/primary-surface-boundary-audit.sh
-bash scripts/overview-pointer-boundary-audit.sh
-bash scripts/privacy-performance-audit.sh
-bash scripts/sidebar-performance-audit.sh
-bash scripts/bluetooth-performance-audit.sh
-bash scripts/easyeffects-performance-audit.sh
-bash scripts/keyboard-layout-boundary-audit.sh
-bash scripts/desktop-widget-boundary-audit.sh
-bash scripts/wallpaper-studio-audit.sh
+bash tests/source-lineage-audit.sh
+bash tests/product-branding-audit.sh
+bash tests/theme-library-audit.sh
+bash tests/nix-boundary-audit.sh
+bash tests/phase4-visible-runtime-audit.sh
+bash tests/multimonitor-boundary-audit.sh
+bash tests/fullscreen-boundary-audit.sh
+bash tests/primary-surface-boundary-audit.sh
+bash tests/overview-pointer-boundary-audit.sh
+bash tests/privacy-performance-audit.sh
+bash tests/sidebar-performance-audit.sh
+bash tests/bluetooth-performance-audit.sh
+bash tests/easyeffects-performance-audit.sh
+bash tests/keyboard-layout-boundary-audit.sh
+bash tests/desktop-widget-boundary-audit.sh
+bash tests/wallpaper-studio-audit.sh
 
 printf 'valora-audit: native bootstrap, source lineage, release CLI, coordinated Task Manager, owned lyrics resolver, Phase 4 runtime contract, overview routing, multi-monitor/fullscreen behavior and native release boundaries are valid\n'

@@ -12,7 +12,7 @@ Current source/runtime boundary:
 - active QML/product code lives under `modules/valora/`;
 - Valora owns service adapters, state, theme, reusable widgets/helpers/models and the persisted config/path framework;
 - `defaults/native.json` is the current native schema baseline;
-- `install/arch/*.txt`, `scripts/install-deps.sh` and `install-valora.sh` are the supported install/dependency path;
+- `install/arch/*.txt`, `scripts/install-deps.sh` and `install/install-valora.sh` are the supported install/dependency path;
 - retired `modules/ii`, `modules/common`, root inherited `services`, upstream family fallbacks and sync/bootstrap trees must not be reintroduced.
 
 Do not build new features against historical upstream shell namespaces. If mature behavior must be studied, use upstream repositories as references and implement the resulting product path through Valora-owned APIs.
@@ -27,11 +27,11 @@ Historical migration/provenance sources include:
 
 Preserve GNU GPLv3 obligations for covered derivative work. Runtime independence does not mean every retained asset, translation, default or historical implementation became independently authored.
 
-- Keep `LICENSE` and `NOTICE-UPSTREAM.md` accurate.
+- Keep `LICENSE` and `docs/licenses/NOTICE-UPSTREAM.md` accurate.
 - Preserve applicable upstream/third-party notices for retained code, data, assets, shaders, integrations, icons, prompts or themes.
 - Do not remove attribution merely because an upstream runtime dependency was deleted.
 - Do not bundle font binaries; fonts remain package-managed.
-- Run `bash scripts/source-lineage-audit.sh` for provenance/release-boundary changes.
+- Run `bash tests/source-lineage-audit.sh` for provenance/release-boundary changes.
 
 ## Product target
 
@@ -161,14 +161,14 @@ Do not create a release from a dirty tracked working tree or bypass provenance/r
 Run the relevant focused audit plus the umbrella audit:
 
 ```bash
-bash scripts/valora-audit.sh
+bash tests/valora-audit.sh
 ```
 
 For release/provenance work also run:
 
 ```bash
-bash scripts/source-lineage-audit.sh
-bash scripts/runtime-payload-audit.sh
+bash tests/source-lineage-audit.sh
+bash tests/runtime-payload-audit.sh
 bash scripts/package-release.sh
 ```
 

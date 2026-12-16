@@ -6,7 +6,7 @@
 
 A Quickshell desktop for **Hyprland**. Match the interface to your wallpaper, place widgets on the desktop and open the day panel from the clock.
 
-[English](README.md) · [Русский](README.ru.md) · [Installation](#installation) · [Music player](#music-player) · [Documentation](#documentation)
+[English](README.md) · [Русский](docs/README.ru.md) · [Installation](#installation) · [Music player](#music-player) · [Documentation](#documentation)
 
 [![Valora desktop, lyrics and wallpaper transitions](assets/showcase/valora/preview.gif)](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-After-Rain.mp4)
 
@@ -217,8 +217,8 @@ Before treating a build as release-ready, validate it on real hardware: installa
 Useful checks:
 
 ```bash
-bash scripts/valora-audit.sh
-bash scripts/runtime-payload-audit.sh
+bash tests/valora-audit.sh
+bash tests/runtime-payload-audit.sh
 valora doctor all
 valora validate smoke
 ```
@@ -227,23 +227,12 @@ The full live release procedure is in [Release validation](docs/RELEASE-VALIDATI
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Release validation](docs/RELEASE-VALIDATION.md)
-- [Theme format and user presets](docs/THEMES.md)
-- [Wallpaper Studio 2.0](docs/WALLPAPER-STUDIO-2-VALIDATION.md)
-- [Wallpaper Studio Material redesign and Matugen](docs/WALLPAPER-STUDIO-MATERIAL-REDESIGN.md)
-- [Bar, Welcome and wallpaper collection](docs/BAR-WELCOME-PACK-VALIDATION.md)
-- [Halo Bar and Chromatic Flow](docs/HALO-BAR-VALIDATION.md)
-- [Desktop Widget Face Library](docs/WIDGET-FACE-LIBRARY.md)
-- [NixOS / Home Manager](docs/NIX.md)
-- [Contributing](CONTRIBUTING.md)
-- [Localization](translations/l10n/README.md)
-- [Changelog](CHANGELOG.md)
-- [Screenshot capture notes and artwork credits](assets/screenshots/README.md)
+- [Documentation index](docs/README.md) · [Theme presets](docs/THEMES.md) · [NixOS](docs/NIX.md)
+- [Architecture](docs/ARCHITECTURE.md) · [Contributing](.github/CONTRIBUTING.md) · [Localization](translations/l10n/README.md)
+- [Changelog](docs/CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) · [Release validation](docs/RELEASE-VALIDATION.md)
 
 ## Credits and license
 
 Valora is developed and maintained by [@killmyselfrin](https://github.com/killmyselfrin).
 
-Released under the [GNU General Public License v3.0](LICENSE). Retained or adapted code, translations and assets preserve their applicable licenses and attribution; see [NOTICE-UPSTREAM.md](NOTICE-UPSTREAM.md), [wallpaper credits](assets/wallpapers/README.md) and [screenshot notes](assets/screenshots/README.md).
+Released under the [GNU General Public License v3.0](LICENSE). Retained or adapted code, translations and assets preserve their applicable licenses and attribution; see [NOTICE-UPSTREAM.md](docs/licenses/NOTICE-UPSTREAM.md), [wallpaper credits](assets/wallpapers/README.md) and [screenshot notes](assets/screenshots/README.md).

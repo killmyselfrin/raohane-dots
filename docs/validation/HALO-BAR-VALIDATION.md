@@ -98,11 +98,11 @@ color, the cached/fallback palette remains available.
 ```fish
 cd ~/Valora
 git pull --ff-only
-bash scripts/bar-boundary-audit.sh
-bash scripts/wallpaper-studio-audit.sh
+bash tests/bar-boundary-audit.sh
+bash tests/wallpaper-studio-audit.sh
 # Geometry regression test includes sizes from 320 to 3840 logical px.
-bash scripts/multimonitor-boundary-audit.sh
-bash scripts/fullscreen-boundary-audit.sh
+bash tests/multimonitor-boundary-audit.sh
+bash tests/fullscreen-boundary-audit.sh
 ./install-valora.sh --no-deps --no-login-theme --no-start
 systemctl --user reset-failed valora.service
 systemctl --user restart valora.service
