@@ -8,6 +8,9 @@ ASSUME_YES=0
 INSTALL_LOGIN_THEME=1
 START_AFTER_INSTALL=1
 MIGRATE_LEGACY=0
+choice=""
+MENU=1
+if (($#)); then MENU=0; fi
 
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
   RESET=$'\033[0m'
@@ -32,6 +35,8 @@ Usage:
   bash install.sh [OPTIONS]
 
 Options:
+  --uninstall       Remove the user installation (alias --deinstall).
+  --dry-run         Preview removal with --uninstall.
   --yes             Accept recommended choices without interactive questions.
   --no-login-theme  Do not install/select the Valora SDDM theme.
   --no-start        Install and enable autostart without starting Valora now.
@@ -39,6 +44,12 @@ Options:
   -h, --help        Show this help.
 EOF
 }
+
+case "${1:-}" in
+  --deinstall|--uninstall|uninstall|deinstall)
+    shift
+    exec python3 "$ROOT/scripts/uninstall.py" "$@" ;;
+esac
 
 while (($#)); do
   case "$1" in
@@ -58,7 +69,7 @@ line() {
 
 header() {
   clear 2>/dev/null || true
-  printf '\n%s%s  ラオハネ%s  %sVALORA%s\n' "$BOLD" "$VIOLET" "$RESET" "$BOLD$WHITE" "$RESET"
+  printf '\n%s%s  ◈%s  %sVALORA%s\n' "$BOLD" "$VIOLET" "$RESET" "$BOLD$WHITE" "$RESET"
   printf '%s  Hyprland desktop shell · guided installation%s\n\n' "$DIM" "$RESET"
   line
 }
@@ -149,6 +160,17 @@ feature_count=$((total_count - core_count))
 missing_count=${#missing_packages[@]}
 installed_count=$((total_count - missing_count))
 
+if ((MENU)) && [[ -t 0 && -t 2 && ${TERM:-dumb} != dumb ]] && command -v python3 >/dev/null; then
+  choice="$(python3 "$ROOT/install/menu.py" "$INSTALL_LOGIN_THEME" "$START_AFTER_INSTALL" \
+    "${full_packages[@]}" -- "${missing_packages[@]}" 3>&1 >&2)" || exit 1
+  case "$choice" in
+    exit) exit 0 ;;
+    remove) exec python3 "$ROOT/scripts/uninstall.py" ;;
+    "install "*) read -r _ INSTALL_LOGIN_THEME START_AFTER_INSTALL <<<"$choice" ;;
+    *) exit 1 ;;
+  esac
+fi
+
 info "Dependency profile: ${total_count} requirements · ${core_count} core + ${feature_count} desktop features"
 info "Current system: ${installed_count}/${total_count} already satisfied · ${missing_count} missing"
 
@@ -177,13 +199,13 @@ else
   ok 'Dependency set verified'
 fi
 
-if ((INSTALL_LOGIN_THEME)) && ((ASSUME_YES == 0)); then
+if [[ -z "${choice:-}" ]] && ((INSTALL_LOGIN_THEME)) && ((ASSUME_YES == 0)); then
   if ! confirm 'Install and select the Valora SDDM login theme?' yes; then
     INSTALL_LOGIN_THEME=0
   fi
 fi
 
-if ((START_AFTER_INSTALL)) && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && ((ASSUME_YES == 0)); then
+if [[ -z "${choice:-}" ]] && ((START_AFTER_INSTALL)) && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && ((ASSUME_YES == 0)); then
   if ! confirm 'Start Valora automatically after installation?' yes; then
     START_AFTER_INSTALL=0
   fi

@@ -15,6 +15,7 @@ Usage: valora <command> [args]
 
 Shell:
   run | start | stop | restart | status | logs
+  uninstall | deinstall [--dry-run | --yes]
   launcher | control | settings | media | desktop | session | translate
   wallpaper [toggle|random]
   theme [list|import FILE|remove ID|export ID FILE]
@@ -530,6 +531,10 @@ recover_audio() {
 }
 
 case "${1:-help}" in
+  uninstall|deinstall)
+    shift
+    exec python3 "$RUNTIME/scripts/uninstall.py" "$@"
+    ;;
   run)
     prune_runtime_if_needed
     exec qs -c "$QS_CONFIG"

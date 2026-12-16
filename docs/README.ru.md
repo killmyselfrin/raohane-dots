@@ -107,6 +107,14 @@ sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jet
 
 ### Arch Linux и производные
 
+Для быстрой установки нужны Git, curl и Python 3. Откройте терминал от обычного пользователя. Команда загружает и запускает [скрипт установки](../install/bootstrap.sh) из ветки `main`.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/killmyselfrin/Velora/main/install/bootstrap.sh | bash
+```
+
+В меню используйте стрелки, Enter и Q. Можно посмотреть список пакетов, выбрать тему входа SDDM и запуск после установки. Для обновления запустите команду ещё раз. Настройки сохранятся.
+
 В настроенной сессии **Hyprland** откройте терминал в корне распакованного архива Valora и запустите мастер установки.
 
 ```bash
@@ -126,6 +134,17 @@ bash install.sh --yes
 Зависимости разделены на два списка:
 - [Обязательные пакеты](../install/arch/required.txt)
 - [Дополнительные пакеты функций](../install/arch/features.txt)
+
+### Удаление
+
+Сначала проверьте список изменений, затем подтвердите удаление.
+
+```bash
+valora deinstall --dry-run
+valora deinstall
+```
+
+Также работают `valora uninstall` и `bash install.sh --uninstall` из исходников. Удаляются пользовательская служба, установленная оболочка и её подключения в Hyprland. Профиль, личные обои, пакеты и общая тема SDDM сохраняются. После удаления заново войдите в сеанс.
 
 ### NixOS / Home Manager
 

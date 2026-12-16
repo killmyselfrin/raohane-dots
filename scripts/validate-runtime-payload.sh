@@ -72,6 +72,8 @@ required=(
   modules/valora/services/ValoraRecorder.qml
   panelFamilies/ValoraFamily.qml
   scripts/autostart.sh
+  scripts/uninstall.py
+  scripts/lock-metrics.py
   scripts/install-deps.sh
   scripts/prune-runtime.sh
   scripts/validate-runtime-payload.sh

@@ -122,6 +122,8 @@ required_runtime=(
   "display-manager/sddm/valora/Main.qml"
   "display-manager/sddm/valora/metadata.desktop"
   "scripts/valora"
+  "scripts/uninstall.py"
+  "scripts/lock-metrics.py"
   "tests/valora-audit.sh"
   "scripts/import-shell-profile.py"
   "scripts/install-deps.sh"
@@ -297,6 +299,9 @@ fi
 find "$RUNTIME" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 mkdir -p "$RUNTIME/modules" "$RUNTIME/panelFamilies" "$RUNTIME/defaults" "$RUNTIME/install"
 cp -a "$ROOT/shell.qml" "$ROOT/qmldir" "$ROOT/VERSION" "$RUNTIME/"
+if [[ -d "$ROOT/.git" ]] && revision="$(git -C "$ROOT" rev-parse --verify HEAD 2>/dev/null)"; then
+  printf '%s\n' "$revision" > "$RUNTIME/REVISION"
+fi
 cp -a "$ROOT/modules/valora" "$RUNTIME/modules/"
 cp -a "$ROOT/panelFamilies/ValoraFamily.qml" "$RUNTIME/panelFamilies/"
 cp -a "$ROOT/defaults/native.json" "$RUNTIME/defaults/"

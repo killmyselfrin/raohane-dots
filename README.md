@@ -109,6 +109,14 @@ Feature availability depends on installed optional packages and the current desk
 
 ### Arch Linux and derivatives
 
+With Git, curl and Python 3 installed, run this as your regular user. This downloads and runs the [bootstrap script](install/bootstrap.sh) from `main`.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/killmyselfrin/Velora/main/install/bootstrap.sh | bash
+```
+
+Use the arrow keys, Enter and Q to review packages, choose the SDDM theme and set whether to start Valora immediately. Run the command again to update while keeping your settings.
+
 In an existing **Hyprland** session, run the installer from the extracted Valora directory.
 
 ```bash
@@ -128,6 +136,17 @@ The unattended mode accepts the installer's default choices. GPU drivers are not
 Dependencies are split into:
 - [Required runtime packages](install/arch/required.txt)
 - [Optional feature packages](install/arch/features.txt)
+
+### Uninstall
+
+Preview the changes, then confirm removal.
+
+```bash
+valora deinstall --dry-run
+valora deinstall
+```
+
+You can also use `valora uninstall` or run `bash install.sh --uninstall` from the checkout. Removal covers the user service, installed shell and Hyprland includes. Your profile, personal wallpapers, packages and system-wide SDDM theme remain in place. Sign out and back in afterwards.
 
 ### NixOS / Home Manager
 

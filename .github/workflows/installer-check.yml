@@ -6,6 +6,10 @@ on:
       - "install-valora.sh"
       - 'install.sh'
       - 'install/install-valora.sh'
+      - 'install/bootstrap.sh'
+      - 'install/menu.py'
+      - 'scripts/uninstall.py'
+      - 'tests/test-installer.py'
       - "scripts/hyprland-config-mode.sh"
       - "tests/test-hyprland-config-mode.sh"
       - "scripts/import-shell-profile.py"
@@ -16,6 +20,10 @@ on:
       - "install-valora.sh"
       - 'install.sh'
       - 'install/install-valora.sh'
+      - 'install/bootstrap.sh'
+      - 'install/menu.py'
+      - 'scripts/uninstall.py'
+      - 'tests/test-installer.py'
       - "scripts/hyprland-config-mode.sh"
       - "tests/test-hyprland-config-mode.sh"
       - "scripts/import-shell-profile.py"
@@ -35,6 +43,7 @@ jobs:
 
       - name: Check shell syntax
         run: |
+          bash -n install/bootstrap.sh
           bash -n install.sh
           bash -n install-valora.sh
           bash -n install/install-valora.sh
@@ -46,3 +55,6 @@ jobs:
 
       - name: Test profile upgrades
         run: python3 tests/test-profile-import.py
+
+      - name: Test removal in an isolated home
+        run: python3 tests/test-installer.py

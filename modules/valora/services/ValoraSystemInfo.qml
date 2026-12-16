@@ -8,6 +8,17 @@ import Quickshell.Io
 Singleton {
     id: root
 
+    // A single read-only sampler for all locked outputs.
+    property int lockReaders: 0
+    property var lockStats: ({})
+    Process {
+        running: root.lockReaders > 0
+        command: ["python3", Quickshell.shellPath("scripts/lock-metrics.py")]
+        stdout: SplitParser {
+            onRead: line => root.lockStats = JSON.parse(line)
+        }
+    }
+
     property string distroName: "Unknown"
     property string distroId: "unknown"
     property string distroIcon: "arch-symbolic"
