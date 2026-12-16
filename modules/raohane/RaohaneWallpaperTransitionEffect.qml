@@ -13,7 +13,7 @@ Item {
     property string effectType: "fade"
     property real progress: 1
     property real strength: 0.65
-    readonly property int variant: ["wave", "lens", "blinds"].indexOf(effectType)
+    readonly property int variant: ["wave", "lens", "blinds", "swipe", "paint", "clock", "hex", "ink", "spiral", "curtain", "diamond", "tide", "petals", "prism", "ripple", "shutter", "rain"].indexOf(effectType)
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     readonly property bool shaderActive: variant >= 0 && !software && progress < 1
     readonly property bool plainImage: effectType === "fade" || effectType === "zoom"

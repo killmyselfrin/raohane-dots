@@ -21,6 +21,20 @@ Item {
         { id: "wave", title: qsTr("Silk wave"), detail: qsTr("A flowing edge") },
         { id: "lens", title: qsTr("Lens"), detail: qsTr("A ring of refracted light") },
         { id: "blinds", title: qsTr("Glass blinds"), detail: qsTr("Staggered vertical strips") },
+        { id: "swipe", title: qsTr("Diagonal"), detail: qsTr("Diagonal") },
+        { id: "paint", title: qsTr("Brush"), detail: qsTr("Brush") },
+        { id: "clock", title: qsTr("Clock"), detail: qsTr("Clock") },
+        { id: "hex", title: qsTr("Honeycomb"), detail: qsTr("Honeycomb") },
+        { id: "ink", title: qsTr("Ink"), detail: qsTr("Ink") },
+        { id: "spiral", title: qsTr("Spiral"), detail: qsTr("Spiral") },
+        { id: "curtain", title: qsTr("Curtains"), detail: qsTr("Curtains") },
+        { id: "diamond", title: qsTr("Diamond"), detail: qsTr("Diamond") },
+        { id: "tide", title: qsTr("Tide"), detail: qsTr("Tide") },
+        { id: "petals", title: qsTr("Petals"), detail: qsTr("Petals") },
+        { id: "prism", title: qsTr("Prism"), detail: qsTr("Prism") },
+        { id: "ripple", title: qsTr("Ripples"), detail: qsTr("Ripples") },
+        { id: "shutter", title: qsTr("Shutter"), detail: qsTr("Shutter") },
+        { id: "rain", title: qsTr("Rain"), detail: qsTr("Rain") },
         { id: "zoom", title: qsTr("Zoom"), detail: qsTr("Gentle camera movement") },
         { id: "fade", title: qsTr("Fade"), detail: qsTr("A quiet crossfade") },
         { id: "wipe", title: qsTr("Wipe"), detail: qsTr("Reveal from left to right") },
@@ -126,6 +140,58 @@ Item {
                     onEditColorsRequested: RaohaneSettingsRouter.request("themes", "")
                 }
 
+                RaohaneSurface {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 58
+                    surfaceRadius: 12
+                    showSheen: false
+                    idleColor: RaohaneTheme.surfaceSubtle
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 14
+                        anchors.rightMargin: 10
+                        spacing: 10
+
+                        RaohaneIcon { text: "folder_open"; iconSize: 18; color: RaohaneTheme.textMuted }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            Text { text: qsTr("Wallpaper directory"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeMicro; font.weight: Font.DemiBold }
+                            Text { Layout.fillWidth: true; text: RaohaneWallpapers.effectiveDirectory; color: RaohaneTheme.textMuted; font.pixelSize: root.width < 540 ? RaohaneTheme.typeTiny : RaohaneTheme.typeCaption; elide: Text.ElideMiddle }
+                        }
+
+                        RaohaneSurface {
+                            Layout.preferredWidth: 34
+                            Layout.preferredHeight: 32
+                            surfaceRadius: 9
+                            interactive: true
+                            showSheen: false
+                            hovered: folderButtonMouse.containsMouse
+                            RaohaneIcon { anchors.centerIn: parent; text: "folder"; iconSize: 15; color: RaohaneTheme.text }
+                            MouseArea { id: folderButtonMouse; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.chooseDirectory() }
+                        }
+
+                        RaohaneSurface {
+                            Layout.preferredWidth: Math.min(230, studioColumn.width * 0.34)
+                            Layout.preferredHeight: 32
+                            surfaceRadius: 9
+                            interactive: true
+                            showSheen: false
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 9
+                                anchors.rightMargin: 8
+                                Text { Layout.fillWidth: true; text: RaohaneWallpapers.effectiveDirectory.split("/").pop() || qsTr("Choose folder"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeLabel; elide: Text.ElideMiddle }
+                                RaohaneIcon { text: "expand_more"; iconSize: 14; color: RaohaneTheme.textMuted }
+                            }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.chooseDirectory() }
+                        }
+                    }
+                }
+
+
                 Text {
                     text: qsTr("Wallpaper picker")
                     font.pixelSize: RaohaneTheme.typeTitle
@@ -194,58 +260,6 @@ Item {
                     }
                 }
 
-                RaohaneSurface {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 58
-                    surfaceRadius: 12
-                    showSheen: false
-                    idleColor: RaohaneTheme.surfaceSubtle
-
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 14
-                        anchors.rightMargin: 10
-                        spacing: 10
-
-                        RaohaneIcon { text: "folder_open"; iconSize: 18; color: RaohaneTheme.textMuted }
-
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 2
-                            Text { text: qsTr("Wallpaper directory"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeMicro; font.weight: Font.DemiBold }
-                            Text { Layout.fillWidth: true; text: RaohaneWallpapers.effectiveDirectory; color: RaohaneTheme.textMuted; font.pixelSize: root.width < 540 ? RaohaneTheme.typeTiny : RaohaneTheme.typeCaption; elide: Text.ElideMiddle }
-                        }
-
-                        RaohaneSurface {
-                            Layout.preferredWidth: 34
-                            Layout.preferredHeight: 32
-                            surfaceRadius: 9
-                            interactive: true
-                            showSheen: false
-                            hovered: folderButtonMouse.containsMouse
-                            RaohaneIcon { anchors.centerIn: parent; text: "folder"; iconSize: 15; color: RaohaneTheme.text }
-                            MouseArea { id: folderButtonMouse; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.chooseDirectory() }
-                        }
-
-                        RaohaneSurface {
-                            Layout.preferredWidth: Math.min(230, studioColumn.width * 0.34)
-                            Layout.preferredHeight: 32
-                            surfaceRadius: 9
-                            interactive: true
-                            showSheen: false
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 9
-                                anchors.rightMargin: 8
-                                Text { Layout.fillWidth: true; text: RaohaneWallpapers.effectiveDirectory.split("/").pop() || qsTr("Choose folder"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeLabel; elide: Text.ElideMiddle }
-                                RaohaneIcon { text: "expand_more"; iconSize: 14; color: RaohaneTheme.textMuted }
-                            }
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.chooseDirectory() }
-                        }
-                    }
-                }
-
-
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -306,7 +320,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     enabled: RaohaneConfig.wallpaperTransitionMode === "random"
-                        || ["zoom", "lens", "wave", "blinds"].includes(RaohaneConfig.wallpaperTransitionEffect)
+                        || ["zoom", "lens", "wave", "blinds", "swipe", "paint", "clock", "hex", "ink", "spiral", "curtain", "diamond", "tide", "petals", "prism", "ripple", "shutter", "rain"].includes(RaohaneConfig.wallpaperTransitionEffect)
                     opacity: enabled ? 1 : 0.5
                     Text { text: qsTr("Effect strength"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeBody }
                     RaohaneSlider {
@@ -424,7 +438,7 @@ Item {
                                 anchors.margins: 10
                                 spacing: 2
                                 Text { text: effectCard.modelData.title; color: "#ffffff"; font.pixelSize: RaohaneTheme.typeBody; font.weight: Font.DemiBold }
-                                Text { text: effectCard.modelData.detail; color: "#c7c9d2"; font.pixelSize: RaohaneTheme.typeCaption }
+                                Text { visible: effectCard.modelData.detail !== effectCard.modelData.title; text: effectCard.modelData.detail; color: "#c7c9d2"; font.pixelSize: RaohaneTheme.typeCaption }
                             }
 
                             MouseArea {

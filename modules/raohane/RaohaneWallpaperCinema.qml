@@ -76,7 +76,7 @@ Item {
     }
 
     function queueVideoThumbnails(): void {
-        thumbnailsReady = false
+        thumbnailsReady = RaohaneWallpapers.useSamples
         thumbnailQueue.restart()
     }
 
@@ -85,7 +85,7 @@ Item {
         interval: 170
         repeat: false
         onTriggered: {
-            if (!root.visible || !root.folderModel || root.folderModel.count <= 0)
+            if (RaohaneWallpapers.useSamples || !root.visible || !root.folderModel || root.folderModel.count <= 0)
                 return
             let videos = false
             for (let index = 0; index < root.folderModel.count; index++) {
@@ -312,8 +312,8 @@ Item {
         // controls. Every arrow directly navigates the real wallpaper model.
         RaohaneSurface {
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Math.min(root.width - 28, 480)
-            Layout.preferredHeight: 48
+            Layout.preferredWidth: Math.min(root.width - 28, 174)
+            Layout.preferredHeight: 38
             surfaceRadius: 16
             raised: true
             showSheen: true
@@ -336,22 +336,7 @@ Item {
                     onTriggered: root.step(-1)
                 }
 
-                RaohaneIcon {
-                    text: "auto_awesome"
-                    iconSize: 16
-                    color: RaohaneTheme.accent
-                }
-
-                Text {
-                    text: root.galleryMode ? qsTr("Gallery") : qsTr("CINEMATIC")
-                    font.pixelSize: 11
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: 1.6
-                    color: RaohaneTheme.text
-                }
-
                 Item { Layout.fillWidth: true }
-
                 Text {
                     text: carousel.count > 0
                         ? qsTr("%1 / %2").arg(carousel.currentIndex + 1).arg(carousel.count)
@@ -645,6 +630,7 @@ Item {
 
         Text {
             Layout.fillWidth: true
+            visible: false
             text: qsTr("Scroll or use the arrows to explore. Double-click to apply.")
             color: RaohaneTheme.textMuted
             font.pixelSize: 10

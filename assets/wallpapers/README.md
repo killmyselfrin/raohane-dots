@@ -37,3 +37,5 @@ no external resources, fonts, scripts or third-party franchise characters.
 `sources/generate-originals.py` reproduces the original vector collection.
 
 Verify the bundled pack with `python3 scripts/wallpaper-pack-audit.py`.
+
+The optional gallery fallback in `motion/` contains two original Velora procedural ribbon loops, Aurora and Ember (H.264, 1280×720, 24 fps), and their JPEG posters. They are separate from the still collections.

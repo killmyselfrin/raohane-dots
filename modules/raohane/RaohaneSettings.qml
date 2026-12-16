@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Effects
+import qs.modules.raohane.services
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -111,9 +113,14 @@ Scope {
             id: workspace
             property bool entered: false
 
-            width: Math.min(parent.width - 64, 1340)
-            height: Math.min(parent.height - 72, 860)
-            anchors.centerIn: parent
+            width: Math.min(parent.width - 64, 1130)
+            height: Math.min(parent.height - 96, 790)
+            property real dx: 0
+            property real dy: 0
+            readonly property real roomX: (parent.width - width) / 2
+            readonly property real roomY: (parent.height - height) / 2
+            x: roomX + Math.max(-roomX, Math.min(roomX, dx))
+            y: roomY + Math.max(-roomY, Math.min(roomY, dy))
             surfaceRadius: RaohaneTheme.radiusLarge
             raised: true
             showSheen: false
@@ -128,6 +135,28 @@ Scope {
             clip: true
             opacity: entered ? 1 : 0
             focus: RaohaneState.settingsOpen
+
+            Loader {
+                anchors.fill: parent
+                anchors.margins: 1
+                active: RaohaneConfig.style.frostedWallpaper === true
+                sourceComponent: Image {
+                    readonly property string path: RaohaneConfig.wallpaperPath || RaohanePaths.defaultWallpaperPath
+                    source: RaohaneWallpapers.isVideo(path)
+                        ? RaohaneWallpapers.generatedVideoPosterUrl(path) : RaohanePaths.fileUrl(path)
+                    sourceSize.width: 640
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    opacity: 0.32
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        blurEnabled: true
+                        blur: 1
+                        blurMax: 48
+                        autoPaddingEnabled: false
+                    }
+                }
+            }
 
             transform: Translate {
                 y: workspace.entered || !RaohaneMotion.panelTransformEnabled ? 0 : 10
@@ -167,6 +196,21 @@ Scope {
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
+            }
+
+            MouseArea {
+                id: titleDrag
+                width: Math.max(0, settingsSearch.x - 6)
+                height: 56
+                cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                property point start
+                onPressed: mouse => start = Qt.point(mouse.x, mouse.y)
+                onPositionChanged: mouse => {
+                    if (!pressed) return
+                    workspace.dx = Math.max(-workspace.roomX, Math.min(workspace.roomX, workspace.x - workspace.roomX + mouse.x - start.x))
+                    workspace.dy = Math.max(-workspace.roomY, Math.min(workspace.roomY, workspace.y - workspace.roomY + mouse.y - start.y))
+                }
+                onDoubleClicked: { workspace.dx = 0; workspace.dy = 0 }
             }
 
             RaohaneSettingsSearch {

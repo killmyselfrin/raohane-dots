@@ -41,7 +41,7 @@ Singleton {
     property string wallpaperTransitionMode: "random"
     property string wallpaperPickerStyle: "classic"
     property real wallpaperTransitionStrength: 0.65
-    readonly property var wallpaperEffects: ["fade", "wipe", "circle", "dissolve", "wave", "lens", "blinds", "zoom"]
+    readonly property var wallpaperEffects: ["fade", "wipe", "circle", "dissolve", "wave", "lens", "blinds", "zoom", "swipe", "paint", "clock", "hex", "ink", "spiral", "curtain", "diamond", "tide", "petals", "prism", "ripple", "shutter", "rain"]
     property string wallpaperTransitionEffect: "fade"
     property real wallpaperDim: 0.06
     property real lockWallpaperDim: 0.28
@@ -89,8 +89,8 @@ Singleton {
     property int barWorkspaceCount: 6
     property string barWorkspaceStyle: "dots"
     property bool barClock24Hour: true
-    property bool barClockShowSeconds: false
-    property string barClockDateFormat: "short"
+    property bool barClockShowSeconds: true
+    property string barClockDateFormat: "compact"
 
     property bool frameEnabled: false
     property int frameThickness: 4
@@ -181,6 +181,7 @@ Singleton {
     // added without scattering a separate save signal across the config API.
     property var style: ({
         interfaceFont: "",
+        frostedWallpaper: false,
         glassOpacity: 1.0,
         borderStrength: 1.0,
         radiusScale: 1.0,
@@ -275,7 +276,7 @@ Singleton {
     function defaultBarModuleLayout(): var {
         return {
             left: ["settings", "launcher", "workspaces"],
-            center: ["clock", "context"],
+            center: ["context", "clock"],
             right: ["tray", "network", "bluetooth", "audio", "notifications", "control", "session"]
         }
     }
@@ -500,6 +501,7 @@ Singleton {
     function defaultStyle(): var {
         return {
             interfaceFont: "",
+            frostedWallpaper: false,
             glassOpacity: 1.0,
             borderStrength: 1.0,
             radiusScale: 1.0,
@@ -555,6 +557,7 @@ Singleton {
         const input = value && typeof value === "object" ? value : {}
         return {
             interfaceFont: typeof input.interfaceFont === "string" ? input.interfaceFont.slice(0, 4096) : "",
+            frostedWallpaper: input.frostedWallpaper === true,
             glassOpacity: root.clampNumber(input.glassOpacity, 0.55, 1.0, 1.0),
             borderStrength: root.clampNumber(input.borderStrength, 0.45, 1.5, 1.0),
             radiusScale: root.clampNumber(input.radiusScale, 0.7, 1.4, 1.0),

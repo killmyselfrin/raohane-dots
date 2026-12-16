@@ -26,6 +26,16 @@ Velora uses the `raohane` command, service and configuration paths. Back up your
 | **Super + W** | Browse wallpapers and transitions |
 | **Super + Esc** | Open settings |
 
+## Settings and wallpapers
+
+Drag the title to the left of the search box to move Settings. Double-click the title to recenter it. **More settings** reveals secondary pages. Under **Appearance**, adjust corner radius and glass opacity or blur the wallpaper inside Settings.
+
+Select **Mosaic** to restore the player, stacked clock with seconds and weather shortcut in the default order. Saved module layouts are preserved until you apply the preset.
+
+Under **Wallpapers**, choose a folder below the wallpaper picker button. **Super + W** opens the gallery. Select **Videos** beside search to browse local clips. Two bundled loops appear when the folder contains no videos. The sliders button opens favorites and collections.
+
+**Transition** offers 22 previews, random selection, duration and strength controls. With Qt software rendering, advanced shaders fall back to a gentle zoom.
+
 ## Fonts and colors
 
 Open **Settings → Appearance → Interface font**. Search by family name and compare Cyrillic, Latin and digits. Select a sample to apply it immediately. The folder button loads a local font file. Keep the file in place between sessions. Reset restores Sans Serif.

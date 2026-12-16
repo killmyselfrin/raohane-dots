@@ -348,15 +348,36 @@ Item {
     Component {
         id: clockComponent
 
-        RaohaneClock {
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.requestPrimary("calendar")
+        RowLayout {
+            spacing: 6
+            RaohaneClock {
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.requestPrimary("calendar")
+                }
+                showDate: root.showDate
+                compactMode: root.compactClock
+                active: root.hostActive
             }
-            showDate: root.showDate
-            compactMode: root.compactClock
-            active: root.hostActive
+
+            RaohaneIconButton {
+                visible: !root.vertical && !root.compactClock && RaohaneConfig.barStylePreset === "mosaic"
+                icon: "partly_cloudy_day"
+                buttonSize: 28
+                iconSize: 18
+                transparentIdle: true
+                Accessible.name: qsTr("Weather")
+                onClicked: RaohaneSettingsRouter.request("weather", "")
+            }
+            Text {
+                visible: !root.vertical && !root.compactClock && RaohaneConfig.barStylePreset === "mosaic"
+                    && RaohaneConfig.weatherEnabled && RaohaneWeather.available
+                text: RaohaneWeather.temperature
+                font.family: RaohaneTheme.interfaceFont
+                font.pixelSize: 12
+                color: RaohaneTheme.text
+            }
         }
     }
 

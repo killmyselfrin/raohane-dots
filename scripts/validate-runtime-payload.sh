@@ -31,6 +31,10 @@ required=(
   assets/icons/velora.svg
   assets/wallpapers/nature/08-path.jpg
   assets/wallpapers/catalog.json
+  assets/wallpapers/motion/Aurora.mp4
+  assets/wallpapers/motion/Aurora.jpg
+  assets/wallpapers/motion/Ember.mp4
+  assets/wallpapers/motion/Ember.jpg
   assets/wallpapers/licenses/CC-BY-SA-4.0.txt
   assets/wallpapers/01-nocturne.svg
   assets/wallpapers/02-cedar.svg

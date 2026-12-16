@@ -142,6 +142,8 @@ Item {
         if (preset.id === "mosaic") {
             RaohaneConfig.barVertical = false
             RaohaneConfig.barModuleLayout = RaohaneConfig.defaultBarModuleLayout()
+            RaohaneConfig.barClockShowSeconds = true
+            RaohaneConfig.barClockDateFormat = "compact"
         }
         if (preset.id === "halo" || preset.id === "orbit") {
             // Preset composition uses the existing native modules and keeps

@@ -13,6 +13,9 @@ Item {
     property var pages: []
     property int currentPage: 0
     property bool compact: false
+    property bool detailed: false
+    readonly property var secondary: ["sound", "backup", "profile", "themes", "screenshot", "quick", "scenes", "graphics", "services", "hyprland"]
+
 
     signal pageRequested(int index)
 
@@ -45,6 +48,7 @@ Item {
     }
 
     function focusPage(index: int): void {
+        if (root.secondary.includes(root.pages[index]?.key)) root.detailed = true
         root.expandPage(index)
         const item = navRepeater.itemAt(Math.max(0, Math.min(root.pages.length - 1, index)))
         if (item)
@@ -119,6 +123,29 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
             color: RaohaneTheme.borderFaint
+        }
+
+        RaohaneSurface {
+            visible: !root.compact
+            Layout.fillWidth: true
+            Layout.preferredHeight: 32
+            surfaceRadius: 9
+            hovered: more.containsMouse
+            active: root.detailed
+            Text {
+                anchors.centerIn: parent
+                text: root.detailed ? qsTr("Essentials") : qsTr("More settings")
+                color: RaohaneTheme.text
+                font.pixelSize: 12
+                font.family: RaohaneTheme.interfaceFont
+            }
+            MouseArea {
+                id: more
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.detailed = !root.detailed
+            }
         }
 
         Flickable {
@@ -203,7 +230,8 @@ Item {
                             function focusControl(): void { navItem.forceActiveFocus(Qt.TabFocusReason) }
 
                             width: navColumn.width
-                            readonly property bool folded: !root.compact && Boolean(root.collapsed[modelData.group])
+                            readonly property bool folded: !root.compact && (Boolean(root.collapsed[modelData.group])
+                                || (!root.detailed && !selected && root.secondary.includes(modelData.key)))
                             readonly property bool heading: !root.compact && firstInGroup
                             visible: heading || !folded
                             height: (heading ? 34 : 0) + (folded ? 0 : 34)
