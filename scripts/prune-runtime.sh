@@ -4,7 +4,7 @@ set -euo pipefail
 TARGET="${1:-}"
 
 if [[ -z "$TARGET" ]]; then
-  echo 'Usage: prune-runtime.sh <installed-raohane-runtime>' >&2
+  echo 'Usage: prune-runtime.sh <installed-valora-runtime>' >&2
   exit 2
 fi
 
@@ -17,20 +17,20 @@ case "$TARGET" in
 esac
 
 [[ -f "$TARGET/shell.qml" ]] || {
-  echo "Not a Raohane runtime: missing $TARGET/shell.qml" >&2
+  echo "Not a Valora runtime: missing $TARGET/shell.qml" >&2
   exit 1
 }
-[[ -d "$TARGET/modules/raohane" ]] || {
-  echo "Not a Raohane runtime: missing $TARGET/modules/raohane" >&2
+[[ -d "$TARGET/modules/valora" ]] || {
+  echo "Not a Valora runtime: missing $TARGET/modules/valora" >&2
   exit 1
 }
-[[ -f "$TARGET/panelFamilies/RaohaneFamily.qml" ]] || {
-  echo "Not a Raohane runtime: missing RaohaneFamily.qml" >&2
+[[ -f "$TARGET/panelFamilies/ValoraFamily.qml" ]] || {
+  echo "Not a Valora runtime: missing ValoraFamily.qml" >&2
   exit 1
 }
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-NATIVE_CONFIG="$CONFIG_HOME/raohane/native.json"
+NATIVE_CONFIG="$CONFIG_HOME/valora/native.json"
 NATIVE_DEFAULTS="$TARGET/defaults/native.json"
 
 # Normalize an existing native document before the shell starts. Native schema
@@ -77,7 +77,7 @@ config_path.parent.mkdir(parents=True, exist_ok=True)
 temporary = config_path.with_suffix(config_path.suffix + ".tmp")
 temporary.write_text(json.dumps(upgraded, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 temporary.replace(config_path)
-print(f"[Raohane] Upgraded native config schema v{current_schema} -> v{target_schema}.")
+print(f"[Valora] Upgraded native config schema v{current_schema} -> v{target_schema}.")
 PY
 fi
 
@@ -91,7 +91,7 @@ rm -rf -- \
   "$TARGET/.github"
 
 # Retired upstream helper families are not part of the native product runtime.
-# Native Raohane uses its own capture/translation/autostart/thumbnail scripts.
+# Native Valora uses its own capture/translation/autostart/thumbnail scripts.
 rm -rf -- \
   "$TARGET/scripts/ai" \
   "$TARGET/scripts/cava" \
@@ -108,8 +108,8 @@ rm -f -- \
   "$TARGET/defaults/config.json" \
   "$TARGET/scripts/presets.sh" \
   "$TARGET/scripts/migrate-legacy-config.py" \
-  "$TARGET/scripts/raohane" \
-  "$TARGET/scripts/raohane-audit.sh"
+  "$TARGET/scripts/valora" \
+  "$TARGET/scripts/valora-audit.sh"
 
 # Static source/CI audits do not belong in the installed product runtime. The
 # interactive live validators intentionally do not match this pattern and remain
@@ -126,7 +126,7 @@ find "$TARGET" -mindepth 1 -maxdepth 1 -type f -name '*.qml' \
 # directory intentionally single-family.
 if [[ -d "$TARGET/panelFamilies" ]]; then
   find "$TARGET/panelFamilies" -mindepth 1 -maxdepth 1 -type f \
-    ! -name 'RaohaneFamily.qml' -delete
+    ! -name 'ValoraFamily.qml' -delete
 fi
 
 # A standalone installed runtime must retain its root module, native family and
@@ -139,8 +139,8 @@ fi
   echo 'Pruning removed shell.qml unexpectedly.' >&2
   exit 1
 }
-[[ -f "$TARGET/panelFamilies/RaohaneFamily.qml" ]] || {
-  echo 'Pruning removed the native Raohane family unexpectedly.' >&2
+[[ -f "$TARGET/panelFamilies/ValoraFamily.qml" ]] || {
+  echo 'Pruning removed the native Valora family unexpectedly.' >&2
   exit 1
 }
 [[ -f "$TARGET/scripts/install-deps.sh" ]] || {
@@ -195,8 +195,8 @@ for retired in \
   "$TARGET/scripts/theming" \
   "$TARGET/scripts/presets.sh" \
   "$TARGET/scripts/migrate-legacy-config.py" \
-  "$TARGET/scripts/raohane" \
-  "$TARGET/scripts/raohane-audit.sh"; do
+  "$TARGET/scripts/valora" \
+  "$TARGET/scripts/valora-audit.sh"; do
   [[ ! -e "$retired" ]] || {
     echo "Legacy/source-only runtime path survived pruning: $retired" >&2
     exit 1
@@ -214,4 +214,4 @@ root_qml_count="$(find "$TARGET" -mindepth 1 -maxdepth 1 -type f -name '*.qml' -
   exit 1
 }
 
-printf 'Raohane installed runtime pruned to native QML/backend graph: %s\n' "$TARGET"
+printf 'Valora installed runtime pruned to native QML/backend graph: %s\n' "$TARGET"

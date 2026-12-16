@@ -9,8 +9,8 @@ fail() {
   exit 1
 }
 
-service='modules/raohane/services/RaohaneProcesses.qml'
-task_manager='modules/raohane/RaohaneTaskManager.qml'
+service='modules/valora/services/ValoraProcesses.qml'
+task_manager='modules/valora/ValoraTaskManager.qml'
 helper='scripts/process-snapshot.py'
 
 for path in "$service" "$task_manager" "$helper"; do
@@ -30,7 +30,7 @@ rg -q 'minimumRefreshInterval:[[:space:]]*2800' "$service" \
   || fail 'process snapshot throttling was removed or changed unexpectedly'
 rg -q 'lastRefreshMs' "$service" \
   || fail 'process service lost refresh coalescing state'
-rg -q 'running:[[:space:]]*RaohaneState\.taskManagerOpen' "$task_manager" \
+rg -q 'running:[[:space:]]*ValoraState\.taskManagerOpen' "$task_manager" \
   || fail 'Task Manager refresh is no longer limited to the visible surface'
 
 # A resident singleton must not retain the full process/command-line snapshot
@@ -47,9 +47,9 @@ for contract in \
   'if \(exitCode !== 0 \|\| !root\.snapshotReceived\)'; do
   rg -q "$contract" "$service" || fail "process lifecycle lost contract: $contract"
 done
-rg -q 'RaohaneProcesses\.beginSession\(\)' "$task_manager" \
+rg -q 'ValoraProcesses\.beginSession\(\)' "$task_manager" \
   || fail 'Task Manager no longer starts its procfs session on open'
-rg -q 'RaohaneProcesses\.endSession\(\)' "$task_manager" \
+rg -q 'ValoraProcesses\.endSession\(\)' "$task_manager" \
   || fail 'Task Manager no longer releases its procfs snapshot on close'
 rg -q 'interval:[[:space:]]*3000' "$task_manager" \
   || fail 'Task Manager started waking faster than its procfs throttle again'

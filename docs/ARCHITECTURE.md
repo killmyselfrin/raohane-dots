@@ -1,10 +1,10 @@
-# Raohane architecture
+# Valora architecture
 
-Raohane is a standalone Hyprland + Quickshell shell with a Raohane-owned production and source runtime graph. Historical end4-pC / illogical-impulse / Serpantinum code is not part of the active runtime graph; retained provenance and licensing notices document derivative history where required.
+Valora is a standalone Hyprland + Quickshell shell with a Valora-owned production and source runtime graph. Historical end4-pC / illogical-impulse / Serpantinum code is not part of the active runtime graph; retained provenance and licensing notices document derivative history where required.
 
 ## Production graph
 
-`shell.qml` loads `panelFamilies/RaohaneFamily.qml`, which composes the shell surfaces. UI components consume shared configuration, registries and service APIs. Services integrate with Hyprland, Wayland, D-Bus, PipeWire, MPRIS, PAM and Polkit.
+`shell.qml` loads `panelFamilies/ValoraFamily.qml`, which composes the shell surfaces. UI components consume shared configuration, registries and service APIs. Services integrate with Hyprland, Wayland, D-Bus, PipeWire, MPRIS, PAM and Polkit.
 
 Production code must not import `modules/common`, `modules/ii`, root `services/`, `GlobalStates`, inherited `Config`, or another shell namespace. Those inherited source trees have been physically removed.
 
@@ -13,11 +13,11 @@ Production code must not import `modules/common`, `modules/ii`, root `services/`
 | Path | Contents |
 | --- | --- |
 | `shell.qml`, `panelFamilies/` | Entry point and shell composition |
-| `modules/raohane/` | UI, configuration, services, models and helpers |
+| `modules/valora/` | UI, configuration, services, models and helpers |
 | `defaults/`, `assets/`, `translations/` | Configuration defaults and runtime resources |
 | `scripts/` | CLI, backend helpers, diagnostics and checks |
 | `core/` | Experimental Rust daemon, D-Bus contract and user service template |
-| `install/arch/`, `install-raohane.sh` | Arch dependency manifests and installer |
+| `install/arch/`, `install-valora.sh` | Arch dependency manifests and installer |
 | `nix/`, `flake.nix` | Nix package and modules |
 | `display-manager/`, `login/` | Login themes and session setup |
 | `patches/` | Documented dependency fixes |
@@ -25,7 +25,7 @@ Production code must not import `modules/common`, `modules/ii`, root `services/`
 
 ## Bootstrap and module boundary
 
-`shell.qml` is intentionally small. It imports the native Raohane config module, waits for `RaohaneConfig.ready`, then instantiates only `RaohaneFamily`.
+`shell.qml` is intentionally small. It imports the native Valora config module, waits for `ValoraConfig.ready`, then instantiates only `ValoraFamily`.
 
 The root `qmldir` exports only:
 
@@ -33,68 +33,68 @@ The root `qmldir` exports only:
 module qs
 ```
 
-`modules/` contains only `modules/raohane`. `panelFamilies/` contains only `RaohaneFamily.qml`.
+`modules/` contains only `modules/valora`. `panelFamilies/` contains only `ValoraFamily.qml`.
 
-Raohane's framework modules are split by responsibility:
+Valora's framework modules are split by responsibility:
 
 ```text
-modules/raohane/qmldir          UI/state/common widget and registry types
-modules/raohane/config/qmldir   persistent config + path API
-modules/raohane/services/qmldir backend service singletons
-modules/raohane/helpers/qmldir  reusable pure helpers
-modules/raohane/models/qmldir   reusable product/UI models
+modules/valora/qmldir          UI/state/common widget and registry types
+modules/valora/config/qmldir   persistent config + path API
+modules/valora/services/qmldir backend service singletons
+modules/valora/helpers/qmldir  reusable pure helpers
+modules/valora/models/qmldir   reusable product/UI models
 ```
 
-Shared visual primitives include `RaohaneSurface`, `RaohaneDivider`, `RaohaneIcon`, `RaohaneIconButton`, `RaohaneSwitch` and `RaohaneSlider`. `RaohaneSelectionModel` and `RaohaneUtils` provide the model/helper layer used by active product surfaces.
+Shared visual primitives include `ValoraSurface`, `ValoraDivider`, `ValoraIcon`, `ValoraIconButton`, `ValoraSwitch` and `ValoraSlider`. `ValoraSelectionModel` and `ValoraUtils` provide the model/helper layer used by active product surfaces.
 
 ## Registries and composition
 
 Runtime composition is declarative where the product benefits from user-editable layouts:
 
-- `RaohaneSurfaceRegistry` owns primary surface identities and lifecycle metadata;
-- `RaohaneBarModuleRegistry` owns horizontal/vertical Bar modules and layout recovery;
-- `RaohaneSettingsPageRegistry` owns Settings routes, page metadata and generic control schemas;
-- `RaohaneSettingsSectionRegistry` owns section-specific Settings extensions;
-- `RaohaneQuickControlRegistry` owns Control Center quick-tile identities;
-- `RaohaneDesktopWidgetRegistry` owns native desktop widgets.
+- `ValoraSurfaceRegistry` owns primary surface identities and lifecycle metadata;
+- `ValoraBarModuleRegistry` owns horizontal/vertical Bar modules and layout recovery;
+- `ValoraSettingsPageRegistry` owns Settings routes, page metadata and generic control schemas;
+- `ValoraSettingsSectionRegistry` owns section-specific Settings extensions;
+- `ValoraQuickControlRegistry` owns Control Center quick-tile identities;
+- `ValoraDesktopWidgetRegistry` owns native desktop widgets.
 
 Visible hosts consume these registries instead of hard-coding product composition wherever persistence or user customization is required.
 
 ## Persistent state and product schema
 
-Raohane owns native schema v18 in:
+Valora owns native schema v18 in:
 
 ```text
-~/.config/raohane/native.json
+~/.config/valora/native.json
 ```
 
-`RaohaneConfig.qml` owns runtime serialization and reload behavior. The current persisted product contract covers wallpaper/lock wallpaper, Overview, Dock, horizontal/vertical Bar composition, Quick Controls composition, desktop widgets and widget layout, Theme Library selection, screen frame/corners, hot-corner behavior, OSK, OSD, display/night-light behavior, helper application commands, profile identity and current feature flags. Settings controls resolve into `RaohaneConfig` properties rather than writing files directly from visible UI.
+`ValoraConfig.qml` owns runtime serialization and reload behavior. The current persisted product contract covers wallpaper/lock wallpaper, Overview, Dock, horizontal/vertical Bar composition, Quick Controls composition, desktop widgets and widget layout, Theme Library selection, screen frame/corners, hot-corner behavior, OSK, OSD, display/night-light behavior, helper application commands, profile identity and current feature flags. Settings controls resolve into `ValoraConfig` properties rather than writing files directly from visible UI.
 
 The installer seeds `defaults/native.json`. During upgrades, `scripts/prune-runtime.sh` deep-merges an older native document with current defaults before Quickshell starts, preserving existing values and forward-compatible unknown keys while normalizing the document to schema v18.
 
 The optional `scripts/migrate-legacy-config.py` exists only as an install-time importer for users explicitly migrating supported values from an older shell configuration; it is removed from the installed runtime and is not a runtime dependency.
 
-Ephemeral UI state belongs to `RaohaneState.qml`. Settings navigation state belongs to `RaohaneSettingsRouter`, not to global product state.
+Ephemeral UI state belongs to `ValoraState.qml`. Settings navigation state belongs to `ValoraSettingsRouter`, not to global product state.
 
 User autostart commands live in:
 
 ```text
-~/.config/raohane/autostart.conf
+~/.config/valora/autostart.conf
 ```
 
-`RaohaneAutostart` runs them once per Hyprland session, not on every shell restart.
+`ValoraAutostart` runs them once per Hyprland session, not on every shell restart.
 
 ## Paths and directories
 
-`RaohanePaths.qml` is the single path-resolution contract for active product code. It owns XDG config/state/cache roots, Raohane runtime directories, capture temporary data, wallpaper thumbnails, cover art, screenshots, recordings, assets, scripts, defaults and user theme storage.
+`ValoraPaths.qml` is the single path-resolution contract for active product code. It owns XDG config/state/cache roots, Valora runtime directories, capture temporary data, wallpaper thumbnails, cover art, screenshots, recordings, assets, scripts, defaults and user theme storage.
 
-Active services should consume `RaohanePaths` rather than reconstructing XDG paths locally. The retired compatibility config path is not exposed by the production path API.
+Active services should consume `ValoraPaths` rather than reconstructing XDG paths locally. The retired compatibility config path is not exposed by the production path API.
 
 ## Settings architecture
 
 Settings is one routed workspace:
 
-`RaohaneSettingsPageRegistry` defines routes and `RaohaneSettingsRouter` selects the current page. `RaohaneSettingsContentV3` composes navigation, the header and the page loader. Generic and specialized pages use shared controls and persist changes through `RaohaneConfig`.
+`ValoraSettingsPageRegistry` defines routes and `ValoraSettingsRouter` selects the current page. `ValoraSettingsContentV3` composes navigation, the header and the page loader. Generic and specialized pages use shared controls and persist changes through `ValoraConfig`.
 
 Keyboard & Motion, Backup & Restore and Language are normal registry-backed Settings pages. Generic section pages do not own section-specific editors; those are routed through the section extension registry.
 
@@ -122,35 +122,35 @@ The active family owns:
 - left sidebar, fullscreen Command Deck, DropShelf and screen frame/corners;
 - native Task Manager.
 
-These surfaces are parsed and boundary-tested as `modules/raohane` code only.
+These surfaces are parsed and boundary-tested as `modules/valora` code only.
 
 ## Native services
 
 Current service contracts include:
 
-- `RaohaneMedia` — Quickshell MPRIS;
-- `RaohaneAudio` — PipeWire/WirePlumber via `wpctl`;
-- `RaohaneNetwork` — NetworkManager via `nmcli`;
-- `RaohaneBluetooth` — BlueZ via `bluetoothctl`;
-- `RaohaneDisplay` — `brightnessctl`, `ddcutil`, `hyprsunset`;
-- `RaohaneNotifications` — Quickshell notification service;
-- `RaohaneWallpapers` — native folder model + Raohane thumbnail pipeline;
-- `RaohaneSession` / `RaohaneSessionWarnings` — session and power safety;
-- `RaohaneIdle` — native idle inhibitor;
-- `RaohanePerformance` — compositor-facing performance/Game Mode behavior;
-- `RaohaneEasyEffects` — EasyEffects integration;
-- `RaohaneYdotool` — OSK input backend;
-- `RaohaneDropShelf` — clipboard/file transfer;
-- `RaohaneAutostart` — once-per-session startup commands;
-- `RaohaneSystemInfo`, process/search and supporting service APIs — native product metadata and runtime data.
+- `ValoraMedia` — Quickshell MPRIS;
+- `ValoraAudio` — PipeWire/WirePlumber via `wpctl`;
+- `ValoraNetwork` — NetworkManager via `nmcli`;
+- `ValoraBluetooth` — BlueZ via `bluetoothctl`;
+- `ValoraDisplay` — `brightnessctl`, `ddcutil`, `hyprsunset`;
+- `ValoraNotifications` — Quickshell notification service;
+- `ValoraWallpapers` — native folder model + Valora thumbnail pipeline;
+- `ValoraSession` / `ValoraSessionWarnings` — session and power safety;
+- `ValoraIdle` — native idle inhibitor;
+- `ValoraPerformance` — compositor-facing performance/Game Mode behavior;
+- `ValoraEasyEffects` — EasyEffects integration;
+- `ValoraYdotool` — OSK input backend;
+- `ValoraDropShelf` — clipboard/file transfer;
+- `ValoraAutostart` — once-per-session startup commands;
+- `ValoraSystemInfo`, process/search and supporting service APIs — native product metadata and runtime data.
 
-Privacy state is derived directly from the PipeWire graph in `RaohanePrivacy.qml`.
+Privacy state is derived directly from the PipeWire graph in `ValoraPrivacy.qml`.
 
 Visible QML should consume these service APIs rather than directly shelling out to compositor/network/audio commands.
 
-## Raohane Core foundation (experimental)\n\n`core/` contains the first standalone Rust daemon foundation. It currently\nregisters `org.raohane.Core1` on the user session bus and exposes only the\nManager health/version/capability contract. It is not yet installed or started\nby the main installer or Nix package. Existing QML services remain the active\nproduction providers until each replacement API is implemented, validated and\nmigrated independently.\n\nSee [Core architecture](CORE-ARCHITECTURE.md), [Core API](CORE-API.md) and\n[Core development notes](../core/README.md).\n\n## Capture and translation
+## Valora Core foundation (experimental)\n\n`core/` contains the first standalone Rust daemon foundation. It currently\nregisters `org.valora.Core1` on the user session bus and exposes only the\nManager health/version/capability contract. It is not yet installed or started\nby the main installer or Nix package. Existing QML services remain the active\nproduction providers until each replacement API is implemented, validated and\nmigrated independently.\n\nSee [Core architecture](CORE-ARCHITECTURE.md), [Core API](CORE-API.md) and\n[Core development notes](../core/README.md).\n\n## Capture and translation
 
-Raohane-owned scripts provide:
+Valora-owned scripts provide:
 
 - screenshots and region selection with `grim` / `slurp`;
 - region OCR with Tesseract (`eng+rus`) and clipboard output;
@@ -166,14 +166,14 @@ No thumbnail virtualenv or `ILLOGICAL_IMPULSE_*` environment is part of the prod
 The lock uses `WlSessionLock` and Quickshell PAM directly. Fingerprint discovery uses `fprintd-list`; the fingerprint PAM transaction owns its profile at:
 
 ```text
-modules/raohane/pam/fprintd.conf
+modules/valora/pam/fprintd.conf
 ```
 
-Polkit uses Quickshell's native Polkit agent API and Raohane-owned presentation.
+Polkit uses Quickshell's native Polkit agent API and Valora-owned presentation.
 
 ## Installation
 
-`install-raohane.sh` uses only this repository and the Raohane Arch manifests:
+`install-valora.sh` uses only this repository and the Valora Arch manifests:
 
 ```text
 install/arch/required.txt
@@ -189,27 +189,27 @@ The same maintenance path normalizes an existing native config to the current sc
 Useful commands include:
 
 ```bash
-raohane launcher
-raohane control
-raohane settings
-raohane media
-raohane desktop
-raohane wallpaper
-raohane wallpaper random
-raohane session
-raohane translate
+valora launcher
+valora control
+valora settings
+valora media
+valora desktop
+valora wallpaper
+valora wallpaper random
+valora session
+valora translate
 
-raohane doctor all
-raohane doctor deps
-raohane doctor services
-raohane doctor graphics
-raohane doctor runtime
+valora doctor all
+valora doctor deps
+valora doctor services
+valora doctor graphics
+valora doctor runtime
 
-raohane validate phase4 --full
-raohane validate release --full
+valora validate phase4 --full
+valora validate release --full
 ```
 
-`raohane doctor runtime` is the live boundary check for the user's installed copy. It is distinct from CI and verifies that the installed tree is native-only and that `native.json` matches the current native schema contract.
+`valora doctor runtime` is the live boundary check for the user's installed copy. It is distinct from CI and verifies that the installed tree is native-only and that `native.json` matches the current native schema contract.
 
 ## Runtime verification boundary
 

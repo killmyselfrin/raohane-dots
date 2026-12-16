@@ -3,11 +3,11 @@ set -euo pipefail
 
 notify() {
   if command -v notify-send >/dev/null 2>&1; then
-    notify-send "$1" "${2:-}" -a 'Raohane Recorder' >/dev/null 2>&1 || true
+    notify-send "$1" "${2:-}" -a 'Valora Recorder' >/dev/null 2>&1 || true
   fi
 }
 
-recording_dir="${RAOHANE_RECORDING_DIR:-}"
+recording_dir="${VALORA_RECORDING_DIR:-}"
 if [[ -z "$recording_dir" ]]; then
   if command -v xdg-user-dir >/dev/null 2>&1; then
     recording_dir="$(xdg-user-dir VIDEOS 2>/dev/null || true)"
@@ -47,11 +47,11 @@ fi
 
 command -v wf-recorder >/dev/null 2>&1 || {
   notify 'Recording unavailable' 'wf-recorder is not installed.'
-  echo '[Raohane] wf-recorder is required for screen recording.' >&2
+  echo '[Valora] wf-recorder is required for screen recording.' >&2
   exit 1
 }
 command -v hyprctl >/dev/null 2>&1 || {
-  echo '[Raohane] hyprctl is required for screen recording.' >&2
+  echo '[Valora] hyprctl is required for screen recording.' >&2
   exit 1
 }
 
@@ -69,18 +69,18 @@ while (($#)); do
       ;;
     --region)
       shift
-      [[ $# -gt 0 ]] || { echo '[Raohane] --region requires geometry.' >&2; exit 2; }
+      [[ $# -gt 0 ]] || { echo '[Valora] --region requires geometry.' >&2; exit 2; }
       region="$1"
       ;;
     -h|--help)
       cat <<'EOF'
-Raohane screen recorder
+Valora screen recorder
 
 Usage:
   record.sh [--fullscreen] [--sound] [--region 'x,y WxH']
 
 Environment:
-  RAOHANE_RECORDING_DIR  Override the output directory. Relative values are
+  VALORA_RECORDING_DIR  Override the output directory. Relative values are
                          resolved below $HOME.
 
 Run the command again while wf-recorder is active to stop recording cleanly.
@@ -88,7 +88,7 @@ EOF
       exit 0
       ;;
     *)
-      echo "[Raohane] Unknown recorder option: $1" >&2
+      echo "[Valora] Unknown recorder option: $1" >&2
       exit 2
       ;;
   esac
@@ -131,5 +131,5 @@ if ((sound)); then
 fi
 
 notify 'Recording started' "$(basename "$output")"
-echo "[Raohane] Recording to: $output"
+echo "[Valora] Recording to: $output"
 exec wf-recorder "${args[@]}"

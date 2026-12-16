@@ -5,21 +5,21 @@ on:
     branches: [main]
     paths:
       - 'defaults/native.json'
-      - 'modules/raohane/RaohaneContext.qml'
-      - 'modules/raohane/RaohaneContextIsland.qml'
-      - 'modules/raohane/RaohaneMediaLyricLine.qml'
-      - 'modules/raohane/RaohaneMediaLyricsHeader.qml'
-      - 'modules/raohane/RaohaneMediaLyricsStatus.qml'
-      - 'modules/raohane/RaohaneMediaLyricsViewport.qml'
-      - 'modules/raohane/RaohaneMediaLyricsStage.qml'
-      - 'modules/raohane/RaohaneMediaOverlay.qml'
-      - 'modules/raohane/RaohaneMediaPlayerHud.qml'
-      - 'modules/raohane/RaohaneMediaStudio.qml'
-      - 'modules/raohane/RaohaneSettingsPageRegistry.qml'
-      - 'modules/raohane/RaohaneSettingsSectionRegistry.qml'
-      - 'modules/raohane/config/RaohaneConfig.qml'
-      - 'modules/raohane/services/RaohaneMedia.qml'
-      - 'modules/raohane/services/RaohaneLyrics.qml'
+      - 'modules/valora/ValoraContext.qml'
+      - 'modules/valora/ValoraContextIsland.qml'
+      - 'modules/valora/ValoraMediaLyricLine.qml'
+      - 'modules/valora/ValoraMediaLyricsHeader.qml'
+      - 'modules/valora/ValoraMediaLyricsStatus.qml'
+      - 'modules/valora/ValoraMediaLyricsViewport.qml'
+      - 'modules/valora/ValoraMediaLyricsStage.qml'
+      - 'modules/valora/ValoraMediaOverlay.qml'
+      - 'modules/valora/ValoraMediaPlayerHud.qml'
+      - 'modules/valora/ValoraMediaStudio.qml'
+      - 'modules/valora/ValoraSettingsPageRegistry.qml'
+      - 'modules/valora/ValoraSettingsSectionRegistry.qml'
+      - 'modules/valora/config/ValoraConfig.qml'
+      - 'modules/valora/services/ValoraMedia.qml'
+      - 'modules/valora/services/ValoraLyrics.qml'
       - 'scripts/media-header-boundary-audit.sh'
       - 'scripts/media-hud-boundary-audit.sh'
       - 'scripts/media-lyric-boundary-audit.sh'
@@ -31,21 +31,21 @@ on:
   pull_request:
     paths:
       - 'defaults/native.json'
-      - 'modules/raohane/RaohaneContext.qml'
-      - 'modules/raohane/RaohaneContextIsland.qml'
-      - 'modules/raohane/RaohaneMediaLyricLine.qml'
-      - 'modules/raohane/RaohaneMediaLyricsHeader.qml'
-      - 'modules/raohane/RaohaneMediaLyricsStatus.qml'
-      - 'modules/raohane/RaohaneMediaLyricsViewport.qml'
-      - 'modules/raohane/RaohaneMediaLyricsStage.qml'
-      - 'modules/raohane/RaohaneMediaOverlay.qml'
-      - 'modules/raohane/RaohaneMediaPlayerHud.qml'
-      - 'modules/raohane/RaohaneMediaStudio.qml'
-      - 'modules/raohane/RaohaneSettingsPageRegistry.qml'
-      - 'modules/raohane/RaohaneSettingsSectionRegistry.qml'
-      - 'modules/raohane/config/RaohaneConfig.qml'
-      - 'modules/raohane/services/RaohaneMedia.qml'
-      - 'modules/raohane/services/RaohaneLyrics.qml'
+      - 'modules/valora/ValoraContext.qml'
+      - 'modules/valora/ValoraContextIsland.qml'
+      - 'modules/valora/ValoraMediaLyricLine.qml'
+      - 'modules/valora/ValoraMediaLyricsHeader.qml'
+      - 'modules/valora/ValoraMediaLyricsStatus.qml'
+      - 'modules/valora/ValoraMediaLyricsViewport.qml'
+      - 'modules/valora/ValoraMediaLyricsStage.qml'
+      - 'modules/valora/ValoraMediaOverlay.qml'
+      - 'modules/valora/ValoraMediaPlayerHud.qml'
+      - 'modules/valora/ValoraMediaStudio.qml'
+      - 'modules/valora/ValoraSettingsPageRegistry.qml'
+      - 'modules/valora/ValoraSettingsSectionRegistry.qml'
+      - 'modules/valora/config/ValoraConfig.qml'
+      - 'modules/valora/services/ValoraMedia.qml'
+      - 'modules/valora/services/ValoraLyrics.qml'
       - 'scripts/media-header-boundary-audit.sh'
       - 'scripts/media-hud-boundary-audit.sh'
       - 'scripts/media-lyric-boundary-audit.sh'
@@ -63,7 +63,7 @@ jobs:
   media-overlay-boundary:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Install audit dependencies
@@ -94,19 +94,19 @@ jobs:
       - name: Parse media placement QML
         shell: bash
         run: |
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneContext.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneContextIsland.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneMediaLyricLine.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneMediaLyricsHeader.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneMediaLyricsStatus.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneMediaLyricsViewport.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneMediaLyricsStage.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneMediaOverlay.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneMediaPlayerHud.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneMediaStudio.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/config/RaohaneConfig.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneSettingsPageRegistry.qml >/dev/null
-          /usr/lib/qt6/bin/qmlformat modules/raohane/RaohaneSettingsSectionRegistry.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraContext.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraContextIsland.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraMediaLyricLine.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraMediaLyricsHeader.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraMediaLyricsStatus.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraMediaLyricsViewport.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraMediaLyricsStage.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraMediaOverlay.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraMediaPlayerHud.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraMediaStudio.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/config/ValoraConfig.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraSettingsPageRegistry.qml >/dev/null
+          /usr/lib/qt6/bin/qmlformat modules/valora/ValoraSettingsSectionRegistry.qml >/dev/null
 
       - name: Validate media overlay boundary
         run: |

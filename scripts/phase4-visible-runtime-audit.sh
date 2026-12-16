@@ -9,42 +9,42 @@ fail() {
   exit 1
 }
 
-family='panelFamilies/RaohaneFamily.qml'
-qmldir='modules/raohane/qmldir'
-services_qmldir='modules/raohane/services/qmldir'
-config='modules/raohane/config/RaohaneConfig.qml'
-settings='modules/raohane/RaohaneSettings.qml'
-settings_content='modules/raohane/RaohaneSettingsContentV3.qml'
-settings_navigation='modules/raohane/RaohaneSettingsNavigation.qml'
-settings_header='modules/raohane/RaohaneSettingsPageHeader.qml'
-settings_registry='modules/raohane/RaohaneSettingsPageRegistry.qml'
-settings_router='modules/raohane/RaohaneSettingsRouter.qml'
-settings_search='modules/raohane/RaohaneSettingsSearch.qml'
-surface_router='modules/raohane/RaohaneSurfaceRouter.qml'
-translation_service='modules/raohane/services/RaohaneScreenTranslation.qml'
-runtime_probe='modules/raohane/RaohaneRuntimeProbe.qml'
+family='panelFamilies/ValoraFamily.qml'
+qmldir='modules/valora/qmldir'
+services_qmldir='modules/valora/services/qmldir'
+config='modules/valora/config/ValoraConfig.qml'
+settings='modules/valora/ValoraSettings.qml'
+settings_content='modules/valora/ValoraSettingsContentV3.qml'
+settings_navigation='modules/valora/ValoraSettingsNavigation.qml'
+settings_header='modules/valora/ValoraSettingsPageHeader.qml'
+settings_registry='modules/valora/ValoraSettingsPageRegistry.qml'
+settings_router='modules/valora/ValoraSettingsRouter.qml'
+settings_search='modules/valora/ValoraSettingsSearch.qml'
+surface_router='modules/valora/ValoraSurfaceRouter.qml'
+translation_service='modules/valora/services/ValoraScreenTranslation.qml'
+runtime_probe='modules/valora/ValoraRuntimeProbe.qml'
 runtime_smoke='scripts/runtime-smoke-check.sh'
 live_check='scripts/phase4-live-check.sh'
-cli='scripts/raohane'
+cli='scripts/valora'
 
 phase4_surfaces=(
-  modules/raohane/RaohaneBackground.qml
-  modules/raohane/RaohaneDesktopCanvas.qml
-  modules/raohane/RaohaneOverview.qml
-  modules/raohane/RaohaneDock.qml
-  modules/raohane/RaohaneMediaOverlay.qml
-  modules/raohane/RaohaneLock.qml
-  modules/raohane/RaohaneLockContext.qml
-  modules/raohane/RaohaneLockSurface.qml
-  modules/raohane/RaohaneBar.qml
-  modules/raohane/RaohaneVerticalBar.qml
-  modules/raohane/RaohaneOverlay.qml
-  modules/raohane/RaohaneRegionSelector.qml
-  modules/raohane/RaohaneScreenTranslator.qml
-  modules/raohane/RaohaneScreenFrame.qml
-  modules/raohane/RaohaneScreenCorners.qml
-  modules/raohane/RaohaneDropShelfPanel.qml
-  modules/raohane/RaohaneOnScreenKeyboard.qml
+  modules/valora/ValoraBackground.qml
+  modules/valora/ValoraDesktopCanvas.qml
+  modules/valora/ValoraOverview.qml
+  modules/valora/ValoraDock.qml
+  modules/valora/ValoraMediaOverlay.qml
+  modules/valora/ValoraLock.qml
+  modules/valora/ValoraLockContext.qml
+  modules/valora/ValoraLockSurface.qml
+  modules/valora/ValoraBar.qml
+  modules/valora/ValoraVerticalBar.qml
+  modules/valora/ValoraOverlay.qml
+  modules/valora/ValoraRegionSelector.qml
+  modules/valora/ValoraScreenTranslator.qml
+  modules/valora/ValoraScreenFrame.qml
+  modules/valora/ValoraScreenCorners.qml
+  modules/valora/ValoraDropShelfPanel.qml
+  modules/valora/ValoraOnScreenKeyboard.qml
   "$settings"
   "$settings_content"
   "$settings_navigation"
@@ -64,100 +64,100 @@ for retired in modules/ii modules/common services GlobalStates.qml; do
   [[ ! -e "$retired" ]] || fail "retired runtime source returned: $retired"
 done
 
-if rg -n '^import qs\.modules\.ii|^import qs\.modules\.common|^import qs\.services$|\bGlobalStates\.|\bRaohaneLegacyBridge\b' \
+if rg -n '^import qs\.modules\.ii|^import qs\.modules\.common|^import qs\.services$|\bGlobalStates\.|\bValoraLegacyBridge\b' \
   "${phase4_surfaces[@]}" "$family"; then
   fail 'Phase 4 surface graph resolves inherited runtime code'
 fi
 
 for type in \
-  RaohaneBackground RaohaneDesktopCanvas RaohaneOverview RaohaneDock \
-  RaohaneMediaOverlay RaohaneLock RaohaneVerticalBar RaohaneOverlay \
-  RaohaneRegionSelector RaohaneScreenTranslator \
-  RaohaneScreenFrame RaohaneScreenCorners RaohaneDropShelfPanel \
-  RaohaneOnScreenKeyboard RaohaneSettings RaohaneRuntimeProbe; do
+  ValoraBackground ValoraDesktopCanvas ValoraOverview ValoraDock \
+  ValoraMediaOverlay ValoraLock ValoraVerticalBar ValoraOverlay \
+  ValoraRegionSelector ValoraScreenTranslator \
+  ValoraScreenFrame ValoraScreenCorners ValoraDropShelfPanel \
+  ValoraOnScreenKeyboard ValoraSettings ValoraRuntimeProbe; do
   rg -q "^${type} .*${type}\.qml$" "$qmldir" \
     || fail "Phase 4 type is not registered: $type"
   rg -q "component:[[:space:]]*${type}[[:space:]]*\\{" "$family" \
     || fail "active family does not load Phase 4 type: $type"
 done
-for type in RaohaneSettingsNavigation RaohaneSettingsPageHeader; do
+for type in ValoraSettingsNavigation ValoraSettingsPageHeader; do
   rg -q "^${type} .*${type}\.qml$" "$qmldir" \
     || fail "Settings architecture type is not registered: $type"
 done
-rg -q '^singleton RaohaneSettingsRouter .*RaohaneSettingsRouter.qml$' "$qmldir" \
+rg -q '^singleton ValoraSettingsRouter .*ValoraSettingsRouter.qml$' "$qmldir" \
   || fail 'Settings router is not registered'
-rg -q '^singleton RaohaneScreenTranslation .*RaohaneScreenTranslation.qml$' "$services_qmldir" \
+rg -q '^singleton ValoraScreenTranslation .*ValoraScreenTranslation.qml$' "$services_qmldir" \
   || fail 'screen translation service is not registered'
-rg -q 'RaohaneSettingsNavigation[[:space:]]*\{' "$settings_content" \
+rg -q 'ValoraSettingsNavigation[[:space:]]*\{' "$settings_content" \
   || fail 'Settings coordinator lost extracted navigation'
-rg -q 'RaohaneSettingsPageHeader[[:space:]]*\{' "$settings_content" \
+rg -q 'ValoraSettingsPageHeader[[:space:]]*\{' "$settings_content" \
   || fail 'Settings coordinator lost extracted page header'
 
-rg -q 'WlSessionLock[[:space:]]*\{' modules/raohane/RaohaneLock.qml \
+rg -q 'WlSessionLock[[:space:]]*\{' modules/valora/ValoraLock.qml \
   || fail 'native Lock lost WlSessionLock'
-rg -q 'function status\(\): string' modules/raohane/RaohaneLock.qml \
+rg -q 'function status\(\): string' modules/valora/ValoraLock.qml \
   || fail 'native Lock lost runtime status IPC'
-rg -q 'PamContext[[:space:]]*\{' modules/raohane/RaohaneLockContext.qml \
+rg -q 'PamContext[[:space:]]*\{' modules/valora/ValoraLockContext.qml \
   || fail 'native Lock lost PAM transaction'
 
-for file in modules/raohane/RaohaneBar.qml modules/raohane/RaohaneVerticalBar.qml; do
+for file in modules/valora/ValoraBar.qml modules/valora/ValoraVerticalBar.qml; do
   for symbol in \
     'monitorHasFullscreen' \
     'fullscreenSuppressed' \
-    'RaohaneConfig\.barShowOnSuper' \
-    'RaohaneState\.superDown' \
+    'ValoraConfig\.barShowOnSuper' \
+    'ValoraState\.superDown' \
     'target:[[:space:]]*"bar"' \
     'function mode\(\): string' \
     'name:[[:space:]]*"barToggle"'; do
     rg -q "$symbol" "$file" || fail "$file lost Phase 4 bar contract: $symbol"
   done
 done
-rg -q 'return[[:space:]]+"horizontal"' modules/raohane/RaohaneBar.qml \
+rg -q 'return[[:space:]]+"horizontal"' modules/valora/ValoraBar.qml \
   || fail 'horizontal bar lost runtime mode identity'
-rg -q 'return[[:space:]]+"vertical"' modules/raohane/RaohaneVerticalBar.qml \
+rg -q 'return[[:space:]]+"vertical"' modules/valora/ValoraVerticalBar.qml \
   || fail 'vertical bar lost runtime mode identity'
 
 for file in \
-  modules/raohane/RaohaneOverlay.qml \
-  modules/raohane/RaohaneRegionSelector.qml \
-  modules/raohane/RaohaneScreenTranslator.qml \
-  modules/raohane/RaohaneScreenFrame.qml \
-  modules/raohane/RaohaneScreenCorners.qml \
-  modules/raohane/RaohaneDropShelfPanel.qml; do
+  modules/valora/ValoraOverlay.qml \
+  modules/valora/ValoraRegionSelector.qml \
+  modules/valora/ValoraScreenTranslator.qml \
+  modules/valora/ValoraScreenFrame.qml \
+  modules/valora/ValoraScreenCorners.qml \
+  modules/valora/ValoraDropShelfPanel.qml; do
   [[ -s "$file" ]] || fail "empty Phase 4 chrome/capture surface: $file"
 done
-rg -q 'region-ocr\.sh' modules/raohane/RaohaneRegionSelector.qml \
+rg -q 'region-ocr\.sh' modules/valora/ValoraRegionSelector.qml \
   || fail 'region selector lost native OCR backend'
-rg -q 'region-search\.sh' modules/raohane/RaohaneRegionSelector.qml \
+rg -q 'region-search\.sh' modules/valora/ValoraRegionSelector.qml \
   || fail 'region selector lost native image-search backend'
 rg -q 'screen-translate\.sh' "$translation_service" \
   || fail 'screen translation service lost native translation backend'
-rg -q 'RaohaneScreenTranslation\.' modules/raohane/RaohaneScreenTranslator.qml \
+rg -q 'ValoraScreenTranslation\.' modules/valora/ValoraScreenTranslator.qml \
   || fail 'screen translator presentation no longer consumes the native translation service'
 if rg -n -i 'still being migrated|migration placeholder|temporary compatibility' \
-  modules/raohane/RaohaneRegionSelector.qml modules/raohane/RaohaneScreenTranslator.qml \
-  modules/raohane/RaohaneVerticalBar.qml; then
+  modules/valora/ValoraRegionSelector.qml modules/valora/ValoraScreenTranslator.qml \
+  modules/valora/ValoraVerticalBar.qml; then
   fail 'Phase 4 visible surface regressed to migration-only UX'
 fi
 
-rg -q '^RaohaneSettingsSearch .*RaohaneSettingsSearch.qml$' "$qmldir" \
+rg -q '^ValoraSettingsSearch .*ValoraSettingsSearch.qml$' "$qmldir" \
   || fail 'global Settings search is not registered'
-rg -q '^singleton RaohaneSettingsPageRegistry .*RaohaneSettingsPageRegistry.qml$' "$qmldir" \
+rg -q '^singleton ValoraSettingsPageRegistry .*ValoraSettingsPageRegistry.qml$' "$qmldir" \
   || fail 'Settings page registry is not registered'
-rg -q 'RaohaneSettingsSearch[[:space:]]*\{' "$settings" \
+rg -q 'ValoraSettingsSearch[[:space:]]*\{' "$settings" \
   || fail 'Settings window does not consume native global search'
 rg -q 'Qt\.ControlModifier' "$settings" \
   || fail 'Settings lost Ctrl+F search focus shortcut'
 
 # Settings presentation is on-demand. Public IPC and compositor entrypoints must
-# remain resident in RaohaneSurfaceRouter, while page resolution and cold-open
-# route state stay in RaohaneSettingsRouter. Never duplicate those entrypoints
+# remain resident in ValoraSurfaceRouter, while page resolution and cold-open
+# route state stay in ValoraSettingsRouter. Never duplicate those entrypoints
 # inside the heavy Settings presentation merely to satisfy an audit.
 for contract in \
   'target:[[:space:]]*"settings"' \
   'function page\(page: string\): void' \
   'function status\(\): string' \
-  'RaohaneSettingsRouter\.request\(page, ""\)' \
+  'ValoraSettingsRouter\.request\(page, ""\)' \
   'name:[[:space:]]*"settingsToggle"'; do
   rg -q "$contract" "$surface_router" \
     || fail "resident Settings surface router lost contract: $contract"
@@ -172,24 +172,24 @@ for contract in \
   'function rememberRoute\(' \
   'function acknowledgeRoute\(' \
   'root\.pageRequested\(page\.key, controlKey\)' \
-  'RaohaneState\.setPrimaryOpen\("settings", true\)'; do
+  'ValoraState\.setPrimaryOpen\("settings", true\)'; do
   rg -q "$contract" "$settings_router" \
     || fail "Settings router lost cold-route state contract: $contract"
 done
 for contract in \
   'function restoreRememberedRoute\(\): bool' \
-  'RaohaneSettingsRouter\.requestedPageKey' \
-  'RaohaneSettingsRouter\.requestedControlKey' \
-  'RaohaneSettingsRouter\.acknowledgeRoute\(revision\)'; do
+  'ValoraSettingsRouter\.requestedPageKey' \
+  'ValoraSettingsRouter\.requestedControlKey' \
+  'ValoraSettingsRouter\.acknowledgeRoute\(revision\)'; do
   rg -q "$contract" "$settings_content" \
     || fail "Settings coordinator lost cold-route restore contract: $contract"
 done
 
-rg -q 'RaohaneSettingsRouter\.requestSearch\(entry\.section, entry\.key\)' "$settings_search" \
+rg -q 'ValoraSettingsRouter\.requestSearch\(entry\.section, entry\.key\)' "$settings_search" \
   || fail 'Settings search does not route exact native controls through the router'
 rg -q 'function requestSearch\(section: string, key: string\): bool' "$settings_router" \
   || fail 'Settings router lost search-route contract'
-rg -q 'RaohaneSettingsPageRegistry\.searchEntries\(\)' "$settings_search" \
+rg -q 'ValoraSettingsPageRegistry\.searchEntries\(\)' "$settings_search" \
   || fail 'Settings search does not consume the page registry'
 
 mapfile -t registry_keys < <(rg -o 'type:[[:space:]]*"(toggle|number|text|choice)",[[:space:]]*key:[[:space:]]*"[A-Za-z0-9_]+"' "$settings_registry" \
@@ -206,10 +206,10 @@ for symbol in \
   'function monitors\(\): string' \
   'focusedMonitor' \
   'bar:' 'lock:' 'settings:' 'chrome:' 'capture:' \
-  'RaohaneConfig\.barVertical' \
-  'RaohaneState\.screenLocked' \
-  'RaohaneState\.screenTranslatorOpen' \
-  'RaohaneDropShelf\.open' \
+  'ValoraConfig\.barVertical' \
+  'ValoraState\.screenLocked' \
+  'ValoraState\.screenTranslatorOpen' \
+  'ValoraDropShelf\.open' \
   'dropShelfOpen:'; do
   rg -q "$symbol" "$runtime_probe" || fail "runtime probe lost contract: $symbol"
 done
@@ -261,7 +261,7 @@ for symbol in \
   'run_phase4_validator' \
   '^[[:space:]]*phase4\)' \
   'run_phase4_validator "\$@"'; do
-  rg -q "$symbol" "$cli" || fail "Raohane CLI lost Phase 4 route: $symbol"
+  rg -q "$symbol" "$cli" || fail "Valora CLI lost Phase 4 route: $symbol"
 done
 
 printf 'phase4-visible-runtime-audit: native visible surfaces, service-backed screen translation, bar parity, runtime probe, runtime smoke diagnostics, extracted Settings navigation/header, resident Settings IPC, cold-route restore and full live validation workflow are valid\n'

@@ -1,0 +1,163 @@
+module qs.modules.valora
+singleton ValoraTheme 1.0 ValoraTheme.qml
+singleton ValoraThemeLibrary 1.0 ValoraThemeLibrary.qml
+singleton ValoraMotion 1.0 ValoraMotion.qml
+singleton ValoraI18n 1.0 ValoraI18n.qml
+singleton ValoraContext 1.0 ValoraContext.qml
+singleton ValoraSurfaceRegistry 1.0 ValoraSurfaceRegistry.qml
+singleton ValoraActionRegistry 1.0 ValoraActionRegistry.qml
+singleton ValoraBarModuleRegistry 1.0 ValoraBarModuleRegistry.qml
+singleton ValoraQuickControlRegistry 1.0 ValoraQuickControlRegistry.qml
+singleton ValoraDesktopWidgetRegistry 1.0 ValoraDesktopWidgetRegistry.qml
+singleton ValoraSettingsPageRegistry 1.0 ValoraSettingsPageRegistry.qml
+singleton ValoraSettingsSectionRegistry 1.0 ValoraSettingsSectionRegistry.qml
+singleton ValoraSettingsRouter 1.0 ValoraSettingsRouter.qml
+singleton ValoraState 1.0 ValoraState.qml
+singleton ValoraOnboardingState 1.0 ValoraOnboardingState.qml
+singleton ValoraStartupState 1.0 ValoraStartupState.qml
+singleton ValoraSeasonalEvents 1.0 ValoraSeasonalEvents.qml
+singleton ValoraPrivacy 1.0 ValoraPrivacy.qml
+singleton ValoraFocusGrab 1.0 ValoraFocusGrab.qml
+singleton ValoraIconResolver 1.0 ValoraIconResolver.qml
+CompositorGlobalShortcut 1.0 CompositorGlobalShortcut.qml
+ValoraPanelLoader 1.0 ValoraPanelLoader.qml
+ValoraSurfaceRouter 1.0 ValoraSurfaceRouter.qml
+ValoraBarModule 1.0 ValoraBarModule.qml
+ValoraQuickControlTile 1.0 ValoraQuickControlTile.qml
+ValoraSceneSwitcher 1.0 ValoraSceneSwitcher.qml
+ValoraIcon 1.0 ValoraIcon.qml
+ValoraAdaptiveIcon 1.0 ValoraAdaptiveIcon.qml
+ValoraSurface 1.0 ValoraSurface.qml
+ValoraDivider 1.0 ValoraDivider.qml
+ValoraIconButton 1.0 ValoraIconButton.qml
+ValoraSlider 1.0 ValoraSlider.qml
+ValoraSwitch 1.0 ValoraSwitch.qml
+ValoraRuntimeProbe 1.0 ValoraRuntimeProbe.qml
+ValoraBackground 1.0 ValoraBackground.qml
+ValoraDesktopCanvas 1.0 ValoraDesktopCanvas.qml
+ValoraDesktopWidgets 1.0 ValoraDesktopWidgets.qml
+ValoraDesktopWidgetHost 1.0 ValoraDesktopWidgetHost.qml
+ValoraDesktopEditGrid 1.0 ValoraDesktopEditGrid.qml
+ValoraDesktopClockWidget 1.0 ValoraDesktopClockWidget.qml
+ValoraDesktopClockStyles 1.0 ValoraDesktopClockStyles.qml
+ValoraDesktopMediaStyles 1.0 ValoraDesktopMediaStyles.qml
+ValoraDesktopSystemStyles 1.0 ValoraDesktopSystemStyles.qml
+ValoraDesktopWidgetStyleStudio 1.0 ValoraDesktopWidgetStyleStudio.qml
+ValoraDesktopContextWidget 1.0 ValoraDesktopContextWidget.qml
+ValoraDesktopSystemWidget 1.0 ValoraDesktopSystemWidget.qml
+ValoraDesktopVelaWidget 1.0 ValoraDesktopVelaWidget.qml
+ValoraDesktopCalendarWidget 1.0 ValoraDesktopCalendarWidget.qml
+ValoraDesktopWeatherWidget 1.0 ValoraDesktopWeatherWidget.qml
+ValoraDesktopTimerWidget 1.0 ValoraDesktopTimerWidget.qml
+ValoraDesktopMottoWidget 1.0 ValoraDesktopMottoWidget.qml
+ValoraDesktopWidgetLayoutStudio 1.0 ValoraDesktopWidgetLayoutStudio.qml
+ValoraFreeWidgetStudio 1.0 ValoraFreeWidgetStudio.qml
+ValoraOverview 1.0 ValoraOverview.qml
+ValoraOverviewWorkspaceCard 1.0 ValoraOverviewWorkspaceCard.qml
+ValoraOverviewWindowRow 1.0 ValoraOverviewWindowRow.qml
+ValoraDock 1.0 ValoraDock.qml
+ValoraBar 1.0 ValoraBar.qml
+ValoraBarFlow 1.0 ValoraBarFlow.qml
+ValoraBarChromaticWash 1.0 ValoraBarChromaticWash.qml
+ValoraVerticalBar 1.0 ValoraVerticalBar.qml
+ValoraWorkspaces 1.0 ValoraWorkspaces.qml
+ValoraSystemIcons 1.0 ValoraSystemIcons.qml
+ValoraClock 1.0 ValoraClock.qml
+ValoraSysTray 1.0 ValoraSysTray.qml
+ValoraContextIsland 1.0 ValoraContextIsland.qml
+ValoraControlCenter 1.0 ValoraControlCenter.qml
+ValoraControlCenterHeader 1.0 ValoraControlCenterHeader.qml
+ValoraControlCenterFooter 1.0 ValoraControlCenterFooter.qml
+ValoraControlCenterStatusStrip 1.0 ValoraControlCenterStatusStrip.qml
+ValoraControlCenterActionDock 1.0 ValoraControlCenterActionDock.qml
+ValoraControlCenterMediaCard 1.0 ValoraControlCenterMediaCard.qml
+ValoraQuickControls 1.0 ValoraQuickControls.qml
+ValoraQuickControlsStudio 1.0 ValoraQuickControlsStudio.qml
+ValoraConnectionMap 1.0 ValoraConnectionMap.qml
+ValoraHoldArea 1.0 ValoraHoldArea.qml
+ValoraPowerStrip 1.0 ValoraPowerStrip.qml
+ValoraPanelChrome 1.0 ValoraPanelChrome.qml
+ValoraRadioPanel 1.0 ValoraRadioPanel.qml
+ValoraDevicePicker 1.0 ValoraDevicePicker.qml
+ValoraNotificationCard 1.0 ValoraNotificationCard.qml
+ValoraNotificationCenter 1.0 ValoraNotificationCenter.qml
+ValoraSettings 1.0 ValoraSettings.qml
+ValoraDisplaySettings 1.0 ValoraDisplaySettings.qml
+ValoraWelcome 1.0 ValoraWelcome.qml
+ValoraIntro 1.0 ValoraIntro.qml
+ValoraNewYearCelebration 1.0 ValoraNewYearCelebration.qml
+ValoraLanguageWelcome 1.0 ValoraLanguageWelcome.qml
+ValoraOnboarding 1.0 ValoraOnboarding.qml
+ValoraSettingsSearch 1.0 ValoraSettingsSearch.qml
+ValoraSettingsContentV3 1.0 ValoraSettingsContentV3.qml
+ValoraSettingsNavigation 1.0 ValoraSettingsNavigation.qml
+ValoraSettingsPageHeader 1.0 ValoraSettingsPageHeader.qml
+ValoraSettingsPreview 1.0 ValoraSettingsPreview.qml
+ValoraSettingsSectionPage 1.0 ValoraSettingsSectionPage.qml
+ValoraDesktopPreview 1.0 ValoraDesktopPreview.qml
+ValoraSettingsControlRow 1.0 ValoraSettingsControlRow.qml
+ValoraSettingsPreferences 1.0 ValoraSettingsPreferences.qml
+ValoraSettingsScenes 1.0 ValoraSettingsScenes.qml
+ValoraSettingsLanguage 1.0 ValoraSettingsLanguage.qml
+ValoraSettingsGraphics 1.0 ValoraSettingsGraphics.qml
+ValoraSettingsHome 1.0 ValoraSettingsHome.qml
+ValoraStyleProfiles 1.0 ValoraStyleProfiles.qml
+ValoraWidgetStudio 1.0 ValoraWidgetStudio.qml
+ValoraBarStudio 1.0 ValoraBarStudio.qml
+ValoraBarAppearanceSettings 1.0 ValoraBarAppearanceSettings.qml
+ValoraBarLayoutEditor 1.0 ValoraBarLayoutEditor.qml
+ValoraBarPreview 1.0 ValoraBarPreview.qml
+ValoraDockPreview 1.0 ValoraDockPreview.qml
+ValoraBarStudioShell 1.0 ValoraBarStudioShell.qml
+ValoraThemeCatalog 1.0 ValoraThemeCatalog.qml
+ValoraThemePresetManager 1.0 ValoraThemePresetManager.qml
+ValoraShellColors 1.0 ValoraShellColors.qml
+ValoraThemeStudio 1.0 ValoraThemeStudio.qml
+ValoraMaterialYouEditor 1.0 ValoraMaterialYouEditor.qml
+ValoraSettingsAbout 1.0 ValoraSettingsAbout.qml
+ValoraBackupSettings 1.0 ValoraBackupSettings.qml
+ValoraHyprlandPreferences 1.0 ValoraHyprlandPreferences.qml
+ValoraPreferencesHub 1.0 ValoraPreferencesHub.qml
+ValoraMediaOverlay 1.0 ValoraMediaOverlay.qml
+ValoraMediaStudio 1.0 ValoraMediaStudio.qml
+ValoraMediaPlayerHud 1.0 ValoraMediaPlayerHud.qml
+ValoraMediaLyricLine 1.0 ValoraMediaLyricLine.qml
+ValoraMediaLyricEffect 1.0 ValoraMediaLyricEffect.qml
+ValoraMediaLyricWings 1.0 ValoraMediaLyricWings.qml
+ValoraMediaLyricsHeader 1.0 ValoraMediaLyricsHeader.qml
+ValoraMediaLyricsStatus 1.0 ValoraMediaLyricsStatus.qml
+ValoraMediaLyricsViewport 1.0 ValoraMediaLyricsViewport.qml
+ValoraMediaLyricsStage 1.0 ValoraMediaLyricsStage.qml
+ValoraOverlay 1.0 ValoraOverlay.qml
+ValoraRegionSelector 1.0 ValoraRegionSelector.qml
+ValoraScreenTranslator 1.0 ValoraScreenTranslator.qml
+ValoraDropShelfPanel 1.0 ValoraDropShelfPanel.qml
+ValoraDropShelfItem 1.0 ValoraDropShelfItem.qml
+ValoraLauncher 1.0 ValoraLauncher.qml
+ValoraLauncherSearchBar 1.0 ValoraLauncherSearchBar.qml
+ValoraLauncherModeBar 1.0 ValoraLauncherModeBar.qml
+ValoraLauncherIdleContent 1.0 ValoraLauncherIdleContent.qml
+ValoraLauncherResultsView 1.0 ValoraLauncherResultsView.qml
+ValoraLauncherFooter 1.0 ValoraLauncherFooter.qml
+ValoraTaskManager 1.0 ValoraTaskManager.qml
+ValoraOsd 1.0 ValoraOsd.qml
+ValoraNotificationPopup 1.0 ValoraNotificationPopup.qml
+ValoraDayPanel 1.0 ValoraDayPanel.qml
+ValoraWallpaperSelector 1.0 ValoraWallpaperSelector.qml
+ValoraWallpaperTransitionEffect 1.0 ValoraWallpaperTransitionEffect.qml
+ValoraWallpaperStudio 1.0 ValoraWallpaperStudio.qml
+ValoraWallpaperHero 1.0 ValoraWallpaperHero.qml
+ValoraWallpaperCinema 1.0 ValoraWallpaperCinema.qml
+ValoraDesktopMenu 1.0 ValoraDesktopMenu.qml
+ValoraSessionScreen 1.0 ValoraSessionScreen.qml
+ValoraLockContext 1.0 ValoraLockContext.qml
+ValoraLockSurface 1.0 ValoraLockSurface.qml
+ValoraLock 1.0 ValoraLock.qml
+ValoraPolkit 1.0 ValoraPolkit.qml
+ValoraScreenFrame 1.0 ValoraScreenFrame.qml
+ValoraRoundCorner 1.0 ValoraRoundCorner.qml
+ValoraScreenCorners 1.0 ValoraScreenCorners.qml
+ValoraOskKey 1.0 ValoraOskKey.qml
+ValoraOskContent 1.0 ValoraOskContent.qml
+ValoraOnScreenKeyboard 1.0 ValoraOnScreenKeyboard.qml
+ValoraAppearanceStudio 1.0 ValoraAppearanceStudio.qml

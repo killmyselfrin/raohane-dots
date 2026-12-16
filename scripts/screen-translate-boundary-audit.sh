@@ -14,7 +14,7 @@ backend='scripts/screen-translate.sh'
 bash -n "$backend"
 
 for contract in \
-  'RAOHANE_TRANSLATE_TIMEOUT_SECONDS' \
+  'VALORA_TRANSLATE_TIMEOUT_SECONDS' \
   'subprocess.run' \
   'timeout=timeout' \
   'subprocess.TimeoutExpired' \
@@ -23,7 +23,7 @@ for contract in \
   grep -Fq -- "$contract" "$backend" || fail "bounded translation contract missing: $contract"
 done
 
-work="$(mktemp -d -t raohane-translate-audit.XXXXXX)"
+work="$(mktemp -d -t valora-translate-audit.XXXXXX)"
 trap 'rm -rf "$work"' EXIT
 mock_bin="$work/bin"
 mkdir -p "$mock_bin"
@@ -52,7 +52,7 @@ SH
 chmod +x "$mock_bin/slurp" "$mock_bin/grim" "$mock_bin/tesseract" "$mock_bin/trans"
 
 started="$(date +%s)"
-output="$(PATH="$mock_bin:$PATH" RAOHANE_TRANSLATE_TIMEOUT_SECONDS=5 bash "$backend" ru)"
+output="$(PATH="$mock_bin:$PATH" VALORA_TRANSLATE_TIMEOUT_SECONDS=5 bash "$backend" ru)"
 elapsed=$(( $(date +%s) - started ))
 
 python3 - "$output" <<'PY' || fail 'hung translator did not return structured timeout JSON'
@@ -73,7 +73,7 @@ printf 'привет мир\n'
 SH
 chmod +x "$mock_bin/trans"
 
-output="$(PATH="$mock_bin:$PATH" RAOHANE_TRANSLATE_TIMEOUT_SECONDS=5 bash "$backend" ru)"
+output="$(PATH="$mock_bin:$PATH" VALORA_TRANSLATE_TIMEOUT_SECONDS=5 bash "$backend" ru)"
 python3 - "$output" <<'PY' || fail 'successful translator path no longer returns result JSON'
 import json
 import sys

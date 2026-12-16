@@ -26,7 +26,7 @@ def _open_source(source: str) -> Image.Image:
     if parsed.scheme in {"http", "https"}:
         request = urllib.request.Request(
             source,
-            headers={"User-Agent": "Raohane/cover-accent"},
+            headers={"User-Agent": "Valora/cover-accent"},
         )
         with urllib.request.urlopen(request, timeout=5) as response:
             payload = response.read(MAX_REMOTE_BYTES + 1)

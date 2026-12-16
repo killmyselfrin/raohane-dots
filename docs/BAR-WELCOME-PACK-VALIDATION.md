@@ -2,7 +2,7 @@
 
 ## Result
 
-Raohane uses its own Quickshell bar, not a Waybar process. Existing seven presets
+Valora uses its own Quickshell bar, not a Waybar process. Existing seven presets
 remain; Orbit adds a centered 1040 px capsule, Ribbon a slim continuous panel,
 and Ink a transparent module-only layout. All three use the existing persisted
 bar settings, modules, service adapters and positions.
@@ -48,6 +48,6 @@ for anime. See `assets/wallpapers/README.md` for exact storage and rights.
 Hyprland cannot initialize without a GPU in this machine. Screenshots/video use
 Sway headless/pixman and Qt software rendering. Fullscreen/game transitions,
 real shortcut/input routing and rendering costs need Hyprland hardware checks.
-Previously observed RaohanePrivacy undefined bindings and the unrelated umbrella
+Previously observed ValoraPrivacy undefined bindings and the unrelated umbrella
 DesktopWidgetHost Loader.source assertion remain baseline failures. No new bar
 or Welcome QML errors were observed.

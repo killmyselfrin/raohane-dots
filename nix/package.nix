@@ -51,7 +51,7 @@
 }:
 
 let
-  pname = "raohane";
+  pname = "valora";
   version = lib.strings.trim (builtins.readFile ../VERSION);
   pythonEnv = python3.withPackages (packages: [ packages.pillow ]);
   qtDependencies = [ quickshell qt6.qt5compat qt6.qtmultimedia qt6.qtwayland ];
@@ -75,22 +75,22 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    runtime="$out/share/raohane"
+    runtime="$out/share/valora"
     mkdir -p "$runtime/modules" "$runtime/panelFamilies" "$runtime/defaults" "$runtime/install" "$out/bin" "$out/libexec"
     cp shell.qml qmldir VERSION "$runtime/"
-    cp -r modules/raohane "$runtime/modules/"
-    cp panelFamilies/RaohaneFamily.qml "$runtime/panelFamilies/"
+    cp -r modules/valora "$runtime/modules/"
+    cp panelFamilies/ValoraFamily.qml "$runtime/panelFamilies/"
     cp -r defaults/native.json defaults/themes "$runtime/defaults/"
     cp -r install/arch "$runtime/install/"
     cp -r assets translations scripts "$runtime/"
-    find "$runtime/scripts" -type f \( -name '*.sh' -o -name '*.py' -o -name raohane \) -exec chmod +x {} +
-    install -m 0755 scripts/raohane "$out/libexec/raohane-cli"
+    find "$runtime/scripts" -type f \( -name '*.sh' -o -name '*.py' -o -name valora \) -exec chmod +x {} +
+    install -m 0755 scripts/valora "$out/libexec/valora-cli"
     bash scripts/prune-runtime.sh "$runtime"
     bash scripts/validate-runtime-payload.sh "$runtime"
 
-    makeWrapper ${bash}/bin/bash "$out/bin/raohane" \
-      --add-flags "$out/libexec/raohane-cli" \
-      --set RAOHANE_RUNTIME "$runtime" \
+    makeWrapper ${bash}/bin/bash "$out/bin/valora" \
+      --add-flags "$out/libexec/valora-cli" \
+      --set VALORA_RUNTIME "$runtime" \
       --prefix QML2_IMPORT_PATH : "${qmlImportPath}" \
       --prefix QT_PLUGIN_PATH : "${qtPluginPath}" \
       --prefix PATH : ${lib.makeBinPath runtimeDependencies}
@@ -102,9 +102,9 @@ stdenvNoCC.mkDerivation {
 
   meta = {
     description = "Material You desktop shell for Hyprland, built with Quickshell";
-    homepage = "https://github.com/killmyselfrin/raohane-dots";
+    homepage = "https://github.com/killmyselfrin/Velora";
     license = lib.licenses.gpl3Plus;
     platforms = lib.platforms.linux;
-    mainProgram = "raohane";
+    mainProgram = "valora";
   };
 }

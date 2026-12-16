@@ -62,7 +62,7 @@ print_discord_mode() {
 print_status() {
   local failures=0
 
-  echo 'Raohane screen-share health'
+  echo 'Valora screen-share health'
   echo
   echo 'Packages'
   for package in pipewire wireplumber xdg-desktop-portal xdg-desktop-portal-hyprland qt6-wayland; do
@@ -135,7 +135,7 @@ repair_portals() {
   export XDG_SESSION_DESKTOP="${XDG_SESSION_DESKTOP:-Hyprland}"
   export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
 
-  echo '[Raohane] Importing the active Hyprland environment into user services...'
+  echo '[Valora] Importing the active Hyprland environment into user services...'
   systemctl --user import-environment \
     WAYLAND_DISPLAY \
     XDG_CURRENT_DESKTOP \
@@ -167,7 +167,7 @@ EOF
     warn "kept existing $config_file unchanged"
   fi
 
-  echo '[Raohane] Restarting the portal stack...'
+  echo '[Valora] Restarting the portal stack...'
   systemctl --user stop xdg-desktop-portal.service >/dev/null 2>&1 || true
   systemctl --user restart xdg-desktop-portal-hyprland.service
   systemctl --user restart xdg-desktop-portal-gtk.service >/dev/null 2>&1 || true

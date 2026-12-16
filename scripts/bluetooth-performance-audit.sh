@@ -9,9 +9,9 @@ fail() {
   exit 1
 }
 
-service='modules/raohane/services/RaohaneBluetooth.qml'
+service='modules/valora/services/ValoraBluetooth.qml'
 manifest='install/arch/features.txt'
-device_picker='modules/raohane/RaohaneDevicePicker.qml'
+device_picker='modules/valora/ValoraDevicePicker.qml'
 
 [[ -f "$service" ]] || fail "missing $service"
 [[ -f "$manifest" ]] || fail "missing $manifest"
@@ -53,13 +53,13 @@ for contract in \
   'function startBluetoothDiscovery\(\): void' \
   'function stopBluetoothDiscovery\(\): void' \
   'Qt\.callLater\(\(\) => root\.startBluetoothDiscovery\(\)\)' \
-  'if \(root\.mode !== "bluetooth" \|\| !RaohaneBluetooth\.enabled \|\| RaohaneBluetooth\.discovering\)' \
+  'if \(root\.mode !== "bluetooth" \|\| !ValoraBluetooth\.enabled \|\| ValoraBluetooth\.discovering\)' \
   'Component\.onDestruction: root\.stopBluetoothDiscovery\(\)' \
-  'running: root\.busy && root\.visible && RaohaneMotion\.panelMotionEnabled' \
-  'running: row\.waiting && root\.visible && RaohaneMotion\.panelMotionEnabled'; do
+  'running: root\.busy && root\.visible && ValoraMotion\.panelMotionEnabled' \
+  'running: row\.waiting && root\.visible && ValoraMotion\.panelMotionEnabled'; do
   rg -q "$contract" "$device_picker" || fail "picker discovery/motion contract missing: $contract"
 done
-if rg -n 'Qt\.callLater\(\(\) => RaohaneBluetooth\.startDiscovery\(\)\)' "$device_picker"; then
+if rg -n 'Qt\.callLater\(\(\) => ValoraBluetooth\.startDiscovery\(\)\)' "$device_picker"; then
   fail 'picker can restart Bluetooth discovery after it closes'
 fi
 

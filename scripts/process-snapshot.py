@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Low-overhead /proc process snapshot for the native Raohane Task Manager.
+"""Low-overhead /proc process snapshot for the native Valora Task Manager.
 
 The helper intentionally avoids procps/ps so opening Task Manager does not create
 short-lived `ps` processes that can report misleadingly high CPU usage. CPU is

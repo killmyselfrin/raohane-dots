@@ -1,22 +1,22 @@
 # NixOS and Home Manager
 
-Raohane exposes both NixOS and Home Manager modules. The NixOS module enables the system services and package set; Home Manager installs the immutable runtime, seeds mutable native settings and owns the user service.
+Valora exposes both NixOS and Home Manager modules. The NixOS module enables the system services and package set; Home Manager installs the immutable runtime, seeds mutable native settings and owns the user service.
 
 ```nix
 {
-  inputs.raohane.url = "github:killmyselfrin/raohane-dots";
+  inputs.valora.url = "github:killmyselfrin/Velora";
 
-  outputs = { nixpkgs, home-manager, raohane, ... }: {
+  outputs = { nixpkgs, home-manager, valora, ... }: {
     nixosConfigurations.yourHost = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
-        raohane.nixosModules.default
+        valora.nixosModules.default
         home-manager.nixosModules.home-manager
         {
-          programs.raohane.enable = true;
+          programs.valora.enable = true;
           home-manager.users.yourName = {
-            imports = [ raohane.homeModules.default ];
-            programs.raohane.enable = true;
+            imports = [ valora.homeModules.default ];
+            programs.valora.enable = true;
           };
         }
       ];

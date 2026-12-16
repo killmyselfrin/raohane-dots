@@ -1,6 +1,6 @@
 # Running-interface captures
 
-This folder contains direct, unretouched captures of the Raohane Quickshell
+This folder contains direct, unretouched captures of the Valora Quickshell
 interface. They are **real application renders**, not generated mockups.
 
 ## Capture environment
@@ -12,7 +12,7 @@ interface. They are **real application renders**, not generated mockups.
 - Compositor: Sway headless with pixman
 - Qt rendering: `QT_QUICK_BACKEND=software`
 - Environment: isolated Debian diagnostic container; no GPU was exposed
-- Theme: Raohane; panel preset: Orbit; Russian interface
+- Theme: Valora; panel preset: Orbit; Russian interface
 - No mock media player or synthetic lyrics were used
 
 | File | Captured surface |
@@ -48,5 +48,5 @@ catalog. The Settings anime thumbnail comes from the optional personal
 collection listed in [online-anime.json](../wallpapers/online-anime.json);
 original artwork rights remain with their creators.
 
-The feather-nova emblem is AI-generated Raohane artwork. Its simplified SVG
+The feather-nova emblem is AI-generated Valora artwork. Its simplified SVG
 companion and provenance are described in [NOTICE-UPSTREAM](../../NOTICE-UPSTREAM.md).

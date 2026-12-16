@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generate soft Raohane-owned UI feedback WAVs in the user cache.
+"""Generate soft Valora-owned UI feedback WAVs in the user cache.
 
 The feedback is intentionally subtle: short low-mid sine layers with smooth
 attacks and dark decays. This avoids the sharp high-frequency chirps that get
-tiring when repeated across the shell, while keeping Raohane independent from
+tiring when repeated across the shell, while keeping Valora independent from
 system sound themes.
 """
 

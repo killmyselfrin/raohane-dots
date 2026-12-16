@@ -12,24 +12,24 @@ extract_scheme = adapter["extract_scheme"]
 roles = adapter["ROLES"]
 
 # Keep the adapter parser and native.json sanitizer on one semantic role set.
-config_path = Path(__file__).parents[1] / "modules/raohane/config/RaohaneConfig.qml"
+config_path = Path(__file__).parents[1] / "modules/valora/config/ValoraConfig.qml"
 config_source = config_path.read_text(encoding="utf-8")
 config_match = re.search(
     r"function sanitizeWallpaperPalette\(value\): var \{[\s\S]*?const roles = \[([\s\S]*?)\n        \]",
     config_source,
 )
-assert config_match, "RaohaneConfig wallpaper palette role list was not found"
+assert config_match, "ValoraConfig wallpaper palette role list was not found"
 config_roles = tuple(re.findall(r'"([a-z_]+)"', config_match.group(1)))
 assert config_roles == tuple(roles), (
     "Matugen adapter roles and native.json sanitizer roles must match exactly"
 )
 
 # Every explicitly consumed theme role must survive both adapter and config filtering.
-theme_path = Path(__file__).parents[1] / "modules/raohane/RaohaneTheme.qml"
+theme_path = Path(__file__).parents[1] / "modules/valora/ValoraTheme.qml"
 theme_source = theme_path.read_text(encoding="utf-8")
 theme_roles = set(re.findall(r'material(?:Color|Surface)\("([a-z_]+)"', theme_source))
 assert theme_roles.issubset(set(roles)), (
-    "RaohaneTheme references Material roles that the palette adapter cannot emit: "
+    "ValoraTheme references Material roles that the palette adapter cannot emit: "
     + ", ".join(sorted(theme_roles - set(roles)))
 )
 

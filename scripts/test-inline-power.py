@@ -18,11 +18,11 @@ engine = QQmlApplicationEngine()
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
     helpers["prepare"](folder)
-    helpers["singleton"](folder, "RaohaneActionRegistry", "function hotCornerOptions() { return [] }")
-    for name in ("RaohanePowerStrip", "RaohaneHoldArea", "RaohaneSettingsPageRegistry"):
+    helpers["singleton"](folder, "ValoraActionRegistry", "function hotCornerOptions() { return [] }")
+    for name in ("ValoraPowerStrip", "ValoraHoldArea", "ValoraSettingsPageRegistry"):
         shutil.copy(helpers["SOURCE"] / (name + ".qml"), folder)
     with (folder / "qmldir").open("a") as manifest:
-        manifest.write("singleton RaohaneSettingsPageRegistry 1.0 RaohaneSettingsPageRegistry.qml\n")
+        manifest.write("singleton ValoraSettingsPageRegistry 1.0 ValoraSettingsPageRegistry.qml\n")
     (folder / "Check.qml").write_text("""
 import QtQuick
 Window {
@@ -32,10 +32,10 @@ Window {
     property alias pending: strip.pending
     property alias opened: strip.enabled
     property string actions: ""
-    property var matches: RaohaneSettingsPageRegistry.rankedSearch(
-        RaohaneSettingsPageRegistry.searchEntries(), "notificaitons")
+    property var matches: ValoraSettingsPageRegistry.rankedSearch(
+        ValoraSettingsPageRegistry.searchEntries(), "notificaitons")
     property string found: matches[0]?.section ?? ""
-    RaohanePowerStrip {
+    ValoraPowerStrip {
         id: strip
         anchors.fill: parent
         onExecute: key => win.actions += key + ";"

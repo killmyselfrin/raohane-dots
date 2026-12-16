@@ -9,37 +9,37 @@ fail() {
   exit 1
 }
 
-corners='modules/raohane/RaohaneScreenCorners.qml'
-round_corner='modules/raohane/RaohaneRoundCorner.qml'
-action_registry='modules/raohane/RaohaneActionRegistry.qml'
-drop_shelf='modules/raohane/services/RaohaneDropShelf.qml'
-config='modules/raohane/config/RaohaneConfig.qml'
-state='modules/raohane/RaohaneState.qml'
-family='panelFamilies/RaohaneFamily.qml'
-qmldir='modules/raohane/qmldir'
+corners='modules/valora/ValoraScreenCorners.qml'
+round_corner='modules/valora/ValoraRoundCorner.qml'
+action_registry='modules/valora/ValoraActionRegistry.qml'
+drop_shelf='modules/valora/services/ValoraDropShelf.qml'
+config='modules/valora/config/ValoraConfig.qml'
+state='modules/valora/ValoraState.qml'
+family='panelFamilies/ValoraFamily.qml'
+qmldir='modules/valora/qmldir'
 
 for path in "$corners" "$round_corner" "$action_registry" "$drop_shelf" "$config" "$state" "$family" "$qmldir"; do
   [[ -f "$path" ]] || fail "missing native screen-corner path: $path"
 done
 
-[[ ! -e modules/raohane/RaohaneLegacyBridge.qml ]] \
+[[ ! -e modules/valora/ValoraLegacyBridge.qml ]] \
   || fail 'retired compatibility bridge returned to screen-corner runtime boundary'
 
-rg -q '^RaohaneRoundCorner .*RaohaneRoundCorner.qml$' "$qmldir" \
-  || fail 'RaohaneRoundCorner is not registered in the native module'
-rg -q '^RaohaneScreenCorners .*RaohaneScreenCorners.qml$' "$qmldir" \
-  || fail 'RaohaneScreenCorners is not registered in the native module'
-rg -q '^singleton RaohaneActionRegistry .*RaohaneActionRegistry.qml$' "$qmldir" \
-  || fail 'RaohaneActionRegistry is not registered in the native module'
+rg -q '^ValoraRoundCorner .*ValoraRoundCorner.qml$' "$qmldir" \
+  || fail 'ValoraRoundCorner is not registered in the native module'
+rg -q '^ValoraScreenCorners .*ValoraScreenCorners.qml$' "$qmldir" \
+  || fail 'ValoraScreenCorners is not registered in the native module'
+rg -q '^singleton ValoraActionRegistry .*ValoraActionRegistry.qml$' "$qmldir" \
+  || fail 'ValoraActionRegistry is not registered in the native module'
 
 for symbol in \
-  'RaohaneConfig\.screenRoundingMode' \
-  'RaohaneConfig\.screenCornerRadius' \
-  'RaohaneConfig\.hotCornersEnabled' \
-  'RaohaneConfig\.deadPixelWorkaround' \
-  'RaohaneActionRegistry\.trigger' \
-  'RaohaneDisplay\.setComposite' \
-  'RaohaneAudio\.setVolume' \
+  'ValoraConfig\.screenRoundingMode' \
+  'ValoraConfig\.screenCornerRadius' \
+  'ValoraConfig\.hotCornersEnabled' \
+  'ValoraConfig\.deadPixelWorkaround' \
+  'ValoraActionRegistry\.trigger' \
+  'ValoraDisplay\.setComposite' \
+  'ValoraAudio\.setVolume' \
   'Hyprland\.monitorFor' \
   'WlrLayer\.Overlay' \
   'WlrKeyboardFocus\.None'; do
@@ -57,9 +57,9 @@ for symbol in \
   'function normalize\(value: string\): string' \
   'function hotCornerOptions\(\): var' \
   'function trigger\(value: string, screen\): void' \
-  'RaohaneState\.toggleSurface' \
-  'RaohaneDropShelf\.showOnScreen'; do
-  rg -q "$symbol" "$action_registry" || fail "RaohaneActionRegistry lost hot-corner contract: $symbol"
+  'ValoraState\.toggleSurface' \
+  'ValoraDropShelf\.showOnScreen'; do
+  rg -q "$symbol" "$action_registry" || fail "ValoraActionRegistry lost hot-corner contract: $symbol"
 done
 rg -q 'function showOnScreen\(urls, x: real, y: real, screenName\): void' "$drop_shelf" \
   || fail 'DropShelf service lost invocation-screen action contract'
@@ -69,9 +69,9 @@ rg -q 'root\.targetScreenName[[:space:]]*=[[:space:]]*String\(screenName' "$drop
   || fail 'DropShelf service no longer records the invocation monitor'
 
 rg -q '^import QtQuick\.Shapes$' "$round_corner" \
-  || fail 'RaohaneRoundCorner does not own its QtQuick.Shapes geometry'
+  || fail 'ValoraRoundCorner does not own its QtQuick.Shapes geometry'
 if rg -n '^import qs|\bAppearance\.|\bConfig\.' "$round_corner"; then
-  fail 'RaohaneRoundCorner depends on inherited presentation framework'
+  fail 'ValoraRoundCorner depends on inherited presentation framework'
 fi
 
 for property_name in \
@@ -80,7 +80,7 @@ for property_name in \
   hotCornerBottomLeftAction hotCornerBottomRightAction hotCornerVisualize \
   hotCornerClicklessEnd hotCornerVerticalOffset; do
   rg -q "property .* ${property_name}:" "$config" \
-    || fail "RaohaneConfig missing native corner property: $property_name"
+    || fail "ValoraConfig missing native corner property: $property_name"
 done
 schema_version="$(sed -nE 's/.*schemaVersion:[[:space:]]*([0-9]+).*/\1/p' "$config" | head -1)"
 [[ "$schema_version" =~ ^[0-9]+$ ]] || fail 'could not read native config schema version'
@@ -88,19 +88,19 @@ schema_version="$(sed -nE 's/.*schemaVersion:[[:space:]]*([0-9]+).*/\1/p' "$conf
 rg -q 'corners:[[:space:]]*\{' "$config" \
   || fail 'native config snapshot does not persist corners'
 
-# RaohaneState remains the stateful-surface coordinator used by ActionRegistry;
+# ValoraState remains the stateful-surface coordinator used by ActionRegistry;
 # service-backed actions are intentionally not represented as fake state flags.
 for property_name in overlayOpen regionSelectorOpen screenTranslatorOpen oskOpen; do
   rg -q "property bool ${property_name}:" "$state" \
-    || fail "RaohaneState missing native transient state: $property_name"
+    || fail "ValoraState missing native transient state: $property_name"
 done
 rg -q 'function toggleSurface\(name: string\): void' "$state" \
-  || fail 'RaohaneState lost registry-backed surface action routing'
+  || fail 'ValoraState lost registry-backed surface action routing'
 
-rg -q 'component:[[:space:]]*RaohaneScreenCorners[[:space:]]*\{' "$family" \
-  || fail 'RaohaneFamily does not load native ScreenCorners'
+rg -q 'component:[[:space:]]*ValoraScreenCorners[[:space:]]*\{' "$family" \
+  || fail 'ValoraFamily does not load native ScreenCorners'
 if rg -n '^import qs\.modules\.ii\.screenCorners$|component:[[:space:]]*ScreenCorners[[:space:]]*\{' "$family"; then
-  fail 'legacy ScreenCorners is active in RaohaneFamily'
+  fail 'legacy ScreenCorners is active in ValoraFamily'
 fi
 
 printf 'screen-corners-boundary-audit: native rounding, declarative actions, DropShelf invocation routing and surface state have no legacy reference requirement\n'

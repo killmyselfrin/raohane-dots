@@ -7,18 +7,18 @@ namespaces, using the syntax for the detected Hyprland configuration path.
 
 ## Current baseline discovered in the repository
 
-Raohane already has part of this visual language; this proposal is an extension,
+Valora already has part of this visual language; this proposal is an extension,
 not a replacement:
 
-- `RaohaneTheme.qml` exposes `glass`, `glassStrong`, `glassDeep`,
+- `ValoraTheme.qml` exposes `glass`, `glassStrong`, `glassDeep`,
   `surfacePanel`, `surfaceCard`, `surfaceMuted`, Matugen-backed semantic
   surface roles, and the persisted `glassOpacity` style value.
-- `RaohaneSurface.qml` is already the shared stateful surface primitive. It
+- `ValoraSurface.qml` is already the shared stateful surface primitive. It
   supplies translucent fills, a restrained inner rim, a one-pixel sheen,
   state borders and motion-aware interaction feedback.
 - Control Center is already a transparent `PanelWindow` with the explicit
-  layer-shell namespace `quickshell:raohane-control-center`; its main panel
-  uses the shared `RaohaneSurface`.
+  layer-shell namespace `quickshell:valora-control-center`; its main panel
+  uses the shared `ValoraSurface`.
 
 The missing layer was not another glass card component or another opacity
 slider. The installer now adds carefully scoped compositor backdrop blur for
@@ -31,12 +31,12 @@ The current `main` QML sources declare these exact layer-shell namespaces:
 
 | Surface | Namespace | Glass decision |
 | --- | --- | --- |
-| Control Center | `quickshell:raohane-control-center` | First blur pilot candidate |
-| Launcher | `quickshell:raohane-launcher` | Floating blur candidate after pilot |
-| Overview | `quickshell:raohane-overview` | Floating blur candidate after pilot |
-| Wallpaper Selector | `quickshell:raohane-wallpaper-selector` | Keep conservative: its cinematic mode intentionally exposes the wallpaper |
-| Settings | `quickshell:raohane-settings` | Keep mostly opaque for dense, text-heavy content |
-| Bar | `quickshell:raohane-bar` | Do not blur by default; Context Island is composed inside this Bar surface |
+| Control Center | `quickshell:valora-control-center` | First blur pilot candidate |
+| Launcher | `quickshell:valora-launcher` | Floating blur candidate after pilot |
+| Overview | `quickshell:valora-overview` | Floating blur candidate after pilot |
+| Wallpaper Selector | `quickshell:valora-wallpaper-selector` | Keep conservative: its cinematic mode intentionally exposes the wallpaper |
+| Settings | `quickshell:valora-settings` | Keep mostly opaque for dense, text-heavy content |
+| Bar | `quickshell:valora-bar` | Do not blur by default; Context Island is composed inside this Bar surface |
 
 Context Island is a QML child of the Bar, not an independently declared
 `PanelWindow` layer surface. It therefore has no separate layer namespace and
@@ -72,7 +72,7 @@ prove that a given layer advertises the protocol.
 
 ## Intent
 
-Give Raohane a recognizable depth language: Material You color roles from the
+Give Valora a recognizable depth language: Material You color roles from the
 single Matugen pipeline, layered translucent surfaces, restrained backdrop
 blur, subtle edge lighting and deliberate elevation. The target is a polished,
 quiet desktop shell — not a screen covered in identical glass cards.
@@ -126,9 +126,9 @@ Before changing any Hyprland rules:
 
 1. Inspect the exact namespace/title/class emitted by each Quickshell surface.
 2. Confirm the installed Hyprland version and supported layer-rule syntax.
-3. Add narrowly scoped rules only for the intended Raohane floating surfaces.
+3. Add narrowly scoped rules only for the intended Valora floating surfaces.
 4. Keep a no-blur fallback for unsupported compositor versions and GPU paths.
-5. Verify that wallpaper, other windows and nested Raohane surfaces are not
+5. Verify that wallpaper, other windows and nested Valora surfaces are not
    accidentally blurred.
 
 Do not apply global blur rules to all layer surfaces or all windows.
@@ -171,7 +171,7 @@ as a pretend backdrop blur.
 ## Rollout order
 
 1. Inventory all Quickshell layer surfaces and their exact namespaces. (Source inventory complete; live `hyprctl layers` confirmation remains.)
-2. Reuse the existing semantic surface tokens and shared `RaohaneSurface` primitive.
+2. Reuse the existing semantic surface tokens and shared `ValoraSurface` primitive.
 3. Add scoped compositor blur rules for Control Center, Launcher and Overview in the installer.
 4. Validate contrast, focus, clipping, touch targets and performance on real Hyprland hardware.
 5. Refine Context Island and Bar accents in QML only; do not blur the entire Bar layer.

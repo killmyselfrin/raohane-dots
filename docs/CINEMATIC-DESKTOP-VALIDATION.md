@@ -1,6 +1,6 @@
 # Cinematic desktop — wallpaper picker and Bar
 
-The first cinematic redesign pass builds on Raohane's **existing native**
+The first cinematic redesign pass builds on Valora's **existing native**
 wallpaper service and Bar. The project does not add a second wallpaper
 database, an independently polling Bar, or extra compositor surfaces.
 
@@ -42,7 +42,7 @@ The default view is now **Cinematic**, an image carousel with:
 
 
 Live desktop preview is controlled by the existing
-`RaohaneConfig.wallpaperPreview` setting. When that setting is disabled,
+`ValoraConfig.wallpaperPreview` setting. When that setting is disabled,
 carousel selection and in-picker crossfade still work, but the running desktop
 background does not change until Apply. Videos preview only after an explicit
 click, rather than launching video decode for every flick. Saved wallpaper
@@ -53,7 +53,7 @@ opens it automatically. Movies and folders receive their own placeholders.
 Image decoding is capped (`sourceSize`) and the hidden grid releases its
 image model while Cinema is active.
 
-The carousel is **lazy-loaded** from `RaohaneWallpaperCinema.qml`. If loading
+The carousel is **lazy-loaded** from `ValoraWallpaperCinema.qml`. If loading
 fails, the wallpaper selector should return to the old grid rather than crash
 the shell. Users can always switch to Grid through the header.
 
@@ -71,25 +71,25 @@ module layout.
 
 ## Install and test in a live Hyprland session
 
-Before an update, copy your current `~/.config/raohane/native.json` settings.
+Before an update, copy your current `~/.config/valora/native.json` settings.
 In fish shell:
 
 ```fish
-cd ~/raohane-dots
+cd ~/Valora
 git pull --ff-only
 bash scripts/wallpaper-boundary-audit.sh
 # When ffmpeg and Pillow are installed, this now also generates a real test
 # MP4 and verifies the exact cache thumbnail path/decoded image.
 bash scripts/bar-boundary-audit.sh
 bash scripts/runtime-payload-audit.sh
-./install-raohane.sh --no-deps --no-login-theme --no-start
-systemctl --user reset-failed raohane.service
-systemctl --user start raohane.service
+./install-valora.sh --no-deps --no-login-theme --no-start
+systemctl --user reset-failed valora.service
+systemctl --user start valora.service
 ```
 
 Verify:
 
-1. Raohane starts normally, and the old desktop widgets / floating bar have not
+1. Valora starts normally, and the old desktop widgets / floating bar have not
    changed until you select a different bar preset.
 2. Open Wallpaper. Confirm Cinema shows **actual cards and its floating
    CINEMATIC toolbar** (not a blank transparent section), even if the folder
@@ -109,7 +109,7 @@ Verify:
    should show that actual extracted frame **inside the video card and behind
    the carousel**, instead of a permanently dark video-icon placeholder.
    The decoder uses the installed FFmpeg CLI and Python Pillow. The
-   generator now reports its **actual cached PNG path** to Raohane, which
+   generator now reports its **actual cached PNG path** to Valora, which
    also works for symlinked and Cyrillic folder paths. The same poster
    image powers the video card and translucent in-picker crossfade.
    If FFmpeg/Pillow are missing or the file is corrupt, only the fallback
@@ -124,27 +124,27 @@ Verify:
 6. Change Bar back to Float and confirm original visual spacing is restored.
 7. Review logs for QML errors and performance changes:
    ```fish
-   journalctl --user -u raohane.service -n 100 --no-pager
-   raohane doctor runtime
-   raohane doctor performance
+   journalctl --user -u valora.service -n 100 --no-pager
+   valora doctor runtime
+   valora doctor performance
    ```
 
 If Cinema reports a loaded view but its cards fail to instantiate, the
 picker automatically reverts to Grid after a short health check. Capture
-`journalctl --user -u raohane.service -n 100 --no-pager` for messages
-containing `RaohaneWallpaperCinema`, `Required property`, `Cinematic
+`journalctl --user -u valora.service -n 100 --no-pager` for messages
+containing `ValoraWallpaperCinema`, `Required property`, `Cinematic
 cards` or `Loader`. A folder showing only **2 items** can display only two
-different cards; point Raohane at a folder with more wallpaper files to see
+different cards; point Valora at a folder with more wallpaper files to see
 the full fanned-out composition.
 
 The installer checks required QML assets and, when `qmlformat` is present,
-parses the new picker, Bar, and related components **before stopping Raohane**.
+parses the new picker, Bar, and related components **before stopping Valora**.
 The staging audit rejects packages missing the carousel file. These checks
 cannot replace a live Qt/Hyprland runtime test.
 
 ## Known limitations
 
-The visual carousel is currently hosted in Raohane's existing selector
+The visual carousel is currently hosted in Valora's existing selector
 window rather than making wallpaper widgets part of the desktop background
 layer itself. GPU-intensive blur shaders, full image color extraction and a
 persisted list of favorites are deliberately out of scope for this first

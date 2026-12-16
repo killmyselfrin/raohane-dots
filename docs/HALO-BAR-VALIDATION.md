@@ -1,4 +1,4 @@
-# Raohane Halo Bar — validation and rollback
+# Valora Halo Bar — validation and rollback
 
 The **Halo** preset adds a long floating adaptive-glass capsule to the existing
 native horizontal Bar. It is an **opt-in preset**, not a second Wayland panel or
@@ -20,7 +20,7 @@ auto-hide/fullscreen handling and presets remain available.
   At narrower output widths, secondary date text, workspaces and tray entries
   compress progressively without moving the central clock away from the
   physical screen center.
-- Accent border and catch light consume shared `RaohaneTheme` colors, including
+- Accent border and catch light consume shared `ValoraTheme` colors, including
   Wallpaper Studio's optional adaptive wallpaper palette.
 - No new polling, GPU blur shader or persistent background process.
 
@@ -96,17 +96,17 @@ color, the cached/fallback palette remains available.
 ## Smoke checks — fish shell
 
 ```fish
-cd ~/raohane-dots
+cd ~/Valora
 git pull --ff-only
 bash scripts/bar-boundary-audit.sh
 bash scripts/wallpaper-studio-audit.sh
 # Geometry regression test includes sizes from 320 to 3840 logical px.
 bash scripts/multimonitor-boundary-audit.sh
 bash scripts/fullscreen-boundary-audit.sh
-./install-raohane.sh --no-deps --no-login-theme --no-start
-systemctl --user reset-failed raohane.service
-systemctl --user restart raohane.service
-journalctl --user -u raohane.service -b -n 80 --no-pager
+./install-valora.sh --no-deps --no-login-theme --no-start
+systemctl --user reset-failed valora.service
+systemctl --user restart valora.service
+journalctl --user -u valora.service -b -n 80 --no-pager
 ```
 
 After enabling the Halo preset, test workspace activation, tray menus, time,

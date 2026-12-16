@@ -5,24 +5,24 @@ import shutil
 import subprocess
 import tempfile
 
-SOURCE = Path(__file__).resolve().parents[1] / "modules/raohane"
+SOURCE = Path(__file__).resolve().parents[1] / "modules/valora"
 CHECK = r"""
 import "NetworkSnapshot.js" as Snapshot
 import QtQuick
-import qs.modules.raohane.services
+import qs.modules.valora.services
 
 Window {
     width: 1130
     height: 190
     visible: true
 
-    RaohaneQuickControlTile {
+    ValoraQuickControlTile {
         id: tile
         width: 210
         height: 64
         tileId: "network"
-        RaohaneConnectionMap { id: diagram; width: 410; height: implicitHeight; wifi: true }
-        RaohaneControlCenterHeader {
+        ValoraConnectionMap { id: diagram; width: 410; height: implicitHeight; wifi: true }
+        ValoraControlCenterHeader {
             id: header
             width: 260
             height: implicitHeight
@@ -77,34 +77,34 @@ Window {
         Component.onCompleted: {
             check(!filled && currentIcon === "signal_wifi_off", "Wi-Fi off with Ethernet")
             triggerPrimary()
-            check(filled && !picked && ink == RaohaneTheme.onAccent, "Wi-Fi power")
+            check(filled && !picked && ink == ValoraTheme.onAccent, "Wi-Fi power")
             openPicker()
-            check(picked === "wifi" && RaohaneNetwork.wifiEnabled, "Wi-Fi details")
-            RaohaneNetwork.wifiBusy = true
+            check(picked === "wifi" && ValoraNetwork.wifiEnabled, "Wi-Fi details")
+            ValoraNetwork.wifiBusy = true
             triggerPrimary()
-            check(RaohaneNetwork.wifiEnabled, "duplicate request")
-            RaohaneNetwork.wifiBusy = false
-            RaohaneNetwork.wifiToggleError = "failed"
+            check(ValoraNetwork.wifiEnabled, "duplicate request")
+            ValoraNetwork.wifiBusy = false
+            ValoraNetwork.wifiToggleError = "failed"
             check(!filled && tileError, "error styling")
             tileId = "bluetooth"
             triggerPrimary()
-            check(filled && picked === "wifi" && ink == RaohaneTheme.onAccentSecondary, "Bluetooth power")
+            check(filled && picked === "wifi" && ink == ValoraTheme.onAccentSecondary, "Bluetooth power")
             openPicker()
-            check(picked === "bluetooth" && RaohaneBluetooth.enabled, "Bluetooth details")
+            check(picked === "bluetooth" && ValoraBluetooth.enabled, "Bluetooth details")
             iconOnly = true
             picked = ""
             triggerPrimary()
-            check(picked === "bluetooth" && RaohaneBluetooth.enabled, "drawer Bluetooth picker")
+            check(picked === "bluetooth" && ValoraBluetooth.enabled, "drawer Bluetooth picker")
             triggerSecondary()
-            check(!RaohaneBluetooth.enabled, "drawer Bluetooth toggle")
+            check(!ValoraBluetooth.enabled, "drawer Bluetooth toggle")
             triggerSecondary()
             tileId = "network"
             triggerPrimary()
-            check(picked === "wifi" && RaohaneNetwork.wifiEnabled, "drawer Wi-Fi picker")
+            check(picked === "wifi" && ValoraNetwork.wifiEnabled, "drawer Wi-Fi picker")
             tileId = "bluetooth"
-            RaohaneBluetooth.available = false
+            ValoraBluetooth.available = false
             triggerPrimary()
-            check(!enabled && !filled && RaohaneBluetooth.enabled, "missing adapter")
+            check(!enabled && !filled && ValoraBluetooth.enabled, "missing adapter")
             const wired = "GENERAL.DEVICE:eth0\nGENERAL.TYPE:ethernet\nGENERAL.STATE:100 (connected)\nIP4.ADDRESS[1]:10.0.0.1/24\n"
             const wifi = "GENERAL.DEVICE:wlan0\nGENERAL.TYPE:wifi\nGENERAL.STATE:100 (connected)\nGENERAL.CONNECTION:work\\:1\n"
             const addresses = "IP4.ADDRESS[1]:192.168.3.230/24\nIP4.ADDRESS[2]:10.1.1.2/8\n"
@@ -117,25 +117,25 @@ Window {
             const radios = Snapshot.activeRadios("no:98:wlan0:ignored\nyes:75:wlan1:home\nyes:46:wlan0:office\\:guest")
             const active = radios.find(ap => ap.device === state.active.device)
             check(radios.length === 2 && active.ssid === "office:guest" && active.strength === 46, "adapter match")
-            RaohaneNetwork.wifiIpv4 = state.active.ip
-            RaohaneNetwork.networkName = "office"
-            RaohaneNetwork.wifiConnected = true
-            RaohaneNetwork.availableNetworks = [
+            ValoraNetwork.wifiIpv4 = state.active.ip
+            ValoraNetwork.networkName = "office"
+            ValoraNetwork.wifiConnected = true
+            ValoraNetwork.availableNetworks = [
                 {active: true, ssid: "old", frequency: "2412 MHz"},
                 {active: true, ssid: "office", frequency: "5180 MHz", secure: true, security: "WPA2"}
             ]
             check(diagram.address === "192.168.3.230", "address on map")
             check(diagram.accessPoint.frequency === "5180 MHz", "only current SSID")
-            RaohaneNetwork.wifiConnected = false
+            ValoraNetwork.wifiConnected = false
             check(diagram.address === "—" && !diagram.accessPoint, "clear stale AP")
             diagram.wifi = false
             diagram.width = 300
             check(diagram.stacked && diagram.battery === "—", "missing battery")
-            RaohaneBluetooth.available = true
-            RaohaneBluetooth.connected = true
-            RaohaneBluetooth.firstConnectedDevice = {batteryAvailable: true, battery: 0.74, address: "01:02"}
+            ValoraBluetooth.available = true
+            ValoraBluetooth.connected = true
+            ValoraBluetooth.firstConnectedDevice = {batteryAvailable: true, battery: 0.74, address: "01:02"}
             check(diagram.battery === "74%", "normalized battery")
-            RaohaneBluetooth.firstConnectedDevice = {batteryAvailable: true, battery: 58, address: "01:02"}
+            ValoraBluetooth.firstConnectedDevice = {batteryAvailable: true, battery: 58, address: "01:02"}
             check(diagram.battery === "58%", "percent battery")
         }
     }
@@ -154,14 +154,14 @@ def singleton(folder, name, body):
 
 def prepare(folder):
     for name in ("QuickControlTile", "ConnectionMap", "Surface", "IconButton", "Icon", "QuickControlRegistry", "ControlCenterHeader"):
-        shutil.copy(SOURCE / f"Raohane{name}.qml", folder)
-    shutil.copy(SOURCE / "RaohaneRoseVine.js", folder)
+        shutil.copy(SOURCE / f"Valora{name}.qml", folder)
+    shutil.copy(SOURCE / "ValoraRoseVine.js", folder)
     shutil.copy(SOURCE / "services/NetworkSnapshot.js", folder)
-    (folder / "qmldir").write_text("singleton RaohaneQuickControlRegistry 1.0 RaohaneQuickControlRegistry.qml\n")
-    services = folder / "qs/modules/raohane/services"
-    singleton(services.parent / "config", "RaohaneConfig", "")
-    singleton(services, "RaohanePerformance", "property bool gameModeActive: false")
-    singleton(services, "RaohaneNetwork", """
+    (folder / "qmldir").write_text("singleton ValoraQuickControlRegistry 1.0 ValoraQuickControlRegistry.qml\n")
+    services = folder / "qs/modules/valora/services"
+    singleton(services.parent / "config", "ValoraConfig", "")
+    singleton(services, "ValoraPerformance", "property bool gameModeActive: false")
+    singleton(services, "ValoraNetwork", """
         property string wifiIpv4: ""
         property string networkName: ""
         property int networkStrength: 82
@@ -174,7 +174,7 @@ def prepare(folder):
         property string wifiStatus: "disconnected"
         function toggleWifi() { wifiEnabled = !wifiEnabled }
     """)
-    singleton(services, "RaohaneBluetooth", """
+    singleton(services, "ValoraBluetooth", """
         property var devices: []
         property int connectedCount: 0
         property var firstConnectedDevice: null
@@ -186,7 +186,7 @@ def prepare(folder):
         property string lastError: ""
         function toggle() { enabled = !enabled }
     """)
-    singleton(folder, "RaohaneMotion", """
+    singleton(folder, "ValoraMotion", """
         property bool transformMotionEnabled: false
         property bool panelMotionEnabled: false
         property bool panelTransformEnabled: panelMotionEnabled
@@ -197,10 +197,10 @@ def prepare(folder):
         property real disabledOpacity: 0.6
     """)
     colors = ("accent accentSecondary accentSoft accentBorder border borderStrong borderFaint "
-              "critical highlight surface surfaceSubtle surfaceRaised surfacePressed surfaceHover "
+              "critical highlight surface surfaceDeep surfaceSubtle surfaceRaised surfacePressed surfaceHover "
               "surfaceContainerHigh backgroundElevated text textMuted textFaint")
     sizes = "typeClock typeCaption radiusSmall radius radiusLarge spacing spacingSmall spacingTiny typeLabel typeBody typeTitle typeDisplay"
-    singleton(folder, "RaohaneTheme", """
+    singleton(folder, "ValoraTheme", """
         property string interfaceFont: "Sans Serif"
         property bool sheenEnabled: false
         property bool mattePreset: true
@@ -212,6 +212,11 @@ def prepare(folder):
 
 
 def run(folder):
+    icons = folder / "assets/icons"
+    icons.mkdir(parents=True)
+    shutil.copy(SOURCE.parents[1] / "assets/icons/valora.svg", icons)
+    folder = folder / "modules/valora"
+    folder.mkdir(parents=True)
     prepare(folder)
     env = dict(os.environ, QML_IMPORT_PATH=str(folder), QT_QPA_PLATFORM="offscreen",
                QT_QUICK_BACKEND="software")

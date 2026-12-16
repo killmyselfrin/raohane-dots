@@ -1,0 +1,11 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="wing" x2="0.35" y2="1">
+      <stop stop-color="#92e5df"/><stop offset="1" stop-color="#9688f0"/>
+    </linearGradient>
+    <path id="half" d="M30 37C27 26 19 14 5 9Q2 8 3 14C4 27 9 35 21 36C9 39 10 54 16 54Q26 54 30 37Z"/>
+  </defs>
+  <g fill="url(#wing)">
+    <use xlink:href="#half"/><use xlink:href="#half" transform="translate(64 0) scale(-1 1)"/>
+  </g>
+</svg>

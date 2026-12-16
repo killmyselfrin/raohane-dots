@@ -1,0 +1,2 @@
+module qs.modules.valora.helpers
+singleton ValoraUtils 1.0 ValoraUtils.qml

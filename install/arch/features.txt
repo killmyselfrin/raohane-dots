@@ -1,5 +1,5 @@
-# Raohane feature packages for the full desktop experience.
-# These are Raohane-owned runtime dependencies; none require another shell.
+# Valora feature packages for the full desktop experience.
+# These are Valora-owned runtime dependencies; none require another shell.
 
 bluez
 bluez-utils

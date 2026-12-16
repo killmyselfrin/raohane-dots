@@ -9,8 +9,8 @@ import tempfile
 
 CHECK = """
 import QtQuick
-import qs.modules.raohane.config
-import qs.modules.raohane.services
+import qs.modules.valora.config
+import qs.modules.valora.services
 
 Window {
     id: win
@@ -20,7 +20,7 @@ Window {
     property int chose: 0
     property int edited: 0
 
-    RaohaneWallpaperHero {
+    ValoraWallpaperHero {
         id: hero
         width: 760
         height: implicitHeight
@@ -108,19 +108,19 @@ def prepare_hero(folder):
     source = Path(__file__).resolve().parents[1]
     fixture = runpy.run_path(str(source / "scripts/test-control-radios.py"))
     fixture["prepare"](folder)
-    for name in ("RaohaneWallpaperHero", "RaohaneShellColors"):
-        shutil.copy(source / "modules/raohane" / f"{name}.qml", folder)
-    services = folder / "qs/modules/raohane/services"
-    config_path = services.parent / "config/RaohaneConfig.qml"
+    for name in ("ValoraWallpaperHero", "ValoraShellColors"):
+        shutil.copy(source / "modules/valora" / f"{name}.qml", folder)
+    services = folder / "qs/modules/valora/services"
+    config_path = services.parent / "config/ValoraConfig.qml"
     config = config_path.read_text().rstrip()
     config_path.write_text(config[:-1] + "property bool wallpaperAdaptiveTheme: true\n}\n")
-    fixture["singleton"](services, "RaohaneWallpapers", """
+    fixture["singleton"](services, "ValoraWallpapers", """
         property bool palettePending: false
         property bool paletteFailed: false
         function queueWallpaperPalette() {}
     """)
-    fixture["singleton"](folder, "RaohaneSettingsRouter", "function request(route, section) {}")
-    theme = folder / "RaohaneTheme.qml"
+    fixture["singleton"](folder, "ValoraSettingsRouter", "function request(route, section) {}")
+    theme = folder / "ValoraTheme.qml"
     current_theme = theme.read_text().rstrip()
     theme.write_text(current_theme[:-1] + """
         property color background: "#151924"

@@ -6,43 +6,43 @@ cd "$ROOT"
 
 fail() { printf 'welcome-boundary-audit: %s\n' "$*" >&2; exit 1; }
 
-welcome='modules/raohane/RaohaneWelcome.qml'
-state='modules/raohane/RaohaneOnboardingState.qml'
+welcome='modules/valora/ValoraWelcome.qml'
+state='modules/valora/ValoraOnboardingState.qml'
 mascot='assets/images/welcome-mascot.svg'
 credit='assets/images/WELCOME-MASCOT.md'
-translations='translations/raohane/ru_RU_ui.json'
+translations='translations/valora/ru_RU_ui.json'
 
 for path in "$welcome" "$state" "$mascot" "$credit" "$translations"; do
   [[ -s "$path" ]] || fail "missing Welcome file: $path"
 done
 
 for expected in \
-  'RaohanePaths.join(RaohanePaths.assetsPath, "icons/velora.svg")' \
+  'ValoraPaths.join(ValoraPaths.assetsPath, "icons/valora.svg")' \
   'source: root.logoUrl' \
   'visible: !root.compactLayout' \
   'function startTour(): void' \
-  'RaohaneOnboardingState.skip()' \
+  'ValoraOnboardingState.skip()' \
   'z: 150' \
   'preventStealing: true' \
   'activeFocusOnTab: true' \
   'if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)' \
-  'RaohaneOnboardingState.start()' \
+  'ValoraOnboardingState.start()' \
   'root.compactLayout' \
-  'RaohaneI18n.languageChosen' \
-  '!RaohaneI18n.pickerOpen'; do
+  'ValoraI18n.languageChosen' \
+  '!ValoraI18n.pickerOpen'; do
   rg -Fq "$expected" "$welcome" || fail "Welcome lost contract: $expected"
 done
 # Welcome must use an installed local mark and preserve working Settings routes.
-[[ -s assets/icons/velora.svg ]] || fail 'Welcome logo is missing'
-if rg -q 'raohane-welcome-girl\.png|Animation.Infinite|ShaderEffect' "$welcome"; then
+[[ -s assets/icons/valora.svg ]] || fail 'Welcome logo is missing'
+if rg -q 'valora-welcome-girl\.png|Animation.Infinite|ShaderEffect' "$welcome"; then
   fail 'Welcome probes an absent asset or runs an unbounded decorative effect'
 fi
 if rg -n 'id: shellPreview|component PreviewTile:|component PreviewPod:|Qt.formatTime\(new Date\(\)' "$welcome"; then
   fail 'Welcome still displays a fake dashboard or abandoned preview components'
 fi
-rg -Fq 'if (!root.ready || root.completed || root.active || !root.startupAllowed || RaohaneState.screenLocked)' "$state" \
+rg -Fq 'if (!root.ready || root.completed || root.active || !root.startupAllowed || ValoraState.screenLocked)' "$state" \
   || fail 'Welcome launch does not re-check startup permission/completion/locked state inside deferred callback'
-rg -Fq 'RaohaneState.setPrimaryOpen("welcome", true)' "$state" \
+rg -Fq 'ValoraState.setPrimaryOpen("welcome", true)' "$state" \
   || fail 'Welcome open route was lost'
 
 # The source action must finish updating state before the lazy Welcome
@@ -61,7 +61,7 @@ complete = body("complete")
 assert complete.index("root.markCompleted()") < complete.index("root.closeTourSurfaces()"), "Completion must persist before closing Welcome"
 assert "if (root.completed && !root.active)" not in complete, "Skip must also dismiss explicitly reopened Welcome"
 PY
-rg -Uq '"welcome":[[:space:]]*\{[^}]*deferredUnload:[[:space:]]*true' modules/raohane/RaohaneSurfaceRegistry.qml \
+rg -Uq '"welcome":[[:space:]]*\{[^}]*deferredUnload:[[:space:]]*true' modules/valora/ValoraSurfaceRegistry.qml \
   || fail 'Welcome buttons can be destroyed before click callbacks finish'
 
 rg -Fq 'assets "$runtime/"' scripts/runtime-payload-audit.sh \
@@ -94,7 +94,7 @@ path = sys.argv[1]
 d = json.load(open(path, encoding="utf-8"))
 for key in (
     "A quieter place to create",
-    "Everything you need, beautifully within reach. Take a short tour or make Raohane your own.",
+    "Everything you need, beautifully within reach. Take a short tour or make Valora your own.",
     "Ready when you are",
     "Made for Hyprland",
     "Make yourself at home",
@@ -106,26 +106,26 @@ PY
 # Startup intro is a shell-level surface, not a Welcome animation. Keep the
 # ordering gate explicit so localization and persisted onboarding state settle
 # before the intro or first-run surfaces can take focus.
-startup='modules/raohane/RaohaneStartupState.qml'
-intro='modules/raohane/RaohaneIntro.qml'
-family='panelFamilies/RaohaneFamily.qml'
-i18n='modules/raohane/RaohaneI18n.qml'
+startup='modules/valora/ValoraStartupState.qml'
+intro='modules/valora/ValoraIntro.qml'
+family='panelFamilies/ValoraFamily.qml'
+i18n='modules/valora/ValoraI18n.qml'
 [[ -s "$startup" && -s "$intro" ]] || fail 'standalone startup intro files are missing'
-rg -Fq 'singleton RaohaneStartupState 1.0 RaohaneStartupState.qml' modules/raohane/qmldir || fail 'startup coordinator is not registered'
-rg -Fq 'RaohaneIntro 1.0 RaohaneIntro.qml' modules/raohane/qmldir || fail 'intro surface is not registered'
-rg -Fq 'RaohanePanelLoader { component: RaohaneIntro {} }' "$family" || fail 'intro is not mounted at shell level'
-rg -Fq '!RaohaneI18n.ready || !RaohaneOnboardingState.ready' "$startup" || fail 'intro does not wait for localization and setup state'
-rg -Fq 'RaohaneOnboardingState.startupAllowed = true' "$startup" || fail 'startup coordinator does not release Welcome'
+rg -Fq 'singleton ValoraStartupState 1.0 ValoraStartupState.qml' modules/valora/qmldir || fail 'startup coordinator is not registered'
+rg -Fq 'ValoraIntro 1.0 ValoraIntro.qml' modules/valora/qmldir || fail 'intro surface is not registered'
+rg -Fq 'ValoraPanelLoader { component: ValoraIntro {} }' "$family" || fail 'intro is not mounted at shell level'
+rg -Fq '!ValoraI18n.ready || !ValoraOnboardingState.ready' "$startup" || fail 'intro does not wait for localization and setup state'
+rg -Fq 'ValoraOnboardingState.startupAllowed = true' "$startup" || fail 'startup coordinator does not release Welcome'
 rg -Fq 'root.waitingForUnlock = true' "$startup" || fail 'startup does not defer while the session is locked'
 rg -Fq 'root.presentIntroOrContinue()' "$startup" || fail 'startup does not resume its intro decision after unlock'
 rg -Fq 'root.introSeen = true' "$startup" || fail 'intro completion is not persisted'
-rg -Fq 'root.stateFileMissing && RaohaneOnboardingState.completed' "$startup" || fail 'existing completed profiles are not migrated safely'
+rg -Fq 'root.stateFileMissing && ValoraOnboardingState.completed' "$startup" || fail 'existing completed profiles are not migrated safely'
 rg -Fq 'root.persist()' "$startup" || fail 'intro preference changes are not persisted'
 rg -Fq 'if (!root.stateDirectoryReady)' "$startup" || fail 'startup state load can race directory creation'
 rg -Fq 'WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None' "$intro" || fail 'intro does not scope keyboard focus to its visible lifetime'
-rg -Fq '!RaohaneStartupState.introVisible' modules/raohane/RaohaneLanguageWelcome.qml || fail 'language picker can compete with startup intro'
+rg -Fq '!ValoraStartupState.introVisible' modules/valora/ValoraLanguageWelcome.qml || fail 'language picker can compete with startup intro'
 rg -Fq '!root.startupAllowed' "$state" || fail 'Welcome can bypass startup coordinator'
-if rg -q 'RaohaneStartupState' "$state"; then fail 'onboarding state must not depend back on the startup coordinator'; fi
+if rg -q 'ValoraStartupState' "$state"; then fail 'onboarding state must not depend back on the startup coordinator'; fi
 rg -Fq 'root.ready = true' "$i18n" || fail 'localization readiness is not published'
 if rg -n 'introActive|introAnimation|finishIntro' "$welcome"; then
   fail 'Welcome still owns the shell startup intro'

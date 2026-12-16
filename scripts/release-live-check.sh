@@ -3,8 +3,8 @@ set -euo pipefail
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
-QS_CONFIG="${RAOHANE_QS_CONFIG:-raohane}"
-RUNTIME="${RAOHANE_RUNTIME:-$CONFIG_HOME/quickshell/$QS_CONFIG}"
+QS_CONFIG="${VALORA_QS_CONFIG:-valora}"
+RUNTIME="${VALORA_RUNTIME:-$CONFIG_HOME/quickshell/$QS_CONFIG}"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 run_phase4=0
@@ -13,7 +13,7 @@ report=""
 
 usage() {
   cat <<'EOF'
-Raohane live release validator
+Valora live release validator
 
 Usage:
   release-live-check.sh [--phase4] [--full] [--report PATH]
@@ -58,7 +58,7 @@ while (($#)); do
 done
 
 if [[ -z "$report" ]]; then
-  report_dir="$STATE_HOME/raohane/reports"
+  report_dir="$STATE_HOME/valora/reports"
   mkdir -p "$report_dir"
   report="$report_dir/release-validation-$(date +%Y%m%d-%H%M%S).txt"
 else
@@ -163,7 +163,7 @@ ask_gate() {
   done
 }
 
-printf 'Raohane live release validation\n'
+printf 'Valora live release validation\n'
 printf 'timestamp: %s\n' "$(date --iso-8601=seconds)"
 printf 'report:    %s\n' "$report"
 printf 'runtime:   %s\n' "$RUNTIME"
@@ -194,12 +194,12 @@ section 'Installed runtime'
 for path in \
   "$RUNTIME/shell.qml" \
   "$RUNTIME/qmldir" \
-  "$RUNTIME/modules/raohane" \
-  "$RUNTIME/modules/raohane/RaohaneTaskManager.qml" \
-  "$RUNTIME/modules/raohane/RaohaneOverlay.qml" \
-  "$RUNTIME/modules/raohane/services/RaohaneProcesses.qml" \
-  "$RUNTIME/modules/raohane/services/RaohaneLyrics.qml" \
-  "$RUNTIME/panelFamilies/RaohaneFamily.qml" \
+  "$RUNTIME/modules/valora" \
+  "$RUNTIME/modules/valora/ValoraTaskManager.qml" \
+  "$RUNTIME/modules/valora/ValoraOverlay.qml" \
+  "$RUNTIME/modules/valora/services/ValoraProcesses.qml" \
+  "$RUNTIME/modules/valora/services/ValoraLyrics.qml" \
+  "$RUNTIME/panelFamilies/ValoraFamily.qml" \
   "$RUNTIME/scripts/lyrics-resolve.py" \
   "$RUNTIME/scripts/product-live-check.sh" \
   "$RUNTIME/scripts/phase4-live-check.sh" \
@@ -221,10 +221,10 @@ if [[ -f "$RUNTIME/scripts/validate-runtime-payload.sh" ]]; then
 fi
 
 section 'Shell service'
-if systemctl --user --quiet is-active raohane.service 2>/dev/null; then
-  ok 'raohane.service active'
+if systemctl --user --quiet is-active valora.service 2>/dev/null; then
+  ok 'valora.service active'
 else
-  warn 'raohane.service is not active; a foreground qs -c raohane process may still be valid'
+  warn 'valora.service is not active; a foreground qs -c valora process may still be valid'
   pgrep -a -u "$(id -u)" qs 2>/dev/null || true
 fi
 
@@ -310,7 +310,7 @@ if ((full)); then
   ask_gate media-lyrics 'With a known lyrics-supported track, did Media show the correct lyrics and keep synchronized lyrics aligned with playback?'
 
   if ((monitor_count >= 2)); then
-    ask_gate multi-monitor 'With all detected monitors connected, did Raohane placement, focus and input behavior work correctly?'
+    ask_gate multi-monitor 'With all detected monitors connected, did Valora placement, focus and input behavior work correctly?'
   else
     warn 'multi-monitor: fewer than two monitors detected; multi-monitor release gate remains unvalidated'
   fi

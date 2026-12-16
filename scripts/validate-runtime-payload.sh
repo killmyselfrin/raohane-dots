@@ -4,7 +4,7 @@ set -euo pipefail
 TARGET="${1:-}"
 
 if [[ -z "$TARGET" ]]; then
-  echo 'Usage: validate-runtime-payload.sh <installed-raohane-runtime>' >&2
+  echo 'Usage: validate-runtime-payload.sh <installed-valora-runtime>' >&2
   exit 2
 fi
 
@@ -17,7 +17,7 @@ case "$TARGET" in
 esac
 
 fail() {
-  printf '[Raohane] Runtime payload invalid: %s\n' "$*" >&2
+  printf '[Valora] Runtime payload invalid: %s\n' "$*" >&2
   exit 1
 }
 
@@ -26,9 +26,8 @@ required=(
   qmldir
   VERSION
   assets
-  assets/icons/raohane-logo.svg
-  assets/icons/raohane-emblem.png
-  assets/icons/velora.svg
+  assets/icons/valora-logo.svg
+  assets/icons/valora.svg
   assets/wallpapers/nature/08-path.jpg
   assets/wallpapers/catalog.json
   assets/wallpapers/motion/Aurora.mp4
@@ -43,32 +42,32 @@ required=(
   defaults/native.json
   install/arch/required.txt
   install/arch/features.txt
-  modules/raohane
-  modules/raohane/qmldir
-  modules/raohane/RaohaneDesktopWidgets.qml
-  modules/raohane/RaohaneDayPanel.qml
-  modules/raohane/RaohaneDesktopEditGrid.qml
-  modules/raohane/RaohaneDesktop{Vela,Timer,Calendar,Weather}Widget.qml
-  modules/raohane/RaohaneWallpaperCinema.qml
-  modules/raohane/RaohaneBarChromaticWash.qml
-  modules/raohane/shaders/reveal.frag.qsb
-  modules/raohane/shaders/liquid.frag.qsb
-  modules/raohane/RaohaneDesktopClockStyles.qml
-  modules/raohane/RaohaneDesktopMediaStyles.qml
-  modules/raohane/RaohaneDesktopSystemStyles.qml
-  modules/raohane/RaohaneDesktopWidgetStyleStudio.qml
-  modules/raohane/RaohaneTaskManager.qml
-  modules/raohane/RaohaneOverlay.qml
-  modules/raohane/RaohaneSettingsGraphics.qml
-  modules/raohane/RaohaneSettingsScenes.qml
-  modules/raohane/services/RaohaneProcesses.qml
-  modules/raohane/services/RaohaneLyrics.qml
-  modules/raohane/services/RaohaneCoverAccent.qml
-  modules/raohane/services/RaohaneUpdater.qml
-  modules/raohane/services/RaohaneGraphics.qml
-  modules/raohane/services/RaohaneScenes.qml
-  modules/raohane/services/RaohaneRecorder.qml
-  panelFamilies/RaohaneFamily.qml
+  modules/valora
+  modules/valora/qmldir
+  modules/valora/ValoraDesktopWidgets.qml
+  modules/valora/ValoraDayPanel.qml
+  modules/valora/ValoraDesktopEditGrid.qml
+  modules/valora/ValoraDesktop{Vela,Timer,Calendar,Weather}Widget.qml
+  modules/valora/ValoraWallpaperCinema.qml
+  modules/valora/ValoraBarChromaticWash.qml
+  modules/valora/shaders/reveal.frag.qsb
+  modules/valora/shaders/liquid.frag.qsb
+  modules/valora/ValoraDesktopClockStyles.qml
+  modules/valora/ValoraDesktopMediaStyles.qml
+  modules/valora/ValoraDesktopSystemStyles.qml
+  modules/valora/ValoraDesktopWidgetStyleStudio.qml
+  modules/valora/ValoraTaskManager.qml
+  modules/valora/ValoraOverlay.qml
+  modules/valora/ValoraSettingsGraphics.qml
+  modules/valora/ValoraSettingsScenes.qml
+  modules/valora/services/ValoraProcesses.qml
+  modules/valora/services/ValoraLyrics.qml
+  modules/valora/services/ValoraCoverAccent.qml
+  modules/valora/services/ValoraUpdater.qml
+  modules/valora/services/ValoraGraphics.qml
+  modules/valora/services/ValoraScenes.qml
+  modules/valora/services/ValoraRecorder.qml
+  panelFamilies/ValoraFamily.qml
   scripts/autostart.sh
   scripts/install-deps.sh
   scripts/prune-runtime.sh
@@ -81,7 +80,7 @@ required=(
   scripts/process-snapshot.py
   scripts/lyrics-resolve.py
   scripts/cover-accent.py
-  scripts/update-raohane.py
+  scripts/update-valora.py
   scripts/theme-catalog.py
   scripts/graphics-driver-check.py
   scripts/region-ocr.sh
@@ -103,23 +102,23 @@ done
 [[ -s "$TARGET/VERSION" ]] || fail 'VERSION is empty'
 # The edit grid is optional at boot, but must be shipped and registered so
 # users don't enter a non-functional editor after an incomplete upgrade.
-grep -Fxq 'RaohaneDesktopEditGrid 1.0 RaohaneDesktopEditGrid.qml' \
-  "$TARGET/modules/raohane/qmldir" \
+grep -Fxq 'ValoraDesktopEditGrid 1.0 ValoraDesktopEditGrid.qml' \
+  "$TARGET/modules/valora/qmldir" \
   || fail 'desktop edit grid is absent from qmldir'
-grep -Fq 'Qt.resolvedUrl("RaohaneDesktopEditGrid.qml")' \
-  "$TARGET/modules/raohane/RaohaneDesktopWidgets.qml" \
+grep -Fq 'Qt.resolvedUrl("ValoraDesktopEditGrid.qml")' \
+  "$TARGET/modules/valora/ValoraDesktopWidgets.qml" \
   || fail 'desktop edit grid is not loaded lazily by the renderer'
-grep -Fxq 'RaohaneWallpaperCinema 1.0 RaohaneWallpaperCinema.qml' \
-  "$TARGET/modules/raohane/qmldir" \
+grep -Fxq 'ValoraWallpaperCinema 1.0 ValoraWallpaperCinema.qml' \
+  "$TARGET/modules/valora/qmldir" \
   || fail 'cinematic wallpaper view missing from QML module'
-grep -Fxq 'RaohaneBarChromaticWash 1.0 RaohaneBarChromaticWash.qml' \
-  "$TARGET/modules/raohane/qmldir" \
+grep -Fxq 'ValoraBarChromaticWash 1.0 ValoraBarChromaticWash.qml' \
+  "$TARGET/modules/valora/qmldir" \
   || fail 'Chromatic Flow material missing from QML module'
-grep -Fq 'Qt.resolvedUrl("RaohaneWallpaperCinema.qml")' \
-  "$TARGET/modules/raohane/RaohaneWallpaperSelector.qml" \
+grep -Fq 'Qt.resolvedUrl("ValoraWallpaperCinema.qml")' \
+  "$TARGET/modules/valora/ValoraWallpaperSelector.qml" \
   || fail 'wallpaper selector lost lazy cinematic view fallback'
-for type_name in RaohaneDesktopClockStyles RaohaneDesktopMediaStyles RaohaneDesktopSystemStyles RaohaneDesktopWidgetStyleStudio; do
-  grep -Fxq "$type_name 1.0 $type_name.qml" "$TARGET/modules/raohane/qmldir" \
+for type_name in ValoraDesktopClockStyles ValoraDesktopMediaStyles ValoraDesktopSystemStyles ValoraDesktopWidgetStyleStudio; do
+  grep -Fxq "$type_name 1.0 $type_name.qml" "$TARGET/modules/valora/qmldir" \
     || fail "widget style $type_name is not registered in qmldir"
 done
 
@@ -127,7 +126,7 @@ done
 
 # Compare the staged defaults with the staged QML config schema instead
 # of hard-coding a version here. This validator runs for every OTA update.
-python3 - "$TARGET/defaults/native.json" "$TARGET/modules/raohane/config/RaohaneConfig.qml" <<'PY' || fail 'defaults/native.json schemaVersion does not match the Raohane runtime config'
+python3 - "$TARGET/defaults/native.json" "$TARGET/modules/valora/config/ValoraConfig.qml" <<'PY' || fail 'defaults/native.json schemaVersion does not match the Valora runtime config'
 import json
 import pathlib
 import re
@@ -149,7 +148,7 @@ valid = (
 raise SystemExit(0 if valid else 1)
 PY
 
-python3 - "$TARGET/scripts/process-snapshot.py" "$TARGET/scripts/lyrics-resolve.py" "$TARGET/scripts/cover-accent.py" "$TARGET/scripts/wallpaper-palette.py" "$TARGET/scripts/update-raohane.py" "$TARGET/scripts/theme-catalog.py" "$TARGET/scripts/graphics-driver-check.py" <<'PY' || fail 'native Python runtime helper is invalid'
+python3 - "$TARGET/scripts/process-snapshot.py" "$TARGET/scripts/lyrics-resolve.py" "$TARGET/scripts/cover-accent.py" "$TARGET/scripts/wallpaper-palette.py" "$TARGET/scripts/update-valora.py" "$TARGET/scripts/theme-catalog.py" "$TARGET/scripts/graphics-driver-check.py" <<'PY' || fail 'native Python runtime helper is invalid'
 import pathlib
 import sys
 for raw in sys.argv[1:]:
@@ -173,7 +172,7 @@ source_only=(
   CONTRIBUTING.md
   INDEPENDENCE-PLAN.md
   README.md
-  install-raohane.sh
+  install-valora.sh
   modules/common
   modules/ii
   services
@@ -193,8 +192,8 @@ family_qml_count="$(find "$TARGET/panelFamilies" -mindepth 1 -maxdepth 1 -type f
 [[ "$family_qml_count" -eq 1 ]] || fail "expected one panel family, found $family_qml_count"
 
 module_dir_count="$(find "$TARGET/modules" -mindepth 1 -maxdepth 1 -type d -printf '.' | wc -c)"
-[[ "$module_dir_count" -eq 1 && -d "$TARGET/modules/raohane" ]] \
-  || fail 'modules/ must contain only the native raohane module'
+[[ "$module_dir_count" -eq 1 && -d "$TARGET/modules/valora" ]] \
+  || fail 'modules/ must contain only the native valora module'
 
 if find "$TARGET/scripts" -mindepth 1 -maxdepth 1 -type f -name '*-audit.sh' -print -quit | grep -q .; then
   fail 'source-only audit script present'
@@ -206,4 +205,4 @@ if find "$TARGET" -path "$TARGET/.git" -prune -o -type f \
   fail 'vendored font binary present'
 fi
 
-printf '[Raohane] Runtime payload valid: %s\n' "$TARGET"
+printf '[Valora] Runtime payload valid: %s\n' "$TARGET"

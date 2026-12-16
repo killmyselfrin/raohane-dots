@@ -12,7 +12,7 @@ from PySide6.QtTest import QTest
 
 app = QGuiApplication([])
 engine = QQmlApplicationEngine()
-source = Path(__file__).resolve().parents[1] / "modules/raohane/RaohaneHoldArea.qml"
+source = Path(__file__).resolve().parents[1] / "modules/valora/ValoraHoldArea.qml"
 with tempfile.TemporaryDirectory() as tmp:
     folder = Path(tmp)
     (folder / source.name).write_bytes(source.read_bytes())
@@ -27,7 +27,7 @@ Window {
     property alias enabledArea: hold.enabled
     property alias duration: hold.holdMs
     property alias level: hold.progress
-    RaohaneHoldArea {
+    ValoraHoldArea {
         id: hold
         width: 120; height: 100
         holdMs: 200

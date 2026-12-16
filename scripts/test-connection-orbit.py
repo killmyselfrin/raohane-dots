@@ -9,7 +9,7 @@ import tempfile
 
 CHECK = """
 import QtQuick
-import qs.modules.raohane.services
+import qs.modules.valora.services
 
 Window {
     id: win
@@ -17,14 +17,14 @@ Window {
     height: 360
     visible: true
 
-    RaohaneConnectionMap {
+    ValoraConnectionMap {
         id: map
         width: 300
         height: implicitHeight
         wifi: true
     }
 
-    RaohaneDevicePicker {
+    ValoraDevicePicker {
         id: picker
         width: 600
         height: implicitHeight
@@ -32,7 +32,7 @@ Window {
         visible: false
     }
 
-    RaohaneDevicePicker {
+    ValoraDevicePicker {
         id: coldPicker
         mode: "wifi"
         standalone: true
@@ -85,27 +85,27 @@ Window {
     }
 
     Component.onCompleted: {
-        RaohaneState.setPrimaryOpen("controlCenter", true)
-        RaohaneState.showRadioPicker("wifi", "DP-2", 48)
-        win.check(RaohaneState.radioPanelOpen && !RaohaneState.controlCenterOpen
-                  && RaohaneState.radioPanelOutput === "DP-2" && RaohaneState.radioPanelBarInset === 48,
+        ValoraState.setPrimaryOpen("controlCenter", true)
+        ValoraState.showRadioPicker("wifi", "DP-2", 48)
+        win.check(ValoraState.radioPanelOpen && !ValoraState.controlCenterOpen
+                  && ValoraState.radioPanelOutput === "DP-2" && ValoraState.radioPanelBarInset === 48,
                   "radio panel must replace Control Center and keep the bar output")
-        RaohaneState.showRadioPicker("bluetooth", "DP-2", 48)
-        win.check(RaohaneState.radioPanelOpen && RaohaneState.radioPanelMode === "bluetooth", "switch bar mode")
-        RaohaneState.showRadioPicker("bluetooth", "DP-2", 48)
-        win.check(!RaohaneState.radioPanelOpen, "same bar button must toggle the panel")
-        RaohaneState.screenLocked = true
-        RaohaneState.showRadioPicker("wifi", "DP-2", 48)
-        win.check(!RaohaneState.radioPanelOpen, "radio panel must not open over lock")
-        RaohaneState.screenLocked = false
+        ValoraState.showRadioPicker("bluetooth", "DP-2", 48)
+        win.check(ValoraState.radioPanelOpen && ValoraState.radioPanelMode === "bluetooth", "switch bar mode")
+        ValoraState.showRadioPicker("bluetooth", "DP-2", 48)
+        win.check(!ValoraState.radioPanelOpen, "same bar button must toggle the panel")
+        ValoraState.screenLocked = true
+        ValoraState.showRadioPicker("wifi", "DP-2", 48)
+        win.check(!ValoraState.radioPanelOpen, "radio panel must not open over lock")
+        ValoraState.screenLocked = false
 
-        RaohaneNetwork.wifiIpv4 = "192.0.2.45"
-        RaohaneNetwork.networkName = "Test Wi-Fi"
-        RaohaneNetwork.wifiConnected = true
-        RaohaneNetwork.availableNetworks = [
+        ValoraNetwork.wifiIpv4 = "192.0.2.45"
+        ValoraNetwork.networkName = "Test Wi-Fi"
+        ValoraNetwork.wifiConnected = true
+        ValoraNetwork.availableNetworks = [
             { active: true, ssid: "Test Wi-Fi", frequency: "5180 MHz", secure: true, security: "WPA2" }
         ]
-        RaohaneMotion.panelMotionEnabled = true
+        ValoraMotion.panelMotionEnabled = true
     }
 
     Timer {
@@ -129,23 +129,23 @@ Window {
                 picker.showEntries()
                 win.check(picker.entriesExpanded, "network list did not open")
                 picker.setRadioPower(false)
-                win.check(!RaohaneNetwork.wifiEnabled, "radio power was not delegated")
-                RaohaneBluetooth.enabled = true
+                win.check(!ValoraNetwork.wifiEnabled, "radio power was not delegated")
+                ValoraBluetooth.enabled = true
                 picker.mode = "bluetooth"
-                win.check(!picker.entriesExpanded && picker.bluetoothScanStarted && RaohaneBluetooth.discovering,
+                win.check(!picker.entriesExpanded && picker.bluetoothScanStarted && ValoraBluetooth.discovering,
                           "Bluetooth mode did not reset the list or acquire discovery")
                 picker.interactionActive = false
-                win.check(!RaohaneBluetooth.discovering, "exit animation held a discovery subscription")
+                win.check(!ValoraBluetooth.discovering, "exit animation held a discovery subscription")
                 picker.interactionActive = true
-                win.check(RaohaneBluetooth.discovering, "reopen must restart discovery")
+                win.check(ValoraBluetooth.discovering, "reopen must restart discovery")
                 picker.mode = ""
-                win.check(!RaohaneBluetooth.discovering, "closed picker retained discovery")
+                win.check(!ValoraBluetooth.discovering, "closed picker retained discovery")
                 phase = map.bloomProgress
                 map.width = 240
                 break
             case 1:
                 win.check(map.bloomProgress !== phase, "rose opening must advance")
-                RaohaneMotion.panelMotionEnabled = false
+                ValoraMotion.panelMotionEnabled = false
                 map.width = 389
                 break
             case 2:
@@ -163,18 +163,18 @@ Window {
                 break
             case 4:
                 map.visible = false
-                RaohaneMotion.panelMotionEnabled = true
+                ValoraMotion.panelMotionEnabled = true
                 break
             case 5:
                 win.check(!map.bloomAnimating, "hidden map animates")
                 map.visible = true
-                RaohaneNetwork.wifiConnected = false
+                ValoraNetwork.wifiConnected = false
                 break
             case 6:
                 win.check(!map.bloomAnimating, "disconnected map animates")
                 map.wifi = false
-                RaohaneBluetooth.connected = true
-                RaohaneBluetooth.firstConnectedName = "Test headset"
+                ValoraBluetooth.connected = true
+                ValoraBluetooth.firstConnectedName = "Test headset"
                 break
             case 7:
                 win.check(map.bloomAnimating && map.name === "Test headset", "Bluetooth did not switch modes")
@@ -191,10 +191,10 @@ Window {
                           "open roses must sway after the entrance")
                 map.visible = false
                 win.check(!map.swayRunning && !map.bloomAnimating, "hidden panel must not animate")
-                RaohaneBluetooth.connected = false
-                RaohaneNetwork.availableNetworks = [{ssid: "Studio", secure: true, strength: 85}]
-                RaohaneNetwork.wifiEnabled = true
-                RaohaneNetwork.scanning = true
+                ValoraBluetooth.connected = false
+                ValoraNetwork.availableNetworks = [{ssid: "Studio", secure: true, strength: 85}]
+                ValoraNetwork.wifiEnabled = true
+                ValoraNetwork.scanning = true
                 picker.mode = "wifi"
                 picker.visible = true
                 break
@@ -207,7 +207,7 @@ Window {
                 picker.interactionActive = false
                 win.check(!card.selectable, "closing picker still accepts shortcuts")
                 picker.interactionActive = true
-                RaohaneBluetooth.devices = [{name: "Headphones", state: 9}]
+                ValoraBluetooth.devices = [{name: "Headphones", state: 9}]
                 picker.mode = "bluetooth"
                 break
             }
@@ -217,8 +217,8 @@ Window {
                 win.check(win.items(picker, "connectionTelemetry").filter(item => item.visible).length === 1,
                           "empty radio slots should stay hidden")
                 card.choose()
-                win.check(RaohaneBluetooth.chosen === "Headphones", "wrong Bluetooth shortcut")
-                RaohaneBluetooth.connected = true
+                win.check(ValoraBluetooth.chosen === "Headphones", "wrong Bluetooth shortcut")
+                ValoraBluetooth.connected = true
                 win.check(!card.selectable, "connected telemetry remains interactive")
                 probe.stop()
                 console.log("connection orbit checks passed")
@@ -235,19 +235,19 @@ Window {
 def prepare_picker(folder):
     helpers = runpy.run_path(str(Path(__file__).with_name("test-control-radios.py")))
     helpers["prepare"](folder)
-    source = Path(__file__).resolve().parents[1] / "modules" / "raohane"
+    source = Path(__file__).resolve().parents[1] / "modules" / "valora"
     with (folder / "qmldir").open("a") as manifest:
-        for name in ("RaohaneState", "RaohaneSurfaceRegistry"):
+        for name in ("ValoraState", "ValoraSurfaceRegistry"):
             shutil.copy(source / f"{name}.qml", folder)
             manifest.write(f"singleton {name} 1.0 {name}.qml\n")
-    for name in ("RaohaneDevicePicker", "RaohaneSwitch"):
+    for name in ("ValoraDevicePicker", "ValoraSwitch"):
         shutil.copy(source / f"{name}.qml", folder)
 
     bluetooth_module = folder / "Quickshell/Bluetooth"
     helpers["singleton"](bluetooth_module, "BluetoothDeviceState",
                          "enum Status { Connecting, Disconnecting }")
-    services = folder / "qs/modules/raohane/services"
-    helpers["singleton"](services, "RaohaneAudio", """
+    services = folder / "qs/modules/valora/services"
+    helpers["singleton"](services, "ValoraAudio", """
         property var outputDevices: []
         property var inputDevices: []
         property bool devicesRefreshing: false
@@ -255,7 +255,7 @@ def prepare_picker(folder):
         property bool microphoneReady: false
     """)
     extra = {
-        services / "RaohaneNetwork.qml": """
+        services / "ValoraNetwork.qml": """
             property bool scanning: false
             property string materialSymbol: "wifi"
             property string lastActionError: ""
@@ -264,7 +264,7 @@ def prepare_picker(folder):
             function setWifiEnabled(value) { wifiEnabled = value }
             function signalIcon(value) { return "wifi" }
         """,
-        services / "RaohaneBluetooth.qml": """
+        services / "ValoraBluetooth.qml": """
             property bool blocked: false
             property bool discovering: false
             function startDiscovery() { discovering = true }
@@ -274,14 +274,13 @@ def prepare_picker(folder):
             function toggleDevice(device) { chosen = device.name }
             function deviceLabel(device) { return "Test device" }
         """,
-        folder / "RaohaneTheme.qml": """
-            property color surfaceDeep: "#10131a"
+        folder / "ValoraTheme.qml": """
             property color success: "#97daba"
             property int radiusHero: 20
             property int typeMicro: 9
             property int typeTiny: 8
         """,
-        folder / "RaohaneMotion.qml": "property int standard: 0",
+        folder / "ValoraMotion.qml": "property int standard: 0",
     }
     for path, declarations in extra.items():
         current = path.read_text().rstrip()

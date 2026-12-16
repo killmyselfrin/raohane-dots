@@ -1,18 +1,18 @@
-name: Raohane backup audit
+name: Valora backup audit
 
 on:
   push:
     branches: [main]
     paths:
-      - 'scripts/raohane-backup.py'
-      - 'modules/raohane/services/RaohaneBackup.qml'
-      - 'modules/raohane/RaohaneBackupSettings.qml'
+      - 'scripts/valora-backup.py'
+      - 'modules/valora/services/ValoraBackup.qml'
+      - 'modules/valora/ValoraBackupSettings.qml'
       - '.github/workflows/backup-audit.yml'
   pull_request:
     paths:
-      - 'scripts/raohane-backup.py'
-      - 'modules/raohane/services/RaohaneBackup.qml'
-      - 'modules/raohane/RaohaneBackupSettings.qml'
+      - 'scripts/valora-backup.py'
+      - 'modules/valora/services/ValoraBackup.qml'
+      - 'modules/valora/ValoraBackupSettings.qml'
       - '.github/workflows/backup-audit.yml'
   workflow_dispatch:
 
@@ -23,26 +23,26 @@ jobs:
   portable-round-trip:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Validate backup script syntax
-        run: python3 -m py_compile scripts/raohane-backup.py
+        run: python3 -m py_compile scripts/valora-backup.py
 
       - name: Exercise portable export and restore
         shell: bash
         run: |
           set -euo pipefail
-          export HOME="$RUNNER_TEMP/raohane-home"
+          export HOME="$RUNNER_TEMP/valora-home"
           export XDG_CONFIG_HOME="$HOME/.config"
           export XDG_STATE_HOME="$HOME/.local/state"
           export XDG_DATA_HOME="$HOME/.local/share"
-          mkdir -p "$XDG_CONFIG_HOME/raohane" "$HOME/Pictures" "$HOME/Downloads"
+          mkdir -p "$XDG_CONFIG_HOME/valora" "$HOME/Pictures" "$HOME/Downloads"
 
           printf 'wallpaper-bytes' > "$HOME/Pictures/current-wallpaper.png"
           printf 'avatar-bytes' > "$HOME/Pictures/avatar.png"
 
-          cat > "$XDG_CONFIG_HOME/raohane/native.json" <<EOF
+          cat > "$XDG_CONFIG_HOME/valora/native.json" <<EOF
           {
             "schemaVersion": 12,
             "wallpaper": {
@@ -63,7 +63,7 @@ jobs:
           }
           EOF
 
-          cat > "$XDG_CONFIG_HOME/raohane/monitors.json" <<'EOF'
+          cat > "$XDG_CONFIG_HOME/valora/monitors.json" <<'EOF'
           {
             "schemaVersion": 1,
             "monitors": {
@@ -80,15 +80,15 @@ jobs:
           }
           EOF
 
-          python3 scripts/raohane-backup.py export --output "$HOME/Downloads/test"
-          test -f "$HOME/Downloads/test.raohane-backup"
-          python3 scripts/raohane-backup.py inspect --input "$HOME/Downloads/test.raohane-backup" >/dev/null
+          python3 scripts/valora-backup.py export --output "$HOME/Downloads/test"
+          test -f "$HOME/Downloads/test.valora-backup"
+          python3 scripts/valora-backup.py inspect --input "$HOME/Downloads/test.valora-backup" >/dev/null
 
           python3 - <<'PY'
           import json
           import os
           import pathlib
-          config = pathlib.Path(os.environ['XDG_CONFIG_HOME']) / 'raohane'
+          config = pathlib.Path(os.environ['XDG_CONFIG_HOME']) / 'valora'
           path = config / 'native.json'
           data = json.loads(path.read_text())
           data['style']['customAccent'] = '#ffffff'
@@ -97,13 +97,13 @@ jobs:
           (config / 'monitors.json').unlink()
           PY
 
-          python3 scripts/raohane-backup.py restore --input "$HOME/Downloads/test.raohane-backup"
+          python3 scripts/valora-backup.py restore --input "$HOME/Downloads/test.valora-backup"
 
           python3 - <<'PY'
           import json
           import os
           import pathlib
-          config = pathlib.Path(os.environ['XDG_CONFIG_HOME']) / 'raohane'
+          config = pathlib.Path(os.environ['XDG_CONFIG_HOME']) / 'valora'
           native = json.loads((config / 'native.json').read_text())
           monitors = json.loads((config / 'monitors.json').read_text())
           assert native['style']['customAccent'] == '#657987'
@@ -113,7 +113,7 @@ jobs:
           avatar = pathlib.Path(native['profile']['avatarPath'])
           assert wallpaper.is_file() and wallpaper.read_bytes() == b'wallpaper-bytes'
           assert avatar.is_file() and avatar.read_bytes() == b'avatar-bytes'
-          state = pathlib.Path(os.environ['XDG_STATE_HOME']) / 'raohane'
-          restore_points = list((state / 'restore-points').glob('*.raohane-backup'))
+          state = pathlib.Path(os.environ['XDG_STATE_HOME']) / 'valora'
+          restore_points = list((state / 'restore-points').glob('*.valora-backup'))
           assert restore_points, 'pre-restore safety archive was not created'
           PY

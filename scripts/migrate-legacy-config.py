@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Convert a small, safe subset of the inherited shell config to Raohane native schema.
+"""Convert a small, safe subset of the inherited shell config to Valora native schema.
 
-The old configuration contains hundreds of settings for components Raohane no
+The old configuration contains hundreds of settings for components Valora no
 longer loads. Importing that document verbatim into native.json is therefore
-incorrect. This converter starts from Raohane's native defaults and only copies
+incorrect. This converter starts from Valora's native defaults and only copies
 settings that have a direct native equivalent.
 """
 
@@ -44,7 +44,7 @@ def assign(target: dict[str, Any], section: str, key: str, value: Any) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Migrate supported legacy settings to Raohane native schema")
+    parser = argparse.ArgumentParser(description="Migrate supported legacy settings to Valora native schema")
     parser.add_argument("legacy", type=Path)
     parser.add_argument("defaults", type=Path)
     parser.add_argument("output", type=Path)
@@ -54,7 +54,7 @@ def main() -> int:
     native_defaults = load_json(args.defaults)
     native = copy.deepcopy(native_defaults)
 
-    # Wallpaper/background settings with direct Raohane equivalents.
+    # Wallpaper/background settings with direct Valora equivalents.
     assign(native, "wallpaper", "path", nested(legacy, "background", "wallpaperPath"))
     assign(native, "wallpaper", "directory", nested(legacy, "background", "autoWallpaper", "folder"))
     assign(native, "wallpaper", "hideWhenFullscreen", nested(legacy, "background", "hideWhenFullscreen"))

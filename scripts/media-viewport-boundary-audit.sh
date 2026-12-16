@@ -9,10 +9,10 @@ fail() {
   exit 1
 }
 
-MEDIA='modules/raohane/RaohaneMediaOverlay.qml'
-STAGE='modules/raohane/RaohaneMediaLyricsStage.qml'
-VIEWPORT='modules/raohane/RaohaneMediaLyricsViewport.qml'
-LINE='modules/raohane/RaohaneMediaLyricLine.qml'
+MEDIA='modules/valora/ValoraMediaOverlay.qml'
+STAGE='modules/valora/ValoraMediaLyricsStage.qml'
+VIEWPORT='modules/valora/ValoraMediaLyricsViewport.qml'
+LINE='modules/valora/ValoraMediaLyricLine.qml'
 
 for path in "$MEDIA" "$STAGE" "$VIEWPORT" "$LINE"; do
   [[ -f "$path" ]] || fail "missing synced-lyrics viewport path: $path"
@@ -23,15 +23,15 @@ done
 for contract in \
   'function centerCurrentLyric\(animated: bool\): void' \
   'lyricsStage\.centerCurrentLine\(animated\)' \
-  'RaohaneMediaLyricsStage[[:space:]]*\{' \
+  'ValoraMediaLyricsStage[[:space:]]*\{' \
   'id: lyricsStage' \
-  'lines: RaohaneLyrics\.displayLines' \
+  'lines: ValoraLyrics\.displayLines' \
   'focusMode: root\.lyricsFocus' \
-  'syncedAvailable: RaohaneLyrics\.syncedAvailable' \
-  'syncedIndex: RaohaneLyrics\.currentLineIndex' \
-  'canSeek: RaohaneMedia\.canSeek' \
+  'syncedAvailable: ValoraLyrics\.syncedAvailable' \
+  'syncedIndex: ValoraLyrics\.currentLineIndex' \
+  'canSeek: ValoraMedia\.canSeek' \
   'onSeekRequested: time =>' \
-  'RaohaneMedia\.seekRatio\(time / RaohaneMedia\.length\)'; do
+  'ValoraMedia\.seekRatio\(time / ValoraMedia\.length\)'; do
   rg -q "$contract" "$MEDIA" || fail "overlay lost synced-stage coordinator contract: $contract"
 done
 
@@ -39,7 +39,7 @@ done
 for contract in \
   'function centerCurrentLine\(animated: bool\): void' \
   'lyricsViewport\.centerCurrentLine\(animated\)' \
-  'RaohaneMediaLyricsViewport[[:space:]]*\{' \
+  'ValoraMediaLyricsViewport[[:space:]]*\{' \
   'id: lyricsViewport' \
   'lines: root\.lines' \
   'focusMode: root\.focusMode' \
@@ -64,17 +64,17 @@ for contract in \
   'root\.itemAtIndex\(root\.syncedIndex\)' \
   'root\.positionViewAtIndex\(root\.syncedIndex, ListView\.Center\)' \
   'property: "contentY"' \
-  'duration: RaohaneMotion\.standard' \
-  'delegate: RaohaneMediaLyricLine' \
+  'duration: ValoraMotion\.standard' \
+  'delegate: ValoraMediaLyricLine' \
   'onSeekRequested: time => root\.seekRequested\(time\)'; do
   rg -q "$contract" "$VIEWPORT" || fail "synced viewport lost presentation contract: $contract"
 done
 
 for file in "$STAGE" "$VIEWPORT"; do
-  if rg -n '^import qs\.modules\.raohane\.(services|config)' "$file"; then
+  if rg -n '^import qs\.modules\.valora\.(services|config)' "$file"; then
     fail "$file imported service/config modules"
   fi
-  if rg -n 'Raohane(Media|Lyrics|Scenes|State|Config)\.|seekRatio|playerctl|Quickshell\.execDetached|\bProcess[[:space:]]*\{' "$file"; then
+  if rg -n 'Valora(Media|Lyrics|Scenes|State|Config)\.|seekRatio|playerctl|Quickshell\.execDetached|\bProcess[[:space:]]*\{' "$file"; then
     fail "$file bypasses the overlay/service boundary"
   fi
 done
@@ -83,7 +83,7 @@ done
 if rg -n 'id:[[:space:]]*lyricsScrollAnimation|lyricsList\.(itemAtIndex|positionViewAtIndex|contentY|contentHeight)|ListView[[:space:]]*\{' "$MEDIA" "$STAGE"; then
   fail 'Overlay or Stage regained synced viewport implementation details'
 fi
-if rg -n 'RaohaneMediaLyricsViewport[[:space:]]*\{' "$MEDIA"; then
+if rg -n 'ValoraMediaLyricsViewport[[:space:]]*\{' "$MEDIA"; then
   fail 'Overlay regained direct viewport composition'
 fi
 

@@ -1,11 +1,11 @@
-// YouTube Music AdBlock userscript for Raohane WebEngine
+// YouTube Music AdBlock userscript for Valora WebEngine
 // Skips video ads, closes overlay ads, hides banner ads.
 // Runs at document idle (after page load).
 
 (function() {
     'use strict';
 
-    const LOG_PREFIX = '[Raohane-AdBlock]';
+    const LOG_PREFIX = '[Valora-AdBlock]';
 
     // --- CSS: hide ad containers ---
     const style = document.createElement('style');
@@ -110,11 +110,11 @@
         if (player.classList.contains('ad-showing')) {
             if (!video.muted) {
                 video.muted = true;
-                video.dataset.raohaneMuted = 'true';
+                video.dataset.valoraMuted = 'true';
             }
-        } else if (video.dataset.raohaneMuted === 'true') {
+        } else if (video.dataset.valoraMuted === 'true') {
             video.muted = false;
-            delete video.dataset.raohaneMuted;
+            delete video.dataset.valoraMuted;
         }
     }
 

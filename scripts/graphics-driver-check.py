@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inspect the active Linux graphics stack without changing it.
 
-Raohane deliberately detects the driver family already in use instead of
+Valora deliberately detects the driver family already in use instead of
 choosing one for the user. On Arch-family systems this probe checks only
 already-installed graphics packages and recommends a normal full system
 upgrade when repository updates exist.
@@ -301,7 +301,7 @@ def build_report() -> dict[str, Any]:
             notes.append("Package update metadata could not be checked.")
     elif os_info["id"] == "nixos" or "nixos" in os_info["id_like"].split():
         notes.append(
-            "NixOS graphics updates follow the configured nixpkgs/system generation; Raohane will not mutate it."
+            "NixOS graphics updates follow the configured nixpkgs/system generation; Valora will not mutate it."
         )
     else:
         notes.append(
@@ -423,7 +423,7 @@ def print_human(report: dict[str, Any]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Inspect the active Raohane graphics driver stack"
+        description="Inspect the active Valora graphics driver stack"
     )
     parser.add_argument("--json", action="store_true", help="emit one JSON object")
     args = parser.parse_args()

@@ -9,8 +9,8 @@ import tempfile
 
 CHECK = """
 import QtQuick
-import qs.modules.raohane.services
-import "RaohanePanelPlacement.js" as Placement
+import qs.modules.valora.services
+import "ValoraPanelPlacement.js" as Placement
 
 Window {
     id: win
@@ -19,7 +19,7 @@ Window {
     height: 600
     color: "#415260"
 
-    RaohanePanelChrome {
+    ValoraPanelChrome {
         id: frame
         anchors.fill: parent
     }
@@ -58,7 +58,7 @@ Window {
                 win.check(tiny.height > 0 && tiny.height < 96 && tiny.width > 0 && tiny.bottomMargin === 12,
                           "extreme small screen must remain bounded")
                 win.check(frame.color.a < 1 && !frame.opaqueFallback, "normal translucent material")
-                RaohanePerformance.gameModeActive = true
+                ValoraPerformance.gameModeActive = true
             } else {
                 win.check(frame.opaqueFallback && frame.color.a === 1,
                           "gaming mode must use a fully opaque frame")
@@ -73,10 +73,10 @@ Window {
 
 
 def prepare_chrome(folder):
-    source = Path(__file__).resolve().parents[1] / "modules" / "raohane"
-    for filename in ("RaohanePanelChrome.qml", "RaohanePanelPlacement.js"):
+    source = Path(__file__).resolve().parents[1] / "modules" / "valora"
+    for filename in ("ValoraPanelChrome.qml", "ValoraPanelPlacement.js"):
         shutil.copy(source / filename, folder)
-    theme = folder / "RaohaneTheme.qml"
+    theme = folder / "ValoraTheme.qml"
     current_theme = theme.read_text().rstrip()
     current_theme = current_theme.replace('property color surface: "gray"', 'property color surface: "#d2191d28"')
     if "property int radiusHero:" not in current_theme:

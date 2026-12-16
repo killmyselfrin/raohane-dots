@@ -1,6 +1,6 @@
 # Welcome and desktop widget visual update
 
-The Welcome screen now uses a centered Raohane mark, a short introduction,
+The Welcome screen now uses a centered Valora mark, a short introduction,
 and a navigation rail with direct routes to Themes and Desktop Widgets.
 At smaller sizes the rail collapses, keeping the tour and skip actions visible.
 Buttons size to their labels, including Russian translations.
@@ -9,14 +9,14 @@ The bundled logo replaces the optional missing Welcome PNG.
 The Classic clock face combines a static analog dial with a digital time and
 localized date. Both use the existing minute timer, gated by visibility.
 The Classic media/context card uses larger artwork, clearer track hierarchy,
-and capability-gated Previous, Play/Pause and Next controls on RaohaneMedia.
+and capability-gated Previous, Play/Pause and Next controls on ValoraMedia.
 Existing widget IDs, layout data and alternative face selections are preserved.
-The Raohane dark preset now uses cooler graphite surfaces with lavender focus
+The Valora dark preset now uses cooler graphite surfaces with lavender focus
 and selection accents through the shared theme tokens.
 
 Visual reference: `ilyamiro/serpantinum`, master at
 `89468d311f77d4bedbc53a2a4e2e13f836b04cbb`, particularly its centered guide
-welcome and distinct clock/media faces. This implementation uses Raohane-owned
+welcome and distinct clock/media faces. This implementation uses Valora-owned
 components, services and the existing local logo; no upstream source or assets
 were transplanted.
 
@@ -36,12 +36,12 @@ were transplanted.
 - Started and skipped the existing tour through IPC and confirmed its open/closed
   state. The Welcome tour IPC route invokes the same guarded action as its button.
 - A local test MPRIS player exposed title, artist, artwork and duration in the
-  media card. IPC calls through the existing RaohaneMedia API delivered Pause,
+  media card. IPC calls through the existing ValoraMedia API delivered Pause,
   Next and Previous to that player. This checks the service path; physical
   pointer/keyboard activation still needs a real compositor session.
 - The existing runtime smoke validator passed in the active diagnostic container.
 
-The umbrella `bash scripts/raohane-audit.sh` still fails on the existing
+The umbrella `bash scripts/valora-audit.sh` still fails on the existing
 `desktop-widget-boundary-audit.sh` assertion requiring
 `source: root.definition?.source`, while the host uses registry-based face
 selection. That unrelated baseline assertion was not changed to hide the failure.
@@ -53,10 +53,10 @@ Hyprland cannot initialize Aquamarine on this cloud machine without `/dev/dri`.
 The virtual output verifies QML rendering and layout, not Hyprland focus,
 global shortcuts, input routing, GPU effects, mixed-DPI or fullscreen behavior.
 Validate those on a target Hyprland session before release. Previously observed
-fresh-container RaohanePrivacy binding warnings remain a separate baseline issue.
+fresh-container ValoraPrivacy binding warnings remain a separate baseline issue.
 
 In a target session, exercise Enter/Esc, Tab/Space activation, both Settings
 shortcuts, start/skip/replay and persistence after restart. Check the media
 buttons against a real player, then reopen Widget Studio and verify Classic,
 Minimal and Aurora selections survive restart. Inspect logs and run
-`raohane validate smoke`; do not substitute static checks for these live gates.
+`valora validate smoke`; do not substitute static checks for these live gates.

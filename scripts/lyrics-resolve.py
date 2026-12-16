@@ -2,7 +2,7 @@
 """Resolve one MPRIS track against LRCLIB and print one compact JSON result.
 
 This helper deliberately uses only Python's standard library so the installed
-Raohane runtime does not need curl/jq or a long-lived network daemon.
+Valora runtime does not need curl/jq or a long-lived network daemon.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import urllib.request
 from typing import Any
 
 BASE = "https://lrclib.net/api"
-CLIENT = "Raohane/0.10.0-dev (https://github.com/killmyselfrin/raohane-dots)"
+CLIENT = "Valora/0.10.0-dev (https://github.com/killmyselfrin/Velora)"
 TIMEOUT = 6.0
 
 

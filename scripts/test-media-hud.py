@@ -21,7 +21,7 @@ Window {
     visible: true
     color: "#161925"
 
-    RaohaneMediaPlayerHud {
+    ValoraMediaPlayerHud {
         id: hud
         anchors.centerIn: parent
         width: scene.width - 18
@@ -41,7 +41,7 @@ Window {
         accent: "#d8a1be"
         playerName: "Local Player"
         title: "Night Garden"
-        artist: "Raohane Sessions"
+        artist: "Valora Sessions"
         album: "Nocturne"
         elapsedText: "1:42"
         remainingText: "−2:19"
@@ -129,7 +129,7 @@ COVER = """<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" view
 def prepare(folder):
     fixture.prepare(folder)
     for name in ("MediaPlayerHud", "Slider"):
-        shutil.copy(fixture.SOURCE / f"Raohane{name}.qml", folder)
+        shutil.copy(fixture.SOURCE / f"Valora{name}.qml", folder)
     (folder / "Check.qml").write_text(CHECK)
     (folder / "cover.svg").write_text(COVER)
 

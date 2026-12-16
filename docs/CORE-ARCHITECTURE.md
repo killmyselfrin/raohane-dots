@@ -1,4 +1,4 @@
-# Raohane Core architecture
+# Valora Core architecture
 
 Status: initial implementation plan, updated alongside the first daemon
 foundation. The Core API is experimental until a compatibility policy is
@@ -6,14 +6,14 @@ published.
 
 ## Purpose
 
-Raohane Core owns session-scoped system capabilities that should not depend on
+Valora Core owns session-scoped system capabilities that should not depend on
 the lifetime of the Quickshell UI process. Quickshell remains responsible for
 rendering, interaction and visual composition. Core provides shared system
 state and controlled operations through a documented IPC boundary.
 
 Core is not a replacement for system services such as NetworkManager,
 PipeWire, BlueZ or logind. It is an adapter and coordinator for capabilities
-that Raohane needs from those services and from the Linux session.
+that Valora needs from those services and from the Linux session.
 
 ## Process model
 
@@ -22,7 +22,7 @@ Hyprland / Wayland session
           |
           +-----------------------+
           |                       |
-   Quickshell process       raohane-core
+   Quickshell process       valora-core
    QML surfaces             Rust + Tokio
           |                       |
           +------ session D-Bus --+
@@ -65,9 +65,9 @@ duplicate their policy or bypass their permissions.
 
 ## D-Bus namespace
 
-- Bus name: `org.raohane.Core1`
-- Object path: `/org/raohane/Core1`
-- Manager interface: `org.raohane.Core1.Manager`
+- Bus name: `org.valora.Core1`
+- Object path: `/org/valora/Core1`
+- Manager interface: `org.valora.Core1.Manager`
 
 The initial contract is versioned by the `Core1` namespace. Additive methods
 and capabilities may be introduced during the experimental phase. Breaking
@@ -77,12 +77,12 @@ changes require a new interface namespace or an explicit migration plan.
 
 | Domain | Proposed interface | First consumer |
 |---|---|---|
-| Manager | `org.raohane.Core1.Manager` | CLI, diagnostics, QML |\n| System | `org.raohane.Core1.System` | System information and widgets |
-| System | `org.raohane.Core1.System` | System monitor widgets |
-| Processes | `org.raohane.Core1.Processes` | Task Manager |
-| Clipboard | `org.raohane.Core1.Clipboard` | Clipboard surface |
-| Session | `org.raohane.Core1.Session` | Shell and lock policy |
-| Devices | `org.raohane.Core1.Devices` | Control Center |
+| Manager | `org.valora.Core1.Manager` | CLI, diagnostics, QML |\n| System | `org.valora.Core1.System` | System information and widgets |
+| System | `org.valora.Core1.System` | System monitor widgets |
+| Processes | `org.valora.Core1.Processes` | Task Manager |
+| Clipboard | `org.valora.Core1.Clipboard` | Clipboard surface |
+| Session | `org.valora.Core1.Session` | Shell and lock policy |
+| Devices | `org.valora.Core1.Devices` | Control Center |
 
 These are proposed domains, not implemented interfaces. Do not expose a
 capability string until its behavior is implemented and tested.

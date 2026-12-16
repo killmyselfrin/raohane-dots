@@ -1,16 +1,16 @@
-# Raohane Core D-Bus API
+# Valora Core D-Bus API
 
 The API is experimental. The authoritative initial introspection description
-is `core/dbus/org.raohane.Core1.xml`.
+is `core/dbus/org.valora.Core1.xml`.
 
 ## Connection
 
 | Item | Value |
 |---|---|
 | Bus | User session bus |
-| Bus name | `org.raohane.Core1` |
-| Object | `/org/raohane/Core1` |
-| Interface | `org.raohane.Core1.Manager` |
+| Bus name | `org.valora.Core1` |
+| Object | `/org/valora/Core1` |
+| Interface | `org.valora.Core1.Manager` |
 
 ## Methods
 
@@ -45,9 +45,9 @@ check capabilities instead of comparing version strings.
 
 ## System interface
 
-Object path: `/org/raohane/Core1/System`
+Object path: `/org/valora/Core1/System`
 
-Interface: `org.raohane.Core1.System`
+Interface: `org.valora.Core1.System`
 
 ### `GetMemorySnapshot() -> (t, t, t)`
 

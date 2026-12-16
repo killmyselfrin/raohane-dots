@@ -1,13 +1,13 @@
 # Wallpaper Studio 2.0 — staged native implementation
 
-Raohane extends the existing Wallpaper Picker and native.json preferences.
+Valora extends the existing Wallpaper Picker and native.json preferences.
 **No second wallpaper daemon** is installed. Old settings, the Grid view,
 Cinematic mode and lock-screen wallpaper are retained. All new settings are
 optional with backward-compatible defaults in native schema v15.
 
 ## Stage 0 — Existing backend stability
 
-- Cinematic and Grid still share `RaohaneWallpapers.folderModel`.
+- Cinematic and Grid still share `ValoraWallpapers.folderModel`.
 - Videos use cached FFmpeg/Pillow posters; missing posters show a fallback icon.
 - Carousel transitions and decoded previews remain asynchronous, with
   70 ms debounce, 120 ms crossfade and 145 ms card motions.
@@ -67,18 +67,18 @@ Open Wallpaper Picker → **Studio**.
 
 ## Install and live smoke test — fish shell
 
-Back up `~/.config/raohane/native.json`, then run:
+Back up `~/.config/valora/native.json`, then run:
 
 ```fish
-cd ~/raohane-dots
+cd ~/Valora
 git pull --ff-only
 bash scripts/wallpaper-boundary-audit.sh
 bash scripts/wallpaper-studio-audit.sh
 bash scripts/runtime-payload-audit.sh
-./install-raohane.sh --no-deps --no-login-theme --no-start
-systemctl --user reset-failed raohane.service
-systemctl --user start raohane.service
-journalctl --user -u raohane.service -n 100 --no-pager
+./install-valora.sh --no-deps --no-login-theme --no-start
+systemctl --user reset-failed valora.service
+systemctl --user start valora.service
+journalctl --user -u valora.service -n 100 --no-pager
 ```
 
 Test favorites/collections persistence after restart, inaccessible favorite

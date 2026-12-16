@@ -1,6 +1,6 @@
-# Raohane release validation
+# Valora release validation
 
-Raohane's standalone source/runtime boundary is automated. A stable release still depends on evidence from a **real Hyprland / Wayland / PAM / GPU session**, so those gates must never be marked complete from CI alone.
+Valora's standalone source/runtime boundary is automated. A stable release still depends on evidence from a **real Hyprland / Wayland / PAM / GPU session**, so those gates must never be marked complete from CI alone.
 
 ## 1. Install the release candidate
 
@@ -9,16 +9,16 @@ From an existing checkout:
 ```bash
 git checkout main
 git pull --ff-only
-./install-raohane.sh --deps
+./install-valora.sh --deps
 hyprctl reload
-raohane restart
+valora restart
 ```
 
 For runtime debugging, stop the user service and run Quickshell in the foreground:
 
 ```bash
-raohane stop
-raohane run
+valora stop
+valora run
 ```
 
 ## 2. Run the full validator
@@ -26,7 +26,7 @@ raohane run
 Use the installed CLI:
 
 ```bash
-raohane validate release --full
+valora validate release --full
 ```
 
 From a source checkout the same validator can be invoked directly:
@@ -41,7 +41,7 @@ The release validator now runs three layers.
 
 It verifies that the installed payload contains the current standalone product, including:
 
-- `RaohaneFamily` and the native module graph;
+- `ValoraFamily` and the native module graph;
 - native Task Manager + process service;
 - Command Deck / Overlay;
 - native MPRIS + Lyrics service;
@@ -53,7 +53,7 @@ It verifies that the installed payload contains the current standalone product, 
 
 `product-live-check.sh` performs non-destructive runtime checks against the running shell:
 
-- reads the live `RaohaneRuntimeProbe` snapshot;
+- reads the live `ValoraRuntimeProbe` snapshot;
 - opens the native Task Manager through IPC;
 - waits for a real current-user process snapshot;
 - closes Task Manager and confirms coordinator state returns to closed;
@@ -65,7 +65,7 @@ It verifies that the installed payload contains the current standalone product, 
 The same product probe is also run by the default non-interactive release validator:
 
 ```bash
-raohane validate release
+valora validate release
 ```
 
 ### Phase 4 + interactive release gates
@@ -92,25 +92,25 @@ The release validator then asks for human confirmation of the parts that cannot 
 Safe environment + current product probe:
 
 ```bash
-raohane validate release
+valora validate release
 ```
 
 Safe product probe plus Phase 4 runtime probe:
 
 ```bash
-raohane validate release --phase4
+valora validate release --phase4
 ```
 
 Complete interactive release run:
 
 ```bash
-raohane validate release --full
+valora validate release --full
 ```
 
 Raw current-product probe only:
 
 ```bash
-~/.config/quickshell/raohane/scripts/product-live-check.sh
+~/.config/quickshell/valora/scripts/product-live-check.sh
 ```
 
 ## 4. Reports and result codes
@@ -118,13 +118,13 @@ Raw current-product probe only:
 Reports are saved by default under:
 
 ```text
-~/.local/state/raohane/reports/release-validation-YYYYMMDD-HHMMSS.txt
+~/.local/state/valora/reports/release-validation-YYYYMMDD-HHMMSS.txt
 ```
 
 A custom report path can be supplied:
 
 ```bash
-raohane validate release --full --report ~/raohane-release-test.txt
+valora validate release --full --report ~/valora-release-test.txt
 ```
 
 Result codes:
@@ -184,15 +184,15 @@ After the relevant live gates pass and the release commit is clean:
 The packager emits:
 
 ```text
-dist/Raohane-<VERSION>.tar.gz
-dist/Raohane-<VERSION>.tar.gz.sha256
+dist/Valora-<VERSION>.tar.gz
+dist/Valora-<VERSION>.tar.gz.sha256
 ```
 
 Verify it before publishing:
 
 ```bash
 cd dist
-sha256sum -c Raohane-<VERSION>.tar.gz.sha256
+sha256sum -c Valora-<VERSION>.tar.gz.sha256
 ```
 
 `0.10.0-dev` must remain a development version until the required real-session reports are collected. Static CI proves source/integration/release boundaries; it cannot substitute for compositor, PAM, GPU, monitor or fullscreen evidence.

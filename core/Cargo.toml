@@ -1,9 +1,9 @@
 [package]
-name = "raohane-core"
+name = "valora-core"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.80"
-description = "System service foundation for the Raohane desktop shell"
+description = "System service foundation for the Valora desktop shell"
 license = "GPL-3.0-or-later"
 
 [dependencies]

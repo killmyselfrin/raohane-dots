@@ -30,7 +30,7 @@ is a second safety net, not a replacement for disconnect cleanup.
 
 ## D-Bus API
 
-The following methods are exposed by `org.raohane.Core1.System`:
+The following methods are exposed by `org.valora.Core1.System`:
 
 | Method | Contract |
 |---|---|

@@ -1,4 +1,4 @@
-# Raohane roadmap — stabilization and design polish
+# Valora roadmap — stabilization and design polish
 
 This document tracks stabilization and product work for the current `1.3.0-dev`
 development line. `VERSION` is authoritative; see [CHANGELOG](../CHANGELOG.md)
@@ -9,8 +9,8 @@ stable release.
 
 - [ ] Reproduce and profile CPU/RSS growth in long sessions (static and video
   wallpapers, music, opening/closing Settings and Overview, gaming/fullscreen).
-  Use `raohane doctor performance` at idle and while the problem is visible,
-  together with `raohane validate smoke`. Record machine specs and elapsed time.
+  Use `valora doctor performance` at idle and while the problem is visible,
+  together with `valora validate smoke`. Record machine specs and elapsed time.
 - [ ] Confirm horizontal **and** vertical Bar reappear after fullscreen exit,
   workspace moves, display hotplug, suspend/resume, and display reconfiguration.
   The compositor-facing layer window should not be needlessly destroyed.
@@ -31,12 +31,12 @@ stable release.
 Collect real Hyprland evidence for at least one extended idle session and one
 session with repeated launcher/Settings/Control Center/Overview opens, wallpaper
 changes, and fullscreen transitions. Save CPU/RSS snapshots and Quickshell logs.
-Run `raohane validate release --full` **only in an appropriate test session**:
+Run `valora validate release --full` **only in an appropriate test session**:
 its optional exercises may lock the screen or use capture/PAM. No critical QML
 runtime errors, restart loops, disappearing bars, or unexpectedly persistent
 heavy background tasks. CI syntax/boundary checks alone are not sufficient.
 
-## P1 — Consistent Raohane Nocturne UI
+## P1 — Consistent Valora Nocturne UI
 
 - [ ] Validate the current Material You Studio and Matugen-only palette workflow
   on a real Quickshell session, including dark/light role changes, manual role
@@ -64,7 +64,7 @@ heavy background tasks. CI syntax/boundary checks alone are not sufficient.
 These are **future work**, not claimed shipped capabilities. Check existing
 Settings and service contracts before adding any new control.
 
-- Expand Raohane Core through one independently testable D-Bus capability at a
+- Expand Valora Core through one independently testable D-Bus capability at a
   time. Keep it experimental until installer/Nix packaging, lifecycle recovery,
   capability negotiation, resource limits and a real shell client are validated.
   Do not migrate an existing QML provider until the replacement passes parity
@@ -94,7 +94,7 @@ The following require live evidence and remain **open** until tested:
   thumbnails and MPRIS/lyrics.
 - [ ] Recording, OCR/translation, clipboard, OSK and DropShelf.
 - [ ] Update check/manual install/explicit automatic install and recovery.
-- [ ] Raohane Core packaging and opt-in startup remain isolated from the default
+- [ ] Valora Core packaging and opt-in startup remain isolated from the default
   shell until a separate runtime acceptance decision is made.
 
 Use [release validation](RELEASE-VALIDATION.md) for the exercise procedure.

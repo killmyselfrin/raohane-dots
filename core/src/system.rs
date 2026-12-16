@@ -30,7 +30,7 @@ impl Default for System {
     }
 }
 
-#[zbus::interface(name = "org.raohane.Core1.System")]
+#[zbus::interface(name = "org.valora.Core1.System")]
 impl System {
     /// Returns total, available and used memory in bytes, in that order.
     fn get_memory_snapshot(&self) -> fdo::Result<(u64, u64, u64)> {

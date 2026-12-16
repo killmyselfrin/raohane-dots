@@ -9,7 +9,7 @@ fail() {
   exit 1
 }
 
-for path in LICENSE NOTICE-UPSTREAM.md modules/raohane panelFamilies/RaohaneFamily.qml shell.qml install-raohane.sh; do
+for path in LICENSE NOTICE-UPSTREAM.md modules/valora panelFamilies/ValoraFamily.qml shell.qml install-valora.sh; do
   [[ -e "$path" ]] || fail "required provenance/runtime path is missing: $path"
 done
 
@@ -40,8 +40,8 @@ done
 
 # Runtime source may retain GPL lineage, but it must not resolve an upstream shell namespace.
 if rg -n \
-  '^import qs\.modules\.ii(\.|$)|^import qs\.modules\.common(\.|$)|^import qs\.services(\.|$)|\bIllogicalImpulseFamily\b|\bRaohaneLegacyBridge\b' \
-  shell.qml panelFamilies/RaohaneFamily.qml modules/raohane; then
+  '^import qs\.modules\.ii(\.|$)|^import qs\.modules\.common(\.|$)|^import qs\.services(\.|$)|\bIllogicalImpulseFamily\b|\bValoraLegacyBridge\b' \
+  shell.qml panelFamilies/ValoraFamily.qml modules/valora; then
   fail 'active runtime source resolves a retired upstream namespace'
 fi
 
@@ -49,7 +49,7 @@ fi
 # in documentation, but executable install/runtime paths may not fetch another shell.
 if rg -n \
   'git[[:space:]]+clone.*(end4|illogical)|sync-end4-foundation|install-foundation-deps' \
-  install-raohane.sh scripts/raohane scripts/install-deps.sh; then
+  install-valora.sh scripts/valora scripts/install-deps.sh; then
   fail 'normal install/runtime path can fetch or execute an upstream shell'
 fi
 

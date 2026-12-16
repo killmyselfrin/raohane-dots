@@ -26,8 +26,8 @@ class Users(QAbstractListModel):
     rememberedChanged = Signal()
     def __init__(self):
         super().__init__()
-        self.remembered = "raohane"
-        self.names = ["other-user", "raohane"]
+        self.remembered = "valora"
+        self.names = ["other-user", "valora"]
     def getRemembered(self):
         return self.remembered
     def setRemembered(self, value):
@@ -54,7 +54,7 @@ class Proxy(QObject):
     canPowerOff = Property(bool, lambda self: False, constant=True)
     canReboot = Property(bool, lambda self: False, constant=True)
     canSuspend = Property(bool, lambda self: False, constant=True)
-    hostName = Property(str, lambda self: "raohane-desktop", constant=True)
+    hostName = Property(str, lambda self: "valora-desktop", constant=True)
     calls = []
     @Slot(str, str, int)
     def login(self, user, password, session):
@@ -81,7 +81,7 @@ view.setResizeMode(QQuickView.SizeRootObjectToView)
 for name, value in dict(config=config, userModel=user, sessionModel=sessions,
                         keyboard=keyboard, sddm=proxy).items():
     view.rootContext().setContextProperty(name, value)
-theme = Path(__file__).resolve().parent.parent / "display-manager/sddm/raohane/Main.qml"
+theme = Path(__file__).resolve().parent.parent / "display-manager/sddm/valora/Main.qml"
 view.setSource(QUrl.fromLocalFile(str(theme)))
 assert view.status() == QQuickView.Ready, view.errors()
 view.show()
@@ -92,35 +92,35 @@ session = root.findChild(QObject, "sessionBox")
 scene = root.findChild(QObject, "scene")
 assert session.property("currentIndex") == 1
 assert username is None, "username input must not exist"
-assert root.property("loginAccount") == "raohane"
+assert root.property("loginAccount") == "valora"
 for width, height in [(1920, 1080), (1366, 768), (800, 600)]:
     view.resize(width, height)
     QTest.qWait(300)
     assert scene.width() * scene.scale() <= width - 40
     assert scene.height() * scene.scale() <= height - 80
-    if os.environ.get("RAOHANE_TEST_RENDER"):
+    if os.environ.get("VALORA_TEST_RENDER"):
         # Let asynchronous image decoding finish before exporting a preview.
         QTest.qWait(600)
-        view.grabWindow().save(f"/tmp/raohane-sddm-{width}.png")
+        view.grabWindow().save(f"/tmp/valora-sddm-{width}.png")
 
 # An empty remembered name still resolves the actual model's selected user.
 user.setRemembered("")
 QTest.qWait(20)
-assert root.property("loginAccount") == "raohane"
+assert root.property("loginAccount") == "valora"
 user.setNames([])
 QTest.qWait(20)
 assert root.property("loginAccount") == ""
 QMetaObject.invokeMethod(root, "authenticate")
 assert not proxy.calls
 assert "No user account" in root.property("message")
-user.setNames(["other-user", "raohane"])
+user.setNames(["other-user", "valora"])
 QTest.qWait(20)
-assert root.property("loginAccount") == "raohane"
+assert root.property("loginAccount") == "valora"
 password.setProperty("text", "test-only")
 password.forceActiveFocus()
 QTest.keyClick(view, Qt.Key_Return)
 QMetaObject.invokeMethod(root, "authenticate")
-assert proxy.calls == [("raohane", "test-only", 1)]
+assert proxy.calls == [("valora", "test-only", 1)]
 assert root.property("pending")
 assert not password.property("enabled")
 proxy.loginFailed.emit()
@@ -135,7 +135,7 @@ password.setProperty("text", "second-test")
 button = root.findChild(QObject, "signIn")
 point = button.mapToScene(QPointF(button.width() / 2, button.height() / 2))
 QTest.mouseClick(view, Qt.LeftButton, Qt.NoModifier, point.toPoint())
-assert proxy.calls[-1] == ("raohane", "second-test", 0)
+assert proxy.calls[-1] == ("valora", "second-test", 0)
 proxy.loginSucceeded.emit()
 assert root.property("leaving")
 assert password.property("text") == ""

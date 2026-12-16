@@ -9,28 +9,28 @@ fail() {
   exit 1
 }
 
-frame='modules/raohane/RaohaneScreenFrame.qml'
-config='modules/raohane/config/RaohaneConfig.qml'
-family='panelFamilies/RaohaneFamily.qml'
-qmldir='modules/raohane/qmldir'
+frame='modules/valora/ValoraScreenFrame.qml'
+config='modules/valora/config/ValoraConfig.qml'
+family='panelFamilies/ValoraFamily.qml'
+qmldir='modules/valora/qmldir'
 
 for path in "$frame" "$config" "$family" "$qmldir"; do
   [[ -f "$path" ]] || fail "missing native frame path: $path"
 done
 
-[[ ! -e modules/raohane/RaohaneLegacyBridge.qml ]] \
+[[ ! -e modules/valora/ValoraLegacyBridge.qml ]] \
   || fail 'retired compatibility bridge returned to frame runtime boundary'
 
-rg -q '^RaohaneScreenFrame .*RaohaneScreenFrame.qml$' "$qmldir" \
-  || fail 'RaohaneScreenFrame is not registered in the native module'
+rg -q '^ValoraScreenFrame .*ValoraScreenFrame.qml$' "$qmldir" \
+  || fail 'ValoraScreenFrame is not registered in the native module'
 
 for symbol in \
-  'RaohaneConfig\.frameEnabled' \
-  'RaohaneConfig\.frameThickness' \
-  'RaohaneConfig\.frameColor' \
-  'RaohaneConfig\.frameBarSideVisible' \
-  'RaohaneConfig\.barVertical' \
-  'RaohaneConfig\.barBottom' \
+  'ValoraConfig\.frameEnabled' \
+  'ValoraConfig\.frameThickness' \
+  'ValoraConfig\.frameColor' \
+  'ValoraConfig\.frameBarSideVisible' \
+  'ValoraConfig\.barVertical' \
+  'ValoraConfig\.barBottom' \
   'Hyprland\.monitorFor' \
   'monitorHasFullscreen' \
   'monitorHasSpecialOpen' \
@@ -42,7 +42,7 @@ for symbol in \
   rg -q "$symbol" "$frame" || fail "native frame lost required contract: $symbol"
 done
 
-rg -q 'barPosition:[[:space:]]*RaohaneConfig\.barVertical' "$frame" \
+rg -q 'barPosition:[[:space:]]*ValoraConfig\.barVertical' "$frame" \
   || fail 'screen frame no longer derives its bar edge from native bar mode'
 rg -q '\?[[:space:]]*"left"' "$frame" \
   || fail 'screen frame lost the current left-only vertical-bar strategy'
@@ -58,7 +58,7 @@ fi
 
 for property_name in frameEnabled frameThickness frameColor frameBarSideVisible; do
   rg -q "property .* ${property_name}:" "$config" \
-    || fail "RaohaneConfig missing frame property: $property_name"
+    || fail "ValoraConfig missing frame property: $property_name"
 done
 schema_version="$(sed -nE 's/.*schemaVersion:[[:space:]]*([0-9]+).*/\1/p' "$config" | head -1)"
 [[ "$schema_version" =~ ^[0-9]+$ ]] || fail 'could not read native config schema version'
@@ -66,10 +66,10 @@ schema_version="$(sed -nE 's/.*schemaVersion:[[:space:]]*([0-9]+).*/\1/p' "$conf
 rg -q 'frame:[[:space:]]*\{' "$config" \
   || fail 'native config snapshot does not persist the frame object'
 
-rg -q 'component:[[:space:]]*RaohaneScreenFrame[[:space:]]*\{' "$family" \
-  || fail 'RaohaneFamily does not load the native frame'
+rg -q 'component:[[:space:]]*ValoraScreenFrame[[:space:]]*\{' "$family" \
+  || fail 'ValoraFamily does not load the native frame'
 if rg -n '^import qs\.modules\.ii\.frame$|component:[[:space:]]*ScreenFrame[[:space:]]*\{' "$family"; then
-  fail 'legacy ScreenFrame is active in RaohaneFamily'
+  fail 'legacy ScreenFrame is active in ValoraFamily'
 fi
 
 printf 'frame-boundary-audit: native screen frame follows the left-only vertical strategy, persisted config and fullscreen suppression\n'

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Validate Russian coverage for every user-facing Raohane runtime translation call.
+"""Validate Russian coverage for every user-facing Valora runtime translation call.
 
 English source literals in QML are canonical. Russian resolution is layered:
-legacy translations/ru_RU.json first, then all Raohane-owned runtime catalog
-fragments under translations/raohane/.
+legacy translations/ru_RU.json first, then all Valora-owned runtime catalog
+fragments under translations/valora/.
 """
 
 from __future__ import annotations
@@ -18,15 +18,15 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CATALOG_DIR = ROOT / "translations"
 
 CALL_RE = re.compile(
-    r"(?:\bqsTr|\bRaohaneI18n\.tr|\bRaohaneLocale\.tr)\(\s*(\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*')",
+    r"(?:\bqsTr|\bValoraI18n\.tr|\bValoraLocale\.tr)\(\s*(\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*')",
     re.DOTALL,
 )
 PLACEHOLDER_RE = re.compile(r"%\d+")
 
 
 def runtime_qml_files() -> list[pathlib.Path]:
-    files = sorted((ROOT / "modules" / "raohane").rglob("*.qml"))
-    family = ROOT / "panelFamilies" / "RaohaneFamily.qml"
+    files = sorted((ROOT / "modules" / "valora").rglob("*.qml"))
+    family = ROOT / "panelFamilies" / "ValoraFamily.qml"
     shell = ROOT / "shell.qml"
     if family.is_file():
         files.append(family)
@@ -68,15 +68,15 @@ def main() -> int:
 
     russian = load_json(CATALOG_DIR / "ru_RU.json")
     runtime_overlay: dict[str, str] = {}
-    fragment_paths = sorted((CATALOG_DIR / "raohane").glob("ru_RU*.json"))
+    fragment_paths = sorted((CATALOG_DIR / "valora").glob("ru_RU*.json"))
     if not fragment_paths:
-        raise SystemExit("No Raohane Russian runtime catalogs found")
+        raise SystemExit("No Valora Russian runtime catalogs found")
     for path in fragment_paths:
         fragment = load_json(path)
         duplicates = sorted(set(runtime_overlay).intersection(fragment))
         if duplicates:
             raise SystemExit(
-                f"Duplicate Raohane Russian keys in {path.relative_to(ROOT)}: "
+                f"Duplicate Valora Russian keys in {path.relative_to(ROOT)}: "
                 + ", ".join(duplicates[:20])
             )
         runtime_overlay.update(fragment)
@@ -91,7 +91,7 @@ def main() -> int:
         and sorted(PLACEHOLDER_RE.findall(key)) != sorted(PLACEHOLDER_RE.findall(russian[key]))
     )
 
-    print(f"Raohane runtime localization keys: {len(locations)}")
+    print(f"Valora runtime localization keys: {len(locations)}")
     print(f"Russian runtime catalog fragments: {len(fragment_paths)}")
     print(f"Russian runtime overlay keys: {len(runtime_overlay)}")
     print(f"Missing Russian keys: {len(missing)}")
@@ -113,7 +113,7 @@ def main() -> int:
     if missing or empty or placeholder_errors:
         return 1
 
-    print("Raohane Russian runtime localization coverage: success")
+    print("Valora Russian runtime localization coverage: success")
     return 0
 
 

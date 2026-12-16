@@ -7,7 +7,7 @@ case "$target" in
   *) target="ru" ;;
 esac
 
-translation_timeout="${RAOHANE_TRANSLATE_TIMEOUT_SECONDS:-25}"
+translation_timeout="${VALORA_TRANSLATE_TIMEOUT_SECONDS:-25}"
 if ! [[ "$translation_timeout" =~ ^[0-9]+$ ]] || ((translation_timeout < 5 || translation_timeout > 60)); then
   translation_timeout=25
 fi
@@ -38,7 +38,7 @@ for command in slurp grim tesseract trans python3; do
   fi
 done
 
-tmpdir="$(mktemp -d -t raohane-translate.XXXXXX)"
+tmpdir="$(mktemp -d -t valora-translate.XXXXXX)"
 trap 'rm -rf "$tmpdir"' EXIT
 
 region="$(slurp 2>/dev/null || true)"

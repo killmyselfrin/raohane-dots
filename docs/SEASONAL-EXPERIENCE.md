@@ -1,4 +1,4 @@
-# Raohane seasonal experience
+# Valora seasonal experience
 
 ## Purpose
 
@@ -68,7 +68,7 @@ clear dates, opt-in behavior where culturally specific, and a documented reason.
 ### Seasonal coordinator
 
 Introduce one singleton coordinator (proposed name
-`RaohaneSeasonalEvents`) responsible for:
+`ValoraSeasonalEvents`) responsible for:
 
 - reading local date/time and detecting date rollover;
 - resolving the active season and upcoming event;
@@ -87,8 +87,8 @@ from local calendar values rather than assuming a fixed 24-hour interval.
 ### Presentation integration
 
 - New Year overlay: a dedicated shell-level surface mounted by
-  `RaohaneFamily`, with finite animations and explicit dismissal.
-- Context Island: reuse `RaohaneContext.showEvent()` for compact seasonal
+  `ValoraFamily`, with finite animations and explicit dismissal.
+- Context Island: reuse `ValoraContext.showEvent()` for compact seasonal
   announcements, without overriding recording, camera or microphone privacy
   indicators.
 - Theme: derive temporary seasonal accents through a presentation layer; never
@@ -105,7 +105,7 @@ from local calendar values rather than assuming a fixed 24-hour interval.
 
 Store seasonal preferences in the existing `native.json` configuration path.
 Store event deduplication state in a small versioned state file under the existing
-Raohane state directory, following the startup-state persistence pattern.
+Valora state directory, following the startup-state persistence pattern.
 
 Do not create a second settings database. A failed state write must fail open:
 the desktop remains usable, and the coordinator must avoid rapid repeat attempts
@@ -138,13 +138,13 @@ Dismissed events are marked seen and do not return.
 
 ## Visual and motion direction
 
-- Keep the existing Raohane glass language and current theme tokens.
+- Keep the existing Valora glass language and current theme tokens.
 - New Year may use a richer, temporary palette (warm gold, icy white and the
   current accent) without changing the saved theme.
 - Fireworks are short-lived, low-particle, bounded effects. Avoid continuous
   Canvas painting, full-screen blur, shaders and unbounded animation loops.
-- Respect `RaohaneMotion.enabled`, `transformMotionEnabled` and
-  `RaohanePerformance.gameModeActive`.
+- Respect `ValoraMotion.enabled`, `transformMotionEnabled` and
+  `ValoraPerformance.gameModeActive`.
 - Scale to logical output dimensions and support multi-monitor setups without
   duplicating the same event on every display.
 - The seasonal bar treatment must be subtle and must not alter module geometry,
@@ -186,16 +186,16 @@ Dismissed events are marked seen and do not return.
 ## Current status
 
 - Product and architecture contract is documented.
-- Pure calendar helpers are implemented in `RaohaneSeasonalCalendar.js`:
+- Pure calendar helpers are implemented in `ValoraSeasonalCalendar.js`:
   meteorological season resolution for northern/southern hemispheres and
   New Year greeting eligibility within a bounded local-time grace window.
 - Deterministic Node tests cover season mapping, invalid dates, year boundaries,
   duplicate suppression and grace-window boundaries. The test is included in
-  the existing Raohane audit workflow.
-- `RaohaneSeasonalEvents.qml` now owns local-date evaluation, the active
+  the existing Valora audit workflow.
+- `ValoraSeasonalEvents.qml` now owns local-date evaluation, the active
   meteorological season, New Year eligibility, runtime suppression and a
   versioned state-file key preventing repeat greetings.
-- `RaohaneNewYearCelebration.qml` is mounted as a dedicated shell overlay on
+- `ValoraNewYearCelebration.qml` is mounted as a dedicated shell overlay on
   the focused output. It does not take keyboard focus and uses finite,
   reduced-motion-aware transitions. Russian and English copy is present.
 - The seasonal coordinator currently defaults to the northern-hemisphere
@@ -204,7 +204,7 @@ Dismissed events are marked seen and do not return.
   later stage. Settings controls, a preview entry point in Settings, seasonal
   wallpaper collections and seasonal Bar accents are also not implemented.
 - The calendar's 20 deterministic assertions pass locally. GitHub Actions
-  parsed all Raohane QML files successfully on commit
+  parsed all Valora QML files successfully on commit
   `c15cb3705650728f8e497e1e2aa4977a00af455a`; the broader boundary-audit step
   then failed without a specific failing-script diagnostic. Live Quickshell
   behavior has not been verified on a Linux desktop.

@@ -11,11 +11,11 @@ fail() {
 
 # The retired panel must not install a shortcut, mount a timer, or leave
 # a callable endpoint. Old preference documents may still name the action.
-if rg -in 'sidebarLeft|leftSidebar' modules/raohane --glob '!RaohaneConfig.qml' ||
+if rg -in 'sidebarLeft|leftSidebar' modules/valora --glob '!ValoraConfig.qml' ||
    rg -in 'sidebarLeft|leftSidebar' panelFamilies defaults/native.json scripts/hyprland-sync.py; then
   fail 'retired left panel is still reachable'
 fi
-rg -Fq 'running: RaohaneState.controlCenterOpen' modules/raohane/RaohaneControlCenter.qml ||
+rg -Fq 'running: ValoraState.controlCenterOpen' modules/valora/ValoraControlCenter.qml ||
   fail 'control center clock must stop while hidden'
 echo 'sidebar-performance-audit: retired panel absent and remaining clock gated'
 python3 - <<'PY'

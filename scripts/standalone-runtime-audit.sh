@@ -15,18 +15,18 @@ required=(
   VERSION
   assets
   translations
-  install-raohane.sh
+  install-valora.sh
   install/arch/required.txt
   install/arch/features.txt
-  panelFamilies/RaohaneFamily.qml
-  modules/raohane
-  modules/raohane/config
-  modules/raohane/services
-  modules/raohane/RaohaneTaskManager.qml
-  modules/raohane/RaohaneOverlay.qml
-  modules/raohane/services/RaohaneProcesses.qml
-  modules/raohane/services/RaohaneLyrics.qml
-  scripts/raohane
+  panelFamilies/ValoraFamily.qml
+  modules/valora
+  modules/valora/config
+  modules/valora/services
+  modules/valora/ValoraTaskManager.qml
+  modules/valora/ValoraOverlay.qml
+  modules/valora/services/ValoraProcesses.qml
+  modules/valora/services/ValoraLyrics.qml
+  scripts/valora
   scripts/prune-runtime.sh
   scripts/lyrics-resolve.py
   scripts/graphics-driver-check.py
@@ -75,39 +75,39 @@ done
 
 retired_script_dirs=(ai cava colors hyprland images keyring kvantum lyrics musicRecognition theming)
 for name in "${retired_script_dirs[@]}"; do
-  if rg -n "scripts/${name}(/|\\\")" shell.qml panelFamilies/RaohaneFamily.qml modules/raohane; then
+  if rg -n "scripts/${name}(/|\\\")" shell.qml panelFamilies/ValoraFamily.qml modules/valora; then
     fail "native runtime references retired script tree: scripts/${name}"
   fi
 done
-if rg -n 'scripts/presets\.sh|illogical-impulse/config\.json' shell.qml panelFamilies/RaohaneFamily.qml modules/raohane; then
+if rg -n 'scripts/presets\.sh|illogical-impulse/config\.json' shell.qml panelFamilies/ValoraFamily.qml modules/valora; then
   fail 'native runtime references retired preset/config tooling'
 fi
 
-mapfile -t native_qml < <(find modules/raohane -type f -name '*.qml' -print | sort)
-scan_files=(shell.qml panelFamilies/RaohaneFamily.qml "${native_qml[@]}")
+mapfile -t native_qml < <(find modules/valora -type f -name '*.qml' -print | sort)
+scan_files=(shell.qml panelFamilies/ValoraFamily.qml "${native_qml[@]}")
 
 if rg -n \
-  '^import qs\.modules\.common(\.|$)|^import qs\.modules\.ii(\.|$)|^import qs\.services(\.|$)|\bGlobalStates\.|\bConfig\.|\bAppearance\.|\bDirectories\.|\bMaterialThemeLoader\b|\bIllogicalImpulseFamily\b|\bRaohaneLegacyBridge\b' \
+  '^import qs\.modules\.common(\.|$)|^import qs\.modules\.ii(\.|$)|^import qs\.services(\.|$)|\bGlobalStates\.|\bConfig\.|\bAppearance\.|\bDirectories\.|\bMaterialThemeLoader\b|\bIllogicalImpulseFamily\b|\bValoraLegacyBridge\b' \
   "${scan_files[@]}"; then
   fail 'native runtime still contains an inherited namespace/reference'
 fi
 
 if rg -n \
   'component:[[:space:]]*(Overlay|RegionSelector|ScreenTranslator|SidebarLeft|VerticalBar|DropShelfPanel|OnScreenKeyboard|ScreenCorners|ScreenFrame|Polkit|Lock)[[:space:]]*\{' \
-  shell.qml panelFamilies/RaohaneFamily.qml; then
+  shell.qml panelFamilies/ValoraFamily.qml; then
   fail 'family composition can still instantiate an inherited presentation type'
 fi
 
 # Fresh installation must stage an explicit standalone payload. Never copy the
-# source checkout wholesale into ~/.config/quickshell/raohane and prune it later.
-if rg -n 'cp[[:space:]]+-a[[:space:]]+"\$ROOT"/\.[[:space:]]+"\$RUNTIME"/?' install-raohane.sh; then
+# source checkout wholesale into ~/.config/quickshell/valora and prune it later.
+if rg -n 'cp[[:space:]]+-a[[:space:]]+"\$ROOT"/\.[[:space:]]+"\$RUNTIME"/?' install-valora.sh; then
   fail 'installer regressed to copying the whole source checkout into runtime'
 fi
 
 staged_contracts=(
   'cp -a "\$ROOT/shell\.qml" "\$ROOT/qmldir" "\$ROOT/VERSION" "\$RUNTIME/"'
-  'cp -a "\$ROOT/modules/raohane" "\$RUNTIME/modules/"'
-  'cp -a "\$ROOT/panelFamilies/RaohaneFamily\.qml" "\$RUNTIME/panelFamilies/"'
+  'cp -a "\$ROOT/modules/valora" "\$RUNTIME/modules/"'
+  'cp -a "\$ROOT/panelFamilies/ValoraFamily\.qml" "\$RUNTIME/panelFamilies/"'
   'cp -a "\$ROOT/defaults/native\.json" "\$RUNTIME/defaults/"'
   'cp -a "\$ROOT/install/arch" "\$RUNTIME/install/"'
   'cp -a "\$ROOT/assets" "\$RUNTIME/"'
@@ -115,34 +115,34 @@ staged_contracts=(
   'cp -a "\$ROOT/scripts" "\$RUNTIME/"'
 )
 for contract in "${staged_contracts[@]}"; do
-  rg -q "$contract" install-raohane.sh || fail "installer lost explicit runtime staging contract: $contract"
+  rg -q "$contract" install-valora.sh || fail "installer lost explicit runtime staging contract: $contract"
 done
 
 for source_only in docs patches .github AGENTS.md ARCHITECTURE.md INDEPENDENCE-PLAN.md; do
-  if rg -n "cp[[:space:]]+-a.*\\\$ROOT/${source_only}([[:space:]]|\\\")" install-raohane.sh; then
+  if rg -n "cp[[:space:]]+-a.*\\\$ROOT/${source_only}([[:space:]]|\\\")" install-valora.sh; then
     fail "installer stages source-only path into runtime: $source_only"
   fi
 done
 
-rg -q '"scripts/prune-runtime\.sh"' install-raohane.sh || fail 'installer does not require the runtime pruner'
-rg -q 'bash "\$ROOT/scripts/prune-runtime\.sh" "\$RUNTIME"' install-raohane.sh || fail 'installer does not prune/normalize the staged runtime before startup'
-rg -q 'bash "\$ROOT/scripts/validate-runtime-payload\.sh" "\$RUNTIME"' install-raohane.sh || fail 'installer does not validate the final staged runtime before startup'
-rg -q '^prune_runtime_if_needed\(\)' scripts/raohane || fail 'Raohane CLI does not define installed-runtime pruning'
-rg -q '^[[:space:]]*prune_runtime_if_needed$' scripts/raohane || fail 'raohane run does not maintain runtime before qs starts'
-rg -q 'bash "\$pruner" "\$RUNTIME"' scripts/raohane || fail 'Raohane CLI does not route pruning through the dedicated script'
+rg -q '"scripts/prune-runtime\.sh"' install-valora.sh || fail 'installer does not require the runtime pruner'
+rg -q 'bash "\$ROOT/scripts/prune-runtime\.sh" "\$RUNTIME"' install-valora.sh || fail 'installer does not prune/normalize the staged runtime before startup'
+rg -q 'bash "\$ROOT/scripts/validate-runtime-payload\.sh" "\$RUNTIME"' install-valora.sh || fail 'installer does not validate the final staged runtime before startup'
+rg -q '^prune_runtime_if_needed\(\)' scripts/valora || fail 'Valora CLI does not define installed-runtime pruning'
+rg -q '^[[:space:]]*prune_runtime_if_needed$' scripts/valora || fail 'valora run does not maintain runtime before qs starts'
+rg -q 'bash "\$pruner" "\$RUNTIME"' scripts/valora || fail 'Valora CLI does not route pruning through the dedicated script'
 
-rg -q 'doctor \[[^]]*runtime[^]]*\]' scripts/raohane || fail 'CLI usage does not expose doctor runtime'
-rg -q '^print_runtime_integrity\(\)' scripts/raohane || fail 'CLI lost installed-runtime integrity diagnostics'
-rg -q '^[[:space:]]*runtime\)' scripts/raohane || fail 'doctor runtime route is missing'
-rg -q 'schema matches installed runtime' scripts/raohane || fail 'doctor runtime no longer compares the user schema with installed defaults'
-rg -q '^find_runtime_payload_validator\(\)' scripts/raohane || fail 'doctor runtime no longer resolves the strict runtime payload validator'
-rg -q '\$RUNTIME/scripts/validate-runtime-payload\.sh' scripts/raohane || fail 'doctor runtime does not prefer the validator installed with the runtime'
-rg -q 'bash "\$payload_validator" "\$RUNTIME"' scripts/raohane || fail 'doctor runtime does not execute strict payload validation against the installed runtime'
+rg -q 'doctor \[[^]]*runtime[^]]*\]' scripts/valora || fail 'CLI usage does not expose doctor runtime'
+rg -q '^print_runtime_integrity\(\)' scripts/valora || fail 'CLI lost installed-runtime integrity diagnostics'
+rg -q '^[[:space:]]*runtime\)' scripts/valora || fail 'doctor runtime route is missing'
+rg -q 'schema matches installed runtime' scripts/valora || fail 'doctor runtime no longer compares the user schema with installed defaults'
+rg -q '^find_runtime_payload_validator\(\)' scripts/valora || fail 'doctor runtime no longer resolves the strict runtime payload validator'
+rg -q '\$RUNTIME/scripts/validate-runtime-payload\.sh' scripts/valora || fail 'doctor runtime does not prefer the validator installed with the runtime'
+rg -q 'bash "\$payload_validator" "\$RUNTIME"' scripts/valora || fail 'doctor runtime does not execute strict payload validation against the installed runtime'
 
 # Exercise both runtime pruning and the native schema upgrade against disposable
 # state. This reproduces real upgrades from an existing v9 native.json without
 # touching the CI account's own config directory.
-tmp_runtime="$(mktemp -d /tmp/raohane-standalone-audit.XXXXXX)"
+tmp_runtime="$(mktemp -d /tmp/valora-standalone-audit.XXXXXX)"
 tmp_config="$tmp_runtime/config-home"
 cleanup() { rm -rf -- "$tmp_runtime"; }
 trap cleanup EXIT
@@ -153,10 +153,10 @@ mkdir -p \
   "$tmp_runtime/defaults" \
   "$tmp_runtime/services" \
   "$tmp_runtime/scripts" \
-  "$tmp_config/raohane"
+  "$tmp_config/valora"
 cp shell.qml qmldir "$tmp_runtime/"
-cp -a modules/raohane "$tmp_runtime/modules/"
-cp panelFamilies/RaohaneFamily.qml "$tmp_runtime/panelFamilies/"
+cp -a modules/valora "$tmp_runtime/modules/"
+cp panelFamilies/ValoraFamily.qml "$tmp_runtime/panelFamilies/"
 cp defaults/native.json "$tmp_runtime/defaults/native.json"
 cp \
   scripts/install-deps.sh \
@@ -174,7 +174,7 @@ for name in "${retired_script_dirs[@]}"; do
   mkdir -p "$tmp_runtime/scripts/$name"
   touch "$tmp_runtime/scripts/$name/legacy-helper"
 done
-cat > "$tmp_config/raohane/native.json" <<'JSON'
+cat > "$tmp_config/valora/native.json" <<'JSON'
 {
   "schemaVersion": 9,
   "wallpaper": {
@@ -200,8 +200,8 @@ touch \
   "$tmp_runtime/services/Idle.qml" \
   "$tmp_runtime/scripts/presets.sh" \
   "$tmp_runtime/scripts/migrate-legacy-config.py" \
-  "$tmp_runtime/scripts/raohane" \
-  "$tmp_runtime/scripts/raohane-audit.sh" \
+  "$tmp_runtime/scripts/valora" \
+  "$tmp_runtime/scripts/valora-audit.sh" \
   "$tmp_runtime/scripts/standalone-runtime-audit.sh" \
   "$tmp_runtime/scripts/core-framework-audit.sh" \
   "$tmp_runtime/scripts/core-framework-phase3-audit.sh" \
@@ -210,7 +210,7 @@ touch \
 
 XDG_CONFIG_HOME="$tmp_config" bash scripts/prune-runtime.sh "$tmp_runtime" >/dev/null
 
-python3 - "$tmp_config/raohane/native.json" <<'PY'
+python3 - "$tmp_config/valora/native.json" <<'PY'
 import json
 import pathlib
 import sys
@@ -238,8 +238,8 @@ for retired in \
   "$tmp_runtime/panelFamilies/ReferenceFamily.qml" \
   "$tmp_runtime/scripts/presets.sh" \
   "$tmp_runtime/scripts/migrate-legacy-config.py" \
-  "$tmp_runtime/scripts/raohane" \
-  "$tmp_runtime/scripts/raohane-audit.sh" \
+  "$tmp_runtime/scripts/valora" \
+  "$tmp_runtime/scripts/valora-audit.sh" \
   "$tmp_runtime/scripts/standalone-runtime-audit.sh" \
   "$tmp_runtime/scripts/core-framework-audit.sh" \
   "$tmp_runtime/scripts/core-framework-phase3-audit.sh" \
@@ -255,13 +255,13 @@ if find "$tmp_runtime/scripts" -mindepth 1 -maxdepth 1 -type f -name '*-audit.sh
 fi
 
 for preserved in \
-  "$tmp_runtime/modules/raohane" \
-  "$tmp_runtime/modules/raohane/RaohaneTaskManager.qml" \
-  "$tmp_runtime/modules/raohane/RaohaneOverlay.qml" \
-  "$tmp_runtime/modules/raohane/services/RaohaneProcesses.qml" \
-  "$tmp_runtime/modules/raohane/services/RaohaneLyrics.qml" \
+  "$tmp_runtime/modules/valora" \
+  "$tmp_runtime/modules/valora/ValoraTaskManager.qml" \
+  "$tmp_runtime/modules/valora/ValoraOverlay.qml" \
+  "$tmp_runtime/modules/valora/services/ValoraProcesses.qml" \
+  "$tmp_runtime/modules/valora/services/ValoraLyrics.qml" \
   "$tmp_runtime/shell.qml" \
-  "$tmp_runtime/panelFamilies/RaohaneFamily.qml" \
+  "$tmp_runtime/panelFamilies/ValoraFamily.qml" \
   "$tmp_runtime/defaults/native.json" \
   "$tmp_runtime/scripts/install-deps.sh" \
   "$tmp_runtime/scripts/prune-runtime.sh" \

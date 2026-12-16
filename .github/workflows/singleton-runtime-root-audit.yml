@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - 'modules/raohane/services/**'
+      - 'modules/valora/services/**'
       - 'scripts/singleton-runtime-root-audit.sh'
       - '.github/workflows/singleton-runtime-root-audit.yml'
   pull_request:
     paths:
-      - 'modules/raohane/services/**'
+      - 'modules/valora/services/**'
       - 'scripts/singleton-runtime-root-audit.sh'
       - '.github/workflows/singleton-runtime-root-audit.yml'
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
   singleton-runtime-roots:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Install audit dependency

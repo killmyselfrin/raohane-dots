@@ -11,14 +11,14 @@ fail() {
 
 for path in \
   shell.qml qmldir VERSION assets translations \
-  modules/raohane panelFamilies/RaohaneFamily.qml defaults/native.json \
+  modules/valora panelFamilies/ValoraFamily.qml defaults/native.json \
   install/arch scripts scripts/prune-runtime.sh scripts/validate-runtime-payload.sh \
   scripts/lyrics-resolve.py scripts/product-live-check.sh \
   scripts/phase4-live-check.sh scripts/release-live-check.sh; do
   [[ -e "$path" ]] || fail "missing source path required for staging: $path"
 done
 
-tmp_root="$(mktemp -d /tmp/raohane-runtime-payload.XXXXXX)"
+tmp_root="$(mktemp -d /tmp/valora-runtime-payload.XXXXXX)"
 runtime="$tmp_root/runtime"
 config_home="$tmp_root/config"
 cleanup() { rm -rf -- "$tmp_root"; }
@@ -29,19 +29,19 @@ mkdir -p \
   "$runtime/panelFamilies" \
   "$runtime/defaults" \
   "$runtime/install" \
-  "$config_home/raohane"
+  "$config_home/valora"
 
-# Mirror install-raohane.sh's explicit payload staging. This must stay verbose on
+# Mirror install-valora.sh's explicit payload staging. This must stay verbose on
 # purpose: changing the release payload should require updating both contracts.
 cp -a shell.qml qmldir VERSION "$runtime/"
-cp -a modules/raohane "$runtime/modules/"
-cp -a panelFamilies/RaohaneFamily.qml "$runtime/panelFamilies/"
+cp -a modules/valora "$runtime/modules/"
+cp -a panelFamilies/ValoraFamily.qml "$runtime/panelFamilies/"
 cp -a defaults/native.json "$runtime/defaults/"
 cp -a install/arch "$runtime/install/"
 cp -a assets "$runtime/"
 cp -a translations "$runtime/"
 cp -a scripts "$runtime/"
-cp -a defaults/native.json "$config_home/raohane/native.json"
+cp -a defaults/native.json "$config_home/valora/native.json"
 
 XDG_CONFIG_HOME="$config_home" bash scripts/prune-runtime.sh "$runtime" >/dev/null
 bash scripts/validate-runtime-payload.sh "$runtime" >/dev/null
@@ -71,31 +71,31 @@ PY
 if bash scripts/validate-runtime-payload.sh "$runtime" >"$tmp_root/invalid-schema.log" 2>&1; then
   fail 'staged payload validator accepted a mismatched JSON/QML schema'
 fi
-grep -Fq 'schemaVersion does not match the Raohane runtime config' "$tmp_root/invalid-schema.log" \
+grep -Fq 'schemaVersion does not match the Valora runtime config' "$tmp_root/invalid-schema.log" \
   || fail 'staged payload validator did not identify the schema mismatch'
 mv "$tmp_root/valid-native.json" "$runtime/defaults/native.json"
 bash scripts/validate-runtime-payload.sh "$runtime" >/dev/null
 
 # Regression: a partial update without the newly introduced QML component
 # must be rejected BEFORE it becomes a broken installed shell.
-mv "$runtime/modules/raohane/RaohaneDesktopEditGrid.qml" "$tmp_root/RaohaneDesktopEditGrid.qml"
+mv "$runtime/modules/valora/ValoraDesktopEditGrid.qml" "$tmp_root/ValoraDesktopEditGrid.qml"
 if bash scripts/validate-runtime-payload.sh "$runtime" >"$tmp_root/missing-grid.log" 2>&1; then
   fail 'staged payload validator accepted a runtime without desktop edit grid'
 fi
-grep -Fq 'missing modules/raohane/RaohaneDesktopEditGrid.qml' "$tmp_root/missing-grid.log" \
+grep -Fq 'missing modules/valora/ValoraDesktopEditGrid.qml' "$tmp_root/missing-grid.log" \
   || fail 'staged payload validator did not identify the missing grid'
-mv "$tmp_root/RaohaneDesktopEditGrid.qml" "$runtime/modules/raohane/RaohaneDesktopEditGrid.qml"
+mv "$tmp_root/ValoraDesktopEditGrid.qml" "$runtime/modules/valora/ValoraDesktopEditGrid.qml"
 bash scripts/validate-runtime-payload.sh "$runtime" >/dev/null
 
 # The new Chromatic Flow material is a statically referenced QML type.
 # Stage validation must reject a missing component before a shell restart.
-mv "$runtime/modules/raohane/RaohaneBarChromaticWash.qml" "$tmp_root/RaohaneBarChromaticWash.qml"
+mv "$runtime/modules/valora/ValoraBarChromaticWash.qml" "$tmp_root/ValoraBarChromaticWash.qml"
 if bash scripts/validate-runtime-payload.sh "$runtime" >"$tmp_root/missing-chromatic.log" 2>&1; then
   fail 'staged runtime accepted a missing Chromatic Flow component'
 fi
-grep -Fq 'missing modules/raohane/RaohaneBarChromaticWash.qml' "$tmp_root/missing-chromatic.log" \
+grep -Fq 'missing modules/valora/ValoraBarChromaticWash.qml' "$tmp_root/missing-chromatic.log" \
   || fail 'staged validator did not identify the missing Chromatic Flow component'
-mv "$tmp_root/RaohaneBarChromaticWash.qml" "$runtime/modules/raohane/RaohaneBarChromaticWash.qml"
+mv "$tmp_root/ValoraBarChromaticWash.qml" "$runtime/modules/valora/ValoraBarChromaticWash.qml"
 bash scripts/validate-runtime-payload.sh "$runtime" >/dev/null
 
 # A palette helper missing from a partial update must be rejected in staging,
@@ -113,7 +113,7 @@ bash scripts/validate-runtime-payload.sh "$runtime" >/dev/null
 # an actual Hyprland session is involved.
 for path in \
   .git .github docs patches AGENTS.md ARCHITECTURE.md INDEPENDENCE-PLAN.md \
-  README.md install-raohane.sh modules/common modules/ii services; do
+  README.md install-valora.sh modules/common modules/ii services; do
   [[ ! -e "$runtime/$path" ]] || fail "source-only path entered staged runtime: $path"
 done
 
@@ -122,39 +122,39 @@ done
 [[ -d "$runtime/translations" ]] || fail 'translations were lost from staged runtime'
 [[ -f "$runtime/install/arch/required.txt" ]] || fail 'required package manifest was lost'
 [[ -f "$runtime/install/arch/features.txt" ]] || fail 'feature package manifest was lost'
-[[ -f "$runtime/modules/raohane/RaohaneWallpaperCinema.qml" ]] \
+[[ -f "$runtime/modules/valora/ValoraWallpaperCinema.qml" ]] \
   || fail 'cinematic wallpaper picker was lost during staging'
 
 # A partial wallpaper picker update must fail staging, rather than causing a
 # missing-type crash the first time Cinematic is opened.
-mv "$runtime/modules/raohane/RaohaneWallpaperCinema.qml" "$tmp_root/RaohaneWallpaperCinema.qml"
+mv "$runtime/modules/valora/ValoraWallpaperCinema.qml" "$tmp_root/ValoraWallpaperCinema.qml"
 if bash scripts/validate-runtime-payload.sh "$runtime" >"$tmp_root/missing-cinema.log" 2>&1; then
   fail 'staged validator accepted a runtime without cinematic wallpaper QML'
 fi
-grep -Fq 'missing modules/raohane/RaohaneWallpaperCinema.qml' "$tmp_root/missing-cinema.log" \
+grep -Fq 'missing modules/valora/ValoraWallpaperCinema.qml' "$tmp_root/missing-cinema.log" \
   || fail 'staged validator did not identify missing cinematic wallpaper component'
-mv "$tmp_root/RaohaneWallpaperCinema.qml" "$runtime/modules/raohane/RaohaneWallpaperCinema.qml"
+mv "$tmp_root/ValoraWallpaperCinema.qml" "$runtime/modules/valora/ValoraWallpaperCinema.qml"
 bash scripts/validate-runtime-payload.sh "$runtime" >/dev/null
 
-[[ -f "$runtime/modules/raohane/RaohaneDesktopEditGrid.qml" ]] || fail 'desktop editing grid was lost during staging'
-for face in RaohaneDesktopClockStyles RaohaneDesktopMediaStyles RaohaneDesktopSystemStyles RaohaneDesktopWidgetStyleStudio; do
-  [[ -f "$runtime/modules/raohane/$face.qml" ]] || fail "widget face library lost $face during staging"
+[[ -f "$runtime/modules/valora/ValoraDesktopEditGrid.qml" ]] || fail 'desktop editing grid was lost during staging'
+for face in ValoraDesktopClockStyles ValoraDesktopMediaStyles ValoraDesktopSystemStyles ValoraDesktopWidgetStyleStudio; do
+  [[ -f "$runtime/modules/valora/$face.qml" ]] || fail "widget face library lost $face during staging"
 done
 
 # Regression: a missing alternative face must be rejected before installation.
-mv "$runtime/modules/raohane/RaohaneDesktopMediaStyles.qml" "$tmp_root/RaohaneDesktopMediaStyles.qml"
+mv "$runtime/modules/valora/ValoraDesktopMediaStyles.qml" "$tmp_root/ValoraDesktopMediaStyles.qml"
 if bash scripts/validate-runtime-payload.sh "$runtime" >"$tmp_root/missing-music-style.log" 2>&1; then
   fail 'staged payload validator accepted missing media-style widget'
 fi
-grep -Fq 'missing modules/raohane/RaohaneDesktopMediaStyles.qml' "$tmp_root/missing-music-style.log" \
+grep -Fq 'missing modules/valora/ValoraDesktopMediaStyles.qml' "$tmp_root/missing-music-style.log" \
   || fail 'staged validator did not report missing media-style widget'
-mv "$tmp_root/RaohaneDesktopMediaStyles.qml" "$runtime/modules/raohane/RaohaneDesktopMediaStyles.qml"
+mv "$tmp_root/ValoraDesktopMediaStyles.qml" "$runtime/modules/valora/ValoraDesktopMediaStyles.qml"
 bash scripts/validate-runtime-payload.sh "$runtime" >/dev/null
 
-[[ -f "$runtime/modules/raohane/RaohaneTaskManager.qml" ]] || fail 'native Task Manager was lost'
-[[ -f "$runtime/modules/raohane/RaohaneOverlay.qml" ]] || fail 'Command Deck was lost'
-[[ -f "$runtime/modules/raohane/services/RaohaneProcesses.qml" ]] || fail 'native process service was lost'
-[[ -f "$runtime/modules/raohane/services/RaohaneLyrics.qml" ]] || fail 'native lyrics service was lost'
+[[ -f "$runtime/modules/valora/ValoraTaskManager.qml" ]] || fail 'native Task Manager was lost'
+[[ -f "$runtime/modules/valora/ValoraOverlay.qml" ]] || fail 'Command Deck was lost'
+[[ -f "$runtime/modules/valora/services/ValoraProcesses.qml" ]] || fail 'native process service was lost'
+[[ -f "$runtime/modules/valora/services/ValoraLyrics.qml" ]] || fail 'native lyrics service was lost'
 [[ -f "$runtime/scripts/lyrics-resolve.py" ]] || fail 'lyrics resolver was lost'
 [[ -f "$runtime/scripts/theme-catalog.py" ]] || fail 'native theme catalog tool was lost'
 [[ -f "$runtime/scripts/product-live-check.sh" ]] || fail 'current product live validator was lost'

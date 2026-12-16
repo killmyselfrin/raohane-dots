@@ -1,0 +1,4 @@
+module qs.modules.valora.config
+singleton ValoraConfig 1.0 ValoraConfig.qml
+singleton ValoraPaths 1.0 ValoraPaths.qml
+singleton ValoraLocale 1.0 ValoraLocale.qml

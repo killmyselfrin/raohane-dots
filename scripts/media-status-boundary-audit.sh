@@ -9,10 +9,10 @@ fail() {
   exit 1
 }
 
-MEDIA='modules/raohane/RaohaneMediaOverlay.qml'
-STAGE='modules/raohane/RaohaneMediaLyricsStage.qml'
-STATUS='modules/raohane/RaohaneMediaLyricsStatus.qml'
-VIEWPORT='modules/raohane/RaohaneMediaLyricsViewport.qml'
+MEDIA='modules/valora/ValoraMediaOverlay.qml'
+STAGE='modules/valora/ValoraMediaLyricsStage.qml'
+STATUS='modules/valora/ValoraMediaLyricsStatus.qml'
+VIEWPORT='modules/valora/ValoraMediaLyricsViewport.qml'
 
 for path in "$MEDIA" "$STAGE" "$STATUS" "$VIEWPORT"; do
   [[ -f "$path" ]] || fail "missing media status boundary path: $path"
@@ -20,24 +20,24 @@ done
 
 # Overlay owns service state and passes status-ready values through Stage.
 for contract in \
-  'RaohaneMediaLyricsStage[[:space:]]*\{' \
-  'lyricsLoading: RaohaneLyrics\.loading' \
-  'instrumental: RaohaneLyrics\.instrumental' \
-  'lyricsAvailable: RaohaneLyrics\.available' \
-  'errorText: RaohaneLyrics\.errorText' \
+  'ValoraMediaLyricsStage[[:space:]]*\{' \
+  'lyricsLoading: ValoraLyrics\.loading' \
+  'instrumental: ValoraLyrics\.instrumental' \
+  'lyricsAvailable: ValoraLyrics\.available' \
+  'errorText: ValoraLyrics\.errorText' \
   'accent: root\.playerAccent'; do
   rg -q "$contract" "$MEDIA" || fail "overlay lost lyrics-status stage contract: $contract"
 done
 
 # Stage owns the status/viewport composition, never the underlying services.
 for contract in \
-  'RaohaneMediaLyricsStatus[[:space:]]*\{' \
+  'ValoraMediaLyricsStatus[[:space:]]*\{' \
   'loading: root\.lyricsLoading' \
   'instrumental: root\.instrumental' \
   'available: root\.lyricsAvailable' \
   'errorText: root\.errorText' \
   'accent: root\.accent' \
-  'RaohaneMediaLyricsViewport[[:space:]]*\{' \
+  'ValoraMediaLyricsViewport[[:space:]]*\{' \
   'id: lyricsViewport' \
   'visible: !root\.lyricsLoading && root\.lyricsAvailable && !root\.instrumental'; do
   rg -q "$contract" "$STAGE" || fail "lyrics stage lost status/viewport ownership contract: $contract"
@@ -48,7 +48,7 @@ for contract in \
   'property bool instrumental: false' \
   'property bool available: false' \
   'property string errorText: ""' \
-  'property color accent: RaohaneTheme\.accent' \
+  'property color accent: ValoraTheme\.accent' \
   'visible: root\.loading \|\| root\.instrumental \|\| !root\.available' \
   'text: qsTr\("Looking for lyrics…"\)' \
   'text: qsTr\("Instrumental track"\)' \
@@ -58,22 +58,22 @@ for contract in \
 done
 
 for file in "$STAGE" "$STATUS"; do
-  if rg -n '^import qs\.modules\.raohane\.(services|config)' "$file"; then
+  if rg -n '^import qs\.modules\.valora\.(services|config)' "$file"; then
     fail "$file imported service/config modules"
   fi
-  if rg -n 'Raohane(Media|Lyrics|Scenes|State|Config)\.|playerctl|Quickshell\.execDetached|\bProcess[[:space:]]*\{' "$file"; then
+  if rg -n 'Valora(Media|Lyrics|Scenes|State|Config)\.|playerctl|Quickshell\.execDetached|\bProcess[[:space:]]*\{' "$file"; then
     fail "$file bypasses the overlay/service boundary"
   fi
 done
 
 # Status rendering stays isolated from synced-line mechanics. Stage may compose
 # the separate viewport, but the Status leaf itself must never absorb it.
-if rg -n 'ListView[[:space:]]*\{|RaohaneMediaLyricLine|seekRequested|contentY' "$STATUS"; then
+if rg -n 'ListView[[:space:]]*\{|ValoraMediaLyricLine|seekRequested|contentY' "$STATUS"; then
   fail 'lyrics status absorbed synced-list/seek responsibilities'
 fi
 rg -q 'ListView[[:space:]]*\{' "$VIEWPORT" \
   || fail 'synced viewport lost ListView ownership after Stage extraction'
-if rg -n 'RaohaneMediaLyrics(Status|Viewport)[[:space:]]*\{' "$MEDIA"; then
+if rg -n 'ValoraMediaLyrics(Status|Viewport)[[:space:]]*\{' "$MEDIA"; then
   fail 'Overlay regained direct lyrics status/viewport composition'
 fi
 

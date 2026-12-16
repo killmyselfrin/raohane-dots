@@ -9,36 +9,36 @@ fail() {
   exit 1
 }
 
-MEDIA='modules/raohane/RaohaneMediaOverlay.qml'
-HUD='modules/raohane/RaohaneMediaPlayerHud.qml'
+MEDIA='modules/valora/ValoraMediaOverlay.qml'
+HUD='modules/valora/ValoraMediaPlayerHud.qml'
 
 for path in "$MEDIA" "$HUD"; do
   [[ -f "$path" ]] || fail "missing media HUD boundary path: $path"
 done
 
 # Overlay remains the coordinator: it supplies service state and translates
-# presentation signals back into native RaohaneMedia actions.
+# presentation signals back into native ValoraMedia actions.
 for contract in \
-  'RaohaneMediaPlayerHud[[:space:]]*\{' \
+  'ValoraMediaPlayerHud[[:space:]]*\{' \
   'id: playerHud' \
-  'mediaAvailable: RaohaneMedia\.available' \
-  'playing: RaohaneMedia\.isPlaying' \
-  'canSeek: RaohaneMedia\.canSeek' \
-  'canRaise: RaohaneMedia\.canRaise' \
-  'volumeSupported: RaohaneMedia\.volumeSupported' \
-  'playerCount: RaohaneMedia\.playerCount' \
-  'elapsedText: RaohaneMedia\.length > 0' \
-  'RaohaneMedia\.formatTime\(RaohaneMedia\.position\)' \
-  'remainingText: RaohaneMedia\.length > 0' \
-  'onCyclePlayerRequested: step => RaohaneMedia\.cyclePlayer\(step\)' \
-  'onSeekRequested: ratio => RaohaneMedia\.seekRatio\(ratio\)' \
+  'mediaAvailable: ValoraMedia\.available' \
+  'playing: ValoraMedia\.isPlaying' \
+  'canSeek: ValoraMedia\.canSeek' \
+  'canRaise: ValoraMedia\.canRaise' \
+  'volumeSupported: ValoraMedia\.volumeSupported' \
+  'playerCount: ValoraMedia\.playerCount' \
+  'elapsedText: ValoraMedia\.length > 0' \
+  'ValoraMedia\.formatTime\(ValoraMedia\.position\)' \
+  'remainingText: ValoraMedia\.length > 0' \
+  'onCyclePlayerRequested: step => ValoraMedia\.cyclePlayer\(step\)' \
+  'onSeekRequested: ratio => ValoraMedia\.seekRatio\(ratio\)' \
   'onLyricsRequested: root\.toggleLyrics\(\)' \
-  'onRaiseRequested: RaohaneMedia\.raisePlayer\(\)' \
+  'onRaiseRequested: ValoraMedia\.raisePlayer\(\)' \
   'onCloseRequested: root\.close\(\)' \
-  'onPreviousRequested: RaohaneMedia\.previous\(\)' \
-  'onTogglePlayingRequested: RaohaneMedia\.togglePlaying\(\)' \
-  'onNextRequested: RaohaneMedia\.next\(\)' \
-  'onVolumeRequested: value => RaohaneMedia\.setVolume\(value\)'; do
+  'onPreviousRequested: ValoraMedia\.previous\(\)' \
+  'onTogglePlayingRequested: ValoraMedia\.togglePlaying\(\)' \
+  'onNextRequested: ValoraMedia\.next\(\)' \
+  'onVolumeRequested: value => ValoraMedia\.setVolume\(value\)'; do
   rg -q "$contract" "$MEDIA" || fail "overlay lost HUD coordinator contract: $contract"
 done
 
@@ -86,17 +86,17 @@ rg -q 'Layout\.preferredWidth: root\.gamingEdgeMode \? 35 : 40' "$HUD" \
   || fail 'HUD remaining timeline lost compact Gaming sizing'
 
 # The HUD is presentation-only. It may emit intent, but service ownership and
-# MPRIS execution stay in RaohaneMediaOverlay.
-if rg -n '^import qs\.modules\.raohane\.(services|config)' "$HUD"; then
+# MPRIS execution stay in ValoraMediaOverlay.
+if rg -n '^import qs\.modules\.valora\.(services|config)' "$HUD"; then
   fail 'HUD imported service/config modules'
 fi
-if rg -n 'Raohane(Media|Lyrics|Scenes|State|Config)|playerctl|Quickshell\.execDetached|\bProcess[[:space:]]*\{' "$HUD"; then
+if rg -n 'Valora(Media|Lyrics|Scenes|State|Config)|playerctl|Quickshell\.execDetached|\bProcess[[:space:]]*\{' "$HUD"; then
   fail 'HUD bypasses the overlay/service boundary'
 fi
 
 # Avoid drifting back into duplicated transport implementations inside the
 # coordinator after extraction.
-if rg -n 'component MainButton:|id: hudCover|onClicked: RaohaneMedia\.(previous|togglePlaying|next)\(\)' "$MEDIA"; then
+if rg -n 'component MainButton:|id: hudCover|onClicked: ValoraMedia\.(previous|togglePlaying|next)\(\)' "$MEDIA"; then
   fail 'Overlay regained inline HUD/transport presentation'
 fi
 

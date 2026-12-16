@@ -5,7 +5,7 @@ const fs = require("node:fs")
 const path = require("node:path")
 const vm = require("node:vm")
 
-const source = fs.readFileSync(path.join(__dirname, "../modules/raohane/RaohaneLyricEffects.js"), "utf8")
+const source = fs.readFileSync(path.join(__dirname, "../modules/valora/ValoraLyricEffects.js"), "utf8")
 const context = vm.createContext({})
 vm.runInContext(source, context)
 const families = vm.runInContext("families", context)

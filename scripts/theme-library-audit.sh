@@ -10,12 +10,12 @@ fail() {
 }
 
 for path in \
-  modules/raohane/RaohaneThemeLibrary.qml \
-  modules/raohane/RaohaneTheme.qml \
-  modules/raohane/RaohaneThemeCatalog.qml \
-  modules/raohane/RaohaneThemePresetManager.qml \
-  modules/raohane/RaohaneThemeStudio.qml \
-  modules/raohane/services/RaohaneThemePresets.qml \
+  modules/valora/ValoraThemeLibrary.qml \
+  modules/valora/ValoraTheme.qml \
+  modules/valora/ValoraThemeCatalog.qml \
+  modules/valora/ValoraThemePresetManager.qml \
+  modules/valora/ValoraThemeStudio.qml \
+  modules/valora/services/ValoraThemePresets.qml \
   docs/THEMES.md \
   scripts/theme-catalog.py; do
   [[ -f "$path" ]] || fail "missing native theme-library path: $path"
@@ -62,7 +62,7 @@ preset = {
     "info": "#8eb8ff",
 }
 payload = json.dumps(preset, ensure_ascii=False)
-with tempfile.TemporaryDirectory(prefix="raohane-theme-audit-") as temporary:
+with tempfile.TemporaryDirectory(prefix="valora-theme-audit-") as temporary:
     directory = pathlib.Path(temporary)
     source = directory / "source.json"
     user_catalog = directory / "themes.json"
@@ -95,23 +95,23 @@ with tempfile.TemporaryDirectory(prefix="raohane-theme-audit-") as temporary:
     assert exported_theme["id"] == "user-audit-theme"
 PY
 
-rg -q '^singleton RaohaneThemeLibrary .*RaohaneThemeLibrary.qml$' modules/raohane/qmldir \
-  || fail 'native qmldir does not register RaohaneThemeLibrary'
-rg -q '^RaohaneThemePresetManager .*RaohaneThemePresetManager.qml$' modules/raohane/qmldir \
-  || fail 'native qmldir does not register RaohaneThemePresetManager'
-rg -q '^RaohaneThemeStudio .*RaohaneThemeStudio.qml$' modules/raohane/qmldir \
-  || fail 'native qmldir does not register RaohaneThemeStudio'
-rg -q '^singleton RaohaneThemePresets .*RaohaneThemePresets.qml$' modules/raohane/services/qmldir \
-  || fail 'native services qmldir does not register RaohaneThemePresets'
-rg -q 'RaohaneThemeLibrary\.presets' modules/raohane/RaohaneTheme.qml \
-  || fail 'RaohaneTheme does not merge the native user catalog'
-rg -q 'RaohanePaths\.themeCatalogFile' modules/raohane/RaohaneThemeLibrary.qml \
-  || fail 'user theme catalog is not Raohane-path owned'
-rg -q 'themeQuery' modules/raohane/RaohaneThemeCatalog.qml \
+rg -q '^singleton ValoraThemeLibrary .*ValoraThemeLibrary.qml$' modules/valora/qmldir \
+  || fail 'native qmldir does not register ValoraThemeLibrary'
+rg -q '^ValoraThemePresetManager .*ValoraThemePresetManager.qml$' modules/valora/qmldir \
+  || fail 'native qmldir does not register ValoraThemePresetManager'
+rg -q '^ValoraThemeStudio .*ValoraThemeStudio.qml$' modules/valora/qmldir \
+  || fail 'native qmldir does not register ValoraThemeStudio'
+rg -q '^singleton ValoraThemePresets .*ValoraThemePresets.qml$' modules/valora/services/qmldir \
+  || fail 'native services qmldir does not register ValoraThemePresets'
+rg -q 'ValoraThemeLibrary\.presets' modules/valora/ValoraTheme.qml \
+  || fail 'ValoraTheme does not merge the native user catalog'
+rg -q 'ValoraPaths\.themeCatalogFile' modules/valora/ValoraThemeLibrary.qml \
+  || fail 'user theme catalog is not Valora-path owned'
+rg -q 'themeQuery' modules/valora/ValoraThemeCatalog.qml \
   || fail 'theme catalog lost its search control'
-rg -q 'source: "RaohaneThemeStudio.qml"' modules/raohane/RaohaneSettingsPageRegistry.qml \
+rg -q 'source: "ValoraThemeStudio.qml"' modules/valora/ValoraSettingsPageRegistry.qml \
   || fail 'Settings Themes route does not load the native Theme Studio'
-! rg -q 'RaohaneThemeCatalog|RaohaneThemePresetManager|Accent color|Theme Library' modules/raohane/RaohaneThemeStudio.qml \
+! rg -q 'ValoraThemeCatalog|ValoraThemePresetManager|Accent color|Theme Library' modules/valora/ValoraThemeStudio.qml \
   || fail 'Material You Studio still exposes a duplicate theme or accent picker'
 for contract in \
   'function importTheme' \
@@ -120,7 +120,7 @@ for contract in \
   'function removePreset' \
   'upsert-json' \
   'export-json'; do
-  rg -q "$contract" modules/raohane/services/RaohaneThemePresets.qml scripts/theme-catalog.py \
+  rg -q "$contract" modules/valora/services/ValoraThemePresets.qml scripts/theme-catalog.py \
     || fail "native theme preset write path lost contract: $contract"
 done
 for contract in \
@@ -129,54 +129,54 @@ for contract in \
   'Export selected' \
   'removePreset' \
   'currentPreset'; do
-  rg -q "$contract" modules/raohane/RaohaneThemePresetManager.qml \
+  rg -q "$contract" modules/valora/ValoraThemePresetManager.qml \
     || fail "Theme Studio user-preset UI lost contract: $contract"
 done
 rg -q 'Theme presets intentionally contain colors only' docs/THEMES.md \
   || fail 'native theme format documentation lost palette/style separation'
-rg -q 'theme \[list|import FILE|remove ID|export ID FILE' scripts/raohane \
+rg -q 'theme \[list|import FILE|remove ID|export ID FILE' scripts/valora \
   || fail 'CLI usage does not expose native theme management'
 
 if rg -ni 'serpantinum' \
-  README.md CHANGELOG.md docs/THEMES.md scripts/theme-catalog.py scripts/raohane \
-  modules/raohane/RaohaneThemeLibrary.qml; then
+  README.md CHANGELOG.md docs/THEMES.md scripts/theme-catalog.py scripts/valora \
+  modules/valora/ValoraThemeLibrary.qml; then
   fail 'stable product theme path still contains retired catalog references'
 fi
 
 printf 'theme-library-audit: native loader, searchable UI, user preset write paths and CLI are valid\n'
 
-rg -q 'RaohaneAppearanceStudio' modules/raohane/qmldir \
+rg -q 'ValoraAppearanceStudio' modules/valora/qmldir \
   || fail 'Appearance Studio is not registered in the native module'
-rg -q 'RaohaneMaterialYouEditor' modules/raohane/RaohaneThemeStudio.qml \
+rg -q 'ValoraMaterialYouEditor' modules/valora/ValoraThemeStudio.qml \
   || fail 'Material You Studio does not load the dedicated role editor'
-rg -q 'RaohaneThemeCatalog' modules/raohane/RaohaneAppearanceStudio.qml \
-  && rg -q 'appearanceOnly: true' modules/raohane/RaohaneAppearanceStudio.qml \
+rg -q 'ValoraThemeCatalog' modules/valora/ValoraAppearanceStudio.qml \
+  && rg -q 'appearanceOnly: true' modules/valora/ValoraAppearanceStudio.qml \
   || fail 'legacy palette catalog is not isolated from Appearance geometry controls'
-rg -q 'RaohaneMaterialYouEditor 1.0 RaohaneMaterialYouEditor.qml' modules/raohane/qmldir \
+rg -q 'ValoraMaterialYouEditor 1.0 ValoraMaterialYouEditor.qml' modules/valora/qmldir \
   || fail 'Material You role editor is not registered in qmldir'
-rg -q 'function sanitizeMaterialOverrides' modules/raohane/config/RaohaneConfig.qml \
+rg -q 'function sanitizeMaterialOverrides' modules/valora/config/ValoraConfig.qml \
   || fail 'Material You role overrides are not schema-sanitized'
-rg -q 'materialOverrides: root.sanitizeMaterialOverrides' modules/raohane/config/RaohaneConfig.qml \
+rg -q 'materialOverrides: root.sanitizeMaterialOverrides' modules/valora/config/ValoraConfig.qml \
   || fail 'Material You role overrides are not persisted with Style Studio'
-rg -q 'const manual = overrides' modules/raohane/RaohaneTheme.qml \
+rg -q 'const manual = overrides' modules/valora/ValoraTheme.qml \
   || fail 'manual Material You roles do not feed the shared theme token resolver'
-rg -q 'ColorDialog' modules/raohane/RaohaneMaterialYouEditor.qml \
+rg -q 'ColorDialog' modules/valora/ValoraMaterialYouEditor.qml \
   || fail 'Material You Studio lost direct color editing'
-rg -q 'Reset overrides' modules/raohane/RaohaneMaterialYouEditor.qml \
+rg -q 'Reset overrides' modules/valora/ValoraMaterialYouEditor.qml \
   || fail 'Material You Studio lost reset-all control'
-rg -q 'wallpaperAdaptiveTheme' modules/raohane/RaohaneMaterialYouEditor.qml \
+rg -q 'wallpaperAdaptiveTheme' modules/valora/ValoraMaterialYouEditor.qml \
   || fail 'Material You Studio lost adaptive theme enable control'
-rg -q 'MATUGEN' modules/raohane/RaohaneMaterialYouEditor.qml \
+rg -q 'MATUGEN' modules/valora/ValoraMaterialYouEditor.qml \
   || fail 'Material You Studio does not identify its single Matugen palette engine'
-rg -q 'property string wallpaperPaletteProvider: "matugen"' modules/raohane/config/RaohaneConfig.qml \
+rg -q 'property string wallpaperPaletteProvider: "matugen"' modules/valora/config/ValoraConfig.qml \
   || fail 'Matugen is not the default semantic palette provider'
-rg -q 'property bool wallpaperAdaptiveTheme: true' modules/raohane/config/RaohaneConfig.qml \
+rg -q 'property bool wallpaperAdaptiveTheme: true' modules/valora/config/ValoraConfig.qml \
   || fail 'wallpaper-derived Material You is not enabled by default'
-! rg -q 'Dynamic color engine|wallpaperPaletteProvider' modules/raohane/RaohaneWallpaperStudio.qml \
+! rg -q 'Dynamic color engine|wallpaperPaletteProvider' modules/valora/ValoraWallpaperStudio.qml \
   || fail 'Wallpaper Studio still duplicates Material You palette controls'
-! rg -q 'accentMode|customAccent|wallpaperAdaptiveAccent|tintedMaterial' modules/raohane/RaohaneTheme.qml \
+! rg -q 'accentMode|customAccent|wallpaperAdaptiveAccent|tintedMaterial' modules/valora/ValoraTheme.qml \
   || fail 'legacy standalone accent color path still feeds shared theme tokens'
-rg -q 'source: "RaohaneAppearanceStudio.qml"' modules/raohane/RaohaneSettingsPageRegistry.qml \
+rg -q 'source: "ValoraAppearanceStudio.qml"' modules/valora/ValoraSettingsPageRegistry.qml \
   || fail 'Appearance settings are not routed to the geometry-only studio'
-! rg -q 'key: "themePreset"' modules/raohane/RaohaneSettingsPageRegistry.qml \
+! rg -q 'key: "themePreset"' modules/valora/ValoraSettingsPageRegistry.qml \
   || fail 'legacy theme selector remains searchable in Settings'

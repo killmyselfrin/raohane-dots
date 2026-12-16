@@ -1,6 +1,6 @@
-# Raohane Widget Face Library — first release
+# Valora Widget Face Library — first release
 
-Raohane now provides three **visual faces** for each of the existing desktop
+Valora now provides three **visual faces** for each of the existing desktop
 Clock, Music / Context, and System widget slots. No extra slots, background
 instances, executable workers or MPRIS sessions are created.
 
@@ -10,10 +10,10 @@ instances, executable workers or MPRIS sessions are created.
 | Music | Original now-playing/context surface | Slim, interactive MPRIS controls | Album-art glass player with transport buttons |
 | System | Original network/audio status | Readable network, volume, CPU model and RAM snapshot | Aurora-glass status dashboard |
 
-The music variants use the existing `RaohaneMedia` singleton and respect
+The music variants use the existing `ValoraMedia` singleton and respect
 `canTogglePlaying`, `canGoPrevious`, `canGoNext` capabilities. The system
 cards show **live network and audio state**, plus CPU model and a memory
-**snapshot** exposed by `RaohaneSystemInfo`; these are **not** CPU/GPU usage
+**snapshot** exposed by `ValoraSystemInfo`; these are **not** CPU/GPU usage
 graphs. Real GPU utilization would require a separately justified measurement
 backend, and is not claimed in this release.
 
@@ -27,7 +27,7 @@ cycles Classic → Minimal → Aurora on the selected slot (disabled for Motto).
 The original Motto widget is unchanged.
 
 The setting lives under `desktopWidgets.styles` in
-`~/.config/raohane/native.json`. Schema **v15** adds the keys without
+`~/.config/valora/native.json`. Schema **v15** adds the keys without
 discarding existing composition and per-monitor free-layout placements.
 Unknown or invalid styles fall back to Classic.
 
@@ -36,13 +36,13 @@ Unknown or invalid styles fall back to Classic.
 1. Back up config before first upgrade. Install from an updated checkout:
 
    ```bash
-   cd ~/raohane-dots
+   cd ~/Valora
    git pull --ff-only
    bash scripts/desktop-widget-boundary-audit.sh
    bash scripts/runtime-payload-audit.sh
-   ./install-raohane.sh --no-deps --no-login-theme --no-start
-   systemctl --user reset-failed raohane.service
-   systemctl --user start raohane.service
+   ./install-valora.sh --no-deps --no-login-theme --no-start
+   systemctl --user reset-failed valora.service
+   systemctl --user start valora.service
    ```
 
 2. Verify the shell starts. Choose each of the nine clock/music/system
@@ -55,12 +55,12 @@ Unknown or invalid styles fall back to Classic.
    as periodically sampled utilization metrics.
 5. Change face in direct on-desktop edit mode. Confirm the size/position are
    retained, and test switching Classic → Minimal → Aurora repeatedly.
-6. Save, restart Raohane, and verify the chosen faces persist.
+6. Save, restart Valora, and verify the chosen faces persist.
 7. Check multi-monitor positioning, reduced motion, game/fullscreen hiding,
    and memory/CPU while the shell is idle. Hiding a widget must unload its
    face; it must not continue running active clocks or loading album art.
-8. Run `raohane validate smoke`, `raohane doctor runtime`, and inspect
-   `journalctl --user -u raohane.service -n 100 --no-pager` for QML errors.
+8. Run `valora validate smoke`, `valora doctor runtime`, and inspect
+   `journalctl --user -u valora.service -n 100 --no-pager` for QML errors.
 
 ## Release guardrails
 

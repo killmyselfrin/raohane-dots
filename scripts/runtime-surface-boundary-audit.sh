@@ -10,67 +10,67 @@ fail() {
 }
 
 shell='shell.qml'
-family='panelFamilies/RaohaneFamily.qml'
-qmldir='modules/raohane/qmldir'
-services_qmldir='modules/raohane/services/qmldir'
+family='panelFamilies/ValoraFamily.qml'
+qmldir='modules/valora/qmldir'
+services_qmldir='modules/valora/services/qmldir'
 required='install/arch/required.txt'
 features='install/arch/features.txt'
 translator_backend='scripts/screen-translate.sh'
-translation_service='modules/raohane/services/RaohaneScreenTranslation.qml'
-surface_router='modules/raohane/RaohaneSurfaceRouter.qml'
+translation_service='modules/valora/services/ValoraScreenTranslation.qml'
+surface_router='modules/valora/ValoraSurfaceRouter.qml'
 region_ocr_backend='scripts/region-ocr.sh'
 region_search_backend='scripts/region-search.sh'
 
-aoverlay='modules/raohane/RaohaneOverlay.qml'
+aoverlay='modules/valora/ValoraOverlay.qml'
 
 native_surfaces=(
-  modules/raohane/RaohaneOverlay.qml
-  modules/raohane/RaohaneRegionSelector.qml
-  modules/raohane/RaohaneScreenTranslator.qml
-  modules/raohane/RaohaneVerticalBar.qml
-  modules/raohane/RaohaneDropShelfPanel.qml
-  modules/raohane/RaohaneDesktopMenu.qml
-  modules/raohane/RaohaneBackground.qml
-  modules/raohane/RaohaneDesktopCanvas.qml
-  modules/raohane/services/RaohaneDropShelf.qml
+  modules/valora/ValoraOverlay.qml
+  modules/valora/ValoraRegionSelector.qml
+  modules/valora/ValoraScreenTranslator.qml
+  modules/valora/ValoraVerticalBar.qml
+  modules/valora/ValoraDropShelfPanel.qml
+  modules/valora/ValoraDesktopMenu.qml
+  modules/valora/ValoraBackground.qml
+  modules/valora/ValoraDesktopCanvas.qml
+  modules/valora/services/ValoraDropShelf.qml
   "$translation_service"
 )
 
 active_roots=(
-  modules/raohane/RaohaneBackground.qml
-  modules/raohane/RaohaneDesktopCanvas.qml
-  modules/raohane/RaohaneBar.qml
-  modules/raohane/RaohaneVerticalBar.qml
-  modules/raohane/RaohaneDock.qml
-  modules/raohane/RaohaneLock.qml
-  modules/raohane/RaohaneNotificationPopup.qml
-  modules/raohane/RaohaneOsd.qml
-  modules/raohane/RaohaneOnScreenKeyboard.qml
-  modules/raohane/RaohaneOverlay.qml
-  modules/raohane/RaohaneOverview.qml
-  modules/raohane/RaohanePolkit.qml
-  modules/raohane/RaohaneRegionSelector.qml
-  modules/raohane/RaohaneScreenCorners.qml
-  modules/raohane/RaohaneScreenTranslator.qml
-  modules/raohane/RaohaneLauncher.qml
-  modules/raohane/RaohaneControlCenter.qml
-  modules/raohane/RaohaneSettings.qml
-  modules/raohane/RaohaneMediaOverlay.qml
-  modules/raohane/RaohaneWallpaperSelector.qml
-  modules/raohane/RaohaneDesktopMenu.qml
-  modules/raohane/RaohaneSessionScreen.qml
-  modules/raohane/RaohaneDropShelfPanel.qml
-  modules/raohane/RaohaneScreenFrame.qml
+  modules/valora/ValoraBackground.qml
+  modules/valora/ValoraDesktopCanvas.qml
+  modules/valora/ValoraBar.qml
+  modules/valora/ValoraVerticalBar.qml
+  modules/valora/ValoraDock.qml
+  modules/valora/ValoraLock.qml
+  modules/valora/ValoraNotificationPopup.qml
+  modules/valora/ValoraOsd.qml
+  modules/valora/ValoraOnScreenKeyboard.qml
+  modules/valora/ValoraOverlay.qml
+  modules/valora/ValoraOverview.qml
+  modules/valora/ValoraPolkit.qml
+  modules/valora/ValoraRegionSelector.qml
+  modules/valora/ValoraScreenCorners.qml
+  modules/valora/ValoraScreenTranslator.qml
+  modules/valora/ValoraLauncher.qml
+  modules/valora/ValoraControlCenter.qml
+  modules/valora/ValoraSettings.qml
+  modules/valora/ValoraMediaOverlay.qml
+  modules/valora/ValoraWallpaperSelector.qml
+  modules/valora/ValoraDesktopMenu.qml
+  modules/valora/ValoraSessionScreen.qml
+  modules/valora/ValoraDropShelfPanel.qml
+  modules/valora/ValoraScreenFrame.qml
 )
 
 for path in "$shell" "$family" "$qmldir" "$services_qmldir" "$required" "$features" "$translator_backend" "$surface_router" "$region_ocr_backend" "$region_search_backend" "${native_surfaces[@]}" "${active_roots[@]}"; do
   [[ -f "$path" ]] || fail "missing native runtime surface path: $path"
 done
 
-rg -q 'active:[[:space:]]*RaohaneConfig\.ready' "$shell" \
-  || fail 'shell.qml is not gated by native RaohaneConfig readiness'
-rg -q 'component:[[:space:]]*RaohaneFamily[[:space:]]*\{' "$shell" \
-  || fail 'shell.qml no longer resolves RaohaneFamily'
+rg -q 'active:[[:space:]]*ValoraConfig\.ready' "$shell" \
+  || fail 'shell.qml is not gated by native ValoraConfig readiness'
+rg -q 'component:[[:space:]]*ValoraFamily[[:space:]]*\{' "$shell" \
+  || fail 'shell.qml no longer resolves ValoraFamily'
 
 if rg -n \
   '^import "modules/common"|^import "services"|\bIllogicalImpulseFamily\b|\bPanelFamilyLoader\b|\bConfig\.|\bMaterialThemeLoader\b|\bHyprsunset\b|\bFirstRunExperience\b|\bConflictKiller\b|\bCliphist\b|\bUpdates\b|\bLyricsService\b|\bWallpapers\.load\b' \
@@ -78,36 +78,36 @@ if rg -n \
   fail 'shell.qml can resolve inherited bootstrap framework/services'
 fi
 
-if rg -n '\bRaohaneLegacyBridge\b' "$family"; then
-  fail 'RaohaneFamily still resolves the legacy bridge during startup'
+if rg -n '\bValoraLegacyBridge\b' "$family"; then
+  fail 'ValoraFamily still resolves the legacy bridge during startup'
 fi
 
 if rg -n '^import qs\.modules\.ii(\.|$)' "$family"; then
-  fail 'RaohaneFamily still imports inherited modules/ii presentation code'
+  fail 'ValoraFamily still imports inherited modules/ii presentation code'
 fi
 
 for legacy_type in Overlay RegionSelector ScreenTranslator SidebarLeft VerticalBar DropShelfPanel; do
   if rg -n "component:[[:space:]]*${legacy_type}[[:space:]]*\\{" "$family"; then
-    fail "RaohaneFamily still instantiates inherited ${legacy_type}"
+    fail "ValoraFamily still instantiates inherited ${legacy_type}"
   fi
 done
 
 for native_type in \
-  RaohaneOverlay \
-  RaohaneRegionSelector \
-  RaohaneScreenTranslator \
-  RaohaneVerticalBar \
-  RaohaneDropShelfPanel; do
+  ValoraOverlay \
+  ValoraRegionSelector \
+  ValoraScreenTranslator \
+  ValoraVerticalBar \
+  ValoraDropShelfPanel; do
   rg -q "^${native_type} .*${native_type}\.qml$" "$qmldir" \
     || fail "missing native runtime registration: ${native_type}"
   rg -q "component:[[:space:]]*${native_type}[[:space:]]*\\{" "$family" \
-    || fail "RaohaneFamily does not load ${native_type}"
+    || fail "ValoraFamily does not load ${native_type}"
 done
 
-rg -q '^singleton RaohaneDropShelf .*RaohaneDropShelf.qml$' "$services_qmldir" \
-  || fail 'RaohaneDropShelf is not registered in native services'
-rg -q '^singleton RaohaneScreenTranslation .*RaohaneScreenTranslation.qml$' "$services_qmldir" \
-  || fail 'RaohaneScreenTranslation is not registered in native services'
+rg -q '^singleton ValoraDropShelf .*ValoraDropShelf.qml$' "$services_qmldir" \
+  || fail 'ValoraDropShelf is not registered in native services'
+rg -q '^singleton ValoraScreenTranslation .*ValoraScreenTranslation.qml$' "$services_qmldir" \
+  || fail 'ValoraScreenTranslation is not registered in native services'
 
 for file in "${native_surfaces[@]}"; do
   if rg -n '^import qs$|^import qs\.services$|^import qs\.modules\.common|^import qs\.modules\.ii|\bConfig\.|\bGlobalStates\.|\bAppearance\.' "$file"; then
@@ -121,13 +121,13 @@ for file in "${active_roots[@]}"; do
   fi
 done
 
-if rg -n '\bMaterialSymbol[[:space:]]*\{' modules/raohane/RaohaneDesktopMenu.qml; then
-  fail 'RaohaneDesktopMenu regressed to inherited MaterialSymbol instead of RaohaneIcon'
+if rg -n '\bMaterialSymbol[[:space:]]*\{' modules/valora/ValoraDesktopMenu.qml; then
+  fail 'ValoraDesktopMenu regressed to inherited MaterialSymbol instead of ValoraIcon'
 fi
 
 for contract in \
-  'RaohaneState\.overlayOpen' \
-  'running:[[:space:]]*RaohaneState\.overlayOpen' \
+  'ValoraState\.overlayOpen' \
+  'running:[[:space:]]*ValoraState\.overlayOpen' \
   'target:[[:space:]]*"overlay"' \
   'name:[[:space:]]*"overlayToggle"'; do
   rg -q "$contract" "$aoverlay" \
@@ -145,11 +145,11 @@ for contract in \
   'name:[[:space:]]*"regionRecord"' \
   'region-search\.sh' \
   'region-ocr\.sh' \
-  'RaohanePaths.*videos/record\.sh'; do
-  rg -q "$contract" modules/raohane/RaohaneRegionSelector.qml \
+  'ValoraPaths.*videos/record\.sh'; do
+  rg -q "$contract" modules/valora/ValoraRegionSelector.qml \
     || fail "native region capture lost contract: $contract"
 done
-if rg -n 'OCR is still being migrated|Native OCR is still being migrated' modules/raohane/RaohaneRegionSelector.qml; then
+if rg -n 'OCR is still being migrated|Native OCR is still being migrated' modules/valora/ValoraRegionSelector.qml; then
   fail 'native region OCR regressed to a migration placeholder'
 fi
 
@@ -204,20 +204,20 @@ for contract in \
   'target:[[:space:]]*"screenTranslator"' \
   'function translate\(\): void' \
   'name:[[:space:]]*"screenTranslate"' \
-  'RaohaneScreenTranslation\.start\(\)' \
+  'ValoraScreenTranslation\.start\(\)' \
   'function onTranslationFinished\(\): void'; do
   rg -q "$contract" "$surface_router" \
     || fail "resident screen translation router lost contract: $contract"
 done
 for contract in \
   'function startTranslation\(\): void' \
-  'RaohaneScreenTranslation\.' \
+  'ValoraScreenTranslation\.' \
   'Quickshell\.clipboardText' \
   'ScreencopyView[[:space:]]*\{'; do
-  rg -q "$contract" modules/raohane/RaohaneScreenTranslator.qml \
+  rg -q "$contract" modules/valora/ValoraScreenTranslator.qml \
     || fail "screen translator presentation lost contract: $contract"
 done
-if rg -n 'Quickshell\.Io|Process[[:space:]]*\{|StdioCollector[[:space:]]*\{|target:[[:space:]]*"screenTranslator"|name:[[:space:]]*"screenTranslate"' modules/raohane/RaohaneScreenTranslator.qml; then
+if rg -n 'Quickshell\.Io|Process[[:space:]]*\{|StdioCollector[[:space:]]*\{|target:[[:space:]]*"screenTranslator"|name:[[:space:]]*"screenTranslate"' modules/valora/ValoraScreenTranslator.qml; then
   fail 'on-demand screen translator presentation regained resident backend/entrypoint ownership'
 fi
 
@@ -226,50 +226,50 @@ bash -n "$region_search_backend"
 bash -n "$translator_backend"
 
 for contract in \
-  'RaohaneDropShelf\.addItems' \
-  'RaohaneDropShelf\.copyAll' \
-  'RaohaneDropShelf\.clear' \
-  'RaohaneDropShelf\.hide'; do
-  rg -q "$contract" modules/raohane/RaohaneDropShelfPanel.qml \
+  'ValoraDropShelf\.addItems' \
+  'ValoraDropShelf\.copyAll' \
+  'ValoraDropShelf\.clear' \
+  'ValoraDropShelf\.hide'; do
+  rg -q "$contract" modules/valora/ValoraDropShelfPanel.qml \
     || fail "native drop shelf panel lost contract: $contract"
 done
-rg -q 'wl-copy --type text/uri-list' modules/raohane/services/RaohaneDropShelf.qml \
+rg -q 'wl-copy --type text/uri-list' modules/valora/services/ValoraDropShelf.qml \
   || fail 'native drop shelf backend lost clipboard transfer contract'
 
 for contract in \
-  'RaohaneState\.desktopMenuOpen' \
-  'RaohaneConfig\.wallpaperPath' \
-  'RaohaneWallpapers\.randomFromCurrentFolder' \
-  'RaohaneDropShelf\.show' \
-  'RaohaneIcon[[:space:]]*\{'; do
-  rg -q "$contract" modules/raohane/RaohaneDesktopMenu.qml \
+  'ValoraState\.desktopMenuOpen' \
+  'ValoraConfig\.wallpaperPath' \
+  'ValoraWallpapers\.randomFromCurrentFolder' \
+  'ValoraDropShelf\.show' \
+  'ValoraIcon[[:space:]]*\{'; do
+  rg -q "$contract" modules/valora/ValoraDesktopMenu.qml \
     || fail "native desktop menu lost contract: $contract"
 done
 
 # Primary panel motion is a single policy: shell entry can be slower than
 # exit, Game Mode/reduced-motion skips expensive transforms, and the on-demand
 # loader must not destroy Launcher/Settings/Control Center mid-exit.
-motion='modules/raohane/RaohaneMotion.qml'
-registry='modules/raohane/RaohaneSurfaceRegistry.qml'
-loader='modules/raohane/RaohanePanelLoader.qml'
-for symbol in 'panelMotionEnabled' 'panelTransformEnabled' 'panelEnterDuration' 'panelExitDuration' 'panelHoldDuration' 'RaohanePerformance.gameModeActive'; do
+motion='modules/valora/ValoraMotion.qml'
+registry='modules/valora/ValoraSurfaceRegistry.qml'
+loader='modules/valora/ValoraPanelLoader.qml'
+for symbol in 'panelMotionEnabled' 'panelTransformEnabled' 'panelEnterDuration' 'panelExitDuration' 'panelHoldDuration' 'ValoraPerformance.gameModeActive'; do
   rg -Fq "$symbol" "$motion" || fail "shared panel motion lost $symbol"
 done
-rg -q 'RaohaneMotion\.panelHoldDuration' "$loader" \
+rg -q 'ValoraMotion\.panelHoldDuration' "$loader" \
   || fail 'lazy loader can unload a panel before its exit motion completes'
 rg -Uq '"launcher":[[:space:]]*\{[^}]*deferredUnload:[[:space:]]*true' "$registry" \
   || fail 'launcher exit animation is truncated by immediate unload'
 for spec in \
-  'RaohaneLauncher.qml:launcher:Launcher' \
-  'RaohaneControlCenter.qml:panelSurface:ControlCenter' \
-  'RaohaneSettings.qml:workspace:Settings'; do
+  'ValoraLauncher.qml:launcher:Launcher' \
+  'ValoraControlCenter.qml:panelSurface:ControlCenter' \
+  'ValoraSettings.qml:workspace:Settings'; do
   IFS=: read -r file surface signal <<< "$spec"
-  path="modules/raohane/$file"
-  for symbol in "on${signal}OpenChanged" 'RaohaneMotion.panelEnterDuration' 'RaohaneMotion.panelExitDuration' 'RaohaneMotion.panelHoldDuration' 'RaohaneMotion.panelMotionEnabled' 'RaohaneMotion.panelTransformEnabled'; do
+  path="modules/valora/$file"
+  for symbol in "on${signal}OpenChanged" 'ValoraMotion.panelEnterDuration' 'ValoraMotion.panelExitDuration' 'ValoraMotion.panelHoldDuration' 'ValoraMotion.panelMotionEnabled' 'ValoraMotion.panelTransformEnabled'; do
     rg -Fq "$symbol" "$path" || fail "$file lost panel motion/lifetime contract: $symbol"
   done
 done
-for path in modules/raohane/RaohaneLauncher.qml modules/raohane/RaohaneSettings.qml modules/raohane/RaohaneControlCenter.qml; do
+for path in modules/valora/ValoraLauncher.qml modules/valora/ValoraSettings.qml modules/valora/ValoraControlCenter.qml; do
   rg -q 'visible:[[:space:]]*(heldVisible|presented)' "$path" \
     || fail "$path unmaps its layer before exit transition"
 done

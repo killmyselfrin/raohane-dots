@@ -39,8 +39,8 @@ def main():
         config=args.register_config.resolve();raw=config.read_bytes();data=json.loads(raw)
         wallpaper=data.setdefault('wallpaper',{})
         collections=wallpaper.setdefault('collections',[])
-        collections[:]=[c for c in collections if c.get('name')!='Raohane Anime' and c.get('path')!=str(output)]
-        collections.append(dict(name='Raohane Anime',path=str(output)))
+        collections[:]=[c for c in collections if c.get('name')!='Valora Anime' and c.get('path')!=str(output)]
+        collections.append(dict(name='Valora Anime',path=str(output)))
         if len(collections)>24:raise ValueError('Wallpaper collection limit reached; config was not changed')
         descriptor,temporary=tempfile.mkstemp(prefix='.anime-config-',dir=config.parent)
         try:

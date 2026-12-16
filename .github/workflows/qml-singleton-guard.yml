@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'modules/raohane/**/*.qml'
+      - 'modules/valora/**/*.qml'
       - '.github/workflows/qml-singleton-guard.yml'
   pull_request:
     paths:
-      - 'modules/raohane/**/*.qml'
+      - 'modules/valora/**/*.qml'
       - '.github/workflows/qml-singleton-guard.yml'
   workflow_dispatch:
 
@@ -19,7 +19,7 @@ jobs:
   singleton-imports:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Validate Quickshell singleton imports
@@ -33,5 +33,5 @@ jobs:
               echo "QML Singleton root without import Quickshell: $file" >&2
               failed=1
             fi
-          done < <(find modules/raohane -type f -name '*.qml' -print | sort)
+          done < <(find modules/valora -type f -name '*.qml' -print | sort)
           exit "$failed"

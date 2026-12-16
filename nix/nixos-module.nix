@@ -2,17 +2,17 @@
 { config, lib, pkgs, ... }:
 
 let
-  cfg = config.programs.raohane;
+  cfg = config.programs.valora;
   defaultPackage = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
-  options.programs.raohane = {
-    enable = lib.mkEnableOption "system support for the Raohane desktop shell";
+  options.programs.valora = {
+    enable = lib.mkEnableOption "system support for the Valora desktop shell";
     package = lib.mkOption {
       type = lib.types.package;
       default = defaultPackage;
-      defaultText = lib.literalExpression "raohane.packages.<system>.default";
-      description = "Raohane package exposed system-wide.";
+      defaultText = lib.literalExpression "valora.packages.<system>.default";
+      description = "Valora package exposed system-wide.";
     };
   };
 

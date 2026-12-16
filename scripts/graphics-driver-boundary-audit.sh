@@ -10,9 +10,9 @@ fail() {
 }
 
 probe='scripts/graphics-driver-check.py'
-service='modules/raohane/services/RaohaneGraphics.qml'
-page='modules/raohane/RaohaneSettingsGraphics.qml'
-registry='modules/raohane/RaohaneSettingsPageRegistry.qml'
+service='modules/valora/services/ValoraGraphics.qml'
+page='modules/valora/ValoraSettingsGraphics.qml'
+registry='modules/valora/ValoraSettingsPageRegistry.qml'
 runtime_validator='scripts/validate-runtime-payload.sh'
 
 for path in "$probe" "$service" "$page" "$registry" "$runtime_validator"; do
@@ -50,13 +50,13 @@ if rg -n \
   fail 'graphics probe contains a driver-family switch path'
 fi
 
-rg -q '^singleton RaohaneGraphics 1\.0 RaohaneGraphics\.qml$' modules/raohane/services/qmldir \
-  || fail 'RaohaneGraphics singleton is not registered'
-rg -q '^RaohaneSettingsGraphics 1\.0 RaohaneSettingsGraphics\.qml$' modules/raohane/qmldir \
+rg -q '^singleton ValoraGraphics 1\.0 ValoraGraphics\.qml$' modules/valora/services/qmldir \
+  || fail 'ValoraGraphics singleton is not registered'
+rg -q '^ValoraSettingsGraphics 1\.0 ValoraSettingsGraphics\.qml$' modules/valora/qmldir \
   || fail 'Graphics settings page is not registered'
 rg -q 'key:[[:space:]]*"graphics"' "$registry" \
   || fail 'Graphics & Drivers is missing from Settings navigation'
-rg -q 'source:[[:space:]]*"RaohaneSettingsGraphics\.qml"' "$registry" \
+rg -q 'source:[[:space:]]*"ValoraSettingsGraphics\.qml"' "$registry" \
   || fail 'Graphics Settings route does not load the native page'
 
 # The check is intentionally lazy: opening the page triggers it, shell startup
@@ -76,17 +76,17 @@ rg -q 'function updateNow\(\): void' "$service" \
   || fail 'graphics service lost the explicit update action'
 rg -q 'updater\.command[[:space:]]*=[[:space:]]*\["pkexec",[[:space:]]*"/usr/bin/pacman",[[:space:]]*"-Syu",[[:space:]]*"--noconfirm"\]' "$service" \
   || fail 'graphics update action is not the exact Polkit full-system upgrade'
-rg -q 'RaohaneGraphics\.updateNow\(\)' "$page" \
+rg -q 'ValoraGraphics\.updateNow\(\)' "$page" \
   || fail 'Graphics Settings does not expose the native update action'
-rg -q 'RaohaneGraphics\.canUpdate' "$page" \
+rg -q 'ValoraGraphics\.canUpdate' "$page" \
   || fail 'Graphics update button is not gated by service state'
 
 for contract in \
   'readonly property bool compactLayout:' \
-  'surfaceRadius:[[:space:]]*RaohaneTheme\.radiusLarge' \
-  'surfaceRadius:[[:space:]]*RaohaneTheme\.radiusSmall' \
+  'surfaceRadius:[[:space:]]*ValoraTheme\.radiusLarge' \
+  'surfaceRadius:[[:space:]]*ValoraTheme\.radiusSmall' \
   'stateRailColor:[[:space:]]*root\.statusColor' \
-  'showStateRail:[[:space:]]*RaohaneGraphics\.updateAvailable \|\| RaohaneGraphics\.updating' \
+  'showStateRail:[[:space:]]*ValoraGraphics\.updateAvailable \|\| ValoraGraphics\.updating' \
   'component ActionButton:[[:space:]]*FocusScope' \
   'activeFocusOnTab:[[:space:]]*enabled' \
   'hovered:[[:space:]]*actionMouse\.containsMouse \|\| button\.activeFocus' \
@@ -112,7 +112,7 @@ if rg -n 'Process[[:space:]]*\{[^}]*pkexec' "$page"; then
   fail 'privileged update process escaped from the graphics service boundary'
 fi
 
-rg -q 'Quickshell\.clipboardText[[:space:]]*=[[:space:]]*RaohaneGraphics\.updateCommand' "$page" \
+rg -q 'Quickshell\.clipboardText[[:space:]]*=[[:space:]]*ValoraGraphics\.updateCommand' "$page" \
   || fail 'manual copy fallback for the full upgrade command is missing'
 rg -q 'scripts/graphics-driver-check\.py' "$runtime_validator" \
   || fail 'installed runtime validator does not require the graphics probe'

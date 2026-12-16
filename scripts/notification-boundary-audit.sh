@@ -9,28 +9,28 @@ fail() {
   exit 1
 }
 
-card='modules/raohane/RaohaneNotificationCard.qml'
-center='modules/raohane/RaohaneNotificationCenter.qml'
-popup='modules/raohane/RaohaneNotificationPopup.qml'
+card='modules/valora/ValoraNotificationCard.qml'
+center='modules/valora/ValoraNotificationCenter.qml'
+popup='modules/valora/ValoraNotificationPopup.qml'
 
 for file in "$card" "$center" "$popup"; do
   [[ -f "$file" ]] || fail "missing notification surface: $file"
-  rg -q 'RaohaneNotifications\.' "$file" \
-    || fail "$file does not consume RaohaneNotifications"
+  rg -q 'ValoraNotifications\.' "$file" \
+    || fail "$file does not consume ValoraNotifications"
 done
 
 for file in "$card" "$center"; do
-  rg -q 'RaohaneIcon[[:space:]]*\{' "$file" \
-    || fail "$file does not use RaohaneIcon"
+  rg -q 'ValoraIcon[[:space:]]*\{' "$file" \
+    || fail "$file does not use ValoraIcon"
 done
 
-controlCenter='modules/raohane/RaohaneControlCenter.qml'
+controlCenter='modules/valora/ValoraControlCenter.qml'
 [[ -f "$controlCenter" ]] || fail "missing Control Center surface"
 if sed -n '/function onControlCenterOpenChanged/,/^        }/p' "$controlCenter" | rg -q 'markAllRead'; then
   fail 'opening Control Center must not silently mark notifications as read'
 fi
 
-for symbol in 'RaohaneState\.controlCenterOpen' 'RaohaneConfig\.barBottom'; do
+for symbol in 'ValoraState\.controlCenterOpen' 'ValoraConfig\.barBottom'; do
   rg -q "$symbol" "$popup" || fail "notification popup lost native state/config: $symbol"
 done
 
@@ -38,4 +38,4 @@ if rg -n '^import qs$|^import qs\.services$|^import qs\.modules\.common|\bMateri
   fail 'notification UI regressed to inherited common/config/state/services'
 fi
 
-printf 'notification-boundary-audit: card, center and popup framework dependencies are Raohane-owned\n'
+printf 'notification-boundary-audit: card, center and popup framework dependencies are Valora-owned\n'

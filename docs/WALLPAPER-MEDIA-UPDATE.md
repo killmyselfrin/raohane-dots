@@ -13,7 +13,7 @@ all three files, and the staging audit exercises rejection of a missing fallback
 
 The Classic media widget now has circular album art with record grooves and a
 real playback-progress rim, title/artist/player identity, seek and transport
-controls. Its expanded layout uses the existing RaohaneLyrics service and lyric
+controls. Its expanded layout uses the existing ValoraLyrics service and lyric
 viewport (including timestamp seeking), a refresh action and an Album view.
 Small saved widget sizes keep the transport layout and omit the lyric section;
 new free-layout defaults allocate 360 px. No fake waveform or second player is
@@ -38,7 +38,7 @@ User preset save/import/export remain available further down the same scroll.
 - The lyric viewport was exercised with original synthetic lyric lines injected
   only into the installed diagnostic runtime, not product sources. The media
   screenshot is a test fixture, not proof of successful online lyric retrieval.
-- Native runtime smoke still fails on the previously observed RaohanePrivacy
+- Native runtime smoke still fails on the previously observed ValoraPrivacy
   undefined bindings under Quickshell 0.3.2/Qt6.11.2. No errors from the new
   Canvas, lyric viewport or Theme Catalog were observed.
 - The umbrella audit retains its baseline desktop-widget Loader.source failure.

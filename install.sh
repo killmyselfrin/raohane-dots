@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-BACKEND="$ROOT/install-raohane.sh"
+BACKEND="$ROOT/install-valora.sh"
 DEPS="$ROOT/scripts/install-deps.sh"
 ASSUME_YES=0
 INSTALL_LOGIN_THEME=1
@@ -26,15 +26,15 @@ fi
 
 usage() {
   cat <<'EOF'
-Raohane guided installer
+Valora guided installer
 
 Usage:
   bash install.sh [OPTIONS]
 
 Options:
   --yes             Accept recommended choices without interactive questions.
-  --no-login-theme  Do not install/select the Raohane SDDM theme.
-  --no-start        Install and enable autostart without starting Raohane now.
+  --no-login-theme  Do not install/select the Valora SDDM theme.
+  --no-start        Install and enable autostart without starting Valora now.
   --migrate-legacy  Import the supported subset of an older compatible config.
   -h, --help        Show this help.
 EOF
@@ -58,7 +58,7 @@ line() {
 
 header() {
   clear 2>/dev/null || true
-  printf '\n%s%s  ラオハネ%s  %sRAOHANE%s\n' "$BOLD" "$VIOLET" "$RESET" "$BOLD$WHITE" "$RESET"
+  printf '\n%s%s  ラオハネ%s  %sVALORA%s\n' "$BOLD" "$VIOLET" "$RESET" "$BOLD$WHITE" "$RESET"
   printf '%s  Hyprland desktop shell · guided installation%s\n\n' "$DIM" "$RESET"
   line
 }
@@ -108,7 +108,7 @@ if [[ ${EUID:-$(id -u)} -eq 0 ]]; then
   exit 1
 fi
 
-[[ -x "$BACKEND" || -f "$BACKEND" ]] || { fail 'install-raohane.sh is missing.'; exit 1; }
+[[ -x "$BACKEND" || -f "$BACKEND" ]] || { fail 'install-valora.sh is missing.'; exit 1; }
 [[ -f "$DEPS" ]] || { fail 'scripts/install-deps.sh is missing.'; exit 1; }
 
 section 'System preflight'
@@ -132,7 +132,7 @@ esac
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
   ok 'Hyprland session detected'
 else
-  warn 'Hyprland session not detected; Raohane will be installed and enabled, but cannot be live-tested now.'
+  warn 'Hyprland session not detected; Valora will be installed and enabled, but cannot be live-tested now.'
 fi
 
 command -v pacman >/dev/null 2>&1 || { fail 'pacman is required.'; exit 1; }
@@ -153,7 +153,7 @@ info "Dependency profile: ${total_count} requirements · ${core_count} core + ${
 info "Current system: ${installed_count}/${total_count} already satisfied · ${missing_count} missing"
 
 if ((missing_count == 0)); then
-  ok 'All Raohane runtime and desktop-feature dependencies are already installed.'
+  ok 'All Valora runtime and desktop-feature dependencies are already installed.'
 else
   info "Only the ${missing_count} missing package(s) are shown below; installed requirements are preserved:"
   printf '\n'
@@ -166,7 +166,7 @@ else
   done
   if ((index % columns != 0)); then printf '\n'; fi
 
-  printf '\n%sRaohane never changes GPU drivers automatically.%s\n' "$DIM" "$RESET"
+  printf '\n%sValora never changes GPU drivers automatically.%s\n' "$DIM" "$RESET"
   if ! confirm 'Install these missing dependencies with pacman?' yes; then
     fail 'Installation cancelled before making system changes.'
     exit 1
@@ -178,18 +178,18 @@ else
 fi
 
 if ((INSTALL_LOGIN_THEME)) && ((ASSUME_YES == 0)); then
-  if ! confirm 'Install and select the Raohane SDDM login theme?' yes; then
+  if ! confirm 'Install and select the Valora SDDM login theme?' yes; then
     INSTALL_LOGIN_THEME=0
   fi
 fi
 
 if ((START_AFTER_INSTALL)) && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && ((ASSUME_YES == 0)); then
-  if ! confirm 'Start Raohane automatically after installation?' yes; then
+  if ! confirm 'Start Valora automatically after installation?' yes; then
     START_AFTER_INSTALL=0
   fi
 fi
 
-section 'Installing Raohane'
+section 'Installing Valora'
 backend_args=(--no-deps)
 ((INSTALL_LOGIN_THEME)) || backend_args+=(--no-login-theme)
 ((START_AFTER_INSTALL)) || backend_args+=(--no-start)
@@ -199,24 +199,24 @@ bash "$BACKEND" "${backend_args[@]}"
 
 section 'Autostart'
 systemctl --user daemon-reload
-if ! systemctl --user --quiet is-enabled raohane.service; then
-  systemctl --user enable raohane.service >/dev/null
+if ! systemctl --user --quiet is-enabled valora.service; then
+  systemctl --user enable valora.service >/dev/null
 fi
 
-if systemctl --user --quiet is-enabled raohane.service; then
-  ok 'raohane.service enabled for future sessions'
+if systemctl --user --quiet is-enabled valora.service; then
+  ok 'valora.service enabled for future sessions'
 else
-  fail 'Could not enable raohane.service'
+  fail 'Could not enable valora.service'
   exit 1
 fi
 
 if [[ -f "$HOME/.config/hypr/hyprland.lua" ]]; then
-  if grep -Fq 'require("raohane")' "$HOME/.config/hypr/hyprland.lua" 2>/dev/null; then
+  if grep -Fq 'require("valora")' "$HOME/.config/hypr/hyprland.lua" 2>/dev/null; then
     ok 'Hyprland 0.55+ integration installed'
   else
     warn 'Hyprland Lua integration could not be verified.'
   fi
-elif grep -Fq 'source = ~/.config/hypr/raohane.conf' "$HOME/.config/hypr/hyprland.conf" 2>/dev/null; then
+elif grep -Fq 'source = ~/.config/hypr/valora.conf' "$HOME/.config/hypr/hyprland.conf" 2>/dev/null; then
   ok 'Hyprland integration installed'
 else
   warn 'Hyprland integration could not be verified.'
@@ -224,18 +224,18 @@ fi
 
 section 'Installation complete'
 line
-printf '\n  %s%sRaohane is ready.%s\n' "$BOLD" "$WHITE" "$RESET"
-printf '  %sRuntime%s     %s\n' "$DIM" "$RESET" "$HOME/.config/quickshell/raohane"
-printf '  %sSettings%s    %s\n' "$DIM" "$RESET" "$HOME/.config/raohane/native.json"
-printf '  %sAutostart%s   %s\n' "$DIM" "$RESET" 'raohane.service · enabled'
-printf '  %sLogin theme%s %s\n' "$DIM" "$RESET" "$([[ $INSTALL_LOGIN_THEME -eq 1 ]] && printf 'Raohane SDDM' || printf 'unchanged')"
+printf '\n  %s%sValora is ready.%s\n' "$BOLD" "$WHITE" "$RESET"
+printf '  %sRuntime%s     %s\n' "$DIM" "$RESET" "$HOME/.config/quickshell/valora"
+printf '  %sSettings%s    %s\n' "$DIM" "$RESET" "$HOME/.config/valora/native.json"
+printf '  %sAutostart%s   %s\n' "$DIM" "$RESET" 'valora.service · enabled'
+printf '  %sLogin theme%s %s\n' "$DIM" "$RESET" "$([[ $INSTALL_LOGIN_THEME -eq 1 ]] && printf 'Valora SDDM' || printf 'unchanged')"
 
 if ((START_AFTER_INSTALL)) && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
-  printf '\n  %sThe visual Raohane welcome/onboarding should open on first launch.%s\n' "$VIOLET" "$RESET"
+  printf '\n  %sThe visual Valora welcome/onboarding should open on first launch.%s\n' "$VIOLET" "$RESET"
 else
-  printf '\n  Start later with: %sraohane start%s\n' "$BOLD" "$RESET"
+  printf '\n  Start later with: %svalora start%s\n' "$BOLD" "$RESET"
 fi
 
-printf '  Diagnostics:     %sraohane doctor all%s\n\n' "$BOLD" "$RESET"
+printf '  Diagnostics:     %svalora doctor all%s\n\n' "$BOLD" "$RESET"
 line
 printf '\n'

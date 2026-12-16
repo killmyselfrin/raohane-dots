@@ -1,21 +1,21 @@
-# Raohane
+# Valora
 
-Raohane is a standalone Hyprland + Quickshell desktop shell.
+Valora is a standalone Hyprland + Quickshell desktop shell.
 
 ## Current architecture
 
-The active product runtime is Raohane-owned. Historical upstream code was used during migration, but another shell repository is no longer an installation, runtime, update or normal-development dependency.
+The active product runtime is Valora-owned. Historical upstream code was used during migration, but another shell repository is no longer an installation, runtime, update or normal-development dependency.
 
 Current source/runtime boundary:
 
-- `shell.qml` boots `panelFamilies/RaohaneFamily.qml`;
-- active QML/product code lives under `modules/raohane/`;
-- Raohane owns service adapters, state, theme, reusable widgets/helpers/models and the persisted config/path framework;
+- `shell.qml` boots `panelFamilies/ValoraFamily.qml`;
+- active QML/product code lives under `modules/valora/`;
+- Valora owns service adapters, state, theme, reusable widgets/helpers/models and the persisted config/path framework;
 - `defaults/native.json` is the current native schema baseline;
-- `install/arch/*.txt`, `scripts/install-deps.sh` and `install-raohane.sh` are the supported install/dependency path;
+- `install/arch/*.txt`, `scripts/install-deps.sh` and `install-valora.sh` are the supported install/dependency path;
 - retired `modules/ii`, `modules/common`, root inherited `services`, upstream family fallbacks and sync/bootstrap trees must not be reintroduced.
 
-Do not build new features against historical upstream shell namespaces. If mature behavior must be studied, use upstream repositories as references and implement the resulting product path through Raohane-owned APIs.
+Do not build new features against historical upstream shell namespaces. If mature behavior must be studied, use upstream repositories as references and implement the resulting product path through Valora-owned APIs.
 
 ## Provenance and licensing
 
@@ -35,26 +35,26 @@ Preserve GNU GPLv3 obligations for covered derivative work. Runtime independence
 
 ## Product target
 
-- Hyprland only for the Raohane product target.
+- Hyprland only for the Valora product target.
 - Quickshell / Qt QML UI.
-- New or rewritten product code belongs under `modules/raohane/` or another explicitly Raohane-owned root.
+- New or rewritten product code belongs under `modules/valora/` or another explicitly Valora-owned root.
 - Do not introduce Niri-specific product architecture.
 - Do not restore compatibility bridges as a shortcut around a missing native implementation.
 
 ## Native framework rules
 
-- Persisted product settings belong in `RaohaneConfig` and `defaults/native.json`.
-- Filesystem/config/cache/state/runtime locations belong in `RaohanePaths`.
-- Shared visual primitives belong in Raohane-owned framework components rather than ad-hoc copies.
-- Complete color themes belong in the central `RaohaneTheme.presets` catalog and selected preset state belongs in `RaohaneConfig.themePreset`.
+- Persisted product settings belong in `ValoraConfig` and `defaults/native.json`.
+- Filesystem/config/cache/state/runtime locations belong in `ValoraPaths`.
+- Shared visual primitives belong in Valora-owned framework components rather than ad-hoc copies.
+- Complete color themes belong in the central `ValoraTheme.presets` catalog and selected preset state belongs in `ValoraConfig.themePreset`.
 - Feature surfaces must consume shared theme tokens rather than embedding one-off palettes.
-- New system integrations should expose a Raohane-owned service/API boundary before being consumed across multiple surfaces.
+- New system integrations should expose a Valora-owned service/API boundary before being consumed across multiple surfaces.
 - Keep expensive polling/event work centralized and demand-driven where possible.
 - Preserve horizontal/vertical bar, fullscreen and multi-monitor contracts when touching shared shell state.
 
 ## Final design direction
 
-The approved visual target is the dark **Raohane Nocturne** concept: neutral, modern minimalism with compact glass surfaces and restrained violet accents. This is the shared product direction, not a temporary mood board. Do not introduce Japanese-themed names, copy, imagery or decorative symbols as a default UI identity.
+The approved visual target is the dark **Valora Nocturne** concept: neutral, modern minimalism with compact glass surfaces and restrained violet accents. This is the shared product direction, not a temporary mood board. Do not introduce Japanese-themed names, copy, imagery or decorative symbols as a default UI identity.
 
 - deep graphite / blue-black desktop chrome with translucent frosted surfaces;
 - soft violet-lavender accent for active controls, selection and focus, never uncontrolled neon bloom;
@@ -72,9 +72,9 @@ The approved visual target is the dark **Raohane Nocturne** concept: neutral, mo
 - semantic recording/warning/success colors remain distinct, but decorative glow stays restrained;
 - light and soft-color presets remain optional alternatives, not the default visual target; preserve old preset ids only where existing users need migration.
 
-Use the current Raohane-owned neutral preset names for new defaults and visible UI. Preserve historical preset ids only as backward-compatible migration aliases, so existing user configurations do not break. Do not regress the dark Nocturne default to an off-white palette unless the user explicitly changes direction.
+Use the current Valora-owned neutral preset names for new defaults and visible UI. Preserve historical preset ids only as backward-compatible migration aliases, so existing user configurations do not break. Do not regress the dark Nocturne default to an off-white palette unless the user explicitly changes direction.
 
-References may inform behavior, but the final user-facing design must remain recognizably Raohane rather than a renamed upstream shell.
+References may inform behavior, but the final user-facing design must remain recognizably Valora rather than a renamed upstream shell.
 
 ## Autonomous development loop
 
@@ -106,9 +106,9 @@ unvalidated QML.
 
 ## Website synchronization gate
 
-The companion site is `killmyselfrin/raohane-site`. Update it **after**
+The companion site is `killmyselfrin/valora-site`. Update it **after**
 the shell's corresponding design and behavior are approved and tested.
-Reuse Raohane's actual palette, typography, spacing and surface language,
+Reuse Valora's actual palette, typography, spacing and surface language,
 rather than an unrelated website mock-up. Show real, attributable Hyprland
 screenshots at desktop and compact scales; label concept art as concepts.
 Validate mobile layout, link targets, metadata, SEO and site build before
@@ -120,7 +120,7 @@ A UI/runtime task is not complete only because QML parses or static checks pass.
 
 For changes that touch active shell behavior, verify when possible:
 
-- `qs -c raohane` / the installed `raohane.service` starts cleanly;
+- `qs -c valora` / the installed `valora.service` starts cleanly;
 - Settings opens and persists the changed setting;
 - theme selection updates shared surfaces live and survives a restart;
 - Launcher/Control Center/affected IPC routes still open;
@@ -132,8 +132,8 @@ For changes that touch active shell behavior, verify when possible:
 For the current Phase 4 live boundary use:
 
 ```bash
-raohane doctor phase4
-raohane validate phase4 --full
+valora doctor phase4
+valora validate phase4 --full
 ```
 
 The complete validator intentionally exercises real compositor/PAM/capture behavior. If the implementation environment cannot run Hyprland/Quickshell, do not claim those live gates passed; state the limitation and leave the corresponding roadmap items open.
@@ -161,7 +161,7 @@ Do not create a release from a dirty tracked working tree or bypass provenance/r
 Run the relevant focused audit plus the umbrella audit:
 
 ```bash
-bash scripts/raohane-audit.sh
+bash scripts/valora-audit.sh
 ```
 
 For release/provenance work also run:
