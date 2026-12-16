@@ -38,6 +38,19 @@ def main() -> int:
         if value.toString() != expected:
             raise AssertionError(f"Qt JS detection of {lyric!r}: {value.toString()} != {expected}")
 
+    timing = js_engine.evaluate((source_dir / "ValoraLyricTiming.js").read_text())
+    if timing.isError():
+        raise AssertionError(timing.toString())
+    result = js_engine.evaluate(r"""
+        const lines = parse("[offset:100]\n[00:02]<00:02>Мой <00:03>дом\n[00:04]\n[00:08]Свет");
+        lines.length === 2 && lines[0].text === "Мой дом"
+            && indexAt(lines, 1.91) === 0 && indexAt(lines, 4) === -1
+            && indexAt(lines, 10) === 1 && indexAt(lines, 2.5) === 0
+            && highlight(lines[0], 2.5, "#abc").includes("Мой </font>дом")
+    """)
+    if result.isError() or not result.toBool():
+        raise AssertionError("Qt JS lyric timing: " + result.toString())
+
     temporary = tempfile.TemporaryDirectory(prefix="valora-lyric-qt-")
     temporary_dir = Path(temporary.name)
     for name in ("ValoraMediaLyricEffect.qml", "ValoraMediaLyricWings.qml", "ValoraLyricEffects.js"):

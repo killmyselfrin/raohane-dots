@@ -227,6 +227,7 @@
     "mediaOverlayPosition": "bottom-right",
     "mediaOverlayGamingPosition": "bottom-right",
     "mediaOverlayGamingAutoHideSeconds": 8,
+    "widgetLyricMode": "flow",
     "lyricEffectMode": "gentle",
     "integrationMode": true,
     "themePreset": "valora-dark"

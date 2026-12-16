@@ -230,6 +230,41 @@ Item {
 
         ValoraSurface {
             Layout.fillWidth: true
+            Layout.preferredHeight: Math.max(70, widgetModeRow.implicitHeight + 20)
+            surfaceRadius: ValoraTheme.radiusLarge
+            showSheen: false
+            idleColor: ValoraTheme.surfaceSubtle
+            RowLayout {
+                id: widgetModeRow
+                anchors.fill: parent
+                anchors.margins: 12
+                spacing: 10
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Text {
+                        Layout.fillWidth: true
+                        text: qsTr("Desktop lyrics · %1").arg(widgetModes.currentTitle)
+                        font.family: ValoraTheme.interfaceFont
+                        font.pixelSize: 13
+                        font.weight: Font.DemiBold
+                        wrapMode: Text.Wrap
+                        color: ValoraTheme.text
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: widgetModes.description
+                        font.family: ValoraTheme.interfaceFont
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                        color: ValoraTheme.textMuted
+                    }
+                }
+                ValoraDesktopLyricModes { id: widgetModes }
+            }
+        }
+
+        ValoraSurface {
+            Layout.fillWidth: true
             Layout.preferredHeight: 72
             surfaceRadius: ValoraTheme.radiusLarge
             raised: false

@@ -6,7 +6,7 @@
 
 A Quickshell desktop for **Hyprland**. Match the interface to your wallpaper, place widgets on the desktop and open the day panel from the clock.
 
-[English](README.md) · [Русский](README.ru.md) · [Installation](#installation) · [Documentation](#documentation)
+[English](README.md) · [Русский](README.ru.md) · [Installation](#installation) · [Music player](#music-player) · [Documentation](#documentation)
 
 [![Valora](assets/showcase/valora/day.jpg)](assets/showcase/valora/tour.mp4)
 
@@ -25,6 +25,24 @@ The launcher is `valora`, the user service is `valora.service`, and the default 
 | **Super + S** | View the calendar, daylight arc and forecast |
 | **Super + W** | Browse wallpapers and transitions |
 | **Super + Esc** | Open settings |
+
+## Music player
+
+| ![Three lyric modes in Valora](assets/showcase/valora/lyrics.gif) | **Flow** follows the song. Click a line to jump to it when the player supports seeking.<br><br>**Focus** displays one large phrase at a time.<br><br>**Karaoke** shows line progress and highlights words when individual timestamps are available. |
+| :---: | :--- |
+
+Open **Edit widgets → Media and live context**, select Classic and start an MPRIS player. Switch modes on the card or under **More settings → Media & OSD → Media overlay**. Compact cards show the current line.
+
+<details>
+<summary>Use local lyrics or correct a timing offset</summary>
+
+Save a UTF-8 file in `~/.config/valora/lyrics/` and click the refresh button on the card. Use `Artist - Title.lrc` or `Artist - Title.txt`, replacing any `/` with `_`. Valora reads local files up to 512 KiB, preferring LRC over TXT. When no matching file is available, Valora queries LRCLIB with track metadata.
+
+Add `[offset:200]` to an LRC file to show lyrics 200 ms earlier. Use word timestamps such as `[00:02.00]<00:02.00>Light <00:02.70>returns` for karaoke. You can scroll untimed text manually.
+
+The recording uses a test MPRIS player and original sample lyrics. The cover is [Evening Glow](assets/wallpapers/catalog.json) by Ian Hex, LGPLv3.
+
+</details>
 
 ## Settings and wallpapers
 

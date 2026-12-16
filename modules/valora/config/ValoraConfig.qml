@@ -170,6 +170,7 @@ Singleton {
     property string mediaOverlayPosition: "bottom-right"
     property string mediaOverlayGamingPosition: "bottom-right"
     property int mediaOverlayGamingAutoHideSeconds: 8
+    property string widgetLyricMode: "flow"
     property string lyricEffectMode: "gentle"
     property bool integrationMode: true
     property string themePreset: "valora-dark"
@@ -540,6 +541,10 @@ Singleton {
         return allowed.includes(requested) ? requested : 8
     }
 
+    function sanitizeWidgetLyricMode(value): string {
+        return ["flow", "focus", "karaoke"].includes(value) ? value : "flow"
+    }
+
     function sanitizeLyricEffectMode(value): string {
         const requested = String(value ?? "").toLowerCase()
         return ["off", "gentle", "expressive"].includes(requested) ? requested : "gentle"
@@ -854,6 +859,7 @@ Singleton {
                 mediaOverlayPosition: root.sanitizeMediaOverlayPosition(root.mediaOverlayPosition),
                 mediaOverlayGamingPosition: root.sanitizeMediaOverlayPosition(root.mediaOverlayGamingPosition),
                 mediaOverlayGamingAutoHideSeconds: root.sanitizeMediaOverlayGamingAutoHideSeconds(root.mediaOverlayGamingAutoHideSeconds),
+                widgetLyricMode: root.sanitizeWidgetLyricMode(root.widgetLyricMode),
                 lyricEffectMode: root.sanitizeLyricEffectMode(root.lyricEffectMode),
                 integrationMode: root.integrationMode,
                 themePreset: root.themePreset
@@ -1079,6 +1085,7 @@ Singleton {
         root.assignIfPresent(features, "mediaOverlayPosition", value => root.mediaOverlayPosition = root.sanitizeMediaOverlayPosition(value))
         root.assignIfPresent(features, "mediaOverlayGamingPosition", value => root.mediaOverlayGamingPosition = root.sanitizeMediaOverlayPosition(value))
         root.assignIfPresent(features, "mediaOverlayGamingAutoHideSeconds", value => root.mediaOverlayGamingAutoHideSeconds = root.sanitizeMediaOverlayGamingAutoHideSeconds(value))
+        root.assignIfPresent(features, "widgetLyricMode", value => root.widgetLyricMode = root.sanitizeWidgetLyricMode(value))
         root.assignIfPresent(features, "lyricEffectMode", value => root.lyricEffectMode = root.sanitizeLyricEffectMode(value))
         root.assignIfPresent(features, "integrationMode", value => root.integrationMode = Boolean(value))
         root.assignIfPresent(features, "themePreset", value => root.themePreset = String(value || "valora-dark"))
@@ -1264,6 +1271,7 @@ Singleton {
     onMediaOverlayPositionChanged: scheduleSave()
     onMediaOverlayGamingPositionChanged: scheduleSave()
     onMediaOverlayGamingAutoHideSecondsChanged: scheduleSave()
+    onWidgetLyricModeChanged: scheduleSave()
     onLyricEffectModeChanged: scheduleSave()
     onIntegrationModeChanged: scheduleSave()
     onThemePresetChanged: scheduleSave()

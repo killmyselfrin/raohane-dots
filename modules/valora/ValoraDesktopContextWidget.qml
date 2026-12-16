@@ -10,6 +10,8 @@ ValoraSurface {
     readonly property string coverUrl: root.hasMedia ? String(ValoraMedia.artUrl ?? "") : ""
     readonly property bool expanded: height >= 290 && width >= 300
     property bool showLyrics: true
+    readonly property bool readable: root.hasMedia && !ValoraLyrics.instrumental && ValoraLyrics.displayLines.length > 0
+    readonly property bool miniLyrics: !root.expanded && root.hasMedia && root.showLyrics && ValoraLyrics.syncedAvailable
     implicitHeight: root.hasMedia && !root.compact ? 360 : 176
     surfaceRadius: ValoraTheme.radiusHero
     idleColor: ValoraTheme.surfaceDeep
@@ -30,8 +32,8 @@ ValoraSurface {
     }
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 12
+        anchors.margins: root.expanded ? 16 : 10
+        spacing: 8
         RowLayout {
             Layout.fillWidth: true
             spacing: 16
@@ -95,19 +97,21 @@ ValoraSurface {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                spacing: 5
+                spacing: root.expanded ? 4 : 2
                 Text {
                     font.family: ValoraTheme.interfaceFont
                     Layout.fillWidth: true
+                    textFormat: Text.PlainText
                     text: root.hasMedia ? (ValoraMedia.title || qsTr("Unknown track")) : qsTr("Your next favourite song")
                     color: ValoraTheme.text
                     font.pixelSize: root.expanded ? 18 : 15
                     font.weight: Font.Bold
-                    maximumLineCount: 2; wrapMode: Text.WordWrap; elide: Text.ElideRight
+                    maximumLineCount: root.expanded && root.height >= 330 ? 2 : 1; wrapMode: Text.WordWrap; elide: Text.ElideRight
                 }
                 Text {
                     font.family: ValoraTheme.interfaceFont
                     Layout.fillWidth: true
+                    textFormat: Text.PlainText
                     text: root.hasMedia ? (ValoraMedia.artist || ValoraMedia.playerName) : qsTr("Start a player to bring this record to life")
                     color: ValoraTheme.textMuted
                     font.pixelSize: 12
@@ -117,9 +121,17 @@ ValoraSurface {
                     font.family: ValoraTheme.interfaceFont
                     visible: root.hasMedia && root.expanded
                     Layout.fillWidth: true
+                    textFormat: Text.PlainText
                     text: ValoraMedia.playerName
                     color: ValoraTheme.accent
                     font.pixelSize: 10; elide: Text.ElideRight
+                }
+                Loader {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 18
+                    visible: active
+                    active: root.miniLyrics && root.visible
+                    sourceComponent: ValoraDesktopLyrics { singleLine: true }
                 }
                 ValoraSlider {
                     Layout.fillWidth: true
@@ -166,13 +178,27 @@ ValoraSurface {
         RowLayout {
             visible: root.expanded
             Layout.fillWidth: true
+            spacing: 5
             ValoraIconButton {
                 icon: "subtitles"; emphasized: root.showLyrics
                 Accessible.name: qsTr("Lyrics")
                 onClicked: root.showLyrics = !root.showLyrics
             }
-            Text { font.family: ValoraTheme.interfaceFont; text: root.showLyrics ? qsTr("Lyrics") : qsTr("Album"); color: ValoraTheme.text; font.pixelSize: 12 }
-            Item { Layout.fillWidth: true }
+            Text {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                font.family: ValoraTheme.interfaceFont
+                text: !root.showLyrics ? qsTr("Album")
+                    : !ValoraLyrics.syncedAvailable ? qsTr("Lyrics")
+                    : modes.currentTitle
+                color: ValoraTheme.text
+                font.pixelSize: 13
+                elide: Text.ElideRight
+            }
+            ValoraDesktopLyricModes {
+                id: modes
+                visible: root.showLyrics && root.hasMedia && ValoraLyrics.syncedAvailable
+            }
             ValoraIconButton {
                 icon: "refresh"; buttonSize: 26
                 visible: root.hasMedia && root.showLyrics
@@ -183,27 +209,23 @@ ValoraSurface {
         Loader {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            active: root.visible && root.expanded && root.showLyrics && root.hasMedia && ValoraLyrics.available
+            active: root.visible && root.expanded && root.showLyrics && root.readable
             visible: active
-            sourceComponent: ValoraMediaLyricsViewport {
-                lines: ValoraLyrics.displayLines
-                syncedAvailable: ValoraLyrics.syncedAvailable
-                syncedIndex: ValoraLyrics.currentLineIndex
-                canSeek: ValoraMedia.canSeek
-                onSeekRequested: time => ValoraMedia.seekRatio(time / Math.max(1, ValoraMedia.length))
-                onSyncedIndexChanged: centerCurrentLine(false)
-            }
+            sourceComponent: ValoraDesktopLyrics {}
         }
         Text {
             font.family: ValoraTheme.interfaceFont
-            visible: root.expanded && (!root.showLyrics || !root.hasMedia || !ValoraLyrics.available)
+            visible: root.expanded && (!root.showLyrics || !root.readable)
             Layout.fillWidth: true
             Layout.fillHeight: true
             verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: Text.AlignHCenter
             text: !root.showLyrics ? (ValoraMedia.album || qsTr("No album information"))
+                : !root.hasMedia ? qsTr("Start playback in any MPRIS player")
                 : ValoraLyrics.loading ? qsTr("Finding lyrics…")
-                : ValoraLyrics.instrumental ? qsTr("Instrumental")
-                : qsTr("Lyrics will appear here when available")
+                : ValoraLyrics.instrumental ? "♫  " + qsTr("Instrumental")
+                : ValoraLyrics.errorText || qsTr("Lyrics will appear here when available")
+            textFormat: Text.PlainText
             color: ValoraTheme.textMuted
             font.pixelSize: 13
             wrapMode: Text.WordWrap

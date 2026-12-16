@@ -8,6 +8,8 @@ Valora runtime does not need curl/jq or a long-lived network daemon.
 from __future__ import annotations
 
 import json
+import os
+from pathlib import Path
 import re
 import sys
 import urllib.error
@@ -96,8 +98,8 @@ def record_matches(record: Any, meta: dict[str, Any], strict_duration: bool = Fa
 
     wanted_duration = float(meta.get("duration") or 0)
     record_duration = float(record.get("duration") or 0)
-    if strict_duration and wanted_duration > 0 and record_duration > 0:
-        return abs(wanted_duration - record_duration) <= 4
+    if wanted_duration > 0 and record_duration > 0:
+        return abs(wanted_duration - record_duration) <= (4 if strict_duration else 10)
     return True
 
 
@@ -168,10 +170,39 @@ def compact_record(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def local_record(meta: dict[str, Any]) -> dict[str, Any] | None:
+    """Read an explicit user override, never a path supplied by a player."""
+    base = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config") / "valora/lyrics"
+    name = f"{meta['artist']} - {meta['title']}".replace("/", "_")
+    for suffix in (".lrc", ".txt"):
+        path = base / (name + suffix)
+        try:
+            if path.is_symlink() or not path.is_file() or path.stat().st_size > 512 * 1024:
+                continue
+            text = path.read_text(encoding="utf-8-sig").strip()
+        except (OSError, UnicodeError, ValueError):
+            continue
+        if not text:
+            continue
+        synced = suffix == ".lrc" and re.search(r"\[\d{1,3}:[0-5]\d(?:[.,]\d{1,3})?\]", text)
+        return {
+            "artistName": meta["artist"], "trackName": meta["title"],
+            "albumName": meta["album"], "duration": meta["duration"],
+            "syncedLyrics" if synced else "plainLyrics": text,
+        }
+    return None
+
+
 def resolve(meta: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
+    local = local_record(meta)
+    if local:
+        return "local", local
     exact = {"artist_name": meta["artist"], "track_name": meta["title"]}
     if 1 <= meta["duration"] <= 3600:
-        status, record = request_json("/get", {**exact, "duration": meta["duration"]})
+        query = {**exact, "duration": meta["duration"]}
+        if meta["album"]:
+            query["album_name"] = meta["album"]
+        status, record = request_json("/get", query)
         if status == 200 and record_matches(record, meta, True):
             return "exact-duration", record
 

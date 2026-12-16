@@ -44,6 +44,9 @@ required=(
   install/arch/features.txt
   modules/valora
   modules/valora/qmldir
+  modules/valora/ValoraDesktopLyricModes.qml
+  modules/valora/ValoraDesktopLyrics.qml
+  modules/valora/ValoraLyricTiming.js
   modules/valora/ValoraDesktopWidgets.qml
   modules/valora/ValoraDayPanel.qml
   modules/valora/ValoraDesktopEditGrid.qml

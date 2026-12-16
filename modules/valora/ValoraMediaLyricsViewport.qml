@@ -7,6 +7,8 @@ ListView {
 
     property var lines: []
     property bool focusMode: false
+    property int lineSize: 10
+    property bool softenEdges: false
     property bool syncedAvailable: false
     property int syncedIndex: -1
     property bool canSeek: false
@@ -28,6 +30,7 @@ ListView {
     cacheBuffer: root.focusMode ? height * 1.5 : 0
 
     function centerCurrentLine(animated: bool): void {
+        scrollAnimation.stop()
         if (!root.syncedAvailable || root.syncedIndex < 0 || root.count <= 0)
             return
 
@@ -37,12 +40,11 @@ ListView {
             return
         }
 
-        const maxContentY = Math.max(0, root.contentHeight - root.height)
-        const targetContentY = Math.max(0, Math.min(maxContentY,
+        const maxContentY = root.originY + Math.max(0, root.contentHeight - root.height)
+        const targetContentY = Math.max(root.originY, Math.min(maxContentY,
             item.y + item.height / 2 - root.height / 2))
 
         if (animated && ValoraMotion.enabled) {
-            scrollAnimation.stop()
             scrollAnimation.from = root.contentY
             scrollAnimation.to = targetContentY
             scrollAnimation.start()
@@ -50,6 +52,8 @@ ListView {
             root.contentY = targetContentY
         }
     }
+
+    onMovementStarted: scrollAnimation.stop()
 
     NumberAnimation {
         id: scrollAnimation
@@ -64,6 +68,13 @@ ListView {
         required property int index
 
         width: ListView.view.width
+        opacity: {
+            if (!root.softenEdges || !root.syncedAvailable || root.height < 95 || current) return 1
+            const top = y - root.contentY
+            const distance = Math.min(top + height / 2, root.height - top - height / 2)
+            return Math.max(0, Math.min(1, (distance - 3) / 18))
+        }
+        lineSize: root.lineSize
         lineData: modelData
         current: root.syncedAvailable && index === root.syncedIndex
         focusMode: root.focusMode

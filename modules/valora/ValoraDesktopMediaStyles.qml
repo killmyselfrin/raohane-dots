@@ -13,7 +13,9 @@ ValoraSurface {
     property bool compact: false
     property string faceStyle: "minimal"
 
+    readonly property bool tight: width < 375
     readonly property bool aurora: faceStyle === "aurora"
+    readonly property bool miniLyrics: root.hasMedia && ValoraLyrics.syncedAvailable
     readonly property bool hasMedia: ValoraMedia.available
     readonly property string artwork: hasMedia ? String(ValoraMedia.artUrl ?? "") : ""
 
@@ -39,7 +41,7 @@ ValoraSurface {
         spacing: root.compact ? 9 : 13
 
         Rectangle {
-            Layout.preferredWidth: root.aurora ? (root.compact ? 80 : 100) : 4
+            Layout.preferredWidth: root.aurora ? Math.min(root.width * 0.26, root.compact ? 80 : 100) : 4
             Layout.fillHeight: true
             radius: root.aurora ? 12 : 2
             color: root.aurora ? ValoraTheme.surfaceDeep : ValoraTheme.accent
@@ -84,7 +86,10 @@ ValoraSurface {
                 }
 
                 Text {
-                    text: root.aurora ? qsTr("AURORA / NOW PLAYING") : qsTr("NOW PLAYING")
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    elide: Text.ElideRight
+                    text: root.aurora && !root.tight ? qsTr("AURORA / NOW PLAYING") : qsTr("NOW PLAYING")
                     color: ValoraTheme.textMuted
                     font.pixelSize: 9
                     font.weight: Font.DemiBold
@@ -94,6 +99,8 @@ ValoraSurface {
                 Item { Layout.fillWidth: true }
 
                 Text {
+                    visible: !root.tight
+                    textFormat: Text.PlainText
                     text: root.hasMedia ? (ValoraMedia.playerName || qsTr("Player")) : qsTr("No media")
                     color: ValoraTheme.textFaint
                     font.pixelSize: 8
@@ -107,11 +114,12 @@ ValoraSurface {
             Text {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
+                textFormat: Text.PlainText
                 text: root.hasMedia ? (ValoraMedia.title || qsTr("Unknown track")) : qsTr("Ready for your music")
                 color: ValoraTheme.text
                 font.pixelSize: root.aurora ? (root.compact ? 13 : 16) : 15
                 font.weight: Font.DemiBold
-                maximumLineCount: 2
+                maximumLineCount: root.miniLyrics ? 1 : 2
                 wrapMode: Text.WordWrap
                 elide: Text.ElideRight
             }
@@ -119,6 +127,7 @@ ValoraSurface {
             Text {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
+                textFormat: Text.PlainText
                 text: root.hasMedia ? (ValoraMedia.artist || ValoraMedia.album || qsTr("Unknown artist"))
                     : qsTr("Start playback in any MPRIS player")
                 color: root.aurora ? ValoraTheme.accent : ValoraTheme.textMuted
@@ -126,6 +135,13 @@ ValoraSurface {
                 elide: Text.ElideRight
             }
 
+            Loader {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 18
+                active: root.miniLyrics && root.visible
+                visible: active
+                sourceComponent: ValoraDesktopLyrics { singleLine: true }
+            }
             Item { Layout.fillHeight: true }
 
             Rectangle {
@@ -144,7 +160,7 @@ ValoraSurface {
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 7
+                spacing: root.tight ? 3 : 7
 
                 Text {
                     text: root.hasMedia ? ValoraMedia.formatTime(ValoraMedia.position) : "0:00"
@@ -174,6 +190,7 @@ ValoraSurface {
                 Item { Layout.fillWidth: true }
 
                 Text {
+                    visible: parent.width >= 170
                     text: root.hasMedia ? ValoraMedia.formatTime(ValoraMedia.length) : "0:00"
                     font.pixelSize: 9
                     color: ValoraTheme.textFaint
