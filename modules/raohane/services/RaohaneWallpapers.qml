@@ -17,9 +17,35 @@ Singleton {
     readonly property string defaultFolderPath: RaohaneConfig.wallpaperDirectory.length > 0
         ? RaohaneConfig.wallpaperDirectory
         : RaohanePaths.join(RaohanePaths.bundledWallpaperDirectory, "nature")
-    property alias directory: folderModel.folder
-    readonly property string effectiveDirectory: root.cleanPath(folderModel.folder.toString())
-    property alias folderModel: folderModel
+    property alias directory: imageFiles.folder
+    readonly property string effectiveDirectory: root.cleanPath(imageFiles.folder.toString())
+    property bool videosOnly: false
+    readonly property var folderModel: videosOnly ? (useSamples ? samples : localVideos) : imageFiles
+    readonly property bool useSamples: videosOnly && localVideos.status === FolderListModel.Ready
+        && localVideos.count === 0 && (!effectiveSearchQuery || (allVideos.status === FolderListModel.Ready && allVideos.count === 0))
+    readonly property string videoPattern: effectiveSearchQuery.trim() ? "*" + effectiveSearchQuery.trim().replace(/\s+/g, "*") + "*" : "*"
+    FolderListModel {
+        id: allVideos
+        folder: root.directory
+        showDirs: false
+        caseSensitive: false
+        nameFilters: root.videoExtensions.map(ext => "*." + ext)
+    }
+    FolderListModel {
+        id: localVideos
+        folder: root.directory
+        showDirs: false
+        caseSensitive: false
+        nameFilters: root.videoExtensions.map(ext => root.videoPattern + "." + ext)
+        sortField: FolderListModel.Time
+    }
+    FolderListModel {
+        id: samples
+        folder: Qt.resolvedUrl(RaohanePaths.join(RaohanePaths.bundledWallpaperDirectory, "motion"))
+        showDirs: false
+        caseSensitive: false
+        nameFilters: [root.videoPattern + ".mp4"]
+    }
     property string searchQuery: ""
     property string effectiveSearchQuery: ""
     readonly property list<string> videoExtensions: ["mp4", "webm", "mkv", "mov", "avi"]
@@ -76,6 +102,10 @@ Singleton {
     }
 
     function generatedVideoPosterUrl(path: string): string {
+        const bundled = RaohanePaths.join(RaohanePaths.bundledWallpaperDirectory, "motion")
+        const clean = root.cleanPath(path)
+        if (clean === bundled + "/Aurora.mp4" || clean === bundled + "/Ember.mp4")
+            return RaohanePaths.fileUrl(clean.slice(0, -4) + ".jpg")
         const stored = root.generatedVideoPosters[root.cleanPath(path)] ?? ""
         return stored.length > 0 ? "file://" + stored : ""
     }
@@ -216,8 +246,8 @@ Singleton {
     }
 
     function navigateUp(): void {
-        if (folderModel.parentFolder)
-            folderModel.folder = folderModel.parentFolder
+        if (imageFiles.parentFolder)
+            imageFiles.folder = imageFiles.parentFolder
     }
 
     function navigateBack(): void {
@@ -225,7 +255,7 @@ Singleton {
             return
         root.currentFolderHistoryIndex--
         root.historyNavigationLock = true
-        folderModel.folder = root.folderHistory[root.currentFolderHistoryIndex]
+        imageFiles.folder = root.folderHistory[root.currentFolderHistoryIndex]
     }
 
     function navigateForward(): void {
@@ -233,7 +263,7 @@ Singleton {
             return
         root.currentFolderHistoryIndex++
         root.historyNavigationLock = true
-        folderModel.folder = root.folderHistory[root.currentFolderHistoryIndex]
+        imageFiles.folder = root.folderHistory[root.currentFolderHistoryIndex]
     }
 
     function openFallbackPicker(darkMode = true, startDir = ""): void {
@@ -284,7 +314,7 @@ Singleton {
         property string pathToCheck: ""
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0) {
-                folderModel.folder = Qt.resolvedUrl(directoryProbe.pathToCheck)
+                imageFiles.folder = Qt.resolvedUrl(directoryProbe.pathToCheck)
                 RaohaneConfig.wallpaperDirectory = directoryProbe.pathToCheck
             }
         }
@@ -328,10 +358,10 @@ Singleton {
     }
 
     FolderListModel {
-        id: folderModel
+        id: imageFiles
         folder: Qt.resolvedUrl(root.defaultFolderPath)
         caseSensitive: false
-        nameFilters: root.extensions.map(extension => {
+        nameFilters: root.extensions.filter(ext => !root.videoExtensions.includes(ext)).map(extension => {
             const query = root.effectiveSearchQuery.trim().replace(/\s+/g, "*")
             return query.length > 0 ? `*${query}*.${extension}` : `*.${extension}`
         })
@@ -357,10 +387,10 @@ Singleton {
 
     function rebuildWallpaperList(): void {
         const next = []
-        for (let index = 0; index < folderModel.count; index++) {
-            if (folderModel.get(index, "fileIsDir"))
+        for (let index = 0; index < imageFiles.count; index++) {
+            if (imageFiles.get(index, "fileIsDir"))
                 continue
-            const path = root.cleanPath(folderModel.get(index, "filePath") || folderModel.get(index, "fileURL"))
+            const path = root.cleanPath(imageFiles.get(index, "filePath") || imageFiles.get(index, "fileURL"))
             if (path.length > 0)
                 next.push(path)
         }
@@ -512,7 +542,7 @@ Singleton {
         function onWallpaperMonitorsChanged(): void { root.changed() }
         function onWallpaperDirectoryChanged(): void {
             const configured = RaohaneConfig.wallpaperDirectory
-            if (configured.length > 0 && root.cleanPath(folderModel.folder.toString()) !== configured)
+            if (configured.length > 0 && root.cleanPath(imageFiles.folder.toString()) !== configured)
                 root.setDirectory(configured)
         }
     }
@@ -525,7 +555,7 @@ Singleton {
     }
 
     Component.onCompleted: {
-        root.folderHistory = [folderModel.folder]
+        root.folderHistory = [imageFiles.folder]
         root.currentFolderHistoryIndex = 0
         root.rebuildWallpaperList()
         if (RaohaneConfig.ready)

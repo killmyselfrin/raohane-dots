@@ -217,6 +217,14 @@ Scope {
                     }
                 }
 
+                Rectangle {
+                    anchors.fill: parent
+                    visible: RaohaneConfig.barStylePreset === "mosaic" && RaohaneConfig.barShowBackground
+                        && barWindow.surfaceStyle === "hug" && !barWindow.chromaticFlowEnabled
+                    color: RaohaneTheme.background
+                    opacity: RaohaneConfig.barOpacity
+                }
+
                 RaohaneSurface {
                     id: panelSurface
                     // Halo is one continuous glass surface. Keep the same

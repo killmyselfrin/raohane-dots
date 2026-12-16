@@ -36,7 +36,7 @@ RaohaneSurface {
         Rectangle {
             objectName: "wallpaperPreview"
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.max(144, Math.min(186, Math.round(width * 0.24)))
+            Layout.preferredHeight: Math.max(144, Math.min(190, Math.round(width * 0.18)))
             color: RaohaneTheme.backgroundElevated
             clip: true
 
@@ -82,6 +82,19 @@ RaohaneSurface {
                     font.pixelSize: RaohaneTheme.typeLabel
                 }
             }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            color: RaohaneTheme.borderFaint
+        }
+
+        RaohaneShellColors {
+            objectName: "wallpaperPalette"
+            Layout.fillWidth: true
+            Layout.preferredHeight: implicitHeight
+            embedded: true
         }
 
         GridLayout {
@@ -138,18 +151,6 @@ RaohaneSurface {
                     onTriggered: root.editColorsRequested()
                 }
             }
-        }
-
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 1
-            color: RaohaneTheme.borderFaint
-        }
-
-        RaohaneShellColors {
-            Layout.fillWidth: true
-            Layout.preferredHeight: implicitHeight
-            embedded: true
         }
     }
 

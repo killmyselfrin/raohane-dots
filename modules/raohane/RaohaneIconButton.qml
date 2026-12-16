@@ -4,6 +4,7 @@ RaohaneSurface {
     id: root
 
     required property string icon
+    property real iconOffset: 0
     property int buttonSize: 30
     property int iconSize: 17
     property bool emphasized: false
@@ -25,6 +26,7 @@ RaohaneSurface {
 
     RaohaneIcon {
         anchors.centerIn: parent
+        anchors.horizontalCenterOffset: root.iconOffset
         text: root.icon
         iconSize: root.iconSize
         fill: root.filledWhenActive

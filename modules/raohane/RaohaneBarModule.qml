@@ -28,6 +28,9 @@ Item {
     property var primaryAction: null
     property var transientAction: null
 
+    readonly property bool mosaic: !root.vertical && RaohaneConfig.barStylePreset === "mosaic"
+    readonly property bool showReadout: root.mosaic && root.densityMode === "full"
+        && (root.screen?.width ?? 0) >= 1180
     readonly property bool vertical: orientation === "vertical"
     readonly property bool known: RaohaneBarModuleRegistry.supports(moduleId, orientation)
     readonly property bool chromaticBackground: !root.vertical
@@ -184,9 +187,11 @@ Item {
         // Do not stack a neutral semi-opaque rectangle over a chromatic
         // island. Hover and active controls retain their own local feedback.
         idleColor: root.chromaticBackground ? "transparent"
+            : root.mosaic ? (["clock", "workspaces", "context"].includes(root.moduleId)
+                ? "transparent" : RaohaneTheme.surfaceBright)
             : (RaohaneConfig.barShadow ? RaohaneTheme.surfaceRaised : RaohaneTheme.surface)
-        showInnerRim: !root.chromaticBackground
-        border.width: root.chromaticBackground ? 0 : 1
+        showInnerRim: !root.mosaic && !root.chromaticBackground
+        border.width: root.mosaic || root.chromaticBackground ? 0 : 1
     }
 
     Loader {
@@ -348,15 +353,36 @@ Item {
     Component {
         id: clockComponent
 
-        RaohaneClock {
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.requestPrimary("calendar")
+        RowLayout {
+            spacing: 6
+            RaohaneClock {
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.requestPrimary("calendar")
+                }
+                showDate: root.showDate
+                compactMode: root.compactClock
+                active: root.hostActive
             }
-            showDate: root.showDate
-            compactMode: root.compactClock
-            active: root.hostActive
+
+            RaohaneIconButton {
+                visible: !root.vertical && !root.compactClock && RaohaneConfig.barStylePreset === "mosaic"
+                icon: "partly_cloudy_day"
+                buttonSize: 28
+                iconSize: 18
+                transparentIdle: true
+                Accessible.name: qsTr("Weather")
+                onClicked: RaohaneSettingsRouter.request("weather", "")
+            }
+            Text {
+                visible: !root.vertical && !root.compactClock && RaohaneConfig.barStylePreset === "mosaic"
+                    && RaohaneConfig.weatherEnabled && RaohaneWeather.available
+                text: RaohaneWeather.temperature
+                font.family: RaohaneTheme.interfaceFont
+                font.pixelSize: 12
+                color: RaohaneTheme.text
+            }
         }
     }
 
@@ -435,6 +461,8 @@ Item {
         id: verticalNetworkComponent
 
         VerticalButton {
+            readout: root.showReadout ? (RaohaneNetwork.ethernet ? qsTr("Ethernet")
+                : RaohaneNetwork.wifiConnected ? RaohaneNetwork.networkName : qsTr("Offline")) : ""
             icon: RaohaneNetwork.materialSymbol
             emphasized: RaohaneNetwork.wifiConnected || RaohaneNetwork.ethernet
             onTriggered: root.requestRadioPanel("wifi")
@@ -532,6 +560,7 @@ Item {
         id: verticalAudioComponent
 
         VerticalButton {
+            readout: root.showReadout ? Math.round(RaohaneAudio.volume * 100) + "%" : ""
             icon: RaohaneAudio.muted ? "volume_off"
                 : (RaohaneAudio.volume > 0.66 ? "volume_up"
                     : RaohaneAudio.volume > 0.05 ? "volume_down" : "volume_mute")
@@ -590,9 +619,25 @@ Item {
         id: button
 
         property int badgeCount: 0
+        property string readout: ""
         signal triggered()
 
-        implicitWidth: 36
+        iconOffset: -caption.width / 2
+        implicitWidth: 36 + caption.width
+        Text {
+            id: caption
+            anchors.right: parent.right
+            anchors.rightMargin: 7
+            anchors.verticalCenter: parent.verticalCenter
+            text: button.readout
+            textFormat: Text.PlainText
+            font.family: RaohaneTheme.interfaceFont
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+            width: Math.min(78, implicitWidth)
+            elide: Text.ElideRight
+            color: RaohaneTheme.text
+        }
         implicitHeight: 36
         buttonSize: 36
         iconSize: 16

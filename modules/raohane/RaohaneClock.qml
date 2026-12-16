@@ -24,7 +24,7 @@ Item {
         root.use24Hour
             ? (root.showSeconds ? "HH:mm:ss" : "HH:mm")
             : (root.showSeconds ? "h:mm:ss AP" : "h:mm AP"))
-    readonly property string dateText: Qt.formatDate(root.now,
+    readonly property string dateText: Qt.locale(RaohaneI18n.language).toString(root.now,
         root.dateFormat === "numeric" ? "dd.MM"
             : root.dateFormat === "compact" ? "d MMM"
             : "ddd d MMM")
@@ -53,7 +53,7 @@ Item {
 
         Text {
             font.family: RaohaneTheme.interfaceFont
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: Qt.AlignCenter
             text: root.timeText
             color: root.stacked ? RaohaneTheme.accent : RaohaneTheme.text
             font.pixelSize: root.stacked ? 15 : root.compactMode ? RaohaneTheme.typeLabel : RaohaneTheme.typeClock
@@ -63,7 +63,7 @@ Item {
 
         Rectangle {
             visible: root.effectiveShowDate && !root.stacked
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: Qt.AlignCenter
             Layout.preferredWidth: 1
             Layout.preferredHeight: 13
             color: RaohaneTheme.borderFaint
@@ -72,7 +72,7 @@ Item {
         Text {
             font.family: RaohaneTheme.interfaceFont
             visible: root.effectiveShowDate
-            Layout.alignment: Qt.AlignVCenter
+            Layout.alignment: Qt.AlignCenter
             text: root.dateText
             color: RaohaneTheme.textMuted
             font.pixelSize: root.stacked ? 10 : RaohaneTheme.typeTiny

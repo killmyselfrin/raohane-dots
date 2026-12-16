@@ -114,7 +114,7 @@ for contract in \
   'id: previewFade' \
   'asynchronous: true' \
   'onFinished: root.finishPreview()' \
-  'Layout.preferredWidth: Math.min(root.width - 28, 480)'; do
+  'Layout.preferredWidth: Math.min(root.width - 28, 174)'; do
   rg -Fq "$contract" "$cinema" || fail "cinematic preview/crossfade lost $contract"
 done
 rg -Fq 'function onEntryHighlighted(path: string): void' "$selector" \

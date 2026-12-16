@@ -58,8 +58,8 @@
         "workspaces"
       ],
       "center": [
-        "clock",
-        "context"
+        "context",
+        "clock"
       ],
       "right": [
         "tray",
@@ -98,8 +98,8 @@
     "workspaceCount": 6,
     "workspaceStyle": "dots",
     "clock24Hour": true,
-    "clockShowSeconds": false,
-    "clockDateFormat": "short",
+    "clockShowSeconds": true,
+    "clockDateFormat": "compact",
     "stylePreset": "mosaic",
     "surfaceStyle": "hug",
     "groupStyle": "segmented"

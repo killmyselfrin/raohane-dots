@@ -21,6 +21,20 @@ Item {
         { id: "wave", title: qsTr("Silk wave"), detail: qsTr("A flowing edge") },
         { id: "lens", title: qsTr("Lens"), detail: qsTr("A ring of refracted light") },
         { id: "blinds", title: qsTr("Glass blinds"), detail: qsTr("Staggered vertical strips") },
+        { id: "swipe", title: qsTr("Diagonal"), detail: qsTr("Diagonal") },
+        { id: "paint", title: qsTr("Brush"), detail: qsTr("Brush") },
+        { id: "clock", title: qsTr("Clock"), detail: qsTr("Clock") },
+        { id: "hex", title: qsTr("Honeycomb"), detail: qsTr("Honeycomb") },
+        { id: "ink", title: qsTr("Ink"), detail: qsTr("Ink") },
+        { id: "spiral", title: qsTr("Spiral"), detail: qsTr("Spiral") },
+        { id: "curtain", title: qsTr("Curtains"), detail: qsTr("Curtains") },
+        { id: "diamond", title: qsTr("Diamond"), detail: qsTr("Diamond") },
+        { id: "tide", title: qsTr("Tide"), detail: qsTr("Tide") },
+        { id: "petals", title: qsTr("Petals"), detail: qsTr("Petals") },
+        { id: "prism", title: qsTr("Prism"), detail: qsTr("Prism") },
+        { id: "ripple", title: qsTr("Ripples"), detail: qsTr("Ripples") },
+        { id: "shutter", title: qsTr("Shutter"), detail: qsTr("Shutter") },
+        { id: "rain", title: qsTr("Rain"), detail: qsTr("Rain") },
         { id: "zoom", title: qsTr("Zoom"), detail: qsTr("Gentle camera movement") },
         { id: "fade", title: qsTr("Fade"), detail: qsTr("A quiet crossfade") },
         { id: "wipe", title: qsTr("Wipe"), detail: qsTr("Reveal from left to right") },
@@ -126,74 +140,6 @@ Item {
                     onEditColorsRequested: RaohaneSettingsRouter.request("themes", "")
                 }
 
-                Text {
-                    text: qsTr("Wallpaper picker")
-                    font.pixelSize: RaohaneTheme.typeTitle
-                    font.weight: Font.DemiBold
-                    color: RaohaneTheme.text
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 8
-                    Repeater {
-                        model: [qsTr("Classic"), qsTr("Grid"), qsTr("Gallery")]
-                        delegate: RaohaneSurface {
-                            id: styleCard
-                            required property int index
-                            required property string modelData
-                            readonly property string styleKey: ["classic", "grid", "gallery"][index]
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            Layout.preferredHeight: 90
-                            surfaceRadius: RaohaneTheme.radiusSmall
-                            active: RaohaneConfig.wallpaperPickerStyle === styleKey
-                            hovered: styleMouse.containsMouse || activeFocus
-                            activeFocusOnTab: true
-                            Accessible.role: Accessible.RadioButton
-                            Accessible.name: modelData
-                            Accessible.checked: active
-                            function choose(): void { RaohaneConfig.wallpaperPickerStyle = styleKey }
-                            Keys.onSpacePressed: choose()
-                            Keys.onReturnPressed: choose()
-                            Accessible.onPressAction: choose()
-                            Grid {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                y: 7
-                                columns: styleCard.index === 1 ? 4 : 5
-                                spacing: 3
-                                Repeater {
-                                    model: styleCard.index === 1 ? 8 : 5
-                                    delegate: Rectangle {
-                                        required property int index
-                                        width: Math.max(4, Math.min(32, (styleCard.width - 36) / 5))
-                                        height: styleCard.index === 1 ? 25 : 53
-                                        radius: 3
-                                        scale: styleCard.index === 2 ? 1 - Math.abs(index - 2) * 0.17 : 1
-                                        rotation: styleCard.index === 0 ? 12 : 0
-                                        color: styleCard.active ? RaohaneTheme.accent : RaohaneTheme.textMuted
-                                        opacity: 1 - Math.abs(index % 5 - 2) * 0.24
-                                    }
-                                }
-                            }
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                anchors.bottom: parent.bottom
-                                anchors.bottomMargin: 8
-                                text: styleCard.modelData
-                                font.pixelSize: RaohaneTheme.typeClock
-                                color: RaohaneTheme.text
-                            }
-                            MouseArea {
-                                id: styleMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: styleCard.choose()
-                            }
-                        }
-                    }
-                }
-
                 RaohaneSurface {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 58
@@ -245,6 +191,89 @@ Item {
                     }
                 }
 
+
+                Text {
+                    text: qsTr("Wallpaper picker")
+                    font.pixelSize: RaohaneTheme.typeTitle
+                    font.weight: Font.DemiBold
+                    color: RaohaneTheme.text
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Repeater {
+                        model: [qsTr("Classic"), qsTr("Grid"), qsTr("Gallery")]
+                        delegate: RaohaneSurface {
+                            id: styleCard
+                            required property int index
+                            required property string modelData
+                            readonly property string styleKey: ["classic", "grid", "gallery"][index]
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            Layout.preferredHeight: Math.min(154, Math.max(108, root.width * 0.18))
+                            surfaceRadius: RaohaneTheme.radiusSmall
+                            active: RaohaneConfig.wallpaperPickerStyle === styleKey
+                            hovered: styleMouse.containsMouse || activeFocus
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: modelData
+                            Accessible.checked: active
+                            function choose(): void { RaohaneConfig.wallpaperPickerStyle = styleKey }
+                            Keys.onSpacePressed: choose()
+                            Keys.onReturnPressed: choose()
+                            Accessible.onPressAction: choose()
+                            Rectangle {
+                                id: sample
+                                anchors { fill: parent; margins: 6; bottomMargin: 30 }
+                                color: RaohaneTheme.surfaceDeep
+                                radius: 8
+                                clip: true
+                                readonly property bool gridMode: styleCard.index === 1
+                                readonly property bool classicMode: styleCard.index === 0
+                                Repeater {
+                                    model: sample.gridMode ? 12 : 5
+                                    delegate: Rectangle {
+                                        required property int index
+                                        id: miniTile
+                                        readonly property int distance: Math.abs(index - 2)
+                                        readonly property real slotWidth: sample.width / 5
+                                        width: sample.gridMode ? sample.width / 4 - 4
+                                            : slotWidth * (index === 2 ? 1.52 : 0.94)
+                                        height: sample.gridMode ? sample.height / 3 - 4
+                                            : sample.height * (0.88 - distance * 0.14)
+                                        x: sample.gridMode ? index % 4 * sample.width / 4 + 2
+                                            : (index + 0.5) * slotWidth - width / 2
+                                        y: sample.gridMode ? Math.floor(index / 4) * sample.height / 3 + 2
+                                            : (sample.height - height) / 2
+                                        z: sample.gridMode ? 0 : 3 - distance
+                                        radius: 3
+                                        transform: Shear { xFactor: sample.classicMode ? -0.28 : 0; origin.y: miniTile.height / 2 }
+                                        gradient: Gradient {
+                                            GradientStop { position: 0; color: styleCard.active ? RaohaneTheme.accent : RaohaneTheme.textMuted }
+                                            GradientStop { position: 1; color: styleCard.active ? RaohaneTheme.accentSecondary : RaohaneTheme.surfaceBright }
+                                        }
+                                        opacity: sample.gridMode ? 0.8 : 1 - distance * 0.24
+                                    }
+                                }
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 8
+                                text: styleCard.modelData
+                                font.pixelSize: RaohaneTheme.typeClock
+                                color: RaohaneTheme.text
+                            }
+                            MouseArea {
+                                id: styleMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: styleCard.choose()
+                            }
+                        }
+                    }
+                }
 
             }
             ColumnLayout {
@@ -306,7 +335,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     enabled: RaohaneConfig.wallpaperTransitionMode === "random"
-                        || ["zoom", "lens", "wave", "blinds"].includes(RaohaneConfig.wallpaperTransitionEffect)
+                        || ["zoom", "lens", "wave", "blinds", "swipe", "paint", "clock", "hex", "ink", "spiral", "curtain", "diamond", "tide", "petals", "prism", "ripple", "shutter", "rain"].includes(RaohaneConfig.wallpaperTransitionEffect)
                     opacity: enabled ? 1 : 0.5
                     Text { text: qsTr("Effect strength"); color: RaohaneTheme.text; font.pixelSize: RaohaneTheme.typeBody }
                     RaohaneSlider {
@@ -424,7 +453,7 @@ Item {
                                 anchors.margins: 10
                                 spacing: 2
                                 Text { text: effectCard.modelData.title; color: "#ffffff"; font.pixelSize: RaohaneTheme.typeBody; font.weight: Font.DemiBold }
-                                Text { text: effectCard.modelData.detail; color: "#c7c9d2"; font.pixelSize: RaohaneTheme.typeCaption }
+                                Text { visible: effectCard.modelData.detail !== effectCard.modelData.title; text: effectCard.modelData.detail; color: "#c7c9d2"; font.pixelSize: RaohaneTheme.typeCaption }
                             }
 
                             MouseArea {

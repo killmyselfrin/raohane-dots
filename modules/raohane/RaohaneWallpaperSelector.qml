@@ -25,6 +25,18 @@ Scope {
     property string targetScreenName: ""
     property bool studioExpanded: false
 
+    Timer {
+        interval: 180
+        running: RaohaneState.wallpaperSelectorOpen && RaohaneConfig.wallpaperPickerStyle === "grid"
+            && RaohaneWallpapers.videosOnly && !RaohaneWallpapers.useSamples
+            && RaohaneWallpapers.folderModel.count > 0
+            && !RaohaneWallpapers.generatedVideoPosterUrl(String(RaohaneWallpapers.folderModel.get(0, "filePath"))).length
+        onTriggered: {
+            if (!RaohaneWallpapers.thumbnailGenerationRunning)
+                RaohaneWallpapers.generateThumbnail("x-large")
+        }
+    }
+
     function isVideo(path: string): bool {
         return RaohaneWallpapers.isVideo(path)
     }
@@ -115,6 +127,9 @@ Scope {
 
             Component.onCompleted: {
                 RaohaneWallpapers.load()
+                root.studioExpanded = false
+                RaohaneWallpapers.searchQuery = ""
+                RaohaneWallpapers.videosOnly = root.isVideo(root.appliedPath()) && RaohaneState.wallpaperSelectorTarget !== "lockWall"
                 root.resetPending()
                 RaohaneFocusGrab.addDismissable(panelWindow)
                 selector.entered = false
@@ -122,6 +137,7 @@ Scope {
             }
             Component.onDestruction: {
                 RaohaneWallpapers.stopPreview()
+                RaohaneWallpapers.videosOnly = false
                 RaohaneFocusGrab.removeDismissable(panelWindow)
             }
 
@@ -213,48 +229,9 @@ Scope {
                             anchors.rightMargin: RaohaneTheme.panelPadding
                             spacing: RaohaneTheme.spacing + 2
 
-                            RaohaneSurface {
-                                Layout.preferredWidth: 40
-                                Layout.preferredHeight: 40
-                                surfaceRadius: RaohaneTheme.radiusLarge
-                                active: true
-                                showSheen: false
-                                showInnerRim: false
-
-                                RaohaneIcon {
-                                    anchors.centerIn: parent
-                                    text: "wallpaper"
-                                    iconSize: 20
-                                    fill: 1
-                                    symbolWeight: 560
-                                    grade: 30
-                                    color: RaohaneTheme.accent
-                                }
-                            }
-
-                            ColumnLayout {
-                                spacing: Math.max(1, RaohaneTheme.spacingTiny - 2)
-
-                                Text {
-                                    text: RaohaneState.wallpaperSelectorTarget === "lockWall"
-                                        ? qsTr("Lock screen wallpaper")
-                                        : qsTr("Wallpaper")
-                                    color: RaohaneTheme.text
-                                    font.pixelSize: RaohaneTheme.typeTitle
-                                    font.weight: Font.DemiBold
-                                }
-
-                                Text {
-                                    text: qsTr("Browse, preview and apply")
-                                    color: RaohaneTheme.textMuted
-                                    font.pixelSize: RaohaneTheme.typeTiny
-                                }
-                            }
-
                             Item { Layout.fillWidth: true }
-
                             RaohaneSurface {
-                                Layout.preferredWidth: 280
+                                Layout.preferredWidth: Math.min(330, selector.width * 0.32)
                                 Layout.preferredHeight: 36
                                 surfaceRadius: RaohaneTheme.radiusLarge
                                 active: searchField.activeFocus
@@ -299,22 +276,31 @@ Scope {
                             }
 
                             FooterButton {
+                                visible: RaohaneState.wallpaperSelectorTarget !== "lockWall"
+                                icon: RaohaneWallpapers.videosOnly ? "image" : "movie"
+                                label: RaohaneWallpapers.videosOnly ? qsTr("Images") : qsTr("Videos")
+                                accent: RaohaneWallpapers.videosOnly
+                                onTriggered: {
+                                    RaohaneWallpapers.stopPreview()
+                                    root.pendingPath = ""
+                                    searchField.clear()
+                                    RaohaneWallpapers.videosOnly = !RaohaneWallpapers.videosOnly
+                                }
+                            }
+                            NavButton {
                                 icon: "tune"
-                                label: qsTr("Studio")
-                                accent: root.studioExpanded
+                                Accessible.name: qsTr("Studio")
                                 onTriggered: root.studioExpanded = !root.studioExpanded
                             }
-
-                            FooterButton {
+                            NavButton {
                                 icon: selector.cinematicMode ? "grid_view" : "view_carousel"
-                                label: RaohaneConfig.wallpaperPickerStyle === "classic" ? qsTr("Grid")
-                                    : RaohaneConfig.wallpaperPickerStyle === "grid" ? qsTr("Gallery") : qsTr("Classic")
+                                Accessible.name: qsTr("Wallpaper picker")
                                 onTriggered: RaohaneConfig.wallpaperPickerStyle = RaohaneConfig.wallpaperPickerStyle === "classic"
                                     ? "grid" : RaohaneConfig.wallpaperPickerStyle === "grid" ? "gallery" : "classic"
                             }
-
                             NavButton {
                                 icon: "casino"
+                                visible: !RaohaneWallpapers.videosOnly
                                 onTriggered: {
                                     RaohaneWallpapers.stopPreview()
                                     RaohaneWallpapers.randomFromCurrentFolder()
@@ -326,6 +312,7 @@ Scope {
                                 icon: "close"
                                 onTriggered: root.close()
                             }
+                            Item { Layout.fillWidth: true }
                         }
                     }
 
@@ -462,7 +449,7 @@ Scope {
                         spacing: 0
 
                         RaohaneSurface {
-                            visible: !selector.cinematicMode
+                            visible: !selector.cinematicMode && root.studioExpanded
                             Layout.preferredWidth: visible ? 176 : 0
                             Layout.fillHeight: true
                             surfaceRadius: 0
@@ -483,8 +470,8 @@ Scope {
                                 Text {
                                     Layout.leftMargin: RaohaneTheme.spacingSmall + 2
                                     text: qsTr("Wallpapers")
-                                    color: RaohaneTheme.textFaint
-                                    font.pixelSize: RaohaneTheme.typeTiny
+                                    color: RaohaneTheme.text
+                                    font.pixelSize: RaohaneTheme.typeTitle
                                     font.weight: Font.DemiBold
                                     font.letterSpacing: 0.8
                                 }
@@ -555,7 +542,7 @@ Scope {
                         }
 
                         Rectangle {
-                            visible: !selector.cinematicMode
+                            visible: !selector.cinematicMode && root.studioExpanded
                             Layout.fillHeight: true
                             Layout.preferredWidth: visible ? 1 : 0
                             color: RaohaneTheme.borderFaint
@@ -572,6 +559,7 @@ Scope {
 
                             RowLayout {
                                 Layout.fillWidth: true
+                                visible: root.studioExpanded || RaohaneWallpapers.effectiveDirectory !== RaohaneWallpapers.defaultFolderPath
                                 Layout.preferredHeight: 34
                                 spacing: RaohaneTheme.spacingSmall
 
@@ -804,9 +792,18 @@ Scope {
                                                 cache: false
                                             }
 
-                                            Rectangle {
+                                            Image {
+                                                id: gridPoster
                                                 anchors.fill: parent
                                                 visible: cell.video
+                                                source: cell.video ? RaohaneWallpapers.generatedVideoPosterUrl(cell.filePath) : ""
+                                                fillMode: Image.PreserveAspectCrop
+                                                asynchronous: true
+                                            }
+
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                visible: cell.video && gridPoster.status !== Image.Ready
                                                 color: RaohaneTheme.surfaceDeep
 
                                                 Column {
@@ -1114,7 +1111,7 @@ Scope {
 
         buttonSize: 30
         iconSize: 15
-        transparentIdle: true
+        transparentIdle: false
         showSheen: false
         hoverScale: 1
         pressedScale: 1

@@ -90,7 +90,24 @@ rg -Fq 'MultiEffect {' "$effect" || fail 'circle reveal effect is missing'
 rg -Fq 'model: root.effectType === "dissolve" ? root.tileCount : 0' "$effect" || fail 'dissolve tiles must load on demand'
 rg -Fq 'x: -parent.x' "$effect" && rg -Fq 'y: -parent.y' "$effect" || fail 'dissolve tiles must align with the full image'
 rg -Fq 'chooseTransitionType' "$background" || fail 'random/custom mode is not consumed by the desktop renderer'
-for effect_name in fade wipe circle dissolve wave lens blinds zoom; do
+# Catch mismatches between the saved effect, the studio and the shader index.
+python3 - "$config" "$effect" <<'PYTHON'
+import json
+from pathlib import Path
+import re
+import sys
+
+config, renderer = (Path(arg).read_text() for arg in sys.argv[1:])
+effects = json.loads(re.search(r'wallpaperEffects: (\[.*?\])', config)[1])
+variants = json.loads(re.search(r'int variant: (\[.*?\])', renderer)[1])
+assert len(set(effects)) == len(effects) == 22
+assert [e for e in effects if e not in ("fade", "wipe", "circle", "dissolve", "zoom")] == variants
+PYTHON
+rg -q '^ +visible: !selector\.cinematicMode$' "$selector" || fail 'missing standalone wallpaper grid'
+rg -Fq 'thumbnailsReady = RaohaneWallpapers.useSamples' modules/raohane/RaohaneWallpaperCinema.qml || fail 'bundled video posters must not wait for local thumbnails'
+rg -Fq 'RaohaneWallpapers.generatedVideoPosterUrl(cell.filePath)' "$selector" || fail 'grid lost video posters'
+
+for effect_name in fade wipe circle dissolve wave lens blinds zoom swipe paint clock hex ink spiral curtain diamond tide petals prism ripple shutter rain; do
   rg -Fq "id: \"$effect_name\"" "$studio" || fail "transition preview missing: $effect_name"
 done
 for key in wallpaperTransitionMode wallpaperTransitionEffect; do
