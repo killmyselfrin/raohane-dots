@@ -68,8 +68,13 @@ rg -Fq 'ValoraWallpapers.previewScreenName ===' "$background" \
   || fail 'preview leaks onto other monitors'
 rg -Fq 'ValoraWallpapers.autoAdvance' "$background" \
   || fail 'background lost native scheduler source selection'
-rg -Fq 'onVideoPreviewPausedChanged' "$background" \
-  || fail 'wallpaper video preview cannot be paused'
+for token in 'pausePreview: backgroundWindow.previewingVideo' '&& ValoraWallpapers.videoPreviewPaused' \
+  'onPausePreviewChanged: Qt.callLater(syncPlayback)' 'if (pausePreview)' 'pause()' 'play()'; do
+  rg -Fq "$token" "$background" || fail "paused previews must resume on application: $token"
+done
+for token in 'if (!idleLayer.ready)' 'firstActive = !firstActive' 'backgroundWindow.idleLayer.path = ""'; do
+  rg -Fq "$token" "$background" || fail "wallpaper handoff lost its decoded layer: $token"
+done
 
 
 # Material Wallpaper Studio and the shared desktop/preview transition renderer.
@@ -87,7 +92,7 @@ rg -Fq 'ValoraWallpapers.setDirectory' "$studio" || fail 'directory selection by
 rg -Fq 'ValoraState.setPrimaryOpen' "$studio" || fail 'Select wallpaper does not open the existing selector'
 rg -Fq 'ValoraWallpaperTransitionEffect {' "$background" || fail 'desktop renderer does not use the shared transition component'
 rg -Fq 'MultiEffect {' "$effect" || fail 'circle reveal effect is missing'
-rg -Fq 'model: root.effectType === "dissolve" ? root.tileCount : 0' "$effect" || fail 'dissolve tiles must load on demand'
+rg -Fq 'model: !root.plainImage && root.effectType === "dissolve" ? root.tileCount : 0' "$effect" || fail 'dissolve tiles must load on demand'
 rg -Fq 'x: -parent.x' "$effect" && rg -Fq 'y: -parent.y' "$effect" || fail 'dissolve tiles must align with the full image'
 rg -Fq 'chooseTransitionType' "$background" || fail 'random/custom mode is not consumed by the desktop renderer'
 # Catch mismatches between the saved effect, the studio and the shader index.
@@ -188,7 +193,7 @@ PY
 
 
 # QtMultimedia.MediaPlayer is not an Item and cannot contain QML objects.
-# The pause notification must be a sibling of MediaPlayer inside Item.
+# A playback state binding is allowed, but nested Connections are invalid.
 python3 - "$background" <<'PY'
 from pathlib import Path
 import re

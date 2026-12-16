@@ -62,7 +62,7 @@ Item {
             .replace(/%2F/gi, "/")
             .replace(/[\x21\x27\x28\x29\x2a]/g, character => "%" + character.charCodeAt(0).toString(16).toUpperCase())
         const digest = Qt.md5("file://" + encodedPath)
-        return "file://" + ValoraPaths.cacheRoot + "/thumbnails/x-large/" + digest + ".png"
+        return ValoraPaths.fileUrl(ValoraPaths.cacheRoot + "/thumbnails/x-large/" + digest + ".png")
     }
 
     // A video is not an Image source: its real preview is the cached frame
@@ -72,7 +72,7 @@ Item {
             return ""
         if (ValoraWallpapers.isVideo(path))
             return root.thumbnailsReady ? root.thumbnailUrl(path) : ""
-        return "file://" + path
+        return ValoraPaths.fileUrl(path)
     }
 
     function queueVideoThumbnails(): void {
@@ -481,7 +481,7 @@ Item {
                                                         0, 0, 0, 1)
                                 }
                                 source: !tile.isDirectory && !tile.video && tile.filePath.length
-                                    ? "file://" + tile.filePath : ""
+                                    ? ValoraPaths.fileUrl(tile.filePath) : ""
                                 sourceSize.width: 660
                                 sourceSize.height: 460
                                 asynchronous: true

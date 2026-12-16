@@ -41,7 +41,7 @@ Singleton {
     }
     FolderListModel {
         id: samples
-        folder: Qt.resolvedUrl(ValoraPaths.join(ValoraPaths.bundledWallpaperDirectory, "motion"))
+        folder: ValoraPaths.fileUrl(ValoraPaths.join(ValoraPaths.bundledWallpaperDirectory, "motion"))
         showDirs: false
         caseSensitive: false
         nameFilters: [root.videoPattern + ".mp4"]
@@ -82,16 +82,7 @@ Singleton {
     function load(): void {}
 
     function cleanPath(value): string {
-        if (value === null || value === undefined)
-            return ""
-        let path = value.toString()
-        if (path.startsWith("file://"))
-            path = path.substring(7)
-        try {
-            return decodeURIComponent(path)
-        } catch (error) {
-            return path
-        }
+        return ValoraPaths.cleanPath(value)
     }
 
     function isVideo(path: string): bool {
@@ -107,7 +98,7 @@ Singleton {
         if (clean === bundled + "/Aurora.mp4" || clean === bundled + "/Ember.mp4")
             return ValoraPaths.fileUrl(clean.slice(0, -4) + ".jpg")
         const stored = root.generatedVideoPosters[root.cleanPath(path)] ?? ""
-        return stored.length > 0 ? "file://" + stored : ""
+        return ValoraPaths.fileUrl(stored)
     }
 
     function rememberVideoPoster(path: string, location: string): void {
@@ -270,7 +261,7 @@ Singleton {
         filePicker.darkMode = darkMode
         const cleanStart = root.cleanPath(startDir)
         if (cleanStart.length > 0)
-            filePicker.currentFolder = Qt.resolvedUrl(cleanStart)
+            filePicker.currentFolder = ValoraPaths.fileUrl(cleanStart)
         filePicker.open()
     }
 
@@ -314,7 +305,7 @@ Singleton {
         property string pathToCheck: ""
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0) {
-                imageFiles.folder = Qt.resolvedUrl(directoryProbe.pathToCheck)
+                imageFiles.folder = ValoraPaths.fileUrl(directoryProbe.pathToCheck)
                 ValoraConfig.wallpaperDirectory = directoryProbe.pathToCheck
             }
         }
@@ -359,7 +350,7 @@ Singleton {
 
     FolderListModel {
         id: imageFiles
-        folder: Qt.resolvedUrl(root.defaultFolderPath)
+        folder: ValoraPaths.fileUrl(root.defaultFolderPath)
         caseSensitive: false
         nameFilters: root.extensions.filter(ext => !root.videoExtensions.includes(ext)).map(extension => {
             const query = root.effectiveSearchQuery.trim().replace(/\s+/g, "*")

@@ -14,6 +14,8 @@ Singleton {
 
     property bool ready: false
     property bool loading: false
+    property bool writing: false
+    readonly property bool localChangesPending: writing || saveTimer.running
     property bool pendingInitialWrite: false
     property bool hyprlandApplyPending: false
     property string lastHyprlandSignature: ""
@@ -1103,16 +1105,16 @@ Singleton {
     function parseAndApply(text: string): void {
         try {
             const parsed = JSON.parse(text)
-            if (parsed && typeof parsed === "object") {
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
                 root.applyDocument(parsed)
                 return
             }
         } catch (error) {
-            console.warn("[ValoraConfig] Invalid native config, keeping defaults:", error)
+            console.warn("[ValoraConfig] Invalid native config, keeping current values:", error)
         }
 
+        // A partial external edit must not cause us to overwrite the file.
         root.ready = true
-        root.scheduleSave()
         root.scheduleHyprlandApply()
     }
 
@@ -1133,9 +1135,19 @@ Singleton {
     }
 
     function saveNow(): void {
-        configFile.setText(JSON.stringify(root.snapshot(), null, 2) + "\n")
-        root.pendingInitialWrite = false
-        root.saved()
+        // File notifications from the previous write can arrive between
+        // consecutive selections. Never reload over the newer local edit.
+        if (root.writing) {
+            saveTimer.restart()
+            return
+        }
+        saveTimer.stop()
+        reloadTimer.stop()
+        const text = JSON.stringify(root.snapshot(), null, 2) + "\n"
+        if (!root.pendingInitialWrite && configFile.loaded && configFile.text() === text)
+            return
+        root.writing = true
+        configFile.setText(text)
     }
 
     onWallpaperPathChanged: scheduleSave()
@@ -1296,7 +1308,7 @@ Singleton {
         id: reloadTimer
         interval: 80
         repeat: false
-        onTriggered: configFile.reload()
+        onTriggered: { if (!root.localChangesPending) configFile.reload() }
     }
 
     Timer {
@@ -1345,9 +1357,24 @@ Singleton {
         path: root.filePath
         watchChanges: true
 
-        onLoaded: root.parseAndApply(configFile.text())
+        atomicWrites: true
+        onSaved: {
+            root.writing = false
+            root.pendingInitialWrite = false
+            root.saved()
+        }
+        onSaveFailed: error => {
+            root.writing = false
+            console.warn("[ValoraConfig] Failed to save native config:", error)
+        }
+        onLoaded: {
+            if (!root.localChangesPending)
+                root.parseAndApply(configFile.text())
+        }
         onFileChanged: reloadTimer.restart()
         onLoadFailed: error => {
+            if (root.localChangesPending)
+                return
             if (error === FileViewError.FileNotFound) {
                 root.ready = true
                 root.pendingInitialWrite = true
