@@ -1,4 +1,4 @@
-# Raohane startup experience
+# Valora startup experience
 
 ## Purpose
 
@@ -8,15 +8,15 @@ policy, but one must not own or implicitly trigger another.
 
 ## Current implementation (verified on this branch)
 
-- `shell.qml` starts the Raohane family only after `RaohaneConfig.ready`.
-- `RaohaneOnboardingState` loads the persistent Welcome completion marker and
+- `shell.qml` starts the Valora family only after `ValoraConfig.ready`.
+- `ValoraOnboardingState` loads the persistent Welcome completion marker and
   opens the `welcome` primary surface when setup is incomplete.
-- `RaohaneLanguageWelcome` owns language selection and is shown while the
+- `ValoraLanguageWelcome` owns language selection and is shown while the
   language is not chosen, or while the language picker is explicitly opened.
-- `RaohaneWelcome` currently contains both the five-page first-run setup and
+- `ValoraWelcome` currently contains both the five-page first-run setup and
   a finite four-second intro animation. The intro starts when the Welcome
   PanelWindow becomes visible, so it is coupled to the Welcome surface.
-- `RaohaneOnboarding` is a separate, optional guided tour. It is not the
+- `ValoraOnboarding` is a separate, optional guided tour. It is not the
   startup intro and must remain independently replayable.
 
 This coupling is the principal startup-architecture issue to resolve. The
@@ -28,10 +28,10 @@ and should not be replaced wholesale.
 - Added a persistent startup coordinator and standalone shell-level intro.\n- Added localization readiness so startup does not race the language file.\n- Mounted the intro independently of the Welcome surface.\n- Gated automatic Welcome display on coordinator permission.\n- Removed the embedded intro animation from Welcome.\n- Static boundary checks and live QML runtime validation are still required;\n  this implementation is not yet declared runtime-verified.\n\n## Target lifecycle
 
 1. **Shell bootstrap** — initialize configuration, localization, services and
-   the existing Raohane family. Do not block shell readiness on artwork,
+   the existing Valora family. Do not block shell readiness on artwork,
    animation completion, network access or optional services.
 2. **Intro** — a dedicated shell-level presentation surface, not a child of
-   Welcome. It presents the Raohane identity and a short desktop/workspace
+   Welcome. It presents the Valora identity and a short desktop/workspace
    reveal. It must have an explicit skip path and a finite timeout.
 3. **Language selection** — preserve the existing language picker and its
    persistence/restart behavior. On a first install, it must not compete for
@@ -70,9 +70,9 @@ and should not be replaced wholesale.
 
 ## Motion and rendering constraints
 
-- Respect `RaohaneMotion.enabled`,
-  `RaohaneMotion.transformMotionEnabled` and
-  `RaohanePerformance.gameModeActive`. Reduced motion bypasses animation
+- Respect `ValoraMotion.enabled`,
+  `ValoraMotion.transformMotionEnabled` and
+  `ValoraPerformance.gameModeActive`. Reduced motion bypasses animation
   rather than delaying shell readiness.
 - Use the existing theme, typography, logo asset and wallpaper services.
   Do not introduce remote artwork, shaders, unbounded animations or a second
@@ -89,7 +89,7 @@ and should not be replaced wholesale.
    explicit state machine. Keep the current Welcome implementation intact.
 2. Route first-run ordering through the coordinator: intro, language picker
    when required, then Welcome. Preserve existing config and language stores.
-3. Remove the embedded intro animation from `RaohaneWelcome` only after the
+3. Remove the embedded intro animation from `ValoraWelcome` only after the
    standalone surface is wired and tested.
 4. Add replay/disable controls in Settings after the state model is stable.
 5. Validate startup on first run, subsequent run, language change, reduced

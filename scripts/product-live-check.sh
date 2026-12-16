@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-QS_CONFIG="${RAOHANE_QS_CONFIG:-raohane}"
+QS_CONFIG="${VALORA_QS_CONFIG:-valora}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-RUNTIME="${RAOHANE_RUNTIME:-$CONFIG_HOME/quickshell/$QS_CONFIG}"
+RUNTIME="${VALORA_RUNTIME:-$CONFIG_HOME/quickshell/$QS_CONFIG}"
 
 failures=0
 warnings=0
@@ -78,7 +78,7 @@ wait_process_snapshot() {
   return 1
 }
 
-printf 'Raohane product live probe\n'
+printf 'Valora product live probe\n'
 
 if ! command -v qs >/dev/null 2>&1; then
   action_bad 'qs is unavailable'
@@ -90,10 +90,10 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 for path in \
-  "$RUNTIME/modules/raohane/RaohaneTaskManager.qml" \
-  "$RUNTIME/modules/raohane/RaohaneOverlay.qml" \
-  "$RUNTIME/modules/raohane/services/RaohaneProcesses.qml" \
-  "$RUNTIME/modules/raohane/services/RaohaneLyrics.qml" \
+  "$RUNTIME/modules/valora/ValoraTaskManager.qml" \
+  "$RUNTIME/modules/valora/ValoraOverlay.qml" \
+  "$RUNTIME/modules/valora/services/ValoraProcesses.qml" \
+  "$RUNTIME/modules/valora/services/ValoraLyrics.qml" \
   "$RUNTIME/scripts/lyrics-resolve.py"; do
   if [[ -f "$path" ]]; then
     action_ok "${path#$RUNTIME/} installed"

@@ -9,18 +9,18 @@ fail() {
   exit 1
 }
 
-MEDIA=modules/raohane/RaohaneMediaOverlay.qml
-HUD=modules/raohane/RaohaneMediaPlayerHud.qml
-LYRICS_STAGE=modules/raohane/RaohaneMediaLyricsStage.qml
-HEADER=modules/raohane/RaohaneMediaLyricsHeader.qml
-STATUS=modules/raohane/RaohaneMediaLyricsStatus.qml
-VIEWPORT=modules/raohane/RaohaneMediaLyricsViewport.qml
-CONTEXT=modules/raohane/RaohaneContext.qml
-ISLAND=modules/raohane/RaohaneContextIsland.qml
-CONFIG=modules/raohane/config/RaohaneConfig.qml
-SETTINGS=modules/raohane/RaohaneSettingsPageRegistry.qml
-SECTIONS=modules/raohane/RaohaneSettingsSectionRegistry.qml
-STUDIO=modules/raohane/RaohaneMediaStudio.qml
+MEDIA=modules/valora/ValoraMediaOverlay.qml
+HUD=modules/valora/ValoraMediaPlayerHud.qml
+LYRICS_STAGE=modules/valora/ValoraMediaLyricsStage.qml
+HEADER=modules/valora/ValoraMediaLyricsHeader.qml
+STATUS=modules/valora/ValoraMediaLyricsStatus.qml
+VIEWPORT=modules/valora/ValoraMediaLyricsViewport.qml
+CONTEXT=modules/valora/ValoraContext.qml
+ISLAND=modules/valora/ValoraContextIsland.qml
+CONFIG=modules/valora/config/ValoraConfig.qml
+SETTINGS=modules/valora/ValoraSettingsPageRegistry.qml
+SECTIONS=modules/valora/ValoraSettingsSectionRegistry.qml
+STUDIO=modules/valora/ValoraMediaStudio.qml
 DEFAULTS=defaults/native.json
 
 for file in "$MEDIA" "$HUD" "$LYRICS_STAGE" "$HEADER" "$STATUS" "$VIEWPORT" "$CONTEXT" "$ISLAND" "$CONFIG" "$SETTINGS" "$SECTIONS" "$STUDIO" "$DEFAULTS"; do
@@ -28,16 +28,16 @@ for file in "$MEDIA" "$HUD" "$LYRICS_STAGE" "$HEADER" "$STATUS" "$VIEWPORT" "$CO
 done
 
 for contract in \
-  'import qs\.modules\.raohane\.config' \
-  'readonly property bool gamingScene: RaohaneScenes\.gaming' \
+  'import qs\.modules\.valora\.config' \
+  'readonly property bool gamingScene: ValoraScenes\.gaming' \
   'readonly property bool gamingEdgeMode: root\.gamingScene' \
   'readonly property int gamingAutoHideSeconds:' \
   'readonly property bool gamingAutoHideEnabled:' \
   'function armGamingAutoHide\(\): void' \
   'id: gamingAutoHideTimer' \
   'id: mediaHover' \
-  'RaohaneConfig\.mediaOverlayPosition' \
-  'RaohaneConfig\.mediaOverlayGamingPosition' \
+  'ValoraConfig\.mediaOverlayPosition' \
+  'ValoraConfig\.mediaOverlayGamingPosition' \
   'left: root\.positionLeft' \
   'right: root\.positionRight' \
   'top: root\.positionTop' \
@@ -49,45 +49,45 @@ for contract in \
   'implicitWidth: root\.lyricsFocus \? 720' \
   ': root\.gamingEdgeMode \? 430' \
   ': root\.gamingEdgeMode \? 108' \
-  'RaohaneMediaPlayerHud[[:space:]]*\{' \
+  'ValoraMediaPlayerHud[[:space:]]*\{' \
   'id: playerHud' \
-  'RaohaneMediaLyricsStage[[:space:]]*\{' \
+  'ValoraMediaLyricsStage[[:space:]]*\{' \
   'id: lyricsStage' \
   'visible: root\.lyricsOpen' \
   'lyricsStage\.centerCurrentLine\(animated\)' \
-  'lines: RaohaneLyrics\.displayLines' \
-  'syncedIndex: RaohaneLyrics\.currentLineIndex' \
-  'RaohaneMedia\.cyclePlayer\(step\)' \
-  'RaohaneMedia\.raisePlayer\(\)' \
-  'RaohaneMedia\.setVolume\(value\)' \
-  'RaohaneMedia\.previous\(\)' \
-  'RaohaneMedia\.togglePlaying\(\)' \
-  'RaohaneMedia\.next\(\)' \
-  'RaohaneMedia\.seekRatio' \
-  'RaohaneMedia\.formatTime\(RaohaneMedia\.position\)' \
-  'RaohaneMedia\.formatTime\(Math\.max\(0, RaohaneMedia\.length - RaohaneMedia\.position\)\)' \
-  'RaohaneLyrics\.currentLineIndex'; do
+  'lines: ValoraLyrics\.displayLines' \
+  'syncedIndex: ValoraLyrics\.currentLineIndex' \
+  'ValoraMedia\.cyclePlayer\(step\)' \
+  'ValoraMedia\.raisePlayer\(\)' \
+  'ValoraMedia\.setVolume\(value\)' \
+  'ValoraMedia\.previous\(\)' \
+  'ValoraMedia\.togglePlaying\(\)' \
+  'ValoraMedia\.next\(\)' \
+  'ValoraMedia\.seekRatio' \
+  'ValoraMedia\.formatTime\(ValoraMedia\.position\)' \
+  'ValoraMedia\.formatTime\(Math\.max\(0, ValoraMedia\.length - ValoraMedia\.position\)\)' \
+  'ValoraLyrics\.currentLineIndex'; do
   rg -q "$contract" "$MEDIA" || fail "media overlay lost contract: $contract"
 done
 
 # Lyrics presentation is composed through one Stage. The coordinator owns
 # service state/actions and must not rebuild Header/Status/Viewport directly.
 for contract in \
-  'RaohaneMediaLyricsHeader[[:space:]]*\{' \
-  'RaohaneMediaLyricsStatus[[:space:]]*\{' \
-  'RaohaneMediaLyricsViewport[[:space:]]*\{' \
+  'ValoraMediaLyricsHeader[[:space:]]*\{' \
+  'ValoraMediaLyricsStatus[[:space:]]*\{' \
+  'ValoraMediaLyricsViewport[[:space:]]*\{' \
   'lyricsViewport\.centerCurrentLine\(animated\)'; do
   rg -q "$contract" "$LYRICS_STAGE" || fail "lyrics stage lost leaf composition contract: $contract"
 done
-if rg -n 'RaohaneMediaLyrics(Header|Status|Viewport)[[:space:]]*\{' "$MEDIA"; then
+if rg -n 'ValoraMediaLyrics(Header|Status|Viewport)[[:space:]]*\{' "$MEDIA"; then
   fail 'media overlay regained direct lyrics leaf composition'
 fi
 
 # The Context Island owns compact media context only while the dedicated media
 # overlay is closed. Recording/privacy/transient event priority stays intact.
 for contract in \
-  'readonly property bool mediaOverlayVisible: RaohaneState\.mediaOverlayOpen' \
-  'readonly property bool mediaActive: RaohaneMedia\.available && !root\.mediaOverlayVisible' \
+  'readonly property bool mediaOverlayVisible: ValoraState\.mediaOverlayOpen' \
+  'readonly property bool mediaActive: ValoraMedia\.available && !root\.mediaOverlayVisible' \
   'mediaOverlayVisible: mediaOverlayVisible'; do
   rg -q "$contract" "$CONTEXT" || fail "Context Island media handoff lost contract: $contract"
 done
@@ -96,13 +96,13 @@ done
 # remains the only owner of rich controls, lyrics and player configuration.
 # Leave recording/privacy precedence and all service ownership unchanged.
 for contract in \
-  'readonly property bool mediaMode: RaohaneContext\.mode === "media"' \
-  'RaohaneMedia\.isPlaying \? "pause" : "play_arrow"' \
-  'RaohaneMedia\.canTogglePlaying' \
-  'RaohaneMedia\.togglePlaying\(\)' \
+  'readonly property bool mediaMode: ValoraContext\.mode === "media"' \
+  'ValoraMedia\.isPlaying \? "pause" : "play_arrow"' \
+  'ValoraMedia\.canTogglePlaying' \
+  'ValoraMedia\.togglePlaying\(\)' \
   'id: mediaOpenArea' \
   'enabled: root\.mediaMode' \
-  'RaohaneState\.mediaOverlayOpen = true'; do
+  'ValoraState\.mediaOverlayOpen = true'; do
   rg -q "$contract" "$ISLAND" || fail "Context Island Now Playing contract lost: $contract"
 done
 
@@ -142,12 +142,12 @@ done
 # Media controls belong to one visual studio. Generic rows must not reappear
 # beside the studio and duplicate the same settings. Keep the ownership check
 # key-based so formatting the array over multiple lines cannot break CI.
-rg -q 'source: "RaohaneMediaStudio\.qml"' "$SECTIONS" \
+rg -q 'source: "ValoraMediaStudio\.qml"' "$SECTIONS" \
   || fail 'Media & OSD lost the visual Media Position Studio extension'
 for key in mediaOverlayPosition mediaOverlayGamingPosition mediaOverlayGamingAutoHideSeconds; do
   rg -q "\"$key\"" "$SECTIONS" \
     || fail "Media Studio ownership lost control key: $key"
-  rg -q "RaohaneConfig\.$key" "$STUDIO" \
+  rg -q "ValoraConfig\.$key" "$STUDIO" \
     || fail "Media Position Studio lost config binding: $key"
 done
 
@@ -165,10 +165,10 @@ for value in top-left top-right bottom-left bottom-right; do
 done
 
 for contract in \
-  'import qs\.modules\.raohane\.services' \
-  'readonly property bool gamingActive: RaohaneScenes\.gaming' \
+  'import qs\.modules\.valora\.services' \
+  'readonly property bool gamingActive: ValoraScenes\.gaming' \
   'function previewPlayer\(\)' \
-  'RaohaneState\.mediaOverlayOpen = true' \
+  'ValoraState\.mediaOverlayOpen = true' \
   'qsTr\("Gaming active"\)' \
   'qsTr\("Desktop active"\)' \
   'title: qsTr\("Desktop"\)' \
@@ -180,9 +180,9 @@ for contract in \
   'value: 15, label: "15s"' \
   'activePolicy: !root\.gamingActive' \
   'activePolicy: root\.gamingActive' \
-  'onSelected: position => RaohaneConfig\.mediaOverlayPosition = position' \
-  'onSelected: position => RaohaneConfig\.mediaOverlayGamingPosition = position' \
-  'onClicked: RaohaneConfig\.mediaOverlayGamingAutoHideSeconds = hideChoice\.optionValue' \
+  'onSelected: position => ValoraConfig\.mediaOverlayPosition = position' \
+  'onSelected: position => ValoraConfig\.mediaOverlayGamingPosition = position' \
+  'onClicked: ValoraConfig\.mediaOverlayGamingAutoHideSeconds = hideChoice\.optionValue' \
   'MouseArea[[:space:]]*\{' \
   'cursorShape: Qt\.PointingHandCursor'; do
   rg -q "$contract" "$STUDIO" || fail "Media Position Studio lost interaction contract: $contract"
@@ -193,14 +193,14 @@ done
 declared_schema="$(sed -n 's/^[[:space:]]*readonly property int schemaVersion: \([0-9][0-9]*\).*/\1/p' "$CONFIG")"
 [[ -n "$declared_schema" ]] || fail 'native runtime schema is missing'
 jq -e --argjson schema "$declared_schema" '.schemaVersion == $schema' "$DEFAULTS" >/dev/null \
-  || fail 'native defaults schema does not match RaohaneConfig'
+  || fail 'native defaults schema does not match ValoraConfig'
 jq -e '.features.mediaOverlayPosition == "bottom-right" and .features.mediaOverlayGamingPosition == "bottom-right" and .features.mediaOverlayGamingAutoHideSeconds == 8' "$DEFAULTS" >/dev/null \
   || fail 'native defaults lost media placement or Gaming auto-hide defaults'
 jq -e '.features.lyricEffectMode == "gentle"' "$DEFAULTS" >/dev/null \
   || fail 'native defaults lost gentle lyric effect mode'
 rg -q 'property string lyricEffectMode: "gentle"' "$CONFIG" \
   || fail 'native config lost the lyric effect default'
-rg -q 'RaohaneConfig\.lyricEffectMode' "$STUDIO" \
+rg -q 'ValoraConfig\.lyricEffectMode' "$STUDIO" \
   || fail 'Media Studio lost the lyric effect mode control'
 
 # The player must stay at a corner. Do not bring back screen-width centering
@@ -236,7 +236,7 @@ fi
 # Media actions remain native MPRIS/service calls. Neither coordinator nor
 # extracted presentation components may grow shell-process control paths.
 if rg -n '\bProcess[[:space:]]*\{|Quickshell\.execDetached|playerctl' "$MEDIA" "$HUD" "$LYRICS_STAGE" "$HEADER" "$STATUS" "$VIEWPORT" "$STUDIO" "$CONTEXT" "$ISLAND"; then
-  fail 'media presentation bypasses native RaohaneMedia/config services'
+  fail 'media presentation bypasses native ValoraMedia/config services'
 fi
 
 printf 'media-overlay-boundary-audit: corner placement, Gaming auto-hide, staged lyrics presentation, context handoff, media island entrypoint, scene coalescing and native coordinator-owned MPRIS controls are valid\n'

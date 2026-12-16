@@ -1,4 +1,4 @@
-# Raohane changelog
+# Valora changelog
 
 ## 1.3.0-dev — Media experience
 
@@ -7,14 +7,14 @@
 - Keep Gaming Scene intentionally compact at 430×108 with artwork, title/artist, progress and previous/play-next while suppressing secondary album, volume, Raise Player and player-selection chrome.
 - Add independent persisted `Player position` and `Gaming position` controls under Settings → Media & OSD with Top Left, Top Right, Bottom Left and Bottom Right choices.
 - Replace the initial generic position rows with a visual Media Position Studio: separate Desktop/Gaming monitor previews, directly clickable corners, active-policy state and a live action that opens the real overlay from Settings.
-- Apply corner changes live through `RaohaneConfig` without shell commands or polling, with sanitized fallback to Bottom Right for invalid or legacy configuration values.
+- Apply corner changes live through `ValoraConfig` without shell commands or polling, with sanitized fallback to Bottom Right for invalid or legacy configuration values.
 - Keep Lyrics attached to the selected media corner and let the Gaming position remain authoritative while Gaming Scene is active; lyrics-only stays a clean high-contrast overlay rather than inheriting the compact player geometry.
 - Remove lyric-line scale animation and animated color/style/opacity Behaviors so synced text remains a stable reading target; only the ListView position may move to recenter the current line.
 - Add compact elapsed/remaining timeline feedback around the existing seek slider without increasing the 430×108 Gaming geometry.
 - Make Context Island a compact media entry point instead of a second partial player: clicking media context opens the dedicated overlay, and the Island stops duplicating track state while that overlay is visible.
 - Coalesce Scene activation feedback so DND, Keep Awake and Game Mode changes applied by the Scene do not cascade into several distracting Context Island events; manual changes outside the transition window still surface normally.
 - Preserve recording/privacy/transient-event priority above media/scene context and expose media-overlay/scene-transition state through runtime diagnostics.
-- Preserve click-to-seek, LRCLIB resolution, player cycling, optional MPRIS volume and native `RaohaneMedia` ownership without adding `playerctl` or presentation-layer shell processes.
+- Preserve click-to-seek, LRCLIB resolution, player cycling, optional MPRIS volume and native `ValoraMedia` ownership without adding `playerctl` or presentation-layer shell processes.
 - Expand the Media Overlay boundary across overlay geometry, native config persistence, Settings ownership, visual positioning, live preview, timeline feedback and Context Island handoff so the 1.3 interaction model cannot silently regress.
 - Harden media/general/release CI dependency setup against unrelated hosted-runner Chrome apt Hash Sum mismatches while keeping runtime code unchanged.
 
@@ -28,9 +28,9 @@
 
 ## 1.2.0 — Contextual shell
 
-- Add the native `RaohaneScenes` subsystem with Balanced, Gaming, Focus and Work scenes persisted as runtime state outside the user's base configuration.
+- Add the native `ValoraScenes` subsystem with Balanced, Gaming, Focus and Work scenes persisted as runtime state outside the user's base configuration.
 - Keep selected and effective scenes separate so automatic context switching can return to the user's chosen mode without overwriting persistent settings.
-- Apply reversible runtime policies with baseline restoration for DND, Keep Awake and Game Mode instead of mutating `RaohaneConfig`.
+- Apply reversible runtime policies with baseline restoration for DND, Keep Awake and Game Mode instead of mutating `ValoraConfig`.
 - Add event-driven application scene switching from the active Wayland `appId`, with conservative Steam/gamescope defaults, manual-override behavior and up to 64 custom rules.
 - Support explicit exact, prefix and contains application rules; user rules take precedence over built-ins and exact Balanced rules can be used as exclusions from broader matches.
 - Add a Scene rail to runtime Quick Controls / Control Center with direct mode selection plus AUTO/MANUAL switching state.
@@ -38,8 +38,8 @@
 - Add a per-Scene Behavior Editor for Gaming, Focus and Work with persisted runtime-only DND, Keep Awake, Game Mode, Dock and motion-cadence overrides while keeping Balanced as the baseline restore mode.
 - Add Launcher 2.0 scene commands and contextual `/ assign`, `/ auto`, `/ rule` and `/ scene` management without embedding shell commands in the Launcher backend.
 - Replace Gaming Scene idle Quick Access with six live native actions: Microphone, Audio Output, Record Gameplay, Game Mode, DND and Media.
-- Add native PipeWire output cycling through `RaohaneAudio` so Launcher can switch devices without directly invoking `wpctl`.
-- Add the native `RaohaneRecorder` service over the validated recording script with fullscreen/region capture, audio, clean stop, external-session detection, elapsed time and IPC status.
+- Add native PipeWire output cycling through `ValoraAudio` so Launcher can switch devices without directly invoking `wpctl`.
+- Add the native `ValoraRecorder` service over the validated recording script with fullscreen/region capture, audio, clean stop, external-session detection, elapsed time and IPC status.
 - Evolve Context Island 2.0 with persistent gameplay recording, elapsed time, direct Stop control, scene-aware activity, and manual/automatic rule-reason feedback while preserving recording/privacy/media priority.
 - Apply Scene `dockPolicy` as a temporary runtime overlay so Gaming/Focus can hide Dock and release its exclusive zone without rewriting dock preferences; hover/forced-open reveal remains available.
 - Apply Scene `motionHint` as a temporary cadence overlay over the user's Style Studio motion scale: Gaming fast motion uses 0.72× duration, Focus quiet motion 0.82×, and Balanced/Work remain at 1.0×.
@@ -84,7 +84,7 @@
 - Rework Control Center quick tiles into a roomier two-column composition with softer entrance and ambient motion.
 - Make the Welcome reveal follow the shared motion scale and derive its tour count from the onboarding model.
 - Remove the obsolete custom-widget SDK and example that referenced retired runtime namespaces.
-- Correct active project links to `killmyselfrin/raohane-dots`.
+- Correct active project links to `killmyselfrin/Velora`.
 - Remove obsolete Settings V1/V2 implementations and point architecture/CI validation at the sole active Settings V3 surface.
 - Advance config and audit contracts to schema v11 for the native desktop-widget settings.
 - Keep Desktop Widgets visible near the top of Settings navigation and expose a clear scroll indicator on shorter displays.
@@ -93,19 +93,19 @@
 - Guarantee widget stacking by separating wallpaper (`Background`) and widget (`Bottom`) layer-shell levels.
 - Turn the Desktop Widgets settings page into a visual Widget Studio with a live composition preview and large per-widget controls.
 - Give every native Settings section a consistent visual hero with identity, description and control count instead of opening on an anonymous flat list.
-- Add native balanced/left/right desktop-widget compositions plus live scale and opacity controls, using Raohane-owned editor and composition APIs.
+- Add native balanced/left/right desktop-widget compositions plus live scale and opacity controls, using Valora-owned editor and composition APIs.
 - Advance native configuration and integrity checks to schema v12 for persisted widget composition settings.
-- Add a Raohane-owned theme catalog loader and deterministic CLI importer/exporter.
-- Keep bundled product themes in Raohane-owned QML and user themes in `~/.config/raohane/themes.json`.
+- Add a Valora-owned theme catalog loader and deterministic CLI importer/exporter.
+- Keep bundled product themes in Valora-owned QML and user themes in `~/.config/valora/themes.json`.
 - Load user themes live in the existing Theme Library with validation and atomic writes.
-- Replace the stale legacy flake with native Raohane packages plus NixOS and Home Manager modules.
+- Replace the stale legacy flake with native Valora packages plus NixOS and Home Manager modules.
 - Complete the standalone runtime boundary and remove the final third-party palette catalog from the active theme system.
 - Promote the committed product version from development builds to `1.0.0`.
 
 ## 0.10.0-dev — Standalone + Minimal Theme System
 
-- Shift the active Raohane visual direction from cyber-noir/neon toward Japanese minimalism while preserving the established UI layout and interaction model.
-- Add a native whole-shell theme engine driven by shared `RaohaneTheme` tokens and persisted through `RaohaneConfig.themePreset`.
+- Shift the active Valora visual direction from cyber-noir/neon toward Japanese minimalism while preserving the established UI layout and interaction model.
+- Add a native whole-shell theme engine driven by shared `ValoraTheme` tokens and persisted through `ValoraConfig.themePreset`.
 - Add the Settings `Theme Library` with live miniature shell previews and instant preset application.
 - Ship eight initial presets: `Zen Mist`, `Paper`, `Sakura`, `Matcha`, `Slate`, `Sand`, `Sumi` and `Midnight`.
 - Make `Zen Mist` the default: warm off-white frosted glass, charcoal text, thin borders, quiet accents and restrained motion.
@@ -113,52 +113,52 @@
 - Restyle Settings, Settings Home, Control Center, Launcher, Context Island, Dock, Media Overlay, notifications and Overview/Spaces around the shared minimalist surface hierarchy.
 - Remove decorative neon halos and the hard-coded cyber-noir Quick Control palette from primary shell surfaces.
 - Extend Settings/global-search, core-framework and visual audits so theme selection, catalog registration, persistence and minimalist shared-surface contracts cannot silently regress.
-- Complete the source/static standalone migration boundary: the active shell, services, configuration framework and visible runtime are Raohane-owned, while remaining hardware/session validation stays explicit.
+- Complete the source/static standalone migration boundary: the active shell, services, configuration framework and visible runtime are Valora-owned, while remaining hardware/session validation stays explicit.
 - Add an automated source-lineage/license audit that distinguishes removed upstream runtime dependencies from retained GPL/data/asset provenance.
 - Add reproducible source release packaging from committed `HEAD`, version consistency checks and SHA-256 verification through the release-boundary CI workflow.
-- Make the Raohane product runtime explicitly Hyprland-only while keeping `ii-upstream` as a diagnostic fallback family.
-- Add `RaohaneState.qml` so product-only ephemeral state survives end4 foundation refreshes.
-- Add `RaohanePrivacy.qml` over Quickshell PipeWire for live microphone, camera and screen-capture context.
+- Make the Valora product runtime explicitly Hyprland-only while keeping `ii-upstream` as a diagnostic fallback family.
+- Add `ValoraState.qml` so product-only ephemeral state survives end4 foundation refreshes.
+- Add `ValoraPrivacy.qml` over Quickshell PipeWire for live microphone, camera and screen-capture context.
 - Wire Context Island to live MPRIS, active-window and privacy data.
-- Activate a Raohane-native horizontal bar while retaining mature workspace, tray and system providers.
-- Add a dedicated Raohane launcher over `LauncherSearch` with keyboard navigation and native IPC.
-- Add a fullscreen-friendly Raohane media overlay over the mature MPRIS backend.
-- Replace the visible volume/brightness/gamma OSD with `RaohaneOsd.qml` while retaining Audio, Brightness and Hyprsunset providers.
-- Replace the visible notification popup with `RaohaneNotificationPopup.qml` while retaining the mature notification server, persistence, timers and actions backend.
-- Add a shared native notification card and notification center used by the Raohane Control Center.
-- Replace compatibility right-sidebar quick controls with `RaohaneQuickControls.qml`, including Wi-Fi, Bluetooth, Night Light, Game Mode, idle inhibition, EasyEffects and native brightness/audio/microphone sliders.
+- Activate a Valora-native horizontal bar while retaining mature workspace, tray and system providers.
+- Add a dedicated Valora launcher over `LauncherSearch` with keyboard navigation and native IPC.
+- Add a fullscreen-friendly Valora media overlay over the mature MPRIS backend.
+- Replace the visible volume/brightness/gamma OSD with `ValoraOsd.qml` while retaining Audio, Brightness and Hyprsunset providers.
+- Replace the visible notification popup with `ValoraNotificationPopup.qml` while retaining the mature notification server, persistence, timers and actions backend.
+- Add a shared native notification card and notification center used by the Valora Control Center.
+- Replace compatibility right-sidebar quick controls with `ValoraQuickControls.qml`, including Wi-Fi, Bluetooth, Night Light, Game Mode, idle inhibition, EasyEffects and native brightness/audio/microphone sliders.
 - Remove the quick-control `jq` probe by parsing Hyprland JSON directly in QML.
-- Replace the top-level Settings compatibility shell with `RaohaneSettingsContent.qml`, a Hyprland-only Raohane navigation layer over the mature configuration pages.
-- Add `RaohaneSettingsHome.qml` as the wallpaper-backed Control Deck home surface with live context/system state.
-- Replace the visible wallpaper selector with `RaohaneWallpaperSelector.qml` while retaining the mature `Wallpapers` service, preview and background transition path.
-- Replace the visible desktop context menu with `RaohaneDesktopMenu.qml` while retaining background click coordinates, DropShelf and wallpaper services.
-- Expand the `raohane` CLI with `media`, `desktop`, `wallpaper`, random-wallpaper control and batch diagnostics for dependencies, services and graphics.
-- Add `./install-raohane.sh --deps` and `--no-start`; dependency installation stays pinned and GPU-driver mutation remains explicit.
+- Replace the top-level Settings compatibility shell with `ValoraSettingsContent.qml`, a Hyprland-only Valora navigation layer over the mature configuration pages.
+- Add `ValoraSettingsHome.qml` as the wallpaper-backed Control Deck home surface with live context/system state.
+- Replace the visible wallpaper selector with `ValoraWallpaperSelector.qml` while retaining the mature `Wallpapers` service, preview and background transition path.
+- Replace the visible desktop context menu with `ValoraDesktopMenu.qml` while retaining background click coordinates, DropShelf and wallpaper services.
+- Expand the `valora` CLI with `media`, `desktop`, `wallpaper`, random-wallpaper control and batch diagnostics for dependencies, services and graphics.
+- Add `./install-valora.sh --deps` and `--no-start`; dependency installation stays pinned and GPU-driver mutation remains explicit.
 - Expand static CI/audit coverage for native-surface registration, desktop/control/settings ownership boundaries, IPC routing, Hyprland product boundaries and upstream-refresh safety.
 - Treat static validation as a structural gate only; the batch still requires a real Hyprland + Quickshell runtime pass before merge/release.
 
 ## dev-0.1
-- Created from Raohane base.
-- Retained full Raohane settings/config architecture.
-- Added Raohane compatibility launcher.
+- Created from Valora base.
+- Retained full Valora settings/config architecture.
+- Added Valora compatibility launcher.
 - Rebranded Settings window titles.
-- Replaced sidebar media widget with a Raohane MPRIS/CAVA player.
+- Replaced sidebar media widget with a Valora MPRIS/CAVA player.
 - Added initial product direction for Living Theme, Game Media Overlay, Focus Scene, Context Island, app profiles, and Japanese visual presets.
 
 ## 0.4.2-dev
 - Fix HyprlandData singleton registration in services/qmldir.
 - Fix Hyprland workspace/window data access under Hyprland.
 - Harden Background.qml against transient missing client data.
-- Fix undefined boolean binding in Raohane Island media pulse.
+- Fix undefined boolean binding in Valora Island media pulse.
 
 ## 0.9.0-dev — Context Foundation
 
 - Turn Context Island into a priority-based state surface for recording, microphone/privacy, media and active-window context.
-- Add reusable Raohane quick tiles and a seekable MPRIS media card.
+- Add reusable Valora quick tiles and a seekable MPRIS media card.
 - Rework Control Center with Wi-Fi, Bluetooth, Focus and Night Light tiles plus privacy state.
-- Add keyboard selection and quick actions to the Raohane Launcher.
+- Add keyboard selection and quick actions to the Valora Launcher.
 - Add wallpaper-backed Settings Control Deck home surface.
 - Implement a real floating game media overlay and `SUPER + SHIFT + M` Hyprland binding.
-- Expand the Raohane config namespace for Context Island, Control Center and gaming behavior.
+- Expand the Valora config namespace for Context Island, Control Center and gaming behavior.
 - Keep old shell identity out of primary UI, launcher and installer while backend replacement continues incrementally.
-- Extend `raohane-audit.sh` to validate primary QML/import/identity boundaries.
+- Extend `valora-audit.sh` to validate primary QML/import/identity boundaries.

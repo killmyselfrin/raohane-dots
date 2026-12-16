@@ -6,11 +6,11 @@ const vm = require("node:vm");
 const path = require("node:path");
 
 const source = fs.readFileSync(
-    path.join(__dirname, "../modules/raohane/RaohaneColor.js"),
+    path.join(__dirname, "../modules/valora/ValoraColor.js"),
     "utf8"
 ).replace(/^\.pragma library\s*/, "");
 const context = {};
-vm.runInNewContext(source, context, { filename: "RaohaneColor.js" });
+vm.runInNewContext(source, context, { filename: "ValoraColor.js" });
 
 let assertions = 0;
 function assert(condition, message) {
@@ -44,14 +44,14 @@ assert(context.accessibleForeground("#808080", "#ffffff") === "#000000",
 assert(context.accessibleForeground("#10131a", "not-a-color") === "#ffffff",
     "invalid preferred color falls back to readable foreground");
 assert(context.rgbChannels("#ffb9b3f3").length === 3,
-    "accept alpha-first Raohane hex values");
+    "accept alpha-first Valora hex values");
 assert(context.contrastRatio("invalid", "#ffffff") === 0,
     "invalid colors do not produce a false passing ratio");
 
 // Theme text roles must pass through the same contrast guard when
 // Matugen supplies wallpaper-derived foreground colors.
 const themeSource = fs.readFileSync(
-    path.join(__dirname, "../modules/raohane/RaohaneTheme.qml"),
+    path.join(__dirname, "../modules/valora/ValoraTheme.qml"),
     "utf8"
 );
 for (const role of ["on_surface", "on_surface_variant", "outline"]) {
@@ -65,4 +65,4 @@ for (const role of ["on_surface", "on_surface_variant", "outline"]) {
     );
 }
 
-console.log("Raohane color contrast tests passed (" + assertions + " assertions).");
+console.log("Valora color contrast tests passed (" + assertions + " assertions).");

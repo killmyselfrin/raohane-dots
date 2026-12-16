@@ -9,8 +9,8 @@ fail() {
   exit 1
 }
 
-privacy='modules/raohane/RaohanePrivacy.qml'
-legacy='modules/raohane/services/RaohanePipeWire.qml'
+privacy='modules/valora/ValoraPrivacy.qml'
+legacy='modules/valora/services/ValoraPipeWire.qml'
 manifest='install/arch/required.txt'
 
 [[ -f "$privacy" ]] || fail "missing $privacy"
@@ -39,7 +39,7 @@ rg -Fq 'objects: root.initialized && Pipewire.linkGroups' "$privacy" \
   || fail 'link tracker does not receive the native typed Qt list'
 rg -Fq 'root.buildCaptureState(root.refreshRevision,' "$privacy" \
   || fail 'privacy lost native capture state classification'
-rg -Fq 'console.warn("[Raohane] Unable to read PipeWire capture graph:"' "$privacy" \
+rg -Fq 'console.warn("[Valora] Unable to read PipeWire capture graph:"' "$privacy" \
   || fail 'privacy snapshot has no failure-safe fallback'
 for marker in 'microphoneActive: false' 'cameraActive: false' 'recordingActive: false' \
               'unclassifiedVideoCaptureActive: false' 'microphoneApp: ""' \
@@ -55,7 +55,7 @@ for property in 'media\.class' 'media\.category' 'media\.role' 'application\.nam
   rg -q "$property" "$privacy" || fail "privacy lost capture metadata contract: $property"
 done
 
-if rg -n '\b(pw-mon|pw-dump|wpctl)\b|RaohanePipeWire\.|Quickshell\.Io|Process[[:space:]]*\{|Timer[[:space:]]*\{' "$privacy"; then
+if rg -n '\b(pw-mon|pw-dump|wpctl)\b|ValoraPipeWire\.|Quickshell\.Io|Process[[:space:]]*\{|Timer[[:space:]]*\{' "$privacy"; then
   fail 'privacy regressed to helper-process or polling based graph inspection'
 fi
 

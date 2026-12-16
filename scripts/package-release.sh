@@ -6,7 +6,7 @@ cd "$ROOT"
 
 usage() {
   cat <<'EOF'
-Raohane source release packager
+Valora source release packager
 
 Usage:
   scripts/package-release.sh [OUTPUT_DIR]
@@ -35,7 +35,7 @@ command -v sha256sum >/dev/null 2>&1 || {
 }
 
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || {
-  echo 'package-release: run from a Git checkout of Raohane' >&2
+  echo 'package-release: run from a Git checkout of Valora' >&2
   exit 1
 }
 
@@ -69,14 +69,14 @@ bash scripts/runtime-payload-audit.sh
 
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(realpath -m -- "$OUTPUT_DIR")"
-archive="$OUTPUT_DIR/Raohane-${version}.tar.gz"
+archive="$OUTPUT_DIR/Valora-${version}.tar.gz"
 checksum="$archive.sha256"
 
 rm -f -- "$archive" "$checksum"
 
 git archive \
   --format=tar.gz \
-  --prefix="Raohane-${version}/" \
+  --prefix="Valora-${version}/" \
   --output="$archive" \
   HEAD
 

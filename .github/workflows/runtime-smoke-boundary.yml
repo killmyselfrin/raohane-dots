@@ -9,10 +9,10 @@ on:
       - 'scripts/validate-runtime-payload.sh'
       - 'scripts/prune-runtime.sh'
       - 'scripts/phase4-visible-runtime-audit.sh'
-      - 'scripts/raohane'
-      - 'modules/raohane/services/RaohaneDiagnostics.qml'
-      - 'modules/raohane/services/qmldir'
-      - 'modules/raohane/RaohaneSettingsAbout.qml'
+      - 'scripts/valora'
+      - 'modules/valora/services/ValoraDiagnostics.qml'
+      - 'modules/valora/services/qmldir'
+      - 'modules/valora/ValoraSettingsAbout.qml'
       - '.github/workflows/runtime-smoke-boundary.yml'
   pull_request:
     paths:
@@ -21,10 +21,10 @@ on:
       - 'scripts/validate-runtime-payload.sh'
       - 'scripts/prune-runtime.sh'
       - 'scripts/phase4-visible-runtime-audit.sh'
-      - 'scripts/raohane'
-      - 'modules/raohane/services/RaohaneDiagnostics.qml'
-      - 'modules/raohane/services/qmldir'
-      - 'modules/raohane/RaohaneSettingsAbout.qml'
+      - 'scripts/valora'
+      - 'modules/valora/services/ValoraDiagnostics.qml'
+      - 'modules/valora/services/qmldir'
+      - 'modules/valora/ValoraSettingsAbout.qml'
       - '.github/workflows/runtime-smoke-boundary.yml'
   workflow_dispatch:
 
@@ -35,7 +35,7 @@ jobs:
   runtime-smoke-contract:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Validate runtime smoke contract
@@ -43,5 +43,5 @@ jobs:
         run: |
           bash -n scripts/runtime-smoke-check.sh
           bash -n scripts/runtime-smoke-boundary-audit.sh
-          bash -n scripts/raohane
+          bash -n scripts/valora
           bash scripts/runtime-smoke-boundary-audit.sh

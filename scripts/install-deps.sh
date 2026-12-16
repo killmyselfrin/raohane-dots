@@ -9,14 +9,14 @@ ASSUME_YES=0
 
 usage() {
   cat <<'EOF'
-Raohane dependency installer
+Valora dependency installer
 
 Usage:
   scripts/install-deps.sh [--minimal|--full] [--check|--print|--missing] [--yes]
 
 Modes:
   --minimal   Install only packages required to start the shell.
-  --full      Install required packages plus Raohane desktop features (default).
+  --full      Install required packages plus Valora desktop features (default).
 
 Actions:
   --check     Report missing requirements without installing anything.
@@ -31,9 +31,9 @@ Manifest syntax:
 
 For an alternative requirement, any already-installed provider satisfies it.
 If none is installed, the first provider is the preferred official-repository
-package installed by Raohane.
+package installed by Valora.
 
-This installer uses only Raohane-owned manifests and the distribution package
+This installer uses only Valora-owned manifests and the distribution package
 manager. It never clones or executes another shell repository and never changes
 GPU drivers.
 EOF
@@ -48,33 +48,33 @@ while (($#)); do
     --missing) ACTION="missing" ;;
     --yes) ASSUME_YES=1 ;;
     -h|--help) usage; exit 0 ;;
-    *) echo "[Raohane] Unknown dependency option: $1" >&2; usage >&2; exit 2 ;;
+    *) echo "[Valora] Unknown dependency option: $1" >&2; usage >&2; exit 2 ;;
   esac
   shift
 done
 
 if [[ ${EUID:-$(id -u)} -eq 0 && "$ACTION" == "install" ]]; then
-  echo '[Raohane] Do not run this installer as root; sudo is requested by pacman.' >&2
+  echo '[Valora] Do not run this installer as root; sudo is requested by pacman.' >&2
   exit 1
 fi
 
-[[ -f /etc/os-release ]] || { echo '[Raohane] /etc/os-release not found.' >&2; exit 1; }
+[[ -f /etc/os-release ]] || { echo '[Valora] /etc/os-release not found.' >&2; exit 1; }
 # shellcheck disable=SC1091
 source /etc/os-release
 case " ${ID:-} ${ID_LIKE:-} " in
   *' arch '*|*' cachyos '*|*' endeavouros '*) ;;
   *)
-    echo '[Raohane] The standalone dependency installer currently supports Arch-based systems.' >&2
+    echo '[Valora] The standalone dependency installer currently supports Arch-based systems.' >&2
     echo "Detected: ID=${ID:-unknown} ID_LIKE=${ID_LIKE:-unknown}" >&2
     exit 1
     ;;
 esac
 
-command -v pacman >/dev/null 2>&1 || { echo '[Raohane] pacman not found.' >&2; exit 1; }
+command -v pacman >/dev/null 2>&1 || { echo '[Valora] pacman not found.' >&2; exit 1; }
 
 read_manifest() {
   local file="$1"
-  [[ -f "$file" ]] || { echo "[Raohane] Missing manifest: $file" >&2; exit 1; }
+  [[ -f "$file" ]] || { echo "[Valora] Missing manifest: $file" >&2; exit 1; }
   sed -E 's/[[:space:]]*#.*$//' "$file" | awk 'NF { print $1 }'
 }
 
@@ -137,11 +137,11 @@ case "$ACTION" in
     done
 
     if ((${#missing[@]} == 0)); then
-      echo "[Raohane] All $MODE dependency requirements are satisfied."
+      echo "[Valora] All $MODE dependency requirements are satisfied."
       exit 0
     fi
 
-    echo "[Raohane] Missing $MODE requirements:"
+    echo "[Valora] Missing $MODE requirements:"
     for requirement in "${missing[@]}"; do
       printf '  - %s\n' "$(requirement_label "$requirement")"
     done
@@ -159,15 +159,15 @@ case "$ACTION" in
       fi
     done
 
-    echo "[Raohane] Resolving standalone $MODE dependency set (${#requirements[@]} requirements)."
-    echo '[Raohane] Source: install/arch/*.txt in this repository.'
-    echo '[Raohane] Existing compatible providers are preserved.'
-    echo '[Raohane] GPU drivers are not selected or replaced.'
+    echo "[Valora] Resolving standalone $MODE dependency set (${#requirements[@]} requirements)."
+    echo '[Valora] Source: install/arch/*.txt in this repository.'
+    echo '[Valora] Existing compatible providers are preserved.'
+    echo '[Valora] GPU drivers are not selected or replaced.'
 
     if ((${#install_packages[@]} == 0)); then
-      echo '[Raohane] All dependency requirements are already satisfied.'
+      echo '[Valora] All dependency requirements are already satisfied.'
     else
-      echo "[Raohane] Installing ${#install_packages[@]} missing package(s):"
+      echo "[Valora] Installing ${#install_packages[@]} missing package(s):"
       printf '  - %s\n' "${install_packages[@]}"
       pacman_args=(-S --needed)
       if ((ASSUME_YES)); then
@@ -182,7 +182,7 @@ case "$ACTION" in
     done
 
     if ((${#unresolved[@]} > 0)); then
-      echo '[Raohane] Dependency verification failed for:' >&2
+      echo '[Valora] Dependency verification failed for:' >&2
       for requirement in "${unresolved[@]}"; do
         printf '  - %s\n' "$(requirement_label "$requirement")" >&2
       done
@@ -190,7 +190,7 @@ case "$ACTION" in
     fi
 
     echo
-    echo '[Raohane] Dependency installation complete.'
-    echo '[Raohane] Run: raohane doctor deps'
+    echo '[Valora] Dependency installation complete.'
+    echo '[Valora] Run: valora doctor deps'
     ;;
 esac

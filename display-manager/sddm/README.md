@@ -1,12 +1,12 @@
-# Raohane SDDM
+# Valora SDDM
 
-The canonical theme is `display-manager/sddm/raohane`. Both installer names
-now use this source; the retired `login/sddm/raohane` copy must not return.
+The canonical theme is `display-manager/sddm/valora`. Both installer names
+now use this source; the retired `login/sddm/valora` copy must not return.
 
 The compact two-column layout pairs clock/power cards with a circular avatar
 and login form. The session picker sits directly below the password, aligned
 to the same width, rather than occupying a detached third column.
-Raohane supplies the graphite/lavender palette, keyboard-accessible controls,
+Valora supplies the graphite/lavender palette, keyboard-accessible controls,
 masked password, pending/error states and reduced-motion option.
 
 ## Preview and install
@@ -22,10 +22,10 @@ bash scripts/install-login-theme.sh
 `--background /path/to/image.png` overrides automatic desktop wallpaper detection.
 `--enable` explicitly enables SDDM; normal installation does not change services.
 
-Installation selects Raohane in `/etc/sddm.conf.d/99-raohane-theme.conf` and
-`/etc/sddm.conf` (backed up once to `/etc/sddm.conf.raohane.bak` if present).
-It removes older Raohane drop-ins. The selected desktop wallpaper is copied
-to `/var/cache/raohane-login/wallpaper`, readable before user login. Existing
+Installation selects Valora in `/etc/sddm.conf.d/99-valora-theme.conf` and
+`/etc/sddm.conf` (backed up once to `/etc/sddm.conf.valora.bak` if present).
+It removes older Valora drop-ins. The selected desktop wallpaper is copied
+to `/var/cache/valora-login/wallpaper`, readable before user login. Existing
 shell wallpaper synchronization keeps this cache updated. Video wallpapers use
 a still frame when ffmpeg is available. Preview uses a separate user cache.
 

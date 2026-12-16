@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
 
-const sourcePath = path.join(__dirname, "..", "modules", "raohane", "RaohaneSeasonalCalendar.js");
+const sourcePath = path.join(__dirname, "..", "modules", "valora", "ValoraSeasonalCalendar.js");
 const source = fs.readFileSync(sourcePath, "utf8").replace(/^\.pragma library\s*/, "");
 const calendar = {};
 vm.runInNewContext(source, calendar, { filename: sourcePath });

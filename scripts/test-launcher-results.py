@@ -19,7 +19,7 @@ Window {
     height: 330
     visible: true
 
-    RaohaneLauncherResultsView {
+    ValoraLauncherResultsView {
         id: viewport
         width: 290
         height: 120
@@ -29,7 +29,7 @@ Window {
         }))
     }
 
-    RaohaneLauncherIdleContent {
+    ValoraLauncherIdleContent {
         id: idle
         y: 120
         width: 290
@@ -88,10 +88,10 @@ Window {
 with tempfile.TemporaryDirectory() as directory:
     folder = Path(directory)
     fixture.prepare(folder)
-    for name in ("RaohaneLauncherResultsView.qml", "RaohaneLauncherIdleContent.qml"):
+    for name in ("ValoraLauncherResultsView.qml", "ValoraLauncherIdleContent.qml"):
         shutil.copy(fixture.SOURCE / name, folder)
     # Desktop icon lookup requires Quickshell; it is unrelated to row geometry.
-    (folder / "RaohaneAdaptiveIcon.qml").write_text("""
+    (folder / "ValoraAdaptiveIcon.qml").write_text("""
 import QtQuick
 Item {
     property string iconSource

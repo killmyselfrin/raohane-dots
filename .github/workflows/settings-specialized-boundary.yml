@@ -3,14 +3,14 @@ name: Specialized Settings boundary
 on:
   push:
     paths:
-      - 'modules/raohane/RaohaneBackupSettings.qml'
-      - 'modules/raohane/RaohaneSettingsLanguage.qml'
+      - 'modules/valora/ValoraBackupSettings.qml'
+      - 'modules/valora/ValoraSettingsLanguage.qml'
       - 'scripts/settings-specialized-boundary-audit.sh'
       - '.github/workflows/settings-specialized-boundary.yml'
   pull_request:
     paths:
-      - 'modules/raohane/RaohaneBackupSettings.qml'
-      - 'modules/raohane/RaohaneSettingsLanguage.qml'
+      - 'modules/valora/ValoraBackupSettings.qml'
+      - 'modules/valora/ValoraSettingsLanguage.qml'
       - 'scripts/settings-specialized-boundary-audit.sh'
       - '.github/workflows/settings-specialized-boundary.yml'
 
@@ -21,7 +21,7 @@ jobs:
   specialized-settings-contract:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
       - name: Validate specialized Settings contract
         shell: bash

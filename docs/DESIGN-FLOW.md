@@ -1,10 +1,10 @@
-# Raohane Flow — visual system
+# Valora Flow — visual system
 
-Raohane Flow is the native visual system for the Raohane desktop shell.
+Valora Flow is the native visual system for the Valora desktop shell.
 It aims to balance a calm, cohesive interface with predictable Quickshell
 performance on ordinary Wayland systems.
 
-All UI implementations should use Raohane-owned QML components and the
+All UI implementations should use Valora-owned QML components and the
 existing shared service contracts. Do not introduce third-party code, art,
 fonts or binary shaders without first checking their licenses and recording
 any legally required notices in the appropriate license files.
@@ -15,15 +15,15 @@ any legally required notices in the appropriate license files.
   accents, clearly distinguished secondary text and muted status colors.
 - **Shape:** modular islands, softly rounded panels, consistent padding
   and restrained one-pixel hairline reflections.
-- **Material:** translucency comes from `RaohaneTheme.glassOpacity` and the
-  `RaohaneSurface` state machine. Base usability must not depend on
+- **Material:** translucency comes from `ValoraTheme.glassOpacity` and the
+  `ValoraSurface` state machine. Base usability must not depend on
   continuous wallpaper capture, expensive fragment shaders or
   full-screen blur. Compositor blur is optional and requires dedicated
   NVIDIA/Wayland and fullscreen testing.
 - **Components:** Bar, Control Center, Settings, Launcher, Media, Dock,
   Notifications and desktop widgets use shared theme, motion and control
   tokens instead of isolated magic colors or duplicated state owners.
-- **Customization:** the existing `raohane-dark` preset adopts Raohane
+- **Customization:** the existing `valora-dark` preset adopts Valora
   Flow without overwriting user settings. Alternate presets, accent choices,
   reduced-motion preferences and custom Style Studio values remain available.
 - **Delivery:** this initial change concerns shared visual materials, not
@@ -50,12 +50,12 @@ Verify behavior in an actual Hyprland session with 1920 × 1080 and compact
 logical outputs, fractional scaling and fullscreen applications. Exercise
 Keyboard/Mouse focus, contrast, accessibility, notification timing, panel
 recovery, CPU/RSS during an extended session, GPU load and QML diagnostics.
-Compare real screenshots against the desired Raohane Flow composition.
+Compare real screenshots against the desired Valora Flow composition.
 Static CI is necessary, but not a substitute for these tests.
 
-## Raohane Design System — implementation contract
+## Valora Design System — implementation contract
 
-The visual identity is owned by Raohane. Reference shells may inform the quality bar
+The visual identity is owned by Valora. Reference shells may inform the quality bar
 for composition, motion and finish, but their layouts, component silhouettes, assets,
 copy and interaction patterns are not copied. The target is a coherent desktop
 environment, not a reskin of another shell.
@@ -79,9 +79,9 @@ environment, not a reskin of another shell.
 
 ### Ownership and palette pipeline
 
-There is one persisted settings owner: `RaohaneConfig` and its existing
-`native.json` schema. Theme rendering belongs to `RaohaneTheme`; motion belongs
-to `RaohaneMotion`; shared materials belong to `RaohaneSurface`. Components must
+There is one persisted settings owner: `ValoraConfig` and its existing
+`native.json` schema. Theme rendering belongs to `ValoraTheme`; motion belongs
+to `ValoraMotion`; shared materials belong to `ValoraSurface`. Components must
 not introduce private theme stores or shadow copies of user preferences.
 
 The wallpaper palette path is:
@@ -94,12 +94,12 @@ The wallpaper palette path is:
    sampled through one bounded FFmpeg still frame rather than a looping decoder.
    The CI test locks the JSON schemas, exercises that frame path and checks that
    all 49 supported roles stay aligned between the adapter, the native.json
-   sanitizer and the roles consumed by RaohaneTheme.
+   sanitizer and the roles consumed by ValoraTheme.
 3. The adapter validates and returns dark/light Material roles. If Matugen is
    missing or fails, the existing built-in extractor remains the fallback.
-4. `RaohaneConfig.sanitizeWallpaperPalette()` accepts only known semantic roles
+4. `ValoraConfig.sanitizeWallpaperPalette()` accepts only known semantic roles
    and valid hexadecimal colors before persistence.
-5. `RaohaneTheme` resolves the selected light/dark scheme and exposes semantic
+5. `ValoraTheme` resolves the selected light/dark scheme and exposes semantic
    roles to the shell. Matugen is a palette provider, not a second theme engine.
 
 No additional palette generator should be introduced alongside Matugen and the
@@ -122,7 +122,7 @@ Prefer semantic roles over literal colors:
 - **Edges:** `border`, `borderStrong`, `borderFaint`, `highlight`.
 
 Use `on_primary`, `on_secondary`, `on_tertiary` and their container equivalents
-for foregrounds on colored surfaces. The Raohane color helper applies a WCAG 2.x
+for foregrounds on colored surfaces. The Valora color helper applies a WCAG 2.x
 4.5:1 contrast guard to those solid foreground/background pairs. The shared
 `text`, `textMuted` and `textFaint` roles also validate Matugen's
 `on_surface`, `on_surface_variant` and `outline` colors against the opaque
@@ -144,13 +144,13 @@ where wallpaper is visible behind text.
   intentionally quieter, but must remain readable at normal desktop scaling.
 - Use installed system fonts and existing icon resolution. Do not vendor fonts or
   rely on emoji/uncontrolled glyphs for core controls.
-- Shared type roles live in `RaohaneTheme` (`typeTiny` through `typeDisplay`).
+- Shared type roles live in `ValoraTheme` (`typeTiny` through `typeDisplay`).
   Density presets adjust spacing and geometry, not font sizes; compact mode must
   preserve legibility rather than silently shrinking text.
 
 ### Motion contract
 
-All new transitions use `RaohaneMotion` durations and easing. Respect its
+All new transitions use `ValoraMotion` durations and easing. Respect its
 reduced-motion and Game Mode gates. Animate state changes, not decoration for its
 own sake. Avoid infinite loops except for an explicitly enabled, bounded-by-policy
 ambient feature such as Bar Chromatic Flow; hidden surfaces must stop expensive
@@ -187,14 +187,14 @@ separate pairing, connection, disconnection, paired and connected states.
 - **Control Center:** a clear two-lane dashboard where available, with one owner for
   each network/audio/Bluetooth control and responsive single-column fallback.
   Header, quick controls, media, action dock, notification rail, device picker
-  and footer use shared `RaohaneTheme` type roles. Device names use the caption
+  and footer use shared `ValoraTheme` type roles. Device names use the caption
   role, supporting metadata uses the tiny role, and empty/error states remain
   legible. Dense controls must not introduce 7px labels or hard-coded font sizes
   that drift from the global scale.
 - **Settings:** application-style navigation and one animated page host. Keep
   configuration controls in their existing pages; do not duplicate them on Home.
 Wallpaper Studio and Wallpaper Selector typography follow shared semantic
-roles from RaohaneTheme; compact metadata uses the smallest legible token
+roles from ValoraTheme; compact metadata uses the smallest legible token
 rather than one-off 7px labels, while density changes remain spacing-only.
 
 - **Wallpaper Studio:** a real current-wallpaper hero, compact directory control,

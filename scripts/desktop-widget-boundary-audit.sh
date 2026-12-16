@@ -9,55 +9,55 @@ fail() {
   exit 1
 }
 
-canvas='modules/raohane/RaohaneDesktopCanvas.qml'
-widgets='modules/raohane/RaohaneDesktopWidgets.qml'
-host='modules/raohane/RaohaneDesktopWidgetHost.qml'
-clock='modules/raohane/RaohaneDesktopClockWidget.qml'
-context='modules/raohane/RaohaneDesktopContextWidget.qml'
-system='modules/raohane/RaohaneDesktopSystemWidget.qml'
-motto='modules/raohane/RaohaneDesktopMottoWidget.qml'
-studio='modules/raohane/RaohaneWidgetStudio.qml'
-layout_studio='modules/raohane/RaohaneDesktopWidgetLayoutStudio.qml'
-edit_grid='modules/raohane/RaohaneDesktopEditGrid.qml'
-desktop_menu='modules/raohane/RaohaneDesktopMenu.qml'
-background='modules/raohane/RaohaneBackground.qml'
-state='modules/raohane/RaohaneState.qml'
-free_studio='modules/raohane/RaohaneFreeWidgetStudio.qml'
-widget_registry='modules/raohane/RaohaneDesktopWidgetRegistry.qml'
-style_studio='modules/raohane/RaohaneDesktopWidgetStyleStudio.qml'
-clock_faces='modules/raohane/RaohaneDesktopClockStyles.qml'
-music_faces='modules/raohane/RaohaneDesktopMediaStyles.qml'
-system_faces='modules/raohane/RaohaneDesktopSystemStyles.qml'
-qmldir='modules/raohane/qmldir'
-settings='modules/raohane/RaohaneSettingsContentV3.qml'
-registry='modules/raohane/RaohaneSettingsPageRegistry.qml'
-search='modules/raohane/RaohaneSettingsSearch.qml'
-config='modules/raohane/config/RaohaneConfig.qml'
+canvas='modules/valora/ValoraDesktopCanvas.qml'
+widgets='modules/valora/ValoraDesktopWidgets.qml'
+host='modules/valora/ValoraDesktopWidgetHost.qml'
+clock='modules/valora/ValoraDesktopClockWidget.qml'
+context='modules/valora/ValoraDesktopContextWidget.qml'
+system='modules/valora/ValoraDesktopSystemWidget.qml'
+motto='modules/valora/ValoraDesktopMottoWidget.qml'
+studio='modules/valora/ValoraWidgetStudio.qml'
+layout_studio='modules/valora/ValoraDesktopWidgetLayoutStudio.qml'
+edit_grid='modules/valora/ValoraDesktopEditGrid.qml'
+desktop_menu='modules/valora/ValoraDesktopMenu.qml'
+background='modules/valora/ValoraBackground.qml'
+state='modules/valora/ValoraState.qml'
+free_studio='modules/valora/ValoraFreeWidgetStudio.qml'
+widget_registry='modules/valora/ValoraDesktopWidgetRegistry.qml'
+style_studio='modules/valora/ValoraDesktopWidgetStyleStudio.qml'
+clock_faces='modules/valora/ValoraDesktopClockStyles.qml'
+music_faces='modules/valora/ValoraDesktopMediaStyles.qml'
+system_faces='modules/valora/ValoraDesktopSystemStyles.qml'
+qmldir='modules/valora/qmldir'
+settings='modules/valora/ValoraSettingsContentV3.qml'
+registry='modules/valora/ValoraSettingsPageRegistry.qml'
+search='modules/valora/ValoraSettingsSearch.qml'
+config='modules/valora/config/ValoraConfig.qml'
 defaults='defaults/native.json'
 
 for path in "$canvas" "$widgets" "$host" "$clock" "$context" "$system" "$motto" "$studio" "$layout_studio" "$edit_grid" "$style_studio" "$clock_faces" "$music_faces" "$system_faces" "$desktop_menu" "$background" "$state" "$free_studio" "$widget_registry" "$qmldir" "$settings" "$registry" "$search" "$config" "$defaults"; do
   [[ -f "$path" ]] || fail "missing native widget path: $path"
 done
 
-rg -q '^singleton RaohaneDesktopWidgetRegistry 1\.0 RaohaneDesktopWidgetRegistry\.qml$' "$qmldir" \
-  || fail 'Desktop Widget Registry is not registered in the Raohane QML module'
+rg -q '^singleton ValoraDesktopWidgetRegistry 1\.0 ValoraDesktopWidgetRegistry\.qml$' "$qmldir" \
+  || fail 'Desktop Widget Registry is not registered in the Valora QML module'
 for registration in \
-  '^RaohaneDesktopWidgetHost 1\.0 RaohaneDesktopWidgetHost\.qml$' \
-  '^RaohaneDesktopClockWidget 1\.0 RaohaneDesktopClockWidget\.qml$' \
-  '^RaohaneDesktopContextWidget 1\.0 RaohaneDesktopContextWidget\.qml$' \
-  '^RaohaneDesktopSystemWidget 1\.0 RaohaneDesktopSystemWidget\.qml$' \
-  '^RaohaneDesktopMottoWidget 1\.0 RaohaneDesktopMottoWidget\.qml$' \
-  '^RaohaneDesktopWidgetLayoutStudio 1\.0 RaohaneDesktopWidgetLayoutStudio\.qml$' \
-  '^RaohaneFreeWidgetStudio 1\.0 RaohaneFreeWidgetStudio\.qml$'; do
+  '^ValoraDesktopWidgetHost 1\.0 ValoraDesktopWidgetHost\.qml$' \
+  '^ValoraDesktopClockWidget 1\.0 ValoraDesktopClockWidget\.qml$' \
+  '^ValoraDesktopContextWidget 1\.0 ValoraDesktopContextWidget\.qml$' \
+  '^ValoraDesktopSystemWidget 1\.0 ValoraDesktopSystemWidget\.qml$' \
+  '^ValoraDesktopMottoWidget 1\.0 ValoraDesktopMottoWidget\.qml$' \
+  '^ValoraDesktopWidgetLayoutStudio 1\.0 ValoraDesktopWidgetLayoutStudio\.qml$' \
+  '^ValoraFreeWidgetStudio 1\.0 ValoraFreeWidgetStudio\.qml$'; do
   rg -q "$registration" "$qmldir" || fail "desktop widget runtime lost registration: $registration"
 done
 
 # Widget context menus must reuse the existing desktop popup and Qt input
 # masks: wallpaper remains clickable outside widget bounds.
-rg -Fq 'RaohaneDesktopEditGrid 1.0 RaohaneDesktopEditGrid.qml' "$qmldir" \
+rg -Fq 'ValoraDesktopEditGrid 1.0 ValoraDesktopEditGrid.qml' "$qmldir" \
   || fail 'desktop grid is not registered in native qmldir'
 [[ -f "$edit_grid" ]] || fail 'desktop editing component is missing from the checkout'
-rg -Fq 'source: active ? Qt.resolvedUrl("RaohaneDesktopEditGrid.qml") : ""' "$widgets" \
+rg -Fq 'source: active ? Qt.resolvedUrl("ValoraDesktopEditGrid.qml") : ""' "$widgets" \
   || fail 'desktop editor is a hard dependency that can crash shell startup'
 rg -Fq 'status === Loader.Error' "$widgets" \
   || fail 'desktop edit grid load failure does not leave edit mode safely'
@@ -82,9 +82,9 @@ rg -Fq 'desktopMenuWidgetId' "$state" \
   || fail 'desktop menu no longer remembers selected widget'
 # Widgets now enter edit mode on the real desktop. The old gallery
 # must not return and normal pointer input must be restored upon exit.
-rg -Fq 'RaohaneDesktopEditGrid 1.0 RaohaneDesktopEditGrid.qml' "$qmldir" \
+rg -Fq 'ValoraDesktopEditGrid 1.0 ValoraDesktopEditGrid.qml' "$qmldir" \
   || fail 'desktop edit grid is not registered'
-rg -Fq 'Qt.resolvedUrl("RaohaneDesktopEditGrid.qml")' "$widgets" \
+rg -Fq 'Qt.resolvedUrl("ValoraDesktopEditGrid.qml")' "$widgets" \
   || fail 'real desktop does not lazily load edit grid'
 rg -Fq 'function startWidgetEditing(): void' "$desktop_menu" \
   || fail 'desktop Widgets menu no longer enters direct edit mode'
@@ -92,7 +92,7 @@ rg -Fq 'onTriggered: root.startWidgetEditing()' "$desktop_menu" \
   || fail 'Widgets command does not enter direct desktop edit mode'
 rg -Fq 'desktopWidgetEditMode = true' "$desktop_menu" \
   || fail 'menu does not activate desktop editing'
-if rg -Fq 'RaohaneDesktopWidgetPopover' "$desktop_menu"; then
+if rg -Fq 'ValoraDesktopWidgetPopover' "$desktop_menu"; then
   fail 'obsolete mock widget gallery returned'
 fi
 rg -Fq 'property bool desktopWidgetEditMode:' "$state" \
@@ -107,7 +107,7 @@ rg -Fq 'onFullscreenActiveChanged:' "$canvas" \
   || fail 'desktop editor cannot dismiss on fullscreen'
 rg -Fq 'Component.onDestruction:' "$canvas" \
   || fail 'desktop editor cannot dismiss on monitor disconnect'
-if rg -Fq 'RaohaneState.desktopWidgetEditMode = false' "$edit_grid"; then
+if rg -Fq 'ValoraState.desktopWidgetEditMode = false' "$edit_grid"; then
   fail 'edit grid must signal closure rather than mutate global state directly'
 fi
 rg -Fq 'function onDoneRequested(): void' "$widgets" \
@@ -116,11 +116,11 @@ rg -Fq 'onReleased: placedWidget.finishInteraction()' "$widgets" \
   || fail 'desktop widgets cannot commit interactive drag/resize'
 rg -Fq 'Math.round(workingX / root.editGridStep)' "$widgets" \
   || fail 'desktop widget movement lost grid snapping'
-rg -Fq 'RaohaneConfig.setDesktopWidgetPlacement(' "$widgets" \
+rg -Fq 'ValoraConfig.setDesktopWidgetPlacement(' "$widgets" \
   || fail 'real widget drags do not persist positions'
 rg -Fq 'acceptedButtons: Qt.LeftButton' "$widgets" \
   || fail 'editor blocks existing widget left-button controls outside edit mode'
-rg -Fq 'model: RaohaneDesktopWidgetRegistry.definitions()' "$edit_grid" \
+rg -Fq 'model: ValoraDesktopWidgetRegistry.definitions()' "$edit_grid" \
   || fail 'desktop editor cannot restore hidden widget types'
 rg -Fq 'signal doneRequested()' "$edit_grid" \
   || fail 'desktop grid lost its completion action'
@@ -135,7 +135,7 @@ for widget_id in clock context system motto vela calendar weather timer; do
   rg -q "${widget_id}:[[:space:]]*\{" "$widget_registry" \
     || fail "Desktop Widget Registry lost ${widget_id} metadata"
 done
-for source in RaohaneDesktopClockWidget.qml RaohaneDesktopContextWidget.qml RaohaneDesktopSystemWidget.qml RaohaneDesktopMottoWidget.qml RaohaneDesktopVelaWidget.qml RaohaneDesktopCalendarWidget.qml RaohaneDesktopWeatherWidget.qml RaohaneDesktopTimerWidget.qml; do
+for source in ValoraDesktopClockWidget.qml ValoraDesktopContextWidget.qml ValoraDesktopSystemWidget.qml ValoraDesktopMottoWidget.qml ValoraDesktopVelaWidget.qml ValoraDesktopCalendarWidget.qml ValoraDesktopWeatherWidget.qml ValoraDesktopTimerWidget.qml; do
   rg -q "source:[[:space:]]*\"${source}\"" "$widget_registry" \
     || fail "Desktop Widget Registry lost runtime source ${source}"
 done
@@ -187,21 +187,21 @@ rg -Fq 'onDesktopWidgetStylesChanged: scheduleSave()' "$config" \
   || fail 'widget styles do not trigger persistent writes'
 rg -Fq 'function sourceFor(id: string, style: string): string' "$widget_registry" \
   || fail 'widget registry no longer selects native variants'
-rg -Fq 'source: RaohaneDesktopWidgetRegistry.sourceFor(root.widgetId, root.faceStyle)' "$host" \
+rg -Fq 'source: ValoraDesktopWidgetRegistry.sourceFor(root.widgetId, root.faceStyle)' "$host" \
   || fail 'widget host no longer routes selected face'
-rg -Fq 'RaohaneDesktopWidgetStyleStudio {' "$studio" \
+rg -Fq 'ValoraDesktopWidgetStyleStudio {' "$studio" \
   || fail 'Widget Studio lost style library'
-rg -Fq 'RaohaneConfig.setDesktopWidgetStyle(' "$style_studio" \
+rg -Fq 'ValoraConfig.setDesktopWidgetStyle(' "$style_studio" \
   || fail 'style catalog cannot select an appearance'
-rg -Fq 'RaohaneConfig.setDesktopWidgetStyle(' "$edit_grid" \
+rg -Fq 'ValoraConfig.setDesktopWidgetStyle(' "$edit_grid" \
   || fail 'on-desktop editing lost style selector'
-for type_name in RaohaneDesktopClockStyles RaohaneDesktopMediaStyles RaohaneDesktopSystemStyles RaohaneDesktopWidgetStyleStudio; do
+for type_name in ValoraDesktopClockStyles ValoraDesktopMediaStyles ValoraDesktopSystemStyles ValoraDesktopWidgetStyleStudio; do
   rg -Fq "$type_name 1.0 $type_name.qml" "$qmldir" \
     || fail "widget style $type_name is not registered"
 done
-rg -Fq 'RaohaneMedia.togglePlaying()' "$music_faces" \
+rg -Fq 'ValoraMedia.togglePlaying()' "$music_faces" \
   || fail 'music variant lost MPRIS playback control'
-rg -Fq 'RaohaneMedia.next()' "$music_faces" \
+rg -Fq 'ValoraMedia.next()' "$music_faces" \
   || fail 'music variant lost next-track control'
 for face in "$clock_faces" "$music_faces" "$system_faces"; do
   if rg -q '^[[:space:]]*(Process|IpcHandler|FileView|StdioCollector)[[:space:]]*\{' "$face"; then
@@ -213,8 +213,8 @@ rg -Fq 'property var desktopWidgetFreeLayouts:' "$config" || fail 'missing free 
 rg -Fq 'function sanitizeDesktopWidgetFreeLayouts(value): var' "$config" || fail 'missing free layout sanitizer'
 rg -Fq 'function setDesktopWidgetPlacement(' "$config" || fail 'missing placement API'
 rg -Fq 'onDesktopWidgetFreeLayoutsChanged: scheduleSave()' "$config" || fail 'free layout changes do not save'
-rg -Fq 'RaohaneConfig.desktopWidgetPlacement(' "$widgets" || fail 'free layout not rendered'
-rg -Fq 'RaohaneFreeWidgetStudio {' "$studio" || fail 'free editor missing from Studio'
+rg -Fq 'ValoraConfig.desktopWidgetPlacement(' "$widgets" || fail 'free layout not rendered'
+rg -Fq 'ValoraFreeWidgetStudio {' "$studio" || fail 'free editor missing from Studio'
 rg -Fq 'setDesktopWidgetPlacement(' "$free_studio" || fail 'free editor cannot persist drags'
 rg -Fq 'resetDesktopWidgetFreeLayout(' "$free_studio" || fail 'free editor cannot reset monitor'
 
@@ -224,55 +224,55 @@ rg -Fq 'function resetSelected(): void' "$free_studio" || fail 'free editor lost
 rg -Fq 'root.forceActiveFocus()' "$free_studio" || fail 'free editor does not focus keyboard movement'
 rg -Fq 'readonly property real totalScale:' "$free_studio" || fail 'free preview lost global scale'
 rg -Fq 'readonly property real renderedScale:' "$widgets" || fail 'free canvas lost per-widget scale bounds'
-rg -Fq 'root.layoutPreset === "free" ? 1 : RaohaneConfig.desktopWidgetsScale' "$widgets" \
+rg -Fq 'root.layoutPreset === "free" ? 1 : ValoraConfig.desktopWidgetsScale' "$widgets" \
   || fail 'free canvas is still globally scaled and can push widgets off-screen'
 rg -Fq 'readonly property bool widgetEnabled:' "$host" || fail 'widget host lost own enable state'
 if rg -q 'readonly property bool enabled:' "$host"; then
   fail 'widget host shadows QtQuick.Item.enabled'
 fi
 
-rg -q 'RaohaneConfig\.sanitizeDesktopWidgetComposition\(RaohaneConfig\.desktopWidgetComposition\)' "$widgets" \
+rg -q 'ValoraConfig\.sanitizeDesktopWidgetComposition\(ValoraConfig\.desktopWidgetComposition\)' "$widgets" \
   || fail 'desktop runtime does not consume the persisted sanitized composition'
 rg -q 'root\.composition\.primary' "$widgets" \
   || fail 'desktop runtime lost the primary persisted zone'
 rg -q 'root\.composition\.secondary' "$widgets" \
   || fail 'desktop runtime lost the secondary persisted zone'
-rg -q 'delegate:[[:space:]]*RaohaneDesktopWidgetHost[[:space:]]*\{' "$widgets" \
+rg -q 'delegate:[[:space:]]*ValoraDesktopWidgetHost[[:space:]]*\{' "$widgets" \
   || fail 'desktop runtime no longer renders composition IDs through the shared host'
-if rg -q 'RaohaneDesktopWidgetRegistry\.idsForZone\(' "$widgets"; then
+if rg -q 'ValoraDesktopWidgetRegistry\.idsForZone\(' "$widgets"; then
   fail 'desktop runtime regressed to hard-coded registry preferred zones instead of persisted composition'
 fi
 
-rg -q 'RaohaneDesktopWidgetRegistry\.definition\(root\.widgetId\)' "$host" \
+rg -q 'ValoraDesktopWidgetRegistry\.definition\(root\.widgetId\)' "$host" \
   || fail 'desktop widget host lost registry metadata lookup'
-rg -q 'RaohaneConfig\[root\.configKey\]' "$host" \
+rg -q 'ValoraConfig\[root\.configKey\]' "$host" \
   || fail 'desktop widget host lost native enable-state binding'
-rg -q 'source:[[:space:]]*RaohaneDesktopWidgetRegistry\.sourceFor\(root\.widgetId,[[:space:]]*root\.faceStyle\)' "$host" \
+rg -q 'source:[[:space:]]*ValoraDesktopWidgetRegistry\.sourceFor\(root\.widgetId,[[:space:]]*root\.faceStyle\)' "$host" \
   || fail 'desktop widget host lost declarative source loading'
 
-rg -q 'RaohaneMedia\.' "$context" || fail 'context widget lost native media service ownership'
+rg -q 'ValoraMedia\.' "$context" || fail 'context widget lost native media service ownership'
 # The desktop Context slot is media-focused; shared MPRIS ownership lives in the
 # original record face and its Minimal/Aurora alternatives.
-rg -q 'RaohaneMedia\.' "$music_faces" || fail 'alternate media widget faces lost MPRIS ownership'
-rg -q 'RaohaneNetwork\.' "$system" || fail 'system widget lost native network service ownership'
-rg -q 'RaohaneAudio\.' "$system" || fail 'system widget lost native audio service ownership'
-rg -q 'RaohaneSystemInfo\.' "$system" || fail 'system widget lost native host-status ownership'
+rg -q 'ValoraMedia\.' "$music_faces" || fail 'alternate media widget faces lost MPRIS ownership'
+rg -q 'ValoraNetwork\.' "$system" || fail 'system widget lost native network service ownership'
+rg -q 'ValoraAudio\.' "$system" || fail 'system widget lost native audio service ownership'
+rg -q 'ValoraSystemInfo\.' "$system" || fail 'system widget lost native host-status ownership'
 rg -q 'Timer[[:space:]]*\{' "$clock" || fail 'clock widget lost its local idle-safe time source'
 rg -q 'Move quietly\. Keep going\.' "$motto" || fail 'motto widget lost native ambient copy'
 
-rg -q 'RaohaneDesktopWidgetRegistry\.definitions\(\)' "$studio" \
+rg -q 'ValoraDesktopWidgetRegistry\.definitions\(\)' "$studio" \
   || fail 'Widget Studio no longer consumes registry widget metadata'
-rg -q 'RaohaneDesktopWidgetRegistry\.layouts' "$studio" \
+rg -q 'ValoraDesktopWidgetRegistry\.layouts' "$studio" \
   || fail 'Widget Studio no longer consumes registry composition presets'
 rg -q 'desktopWidgetsLayout === modelData\.key' "$studio" \
   || fail 'Widget Studio presets are not connected to native config'
-rg -q 'RaohaneDesktopWidgetLayoutStudio[[:space:]]*\{' "$studio" \
+rg -q 'ValoraDesktopWidgetLayoutStudio[[:space:]]*\{' "$studio" \
   || fail 'Widget Studio lost the persisted layout editor'
 if rg -q 'readonly property var widgets:[[:space:]]*\[|readonly property var layouts:[[:space:]]*\[' "$studio"; then
   fail 'Widget Studio reintroduced duplicate widget or layout metadata'
 fi
 
-rg -q 'RaohaneConfig\.desktopWidgetComposition' "$layout_studio" \
+rg -q 'ValoraConfig\.desktopWidgetComposition' "$layout_studio" \
   || fail 'Widget Layout Studio lost live native composition binding'
 rg -q 'function moveWithin\(zone: string, index: int, delta: int\): void' "$layout_studio" \
   || fail 'Widget Layout Studio lost within-zone ordering'
@@ -281,9 +281,9 @@ rg -q 'function moveAcross\(zone: string, index: int\): void' "$layout_studio" \
 rg -q 'defaultDesktopWidgetComposition\(\)' "$layout_studio" \
   || fail 'Widget Layout Studio lost reset-to-default behavior'
 
-rg -q 'RaohaneSettingsPageRegistry\.searchEntries\(\)' "$search" \
+rg -q 'ValoraSettingsPageRegistry\.searchEntries\(\)' "$search" \
   || fail 'Settings search is not driven by the native page registry'
-rg -q 'key:[[:space:]]*"widgets".*source:[[:space:]]*"RaohaneWidgetStudio\.qml"' "$registry" \
+rg -q 'key:[[:space:]]*"widgets".*source:[[:space:]]*"ValoraWidgetStudio\.qml"' "$registry" \
   || fail 'Settings registry does not declaratively route the visual Widget Studio'
 rg -q 'key:[[:space:]]*"desktopWidgetComposition".*label:[[:space:]]*qsTr\("Widget positions"\)' "$registry" \
   || fail 'Settings search no longer exposes Widget Layout Studio'
@@ -321,19 +321,19 @@ for property_name in "${properties[@]}"; do
 done
 
 for symbol in \
-  'RaohaneConfig\.desktopWidgetsCompact' \
-  'RaohaneConfig\.desktopWidgetsLayout' \
-  'RaohaneConfig\.desktopWidgetsScale' \
-  'RaohaneConfig\.desktopWidgetsOpacity'; do
+  'ValoraConfig\.desktopWidgetsCompact' \
+  'ValoraConfig\.desktopWidgetsLayout' \
+  'ValoraConfig\.desktopWidgetsScale' \
+  'ValoraConfig\.desktopWidgetsOpacity'; do
   rg -q "$symbol" "$widgets" || fail "desktop host lost native composition contract: $symbol"
 done
 
-rg -q 'RaohaneConfig\.desktopWidgetsEnabled' "$canvas" \
+rg -q 'ValoraConfig\.desktopWidgetsEnabled' "$canvas" \
   || fail 'desktop canvas does not honor the widget master switch'
-rg -q 'RaohaneDesktopWidgets[[:space:]]*\{' "$canvas" \
+rg -q 'ValoraDesktopWidgets[[:space:]]*\{' "$canvas" \
   || fail 'desktop canvas does not load the native widget composition'
 
-if rg -n 'RaohaneMedia\.|RaohaneNetwork\.|RaohaneAudio\.|RaohaneSystemInfo\.' "$widgets"; then
+if rg -n 'ValoraMedia\.|ValoraNetwork\.|ValoraAudio\.|ValoraSystemInfo\.' "$widgets"; then
   fail 'desktop host reabsorbed concrete widget service ownership'
 fi
 if [[ -e defaults/widgets ]]; then
@@ -344,7 +344,7 @@ if rg -n '^import qs\.services$|^import qs\.modules\.common|AbstractBackgroundWi
   fail 'desktop widgets depend on retired inherited APIs'
 fi
 
-# Validate the actual modern Raohane widget face architecture. The visual
+# Validate the actual modern Valora widget face architecture. The visual
 # composition has evolved; do not require obsolete hero labels or sizing.
 for contract in \
   'implicitHeight: root.compact ? 154 : 190' \
@@ -357,22 +357,22 @@ for contract in \
     || fail "Desktop clock lost its present layout and idle policy: $contract"
 done
 for contract in \
-  'RaohaneMedia.progress' \
+  'ValoraMedia.progress' \
   'Canvas {' \
   'onPaint:' \
   'loadImage(art)' \
-  'RaohaneMedia.title' \
-  'RaohaneMedia.artist'; do
+  'ValoraMedia.title' \
+  'ValoraMedia.artist'; do
   rg -Fq "$contract" "$context" \
     || fail "Desktop record player lost its real media/render lifecycle: $contract"
 done
 for contract in \
   'implicitHeight: root.compact ? 122 : 142' \
-  'component StatusTile: RaohaneSurface' \
+  'component StatusTile: ValoraSurface' \
   'required property bool statusActive' \
-  'RaohaneNetwork.materialSymbol' \
-  'RaohaneAudio.muted' \
-  'RaohaneSystemInfo.hostname'; do
+  'ValoraNetwork.materialSymbol' \
+  'ValoraAudio.muted' \
+  'ValoraSystemInfo.hostname'; do
   rg -Fq "$contract" "$system" \
     || fail "Desktop system deck lost its status tile contract: $contract"
 done

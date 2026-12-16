@@ -9,18 +9,18 @@ fail() {
   exit 1
 }
 
-overview='modules/raohane/RaohaneOverview.qml'
-card='modules/raohane/RaohaneOverviewWorkspaceCard.qml'
-window_row='modules/raohane/RaohaneOverviewWindowRow.qml'
-qmldir='modules/raohane/qmldir'
+overview='modules/valora/ValoraOverview.qml'
+card='modules/valora/ValoraOverviewWorkspaceCard.qml'
+window_row='modules/valora/ValoraOverviewWindowRow.qml'
+qmldir='modules/valora/qmldir'
 
 for file in "$overview" "$card" "$window_row" "$qmldir"; do
   [[ -f "$file" ]] || fail "missing $file"
 done
 
 for registration in \
-  '^RaohaneOverviewWorkspaceCard .*RaohaneOverviewWorkspaceCard.qml$' \
-  '^RaohaneOverviewWindowRow .*RaohaneOverviewWindowRow.qml$'; do
+  '^ValoraOverviewWorkspaceCard .*ValoraOverviewWorkspaceCard.qml$' \
+  '^ValoraOverviewWindowRow .*ValoraOverviewWindowRow.qml$'; do
   rg -q "$registration" "$qmldir" || fail "Overview v2 lost registration: $registration"
 done
 
@@ -28,7 +28,7 @@ rg -q 'function activateWindow\(toplevel\): void' "$overview" \
   || fail 'Overview lost direct window activation helper'
 rg -q 'toplevel\.wayland\.activate\(\)' "$overview" \
   || fail 'Overview no longer activates selected Wayland toplevels'
-rg -q 'RaohaneOverviewWorkspaceCard[[:space:]]*\{' "$overview" \
+rg -q 'ValoraOverviewWorkspaceCard[[:space:]]*\{' "$overview" \
   || fail 'Overview no longer composes extracted workspace cards'
 rg -q 'onWindowActivated:[[:space:]]*toplevel[[:space:]]*=>[[:space:]]*root\.activateWindow\(toplevel\)' "$overview" \
   || fail 'workspace-card window activation no longer routes to Overview activation helper'
@@ -46,7 +46,7 @@ done
 rg -q 'property string shortcutLabel:[[:space:]]*""' "$card" \
   || fail 'workspace card lost visible numeric shortcut label'
 
-rg -q 'RaohaneOverviewWindowRow[[:space:]]*\{' "$card" \
+rg -q 'ValoraOverviewWindowRow[[:space:]]*\{' "$card" \
   || fail 'workspace card no longer composes extracted window rows'
 rg -q 'onActivated:[[:space:]]*toplevel[[:space:]]*=>[[:space:]]*root\.windowActivated\(toplevel\)' "$card" \
   || fail 'window-row click no longer bubbles through the workspace card'
@@ -67,7 +67,7 @@ rg -Fq 'root.activated(root.toplevel)' "$window_row" \
 for contract in 'workspaceObject?.name' 'root.workspaceName' 'root.focusedTitle'; do
   rg -Fq "$contract" "$card" || fail "Overview lost named workspace header contract: $contract"
 done
-for contract in 'RaohaneAdaptiveIcon' 'root.toplevel?.wayland?.appId' 'root.urgentWindow'; do
+for contract in 'ValoraAdaptiveIcon' 'root.toplevel?.wayland?.appId' 'root.urgentWindow'; do
   rg -Fq "$contract" "$window_row" || fail "Overview lost app icon/fallback contract: $contract"
 done
 
@@ -82,7 +82,7 @@ for contract in \
   'function finishWindowDrag(' \
   'dragProxy.Drag.drop()' \
   'dragProxy.Drag.cancel()' \
-  'previewEnabled: RaohaneState.overviewOpen' \
+  'previewEnabled: ValoraState.overviewOpen' \
   'property bool presented: false'; do
   rg -Fq "$contract" "$overview" || fail "Overview interaction/motion contract missing: $contract"
 done
@@ -90,7 +90,7 @@ for contract in \
   'ScreencopyView {' \
   'live: false' \
   'active: root.previewEnabled' \
-  'keys: ["raohane-overview-window"]' \
+  'keys: ["valora-overview-window"]' \
   'onDropped: drop =>' \
   'root.windowDropped(dragged.toplevel, root.workspaceId)' \
   'Behavior on opacity'; do
@@ -108,7 +108,7 @@ done
 if rg -n 'live:[[:space:]]*true|Process[[:space:]]*\{|hyprctl' "$overview" "$card" "$window_row"; then
   fail 'Overview preview/drag regressed to live screencopy or active shell polling'
 fi
-rg -Uq '"overview":[[:space:]]*\{[^}]*deferredUnload:[[:space:]]*true' modules/raohane/RaohaneSurfaceRegistry.qml \
+rg -Uq '"overview":[[:space:]]*\{[^}]*deferredUnload:[[:space:]]*true' modules/valora/ValoraSurfaceRegistry.qml \
   || fail 'Overview is destroyed before its dismissal animation can finish'
 
 printf 'overview-pointer-boundary-audit: extracted window rows retain pointer activation and Overview exposes direct numeric workspace shortcuts\n'

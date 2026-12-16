@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-QS_CONFIG="${RAOHANE_QS_CONFIG:-raohane}"
-SERVICE="${RAOHANE_SERVICE:-raohane.service}"
-SINCE="${RAOHANE_SMOKE_SINCE:-}"
-LOG_FILE="${RAOHANE_SMOKE_LOG_FILE:-}"
+QS_CONFIG="${VALORA_QS_CONFIG:-valora}"
+SERVICE="${VALORA_SERVICE:-valora.service}"
+SINCE="${VALORA_SMOKE_SINCE:-}"
+LOG_FILE="${VALORA_SMOKE_LOG_FILE:-}"
 STRICT_LOGS=0
 failures=0
 warnings=0
@@ -12,12 +12,12 @@ log_tmp=""
 
 usage() {
   cat <<'EOF'
-Raohane runtime smoke validator
+Valora runtime smoke validator
 
 Usage:
   runtime-smoke-check.sh [--since WHEN] [--log-file FILE] [--strict-logs]
 
-Checks the live Raohane IPC snapshot and scans current-runtime logs for high-value
+Checks the live Valora IPC snapshot and scans current-runtime logs for high-value
 QML/Qt runtime failures that static qmlformat parsing cannot detect.
 
 Options:
@@ -26,7 +26,7 @@ Options:
   --strict-logs      fail instead of warn when no trustworthy log source exists
   -h, --help         show this help
 
-When raohane.service is active and --since is omitted, logs are scanned only
+When valora.service is active and --since is omitted, logs are scanned only
 from the service's current ActiveEnterTimestamp so stale failures from older
 runs cannot poison the result.
 EOF
@@ -70,7 +70,7 @@ while (($# > 0)); do
   esac
 done
 
-printf 'Raohane runtime smoke validation\n\n'
+printf 'Valora runtime smoke validation\n\n'
 
 if ! have qs; then
   bad 'qs is unavailable'
@@ -107,7 +107,7 @@ raise SystemExit(0 if isinstance(data, dict) and all(key in data for key in requ
 fi
 
 printf '\nRuntime log source\n'
-log_tmp="$(mktemp /tmp/raohane-runtime-smoke.XXXXXX.log)"
+log_tmp="$(mktemp /tmp/valora-runtime-smoke.XXXXXX.log)"
 log_source=""
 
 if [[ -n "$LOG_FILE" ]]; then
@@ -134,9 +134,9 @@ elif have systemctl && have journalctl && systemctl --user --quiet is-active "$S
   fi
 else
   if ((STRICT_LOGS)); then
-    bad 'no trustworthy runtime log source; use --log-file for foreground raohane run'
+    bad 'no trustworthy runtime log source; use --log-file for foreground valora run'
   else
-    warn 'no service journal available; use --log-file FILE for foreground raohane run'
+    warn 'no service journal available; use --log-file FILE for foreground valora run'
   fi
 fi
 

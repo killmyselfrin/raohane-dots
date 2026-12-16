@@ -9,11 +9,11 @@ fail() {
   exit 1
 }
 
-installer='install-raohane.sh'
-[[ -f "$installer" ]] || fail 'install-raohane.sh is missing'
+installer='install-valora.sh'
+[[ -f "$installer" ]] || fail 'install-valora.sh is missing'
 
 # Hyprland <=0.54 / hyprlang path. Keep the keyboard setup inside the managed
-# Raohane snippet so the rest of the user's input configuration is untouched.
+# Valora snippet so the rest of the user's input configuration is untouched.
 rg -q '^input[[:space:]]*\{$' "$installer" \
   || fail 'legacy Hyprland integration has no managed input block'
 rg -q '^[[:space:]]*kb_layout[[:space:]]*=[[:space:]]*us,ru[[:space:]]*$' "$installer" \
@@ -30,10 +30,10 @@ rg -q 'kb_layout[[:space:]]*=[[:space:]]*"us,ru"' "$installer" \
 rg -q 'kb_options[[:space:]]*=[[:space:]]*"grp:alt_shift_toggle"' "$installer" \
   || fail 'Hyprland 0.55+ integration does not configure Alt+Shift layout switching'
 
-# The first layout remains US so symbol-based Raohane binds keep their stable
+# The first layout remains US so symbol-based Valora binds keep their stable
 # physical-key behavior while the active typing layout can be Russian.
 if rg -n 'resolve_binds_by_sym[[:space:]]*=[[:space:]]*(1|true)' "$installer"; then
-  fail 'layout integration enables resolve_binds_by_sym and can make Raohane hotkeys layout-dependent'
+  fail 'layout integration enables resolve_binds_by_sym and can make Valora hotkeys layout-dependent'
 fi
 
 # Do not regress to an Alt/Shift keybind workaround; XKB owns this behavior.

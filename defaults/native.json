@@ -229,7 +229,7 @@
     "mediaOverlayGamingAutoHideSeconds": 8,
     "lyricEffectMode": "gentle",
     "integrationMode": true,
-    "themePreset": "raohane-dark"
+    "themePreset": "valora-dark"
   },
   "keybinds": {
     "closeWindow": "ALT + Q",

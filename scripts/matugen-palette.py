@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Optional Matugen Material You palette adapter for Raohane.
+"""Optional Matugen Material You palette adapter for Valora.
 
 The adapter emits one compact JSON object on stdout. It never invokes Matugen
-templates or wallpaper commands (--dry-run); Raohane remains the only owner of
+templates or wallpaper commands (--dry-run); Valora remains the only owner of
 wallpaper rendering. The built-in extractor remains the fallback.
 """
 from __future__ import annotations
@@ -108,7 +108,7 @@ def matugen_palette(image: Path):
     binary = shutil.which("matugen")
     if not binary:
         raise FileNotFoundError("matugen executable was not found")
-    with tempfile.TemporaryDirectory(prefix="raohane-matugen-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="valora-matugen-") as temporary:
         temporary_path = Path(temporary)
         config = temporary_path / "config.toml"
         config.write_text("[config]\n[templates]\n", encoding="utf-8")
@@ -141,10 +141,10 @@ def builtin_pair(image: Path, script: Path):
         capture_output=True, text=True, timeout=45, check=False,
     )
     if result.returncode != 0:
-        raise RuntimeError(result.stderr.strip() or "Raohane palette extraction failed")
+        raise RuntimeError(result.stderr.strip() or "Valora palette extraction failed")
     match = re.fullmatch(r"\s*(#[0-9a-fA-F]{6})\s+(#[0-9a-fA-F]{6})\s*", result.stdout)
     if not match:
-        raise ValueError("Raohane palette extractor returned an invalid color pair")
+        raise ValueError("Valora palette extractor returned an invalid color pair")
     return match.group(1).lower(), match.group(2).lower()
 
 
@@ -165,7 +165,7 @@ def main():
             primary = palettes["dark"]["primary"]
             secondary = palettes["dark"].get("secondary") or palettes["dark"].get("tertiary") or primary
         except (OSError, subprocess.SubprocessError, RuntimeError, ValueError, json.JSONDecodeError) as error:
-            print(f"[Raohane] Matugen unavailable or failed; using built-in palette: {error}", file=sys.stderr)
+            print(f"[Valora] Matugen unavailable or failed; using built-in palette: {error}", file=sys.stderr)
             primary, secondary = builtin_pair(image, script)
     else:
         primary, secondary = builtin_pair(image, script)

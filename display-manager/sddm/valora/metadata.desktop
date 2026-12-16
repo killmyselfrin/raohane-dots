@@ -1,0 +1,14 @@
+[SddmGreeterTheme]
+Name=Valora
+Description=Valora login greeter for Wayland desktop sessions
+Author=Valora contributors
+Copyright=2026 Valora contributors
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/killmyselfrin/Velora
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=valora
+Theme-API=2.0
+QtVersion=6

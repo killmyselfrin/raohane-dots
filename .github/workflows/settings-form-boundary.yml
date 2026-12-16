@@ -3,14 +3,14 @@ name: Settings form boundary
 on:
   push:
     paths:
-      - 'modules/raohane/RaohaneSettingsSectionPage.qml'
-      - 'modules/raohane/RaohaneSettingsControlRow.qml'
+      - 'modules/valora/ValoraSettingsSectionPage.qml'
+      - 'modules/valora/ValoraSettingsControlRow.qml'
       - 'scripts/settings-form-boundary-audit.sh'
       - '.github/workflows/settings-form-boundary.yml'
   pull_request:
     paths:
-      - 'modules/raohane/RaohaneSettingsSectionPage.qml'
-      - 'modules/raohane/RaohaneSettingsControlRow.qml'
+      - 'modules/valora/ValoraSettingsSectionPage.qml'
+      - 'modules/valora/ValoraSettingsControlRow.qml'
       - 'scripts/settings-form-boundary-audit.sh'
       - '.github/workflows/settings-form-boundary.yml'
 
@@ -21,7 +21,7 @@ jobs:
   settings-form-contract:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
       - name: Validate Settings form contract
         shell: bash

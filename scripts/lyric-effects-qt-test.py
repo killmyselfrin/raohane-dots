@@ -23,9 +23,9 @@ from PySide6.QtQuick import QQuickItem, QQuickWindow  # noqa: E402
 def main() -> int:
     app = QGuiApplication([])
     engine = QQmlEngine()
-    source_dir = Path(__file__).resolve().parents[1] / "modules/raohane"
+    source_dir = Path(__file__).resolve().parents[1] / "modules/valora"
     js_engine = QJSEngine()
-    script = (source_dir / "RaohaneLyricEffects.js").read_text(encoding="utf-8")
+    script = (source_dir / "ValoraLyricEffects.js").read_text(encoding="utf-8")
     script_result = js_engine.evaluate(script)
     if script_result.isError():
         raise AssertionError(script_result.toString())
@@ -38,11 +38,11 @@ def main() -> int:
         if value.toString() != expected:
             raise AssertionError(f"Qt JS detection of {lyric!r}: {value.toString()} != {expected}")
 
-    temporary = tempfile.TemporaryDirectory(prefix="raohane-lyric-qt-")
+    temporary = tempfile.TemporaryDirectory(prefix="valora-lyric-qt-")
     temporary_dir = Path(temporary.name)
-    for name in ("RaohaneMediaLyricEffect.qml", "RaohaneMediaLyricWings.qml", "RaohaneLyricEffects.js"):
+    for name in ("ValoraMediaLyricEffect.qml", "ValoraMediaLyricWings.qml", "ValoraLyricEffects.js"):
         shutil.copy2(source_dir / name, temporary_dir / name)
-    component = QQmlComponent(engine, QUrl.fromLocalFile(str(temporary_dir / "RaohaneMediaLyricEffect.qml")))
+    component = QQmlComponent(engine, QUrl.fromLocalFile(str(temporary_dir / "ValoraMediaLyricEffect.qml")))
     if component.isError():
         raise AssertionError("\n".join(str(error) for error in component.errors()))
 
@@ -74,11 +74,11 @@ def main() -> int:
         raise AssertionError(f"active effect did not render: match={match}, bounds={bounds}, visible={item.isVisible()}")
     if not 0 <= bounds["x"] <= item.width():
         raise AssertionError(f"word anchor escaped the text: {bounds}")
-    wings = effect.findChild(QQuickItem, "raohaneLyricWings")
+    wings = effect.findChild(QQuickItem, "valoraLyricWings")
     if wings is None or not wings.isVisible() or wings.width() < bounds["width"] + 100:
         raise AssertionError("wing motif did not render its pair of native feather shapes")
 
-    preview_path = os.environ.get("RAOHANE_LYRIC_PREVIEW_PATH")
+    preview_path = os.environ.get("VALORA_LYRIC_PREVIEW_PATH")
     if preview_path:
         for _ in range(5):
             app.processEvents()

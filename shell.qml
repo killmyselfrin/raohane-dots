@@ -4,22 +4,22 @@
 //@ pragma Env QT_QUICK_FLICKABLE_WHEEL_DECELERATION=10000
 ////@ pragma Env QT_SCALE_FACTOR=1
 
-import "modules/raohane/config"
+import "modules/valora/config"
 import "panelFamilies"
 import QtQuick
 import Quickshell
-import qs.modules.raohane.services
+import qs.modules.valora.services
 
-// Raohane is now the only startup family. Legacy panel families and services
+// Valora is now the only startup family. Legacy panel families and services
 // may remain in the repository while migration is in progress, but they must
 // not be resolved by the QML engine during shell bootstrap.
 ShellRoot {
-    RaohaneLoginWallpaperSync {
-        active: RaohaneConfig.ready
+    ValoraLoginWallpaperSync {
+        active: ValoraConfig.ready
     }
 
     LazyLoader {
-        active: RaohaneConfig.ready
-        component: RaohaneFamily {}
+        active: ValoraConfig.ready
+        component: ValoraFamily {}
     }
 }

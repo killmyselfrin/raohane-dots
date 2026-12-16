@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
-<title id="title">Raohane Wallpaper Studio — Material preview</title>
+<title id="title">Valora Wallpaper Studio — Material preview</title>
 <desc id="desc">A conceptual dark glass wallpaper studio interface with a wallpaper hero, collection browser, transition choices and Matugen color palette.</desc>
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#11151e"/><stop offset=".55" stop-color="#202435"/><stop offset="1" stop-color="#302b42"/></linearGradient>
@@ -28,7 +28,7 @@
 <path d="M59 312h18M68 303v18" stroke="#e5dcff" stroke-width="2" stroke-linecap="round"/>
 <circle cx="68" cy="824" r="15" fill="#41495b"/><circle cx="68" cy="824" r="6" fill="#c7b9ed"/>
 <!-- top bar -->
-<text x="144" y="70" class="ui" font-size="15" font-weight="650">RAOHANE <tspan class="muted" font-weight="400">/ PERSONALIZE</tspan></text>
+<text x="144" y="70" class="ui" font-size="15" font-weight="650">VALORA <tspan class="muted" font-weight="400">/ PERSONALIZE</tspan></text>
 <text x="1370" y="70" text-anchor="end" class="muted small">WEDNESDAY  ·  09:41</text>
 <text x="144" y="130" class="ui heading">Wallpaper Studio</text>
 <text x="144" y="158" class="muted small">Shape the atmosphere of your desktop.</text>
@@ -85,5 +85,5 @@
 <text x="798" y="780" class="muted" font-size="12">Duration  ·  700 ms</text>
 <rect x="1122" y="766" width="218" height="7" rx="4" fill="#596174"/><rect x="1122" y="766" width="112" height="7" rx="4" fill="#c6b8f2"/><circle cx="1234" cy="769" r="9" fill="#e9e2f8"/>
 <text x="144" y="840" class="muted" font-size="12">CONCEPT PREVIEW  ·  NOT A LIVE QUICKSHELL SCREENSHOT</text>
-<text x="1368" y="840" text-anchor="end" class="muted" font-size="12">RAOHANE / WALLPAPER STUDIO</text>
+<text x="1368" y="840" text-anchor="end" class="muted" font-size="12">VALORA / WALLPAPER STUDIO</text>
 </svg>

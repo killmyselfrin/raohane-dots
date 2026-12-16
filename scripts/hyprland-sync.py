@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Persist Raohane-owned keybind and animation preferences into Hyprland.
+"""Persist Valora-owned keybind and animation preferences into Hyprland.
 
-The native Raohane config remains the source of truth. This helper only owns a
-small marked block inside the installer-managed raohane.lua / raohane.conf
+The native Valora config remains the source of truth. This helper only owns a
+small marked block inside the installer-managed valora.lua / valora.conf
 snippet, then optionally reloads Hyprland so edits apply immediately.
 """
 
@@ -18,19 +18,19 @@ import subprocess
 from typing import Any
 
 CONFIG_HOME = pathlib.Path(os.environ.get("XDG_CONFIG_HOME", pathlib.Path.home() / ".config"))
-RAOHANE_CONFIG = CONFIG_HOME / "raohane" / "native.json"
+VALORA_CONFIG = CONFIG_HOME / "valora" / "native.json"
 HYPR_DIR = CONFIG_HOME / "hypr"
-LUA_SNIPPET = HYPR_DIR / "raohane.lua"
-LEGACY_SNIPPET = HYPR_DIR / "raohane.conf"
+LUA_SNIPPET = HYPR_DIR / "valora.lua"
+LEGACY_SNIPPET = HYPR_DIR / "valora.conf"
 
-LUA_START = "-- Raohane managed user preferences"
-LUA_END = "-- End Raohane managed user preferences"
-LEGACY_START = "# Raohane managed user preferences"
-LEGACY_END = "# End Raohane managed user preferences"
-OLD_LUA_START = "-- Raohane managed core shortcuts"
-OLD_LUA_END = "-- End Raohane managed core shortcuts"
-OLD_LEGACY_START = "# Raohane managed core shortcuts"
-OLD_LEGACY_END = "# End Raohane managed core shortcuts"
+LUA_START = "-- Valora managed user preferences"
+LUA_END = "-- End Valora managed user preferences"
+LEGACY_START = "# Valora managed user preferences"
+LEGACY_END = "# End Valora managed user preferences"
+OLD_LUA_START = "-- Valora managed core shortcuts"
+OLD_LUA_END = "-- End Valora managed core shortcuts"
+OLD_LEGACY_START = "# Valora managed core shortcuts"
+OLD_LEGACY_END = "# End Valora managed core shortcuts"
 
 DEFAULT_KEYBINDS: dict[str, str] = {
     "closeWindow": "ALT + Q",
@@ -84,7 +84,7 @@ MODIFIER_ORDER = ("SUPER", "CTRL", "ALT", "SHIFT")
 
 def load_document() -> dict[str, Any]:
     try:
-        value = json.loads(RAOHANE_CONFIG.read_text(encoding="utf-8"))
+        value = json.loads(VALORA_CONFIG.read_text(encoding="utf-8"))
         return value if isinstance(value, dict) else {}
     except (OSError, json.JSONDecodeError):
         return {}
@@ -172,7 +172,7 @@ def lua_unbind_lines(config: dict[str, str]) -> list[str]:
 def lua_bind_lines(config: dict[str, str]) -> list[str]:
     actions = {
         "closeWindow": ('hl.dsp.window.close()', "Close active window"),
-        "launcher": ('hl.dsp.global("quickshell:raohaneLauncherToggle")', "Launcher"),
+        "launcher": ('hl.dsp.global("quickshell:valoraLauncherToggle")', "Launcher"),
         "settings": ('hl.dsp.global("quickshell:settingsToggle")', "Settings"),
         "controlCenter": ('hl.dsp.global("quickshell:sidebarRightToggle")', "Control Center"),
         "overview": ('hl.dsp.global("quickshell:overviewWorkspacesToggle")', "Overview"),
@@ -180,7 +180,7 @@ def lua_bind_lines(config: dict[str, str]) -> list[str]:
         "clipboardSearch": ('hl.dsp.global("quickshell:overviewClipboardToggle")', "Clipboard search"),
         "wallpaper": ('hl.dsp.global("quickshell:wallpaperSelectorToggle")', "Wallpaper selector"),
         "randomWallpaper": ('hl.dsp.global("quickshell:wallpaperSelectorRandom")', "Random wallpaper"),
-        "mediaOverlay": ('hl.dsp.global("quickshell:raohaneMediaOverlayToggle")', "Media overlay"),
+        "mediaOverlay": ('hl.dsp.global("quickshell:valoraMediaOverlayToggle")', "Media overlay"),
         "session": ('hl.dsp.global("quickshell:sessionToggle")', "Session controls"),
         "lock": ('hl.dsp.global("quickshell:lock")', "Lock screen"),
         "taskManager": ('hl.dsp.global("quickshell:taskManagerToggle")', "Task Manager"),
@@ -202,7 +202,7 @@ def lua_bind_lines(config: dict[str, str]) -> list[str]:
         dispatcher, description = actions[key]
         lines.append(
             f"hl.bind({lua_string(combo)}, {dispatcher}, "
-            f"{{ description = {lua_string('Raohane: ' + description)} }})"
+            f"{{ description = {lua_string('Valora: ' + description)} }})"
         )
 
     for index in range(1, 5):
@@ -214,7 +214,7 @@ def lua_bind_lines(config: dict[str, str]) -> list[str]:
         seen.add(combo)
         lines.append(
             f"hl.bind({lua_string(combo)}, hl.dsp.exec_cmd({lua_string(command)}), "
-            f"{{ description = {lua_string('Raohane: ' + name)} }})"
+            f"{{ description = {lua_string('Valora: ' + name)} }})"
         )
     return lines
 
@@ -255,19 +255,19 @@ def lua_animation_lines(config: dict[str, Any]) -> list[str]:
 
     lines.extend(
         [
-            'hl.curve("raohaneEase", { type = "bezier", points = { {0.22, 1.0}, {0.36, 1.0} } })',
-            'hl.curve("raohaneFade", { type = "bezier", points = { {0.20, 0.0}, {0.0, 1.0} } })',
-            'hl.curve("raohaneExit", { type = "bezier", points = { {0.40, 0.0}, {1.0, 1.0} } })',
-            f'hl.animation({{ leaf = "windows", enabled = true, speed = {t["window"]}, bezier = "raohaneEase" }})',
-            f'hl.animation({{ leaf = "windowsIn", enabled = true, speed = {t["window"]}, bezier = "raohaneEase", style = "popin 92%" }})',
-            f'hl.animation({{ leaf = "windowsOut", enabled = true, speed = {t["windowOut"]}, bezier = "raohaneExit", style = "popin 96%" }})',
-            f'hl.animation({{ leaf = "layers", enabled = true, speed = {t["layer"]}, bezier = "raohaneEase" }})',
-            f'hl.animation({{ leaf = "layersIn", enabled = true, speed = {t["layer"]}, bezier = "raohaneEase", style = "popin 97%" }})',
-            f'hl.animation({{ leaf = "layersOut", enabled = true, speed = {t["layerOut"]}, bezier = "raohaneExit", style = "fade" }})',
-            f'hl.animation({{ leaf = "workspaces", enabled = true, speed = {t["workspace"]}, bezier = "raohaneEase", style = "slidefade {distance}%" }})',
-            f'hl.animation({{ leaf = "fade", enabled = true, speed = {t["fade"]}, bezier = "raohaneFade" }})',
-            f'hl.animation({{ leaf = "fadeIn", enabled = true, speed = {t["fade"]}, bezier = "raohaneFade" }})',
-            f'hl.animation({{ leaf = "fadeOut", enabled = true, speed = {t["fadeOut"]}, bezier = "raohaneExit" }})',
+            'hl.curve("valoraEase", { type = "bezier", points = { {0.22, 1.0}, {0.36, 1.0} } })',
+            'hl.curve("valoraFade", { type = "bezier", points = { {0.20, 0.0}, {0.0, 1.0} } })',
+            'hl.curve("valoraExit", { type = "bezier", points = { {0.40, 0.0}, {1.0, 1.0} } })',
+            f'hl.animation({{ leaf = "windows", enabled = true, speed = {t["window"]}, bezier = "valoraEase" }})',
+            f'hl.animation({{ leaf = "windowsIn", enabled = true, speed = {t["window"]}, bezier = "valoraEase", style = "popin 92%" }})',
+            f'hl.animation({{ leaf = "windowsOut", enabled = true, speed = {t["windowOut"]}, bezier = "valoraExit", style = "popin 96%" }})',
+            f'hl.animation({{ leaf = "layers", enabled = true, speed = {t["layer"]}, bezier = "valoraEase" }})',
+            f'hl.animation({{ leaf = "layersIn", enabled = true, speed = {t["layer"]}, bezier = "valoraEase", style = "popin 97%" }})',
+            f'hl.animation({{ leaf = "layersOut", enabled = true, speed = {t["layerOut"]}, bezier = "valoraExit", style = "fade" }})',
+            f'hl.animation({{ leaf = "workspaces", enabled = true, speed = {t["workspace"]}, bezier = "valoraEase", style = "slidefade {distance}%" }})',
+            f'hl.animation({{ leaf = "fade", enabled = true, speed = {t["fade"]}, bezier = "valoraFade" }})',
+            f'hl.animation({{ leaf = "fadeIn", enabled = true, speed = {t["fade"]}, bezier = "valoraFade" }})',
+            f'hl.animation({{ leaf = "fadeOut", enabled = true, speed = {t["fadeOut"]}, bezier = "valoraExit" }})',
         ]
     )
     return lines
@@ -286,7 +286,7 @@ def legacy_unbind_lines(config: dict[str, str]) -> list[str]:
 def legacy_bind_lines(config: dict[str, str]) -> list[str]:
     actions = {
         "closeWindow": ("killactive", ""),
-        "launcher": ("global", "quickshell:raohaneLauncherToggle"),
+        "launcher": ("global", "quickshell:valoraLauncherToggle"),
         "settings": ("global", "quickshell:settingsToggle"),
         "controlCenter": ("global", "quickshell:sidebarRightToggle"),
         "overview": ("global", "quickshell:overviewWorkspacesToggle"),
@@ -294,7 +294,7 @@ def legacy_bind_lines(config: dict[str, str]) -> list[str]:
         "clipboardSearch": ("global", "quickshell:overviewClipboardToggle"),
         "wallpaper": ("global", "quickshell:wallpaperSelectorToggle"),
         "randomWallpaper": ("global", "quickshell:wallpaperSelectorRandom"),
-        "mediaOverlay": ("global", "quickshell:raohaneMediaOverlayToggle"),
+        "mediaOverlay": ("global", "quickshell:valoraMediaOverlayToggle"),
         "session": ("global", "quickshell:sessionToggle"),
         "lock": ("global", "quickshell:lock"),
         "taskManager": ("global", "quickshell:taskManagerToggle"),
@@ -340,19 +340,19 @@ def legacy_animation_lines(config: dict[str, Any]) -> list[str]:
     return [
         "animations {",
         "    enabled = true",
-        "    bezier = raohaneEase, 0.22, 1.0, 0.36, 1.0",
-        "    bezier = raohaneFade, 0.20, 0.0, 0.0, 1.0",
-        "    bezier = raohaneExit, 0.40, 0.0, 1.0, 1.0",
-        f'    animation = windows, 1, {t["window"]}, raohaneEase',
-        f'    animation = windowsIn, 1, {t["window"]}, raohaneEase, popin 92%',
-        f'    animation = windowsOut, 1, {t["windowOut"]}, raohaneExit, popin 96%',
-        f'    animation = layers, 1, {t["layer"]}, raohaneEase',
-        f'    animation = layersIn, 1, {t["layer"]}, raohaneEase, popin 97%',
-        f'    animation = layersOut, 1, {t["layerOut"]}, raohaneExit, fade',
-        f'    animation = workspaces, 1, {t["workspace"]}, raohaneEase, slidefade {distance}%',
-        f'    animation = fade, 1, {t["fade"]}, raohaneFade',
-        f'    animation = fadeIn, 1, {t["fade"]}, raohaneFade',
-        f'    animation = fadeOut, 1, {t["fadeOut"]}, raohaneExit',
+        "    bezier = valoraEase, 0.22, 1.0, 0.36, 1.0",
+        "    bezier = valoraFade, 0.20, 0.0, 0.0, 1.0",
+        "    bezier = valoraExit, 0.40, 0.0, 1.0, 1.0",
+        f'    animation = windows, 1, {t["window"]}, valoraEase',
+        f'    animation = windowsIn, 1, {t["window"]}, valoraEase, popin 92%',
+        f'    animation = windowsOut, 1, {t["windowOut"]}, valoraExit, popin 96%',
+        f'    animation = layers, 1, {t["layer"]}, valoraEase',
+        f'    animation = layersIn, 1, {t["layer"]}, valoraEase, popin 97%',
+        f'    animation = layersOut, 1, {t["layerOut"]}, valoraExit, fade',
+        f'    animation = workspaces, 1, {t["workspace"]}, valoraEase, slidefade {distance}%',
+        f'    animation = fade, 1, {t["fade"]}, valoraFade',
+        f'    animation = fadeIn, 1, {t["fade"]}, valoraFade',
+        f'    animation = fadeOut, 1, {t["fadeOut"]}, valoraExit',
         "}",
     ]
 
@@ -400,7 +400,7 @@ def sync() -> pathlib.Path | None:
 
     if LUA_SNIPPET.exists():
         lines = [
-            "-- Generated from ~/.config/raohane/native.json; edit through Raohane Settings.",
+            "-- Generated from ~/.config/valora/native.json; edit through Valora Settings.",
             *lua_unbind_lines(keybinds),
             *lua_bind_lines(keybinds),
             "",
@@ -411,7 +411,7 @@ def sync() -> pathlib.Path | None:
 
     if LEGACY_SNIPPET.exists():
         lines = [
-            "# Generated from ~/.config/raohane/native.json; edit through Raohane Settings.",
+            "# Generated from ~/.config/valora/native.json; edit through Valora Settings.",
             *legacy_unbind_lines(keybinds),
             *legacy_bind_lines(keybinds),
             "",
@@ -443,7 +443,7 @@ def reload_hyprland() -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sync Raohane Hyprland preferences")
+    parser = argparse.ArgumentParser(description="Sync Valora Hyprland preferences")
     parser.add_argument("--apply", action="store_true", help="reload Hyprland after updating the managed snippet")
     parser.add_argument("--print-path", action="store_true", help="print the managed snippet path")
     args = parser.parse_args()

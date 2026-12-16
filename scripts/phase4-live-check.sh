@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-QS_CONFIG="${RAOHANE_QS_CONFIG:-raohane}"
-SERVICE="${RAOHANE_SERVICE:-raohane.service}"
+QS_CONFIG="${VALORA_QS_CONFIG:-valora}"
+SERVICE="${VALORA_SERVICE:-valora.service}"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-RUNTIME="${RAOHANE_RUNTIME:-$CONFIG_HOME/quickshell/$QS_CONFIG}"
-NATIVE_CONFIG="$CONFIG_HOME/raohane/native.json"
+RUNTIME="${VALORA_RUNTIME:-$CONFIG_HOME/quickshell/$QS_CONFIG}"
+NATIVE_CONFIG="$CONFIG_HOME/valora/native.json"
 
 failures=0
 exercise=0
@@ -19,7 +19,7 @@ monitor_tmp=""
 
 usage() {
   cat <<'EOF'
-Raohane Phase 4 live validator
+Valora Phase 4 live validator
 
 Usage:
   phase4-live-check.sh [--exercise] [--vertical] [--lock] [--capture] [--translate] [--full]
@@ -197,7 +197,7 @@ for arg in "$@"; do
   esac
 done
 
-echo 'Raohane Phase 4 live validation'
+echo 'Valora Phase 4 live validation'
 echo
 
 echo 'Session context'
@@ -229,15 +229,15 @@ echo
 echo 'Installed source boundary'
 for path in \
   "$RUNTIME/shell.qml" \
-  "$RUNTIME/modules/raohane" \
-  "$RUNTIME/modules/raohane/RaohaneRuntimeProbe.qml" \
-  "$RUNTIME/modules/raohane/RaohaneLock.qml" \
-  "$RUNTIME/modules/raohane/RaohaneVerticalBar.qml" \
-  "$RUNTIME/modules/raohane/RaohaneScreenFrame.qml" \
-  "$RUNTIME/modules/raohane/RaohaneScreenCorners.qml" \
-  "$RUNTIME/modules/raohane/RaohaneRegionSelector.qml" \
-  "$RUNTIME/modules/raohane/RaohaneScreenTranslator.qml" \
-  "$RUNTIME/modules/raohane/RaohaneSettingsSearch.qml"; do
+  "$RUNTIME/modules/valora" \
+  "$RUNTIME/modules/valora/ValoraRuntimeProbe.qml" \
+  "$RUNTIME/modules/valora/ValoraLock.qml" \
+  "$RUNTIME/modules/valora/ValoraVerticalBar.qml" \
+  "$RUNTIME/modules/valora/ValoraScreenFrame.qml" \
+  "$RUNTIME/modules/valora/ValoraScreenCorners.qml" \
+  "$RUNTIME/modules/valora/ValoraRegionSelector.qml" \
+  "$RUNTIME/modules/valora/ValoraScreenTranslator.qml" \
+  "$RUNTIME/modules/valora/ValoraSettingsSearch.qml"; do
   if [[ -e "$path" ]]; then
     ok "${path#$RUNTIME/}"
   else
@@ -261,7 +261,7 @@ fi
 
 echo
 echo 'Compositor state'
-monitor_tmp="$(mktemp /tmp/raohane-phase4-monitors.XXXXXX.json)"
+monitor_tmp="$(mktemp /tmp/valora-phase4-monitors.XXXXXX.json)"
 if have hyprctl && hyprctl -j monitors >"$monitor_tmp" 2>/dev/null; then
   if python3 - "$monitor_tmp" <<'PY'
 import json, pathlib, sys
@@ -287,10 +287,10 @@ else
 fi
 
 echo
-echo 'Raohane runtime probe'
+echo 'Valora runtime probe'
 payload="$(phase4_json || true)"
 if [[ -z "$payload" ]]; then
-  bad 'runtime IPC probe unavailable; Raohane is probably not running'
+  bad 'runtime IPC probe unavailable; Valora is probably not running'
 else
   if printf '%s' "$payload" | python3 -c '
 import json, sys
@@ -345,10 +345,10 @@ for command_name in grim slurp wf-recorder wl-copy wl-paste tesseract trans ydot
   fi
 done
 
-if [[ -f "$RUNTIME/modules/raohane/pam/fprintd.conf" ]]; then
-  ok 'Raohane fingerprint PAM profile installed'
+if [[ -f "$RUNTIME/modules/valora/pam/fprintd.conf" ]]; then
+  ok 'Valora fingerprint PAM profile installed'
 else
-  bad 'Raohane fingerprint PAM profile missing'
+  bad 'Valora fingerprint PAM profile missing'
 fi
 if have fprintd-list; then
   ok 'fprintd tools available'
@@ -417,7 +417,7 @@ echo 'Vertical bar product exercise'
       fi
 
       if wait_for_bar_mode vertical 10; then
-        ok 'vertical RaohaneBar component owns live bar IPC'
+        ok 'vertical ValoraBar component owns live bar IPC'
       else
         bad 'vertical bar component did not become the live bar IPC owner'
       fi
@@ -494,7 +494,7 @@ fi
 if ((lock_cycle)); then
   echo
 echo 'Interactive Lock exercise'
-  echo '  Raohane will lock now. Unlock normally with your password/fingerprint.'
+  echo '  Valora will lock now. Unlock normally with your password/fingerprint.'
   if ipc lock activate >/dev/null 2>&1; then
     seen_locked=0
     for _ in $(seq 1 10); do

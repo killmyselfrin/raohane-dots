@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Route installed Raohane UI strings through the runtime locale singleton.
+"""Route installed Valora UI strings through the runtime locale singleton.
 
 The source tree keeps qsTr() for tooling and translation-key extraction. The
 installed Quickshell payload is rewritten after staging so language changes can
 be applied from JSON catalogs without requiring a compiled Qt translator.
 
 Unlike the original bridge, this pass is recursive: services and other native
-Raohane submodules can expose user-facing strings too. They resolve translation
-through the low-level config-module RaohaneLocale singleton, which avoids a
-services -> parent Raohane module dependency cycle.
+Valora submodules can expose user-facing strings too. They resolve translation
+through the low-level config-module ValoraLocale singleton, which avoids a
+services -> parent Valora module dependency cycle.
 """
 
 from __future__ import annotations
@@ -20,9 +20,9 @@ import sys
 from urllib.parse import unquote, urlparse
 
 CALL = re.compile(r"\bqsTr\(")
-CONFIG_IMPORT = "import qs.modules.raohane.config"
+CONFIG_IMPORT = "import qs.modules.valora.config"
 SKIPPED_OUTSIDE_RUNTIME = 4
-SKIP_NAMES = {"RaohaneI18n.qml", "RaohaneLocale.qml"}
+SKIP_NAMES = {"ValoraI18n.qml", "ValoraLocale.qml"}
 
 
 def normalize_path(value: str) -> pathlib.Path:
@@ -36,7 +36,7 @@ def expected_runtime() -> pathlib.Path:
     config_home = pathlib.Path(
         os.environ.get("XDG_CONFIG_HOME", pathlib.Path.home() / ".config")
     ).expanduser().resolve()
-    return (config_home / "quickshell" / "raohane").resolve()
+    return (config_home / "quickshell" / "valora").resolve()
 
 
 def ensure_config_import(text: str) -> str:
@@ -70,7 +70,7 @@ def localize(path: pathlib.Path) -> bool:
     if "qsTr(" not in text or path.name in SKIP_NAMES:
         return False
 
-    updated = CALL.sub("RaohaneLocale.tr(", text)
+    updated = CALL.sub("ValoraLocale.tr(", text)
     updated = ensure_config_import(updated)
     if updated == text:
         return False
@@ -86,12 +86,12 @@ def main() -> int:
     runtime = normalize_path(sys.argv[1])
     expected = expected_runtime()
     if runtime != expected:
-        print(f"[Raohane] Runtime localization skipped outside installed runtime: {runtime}")
+        print(f"[Valora] Runtime localization skipped outside installed runtime: {runtime}")
         return SKIPPED_OUTSIDE_RUNTIME
 
-    module = runtime / "modules" / "raohane"
+    module = runtime / "modules" / "valora"
     if not module.is_dir() or not (runtime / "shell.qml").is_file():
-        print(f"missing installed Raohane runtime: {runtime}", file=sys.stderr)
+        print(f"missing installed Valora runtime: {runtime}", file=sys.stderr)
         return 1
 
     changed = 0
@@ -100,7 +100,7 @@ def main() -> int:
         scanned += 1
         changed += int(localize(path))
 
-    print(f"[Raohane] Localized runtime QML graph: {changed} changed / {scanned} scanned")
+    print(f"[Valora] Localized runtime QML graph: {changed} changed / {scanned} scanned")
     return 0
 
 

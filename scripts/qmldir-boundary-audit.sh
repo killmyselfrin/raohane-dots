@@ -9,15 +9,15 @@ fail() {
   exit 1
 }
 
-module_dir='modules/raohane'
+module_dir='modules/valora'
 qmldir_file="$module_dir/qmldir"
 
-[[ -f "$qmldir_file" ]] || fail 'missing modules/raohane/qmldir'
-grep -Eq '^module qs\.modules\.raohane$' "$qmldir_file" \
-  || fail 'qmldir lost the Raohane module declaration'
+[[ -f "$qmldir_file" ]] || fail 'missing modules/valora/qmldir'
+grep -Eq '^module qs\.modules\.valora$' "$qmldir_file" \
+  || fail 'qmldir lost the Valora module declaration'
 
 # qmlformat validates file syntax but does not guarantee that Quickshell can
-# resolve the file as a type from the qs.modules.raohane module. Keep every
+# resolve the file as a type from the qs.modules.valora module. Keep every
 # top-level component registered so runtime loads cannot fail with "is not a type".
 while IFS= read -r file; do
   name="$(basename "$file")"
@@ -39,4 +39,4 @@ awk '
   [[ -f "$module_dir/$target" ]] || fail "qmldir references missing QML file: $target"
 done
 
-printf 'qmldir-boundary-audit: all top-level Raohane QML types are registered and resolve to existing files\n'
+printf 'qmldir-boundary-audit: all top-level Valora QML types are registered and resolve to existing files\n'

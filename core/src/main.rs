@@ -10,15 +10,15 @@ mod system;
 use system::{disconnected_unique_owner, System, SystemSignals};
 use zbus::object_server::SignalEmitter;
 
-const BUS_NAME: &str = "org.raohane.Core1";
-const OBJECT_PATH: &str = "/org/raohane/Core1";
-const SYSTEM_OBJECT_PATH: &str = "/org/raohane/Core1/System";
-const INTERFACE_NAME: &str = "org.raohane.Core1.Manager";
+const BUS_NAME: &str = "org.valora.Core1";
+const OBJECT_PATH: &str = "/org/valora/Core1";
+const SYSTEM_OBJECT_PATH: &str = "/org/valora/Core1/System";
+const INTERFACE_NAME: &str = "org.valora.Core1.Manager";
 
 #[derive(Debug, Default)]
 struct Manager;
 
-#[zbus::interface(name = "org.raohane.Core1.Manager")]
+#[zbus::interface(name = "org.valora.Core1.Manager")]
 impl Manager {
     /// A lightweight health check for clients and diagnostics.
     fn ping(&self) -> String {
@@ -61,14 +61,14 @@ async fn main() -> anyhow::Result<()> {
     let connection = Builder::session()
         .context("connect to the user D-Bus session")?
         .name(BUS_NAME)
-        .context("request the Raohane Core D-Bus name")?
+        .context("request the Valora Core D-Bus name")?
         .serve_at(OBJECT_PATH, Manager)
-        .context("register the Raohane Core manager object")?
+        .context("register the Valora Core manager object")?
         .serve_at(SYSTEM_OBJECT_PATH, system.clone())
-        .context("register the Raohane Core system object")?
+        .context("register the Valora Core system object")?
         .build()
         .await
-        .context("start the Raohane Core D-Bus service")?;
+        .context("start the Valora Core D-Bus service")?;
 
     info!(
         bus_name = BUS_NAME,
@@ -76,7 +76,7 @@ async fn main() -> anyhow::Result<()> {
         system_object_path = SYSTEM_OBJECT_PATH,
         interface = INTERFACE_NAME,
         version = env!("CARGO_PKG_VERSION"),
-        "Raohane Core is ready"
+        "Valora Core is ready"
     );
 
     let owner_monitor_connection = connection.clone();
@@ -108,7 +108,7 @@ async fn main() -> anyhow::Result<()> {
 
     // Keep the connection alive until the shutdown signal is received.
     drop(connection);
-    info!("Raohane Core stopped cleanly");
+    info!("Valora Core stopped cleanly");
     Ok(())
 }
 
@@ -345,7 +345,7 @@ mod dbus_tests {
             &client_a,
             BUS_NAME,
             SYSTEM_OBJECT_PATH,
-            "org.raohane.Core1.System",
+            "org.valora.Core1.System",
         )
         .await
         .expect("client A creates system proxy");
@@ -353,7 +353,7 @@ mod dbus_tests {
             &client_b,
             BUS_NAME,
             SYSTEM_OBJECT_PATH,
-            "org.raohane.Core1.System",
+            "org.valora.Core1.System",
         )
         .await
         .expect("client B creates system proxy");

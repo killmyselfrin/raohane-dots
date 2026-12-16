@@ -2,14 +2,14 @@
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-THEME_SOURCE="$ROOT/display-manager/sddm/raohane"
-THEME_TARGET="/usr/share/sddm/themes/raohane"
-CONFIG_TARGET="/etc/sddm.conf.d/99-raohane-theme.conf"
-OLD_CONFIG_TARGET="/etc/sddm.conf.d/20-raohane-theme.conf"
+THEME_SOURCE="$ROOT/display-manager/sddm/valora"
+THEME_TARGET="/usr/share/sddm/themes/valora"
+CONFIG_TARGET="/etc/sddm.conf.d/99-valora-theme.conf"
+OLD_CONFIG_TARGET="/etc/sddm.conf.d/20-valora-theme.conf"
 MAIN_CONFIG="/etc/sddm.conf"
-MAIN_CONFIG_BACKUP="/etc/sddm.conf.raohane.bak"
+MAIN_CONFIG_BACKUP="/etc/sddm.conf.valora.bak"
 SYNC_SCRIPT="$ROOT/scripts/sync-login-wallpaper.sh"
-LOGIN_CACHE_DIR="/var/cache/raohane-login"
+LOGIN_CACHE_DIR="/var/cache/valora-login"
 
 LOGIN_OWNER="${SUDO_USER:-${USER:-$(id -un)}}"
 LOGIN_HOME="$(getent passwd "$LOGIN_OWNER" | cut -d: -f6)"
@@ -20,8 +20,8 @@ else
   USER_CONFIG_HOME="${XDG_CONFIG_HOME:-$LOGIN_HOME/.config}"
   USER_CACHE_HOME="${XDG_CACHE_HOME:-$LOGIN_HOME/.cache}"
 fi
-NATIVE_CONFIG="$USER_CONFIG_HOME/raohane/native.json"
-STAGE_DIR="$USER_CACHE_HOME/raohane/sddm-theme-stage"
+NATIVE_CONFIG="$USER_CONFIG_HOME/valora/native.json"
+STAGE_DIR="$USER_CACHE_HOME/valora/sddm-theme-stage"
 
 PREVIEW=0
 SYNC_ONLY=0
@@ -30,7 +30,7 @@ BACKGROUND_SOURCE=""
 
 usage() {
   cat <<'EOF'
-Raohane login theme installer
+Valora login theme installer
 
 Usage:
   bash ./scripts/install-login-theme.sh
@@ -39,7 +39,7 @@ Usage:
   bash ./scripts/install-login-theme.sh --background /path/to/image.png
   bash ./scripts/install-login-theme.sh --enable
 
-The installer themes SDDM and mirrors the currently selected Raohane desktop
+The installer themes SDDM and mirrors the currently selected Valora desktop
 wallpaper into a small world-readable cache that SDDM can access. It switches your display-manager service only with explicit --enable.
 EOF
 }
@@ -57,7 +57,7 @@ while (($#)); do
 done
 
 [[ -f "$THEME_SOURCE/Main.qml" && -f "$THEME_SOURCE/metadata.desktop" && -f "$SYNC_SCRIPT" ]] || {
-  echo '[Raohane] SDDM theme payload is incomplete.' >&2
+  echo '[Valora] SDDM theme payload is incomplete.' >&2
   exit 1
 }
 
@@ -114,24 +114,24 @@ set_stage_wallpaper() {
 sync_to_cache() {
   local source="$1"
   [[ -n "$source" ]] || return 0
-  RAOHANE_LOGIN_CACHE_DIR="$LOGIN_CACHE_DIR" bash "$SYNC_SCRIPT" "$source"
+  VALORA_LOGIN_CACHE_DIR="$LOGIN_CACHE_DIR" bash "$SYNC_SCRIPT" "$source"
 }
 
-select_raohane_theme() {
+select_valora_theme() {
   sudo install -d -m 0755 /etc/sddm.conf.d
 
   # Keep a late drop-in for conventional SDDM setups and remove the older
-  # Raohane drop-in name so upgrades do not leave duplicate managed entries.
+  # Valora drop-in name so upgrades do not leave duplicate managed entries.
   cat <<'EOF' | sudo tee "$CONFIG_TARGET" >/dev/null
 [Theme]
-Current=raohane
+Current=valora
 EOF
-  sudo rm -f -- "$OLD_CONFIG_TARGET" /etc/sddm.conf.d/raohane-theme.conf
+  sudo rm -f -- "$OLD_CONFIG_TARGET" /etc/sddm.conf.d/valora-theme.conf
 
   # SDDM reads /etc/sddm.conf after the config directories, so an existing
   # Current= value there overrides every drop-in. Preserve the file, back it up
   # once, and update only the Theme/Current key. Creating a minimal main config
-  # when none exists also makes Raohane authoritative over third-party drop-ins.
+  # when none exists also makes Valora authoritative over third-party drop-ins.
   if [[ -f "$MAIN_CONFIG" && ! -e "$MAIN_CONFIG_BACKUP" ]]; then
     sudo cp -a -- "$MAIN_CONFIG" "$MAIN_CONFIG_BACKUP"
   fi
@@ -159,7 +159,7 @@ for line in lines:
     section = section_pattern.match(line)
     if section:
         if in_theme and not current_written:
-            out.append("Current=raohane")
+            out.append("Current=valora")
         in_theme = section.group(1).strip().lower() == "theme"
         if in_theme:
             theme_seen = True
@@ -169,19 +169,19 @@ for line in lines:
 
     if in_theme and current_pattern.match(line):
         if not current_written:
-            out.append("Current=raohane")
+            out.append("Current=valora")
             current_written = True
         continue
 
     out.append(line)
 
 if in_theme and not current_written:
-    out.append("Current=raohane")
+    out.append("Current=valora")
 
 if not theme_seen:
     if out and out[-1].strip():
         out.append("")
-    out.extend(["[Theme]", "Current=raohane"])
+    out.extend(["[Theme]", "Current=valora"])
 
 path.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8")
 PY
@@ -189,22 +189,22 @@ PY
 
 wallpaper="${BACKGROUND_SOURCE:-$(resolve_wallpaper || true)}"
 if [[ -n "$BACKGROUND_SOURCE" && ! -r "$BACKGROUND_SOURCE" ]]; then
-  echo '[Raohane] Wallpaper must be readable.' >&2
+  echo '[Valora] Wallpaper must be readable.' >&2
   exit 2
 fi
 
 if ((SYNC_ONLY)); then
   if [[ ! -d "$LOGIN_CACHE_DIR" || ! -w "$LOGIN_CACHE_DIR" ]]; then
-    echo '[Raohane] Login wallpaper cache is not writable yet.' >&2
-    echo '[Raohane] Run the login theme installer once first.' >&2
+    echo '[Valora] Login wallpaper cache is not writable yet.' >&2
+    echo '[Valora] Run the login theme installer once first.' >&2
     exit 1
   fi
   if [[ -z "$wallpaper" ]]; then
-    echo '[Raohane] No desktop wallpaper is configured in native.json.' >&2
+    echo '[Valora] No desktop wallpaper is configured in native.json.' >&2
     exit 1
   fi
   sync_to_cache "$wallpaper"
-  printf '[Raohane] Login wallpaper synced from %s\n' "$wallpaper"
+  printf '[Valora] Login wallpaper synced from %s\n' "$wallpaper"
   exit 0
 fi
 
@@ -213,15 +213,15 @@ if ((PREVIEW)); then
   mkdir -p -- "$STAGE_DIR/assets"
 
   if [[ -n "$wallpaper" ]]; then
-    RAOHANE_LOGIN_CACHE_DIR="$STAGE_DIR/assets" bash "$SYNC_SCRIPT" "$wallpaper"
+    VALORA_LOGIN_CACHE_DIR="$STAGE_DIR/assets" bash "$SYNC_SCRIPT" "$wallpaper"
   fi
 
   if [[ -f "$STAGE_DIR/assets/wallpaper" ]]; then
     set_stage_wallpaper 'assets/wallpaper'
-    printf '[Raohane] Preview wallpaper: %s\n' "$wallpaper"
+    printf '[Valora] Preview wallpaper: %s\n' "$wallpaper"
   else
     set_stage_wallpaper ''
-    echo '[Raohane] Preview uses the fallback background; no readable image wallpaper was found.'
+    echo '[Valora] Preview uses the fallback background; no readable image wallpaper was found.'
   fi
 
   for greeter in sddm-greeter-qt6 sddm-greeter; do
@@ -229,13 +229,13 @@ if ((PREVIEW)); then
       exec "$greeter" --test-mode --theme "$STAGE_DIR"
     fi
   done
-  echo '[Raohane] SDDM greeter executable was not found.' >&2
-  echo '[Raohane] On Arch Linux install SDDM first: sudo pacman -S sddm' >&2
+  echo '[Valora] SDDM greeter executable was not found.' >&2
+  echo '[Valora] On Arch Linux install SDDM first: sudo pacman -S sddm' >&2
   exit 1
 fi
 
 if ! command -v sddm >/dev/null 2>&1; then
-  echo '[Raohane] SDDM is not installed.' >&2
+  echo '[Valora] SDDM is not installed.' >&2
   echo 'On Arch Linux: sudo pacman -S sddm' >&2
   exit 1
 fi
@@ -251,31 +251,31 @@ if [[ -n "$wallpaper" ]]; then
 fi
 
 if [[ -f "$LOGIN_CACHE_DIR/wallpaper" ]]; then
-  set_stage_wallpaper 'file:///var/cache/raohane-login/wallpaper'
-  printf '[Raohane] Login wallpaper: %s\n' "$wallpaper"
+  set_stage_wallpaper 'file:///var/cache/valora-login/wallpaper'
+  printf '[Valora] Login wallpaper: %s\n' "$wallpaper"
 else
   set_stage_wallpaper ''
-  echo '[Raohane] No readable desktop image was available; the fallback background will be used.'
+  echo '[Valora] No readable desktop image was available; the fallback background will be used.'
 fi
 
-printf '[Raohane] Installing SDDM theme to %s\n' "$THEME_TARGET"
+printf '[Valora] Installing SDDM theme to %s\n' "$THEME_TARGET"
 sudo rm -rf -- "$THEME_TARGET"
 sudo install -d -m 0755 "$THEME_TARGET" /etc/sddm.conf.d
 sudo cp -a "$STAGE_DIR/." "$THEME_TARGET/"
 sudo chmod -R a+rX "$THEME_TARGET"
 
-select_raohane_theme
+select_valora_theme
 
 if ((ENABLE_SDDM)); then
   sudo systemctl enable sddm.service --force
 fi
 
-printf '[Raohane] Raohane SDDM theme selected.\n'
-printf '[Raohane] Authoritative SDDM config: %s\n' "$MAIN_CONFIG"
-printf '[Raohane] Desktop wallpaper mirror lives at %s/wallpaper.\n' "$LOGIN_CACHE_DIR"
+printf '[Valora] Valora SDDM theme selected.\n'
+printf '[Valora] Authoritative SDDM config: %s\n' "$MAIN_CONFIG"
+printf '[Valora] Desktop wallpaper mirror lives at %s/wallpaper.\n' "$LOGIN_CACHE_DIR"
 if ((ENABLE_SDDM)); then
-  printf '[Raohane] SDDM enabled for the next graphical login.\n'
+  printf '[Valora] SDDM enabled for the next graphical login.\n'
 else
-  printf '[Raohane] Existing display-manager services were left untouched.\n'
+  printf '[Valora] Existing display-manager services were left untouched.\n'
 fi
-printf '[Raohane] Preview without logging out: bash %s --preview\n' "$0"
+printf '[Valora] Preview without logging out: bash %s --preview\n' "$0"

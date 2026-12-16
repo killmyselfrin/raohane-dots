@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression checks for Raohane's compositor entry/exit motion.
+"""Regression checks for Valora's compositor entry/exit motion.
 
 Pure Python: does not start Hyprland, write config files or use a GPU.
 """
@@ -11,7 +11,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "scripts" / "hyprland-sync.py"
-SPEC = importlib.util.spec_from_file_location("raohane_hyprland_sync", SOURCE)
+SPEC = importlib.util.spec_from_file_location("valora_hyprland_sync", SOURCE)
 assert SPEC is not None and SPEC.loader is not None
 motion = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(motion)

@@ -5,18 +5,18 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 fail() { printf 'wallpaper-studio-audit: %s\n' "$*" >&2; exit 1; }
-config=modules/raohane/config/RaohaneConfig.qml
-wallpapers=modules/raohane/services/RaohaneWallpapers.qml
-selector=modules/raohane/RaohaneWallpaperSelector.qml
-background=modules/raohane/RaohaneBackground.qml
-theme=modules/raohane/RaohaneTheme.qml
-studio=modules/raohane/RaohaneWallpaperStudio.qml
-hero=modules/raohane/RaohaneWallpaperHero.qml
-effect=modules/raohane/RaohaneWallpaperTransitionEffect.qml
+config=modules/valora/config/ValoraConfig.qml
+wallpapers=modules/valora/services/ValoraWallpapers.qml
+selector=modules/valora/ValoraWallpaperSelector.qml
+background=modules/valora/ValoraBackground.qml
+theme=modules/valora/ValoraTheme.qml
+studio=modules/valora/ValoraWallpaperStudio.qml
+hero=modules/valora/ValoraWallpaperHero.qml
+effect=modules/valora/ValoraWallpaperTransitionEffect.qml
 matugen_adapter=scripts/matugen-palette.py
-settings=modules/raohane/RaohaneSettingsPageRegistry.qml
-section_registry=modules/raohane/RaohaneSettingsSectionRegistry.qml
-qmldir=modules/raohane/qmldir
+settings=modules/valora/ValoraSettingsPageRegistry.qml
+section_registry=modules/valora/ValoraSettingsSectionRegistry.qml
+qmldir=modules/valora/qmldir
 palette=scripts/wallpaper-palette.py
 defaults=defaults/native.json
 for path in "$config" "$wallpapers" "$selector" "$background" "$theme" "$palette" "$defaults" "$studio" "$hero" "$effect" "$settings" "$section_registry" "$qmldir" "$matugen_adapter"; do
@@ -52,21 +52,21 @@ done
 ! rg -Fq 'wallpaperAdaptiveAccent' "$selector" || fail 'Wallpaper Selector still exposes a duplicate accent toggle'
 for contract in \
   'property bool studioExpanded: false' \
-  'RaohaneWallpapers.toggleFavorite' \
-  'RaohaneWallpapers.saveCurrentCollection' \
-  'RaohaneWallpapers.removeCollection' \
+  'ValoraWallpapers.toggleFavorite' \
+  'ValoraWallpapers.saveCurrentCollection' \
+  'ValoraWallpapers.removeCollection' \
   'root.targetScreenName = index > 0' \
-  'RaohaneConfig.wallpaperChangeInterval = intervals[index]' \
-  'RaohaneConfig.wallpaperAutoSource =' \
-  'RaohaneWallpapers.videoPreviewPaused =' \
-  'RaohaneWallpapers.apply'; do
+  'ValoraConfig.wallpaperChangeInterval = intervals[index]' \
+  'ValoraConfig.wallpaperAutoSource =' \
+  'ValoraWallpapers.videoPreviewPaused =' \
+  'ValoraWallpapers.apply'; do
   rg -Fq "$contract" "$selector" || fail "wallpaper Studio UI lost action: $contract"
 done
-rg -Fq 'RaohaneConfig.wallpaperPathForScreen' "$background" \
+rg -Fq 'ValoraConfig.wallpaperPathForScreen' "$background" \
   || fail 'monitor-specific backgrounds do not use saved override'
-rg -Fq 'RaohaneWallpapers.previewScreenName ===' "$background" \
+rg -Fq 'ValoraWallpapers.previewScreenName ===' "$background" \
   || fail 'preview leaks onto other monitors'
-rg -Fq 'RaohaneWallpapers.autoAdvance' "$background" \
+rg -Fq 'ValoraWallpapers.autoAdvance' "$background" \
   || fail 'background lost native scheduler source selection'
 rg -Fq 'onVideoPreviewPausedChanged' "$background" \
   || fail 'wallpaper video preview cannot be paused'
@@ -74,18 +74,18 @@ rg -Fq 'onVideoPreviewPausedChanged' "$background" \
 
 # Material Wallpaper Studio and the shared desktop/preview transition renderer.
 rg -Fq 'key: "wallpapers"' "$settings" || fail 'dedicated Wallpapers Settings route is missing'
-rg -Fq 'source: "RaohaneWallpaperStudio.qml"' "$settings" || fail 'Wallpaper Studio page source is not registered'
+rg -Fq 'source: "ValoraWallpaperStudio.qml"' "$settings" || fail 'Wallpaper Studio page source is not registered'
 rg -Fq '"wallpaper": "wallpapers"' "$settings" || fail 'wallpaper route alias is missing'
-rg -Fq 'RaohaneWallpaperStudio 1.0 RaohaneWallpaperStudio.qml' "$qmldir" || fail 'Wallpaper Studio QML type is not registered'
-rg -Fq 'RaohaneWallpaperHero 1.0 RaohaneWallpaperHero.qml' "$qmldir" || fail 'Wallpaper hero is not registered'
-rg -Fq 'onEditColorsRequested: RaohaneSettingsRouter.request("themes", "")' "$studio" \
+rg -Fq 'ValoraWallpaperStudio 1.0 ValoraWallpaperStudio.qml' "$qmldir" || fail 'Wallpaper Studio QML type is not registered'
+rg -Fq 'ValoraWallpaperHero 1.0 ValoraWallpaperHero.qml' "$qmldir" || fail 'Wallpaper hero is not registered'
+rg -Fq 'onEditColorsRequested: ValoraSettingsRouter.request("themes", "")' "$studio" \
   || fail 'Wallpaper Studio must open the existing Material You editor'
 rg -Fq 'embedded: true' "$hero" || fail 'current wallpaper hero no longer shows the active palette'
-rg -Fq 'RaohaneWallpaperTransitionEffect 1.0 RaohaneWallpaperTransitionEffect.qml' "$qmldir" || fail 'shared transition QML type is not registered'
+rg -Fq 'ValoraWallpaperTransitionEffect 1.0 ValoraWallpaperTransitionEffect.qml' "$qmldir" || fail 'shared transition QML type is not registered'
 rg -Fq 'FolderDialog {' "$studio" || fail 'native directory picker is missing'
-rg -Fq 'RaohaneWallpapers.setDirectory' "$studio" || fail 'directory selection bypasses the existing wallpaper service'
-rg -Fq 'RaohaneState.setPrimaryOpen' "$studio" || fail 'Select wallpaper does not open the existing selector'
-rg -Fq 'RaohaneWallpaperTransitionEffect {' "$background" || fail 'desktop renderer does not use the shared transition component'
+rg -Fq 'ValoraWallpapers.setDirectory' "$studio" || fail 'directory selection bypasses the existing wallpaper service'
+rg -Fq 'ValoraState.setPrimaryOpen' "$studio" || fail 'Select wallpaper does not open the existing selector'
+rg -Fq 'ValoraWallpaperTransitionEffect {' "$background" || fail 'desktop renderer does not use the shared transition component'
 rg -Fq 'MultiEffect {' "$effect" || fail 'circle reveal effect is missing'
 rg -Fq 'model: root.effectType === "dissolve" ? root.tileCount : 0' "$effect" || fail 'dissolve tiles must load on demand'
 rg -Fq 'x: -parent.x' "$effect" && rg -Fq 'y: -parent.y' "$effect" || fail 'dissolve tiles must align with the full image'
@@ -104,8 +104,8 @@ assert len(set(effects)) == len(effects) == 22
 assert [e for e in effects if e not in ("fade", "wipe", "circle", "dissolve", "zoom")] == variants
 PYTHON
 rg -q '^ +visible: !selector\.cinematicMode$' "$selector" || fail 'missing standalone wallpaper grid'
-rg -Fq 'thumbnailsReady = RaohaneWallpapers.useSamples' modules/raohane/RaohaneWallpaperCinema.qml || fail 'bundled video posters must not wait for local thumbnails'
-rg -Fq 'RaohaneWallpapers.generatedVideoPosterUrl(cell.filePath)' "$selector" || fail 'grid lost video posters'
+rg -Fq 'thumbnailsReady = ValoraWallpapers.useSamples' modules/valora/ValoraWallpaperCinema.qml || fail 'bundled video posters must not wait for local thumbnails'
+rg -Fq 'ValoraWallpapers.generatedVideoPosterUrl(cell.filePath)' "$selector" || fail 'grid lost video posters'
 
 for effect_name in fade wipe circle dissolve wave lens blinds zoom swipe paint clock hex ink spiral curtain diamond tide petals prism ripple shutter rain; do
   rg -Fq "id: \"$effect_name\"" "$studio" || fail "transition preview missing: $effect_name"
@@ -125,7 +125,7 @@ rg -Fq 'paletteProvider: root.wallpaperPaletteProvider' "$config" || fail 'palet
 rg -Fq 'wallpaper, "paletteProvider"' "$config" || fail 'palette provider is not restored'
 rg -Fq 'onWallpaperPaletteProviderChanged:' "$config" || fail 'palette provider is not autosaved'
 rg -Fq 'matugen-palette.py' "$wallpapers" || fail 'Matugen adapter is not wired to wallpaper palette extraction'
-rg -Fq 'RaohaneConfig.wallpaperPaletteProvider' "$wallpapers" || fail 'wallpaper palette provider setting is not consumed'
+rg -Fq 'ValoraConfig.wallpaperPaletteProvider' "$wallpapers" || fail 'wallpaper palette provider setting is not consumed'
 rg -Fq '"--dry-run"' "$matugen_adapter" || fail 'Matugen invocation must not run user templates or wallpaper commands'
 rg -Fq 'tempfile.TemporaryDirectory' "$matugen_adapter" || fail 'Matugen must use an isolated temporary config'
 rg -Fq '"-c"' "$matugen_adapter" || fail 'Matugen must not read user config.toml'
@@ -142,9 +142,9 @@ rg -Fq 'property var wallpaperAdaptivePalette:' "$config" || fail 'Material You 
 rg -Fq 'onWallpaperAdaptiveThemeChanged:' "$config" || fail 'full palette toggle is not autosaved'
 rg -Fq 'onWallpaperAdaptivePaletteChanged:' "$config" || fail 'Material You roles are not autosaved'
 ! rg -Fq 'Apply full Material You palette' "$studio" || fail 'Wallpaper Studio still exposes a duplicate Material You toggle'
-rg -Fq 'wallpaperAdaptiveThemeActive' "$theme" || fail 'RaohaneTheme does not expose full dynamic palette mode'
+rg -Fq 'wallpaperAdaptiveThemeActive' "$theme" || fail 'ValoraTheme does not expose full dynamic palette mode'
 for role in background on_background surface surface_variant surface_dim surface_bright surface_container_lowest surface_container_low surface_container surface_container_high surface_container_highest on_surface on_surface_variant primary on_primary primary_container on_primary_container primary_fixed primary_fixed_dim on_primary_fixed on_primary_fixed_variant secondary on_secondary secondary_container on_secondary_container secondary_fixed secondary_fixed_dim on_secondary_fixed on_secondary_fixed_variant tertiary on_tertiary tertiary_container on_tertiary_container tertiary_fixed tertiary_fixed_dim on_tertiary_fixed on_tertiary_fixed_variant error on_error error_container on_error_container outline outline_variant inverse_surface inverse_on_surface inverse_primary surface_tint; do
-  rg -Fq "\"$role\"" "$theme" || fail "RaohaneTheme does not map Material role: $role"
+  rg -Fq "\"$role\"" "$theme" || fail "ValoraTheme does not map Material role: $role"
 done
 
 # Matugen v4 JSON is nested under colors.dark / colors.light; validate both
@@ -219,15 +219,15 @@ rg -Fq 'paletteProcess.sourcePath !== root.' "$wallpapers" \
   || fail 'stale palette subprocess may recolor newer wallpaper'
 rg -Fq 'VIDEO_SUFFIXES' "$palette" \
   || fail 'wallpaper palette extractor lost video wallpaper support'
-rg -Fq 'RaohaneConfig.barChromaticFlow' "$wallpapers" \
+rg -Fq 'ValoraConfig.barChromaticFlow' "$wallpapers" \
   || fail 'two-color Bar glow cannot run with adaptive accent disabled'
 rg -Fq 'root.queueWallpaperPalette' "$wallpapers" \
   || fail 'native wallpaper color probe was disconnected'
 rg -Fq 'root.matugenPaletteScriptPath, paletteProcess.paletteProvider, paletteProcess.sourcePath' "$wallpapers" \
   || fail 'one-shot wallpaper sampler is not routed through the palette provider adapter'
-rg -Fq 'RaohaneConfig.wallpaperFlowColorA =' "$wallpapers" \
+rg -Fq 'ValoraConfig.wallpaperFlowColorA =' "$wallpapers" \
   || fail 'first wallpaper chromatic color is not persisted'
-rg -Fq 'RaohaneConfig.wallpaperFlowColorB =' "$wallpapers" \
+rg -Fq 'ValoraConfig.wallpaperFlowColorB =' "$wallpapers" \
   || fail 'second wallpaper chromatic color is not persisted'
 if rg -Fq 'Process {' "$theme"; then
   fail 'adaptive theme creates a rendering subprocess'
@@ -309,7 +309,7 @@ fi
 printf 'wallpaper-studio-audit: native library, scoped monitors, opt-in scheduler, palette and video preview contracts verified\n'
 for key in wallpaperPickerStyle wallpaperTransitionStrength; do
   rg -Fq "on${key^}Changed: scheduleSave()" "$config" || fail "missing persistence for $key"
-  rg -Fq "RaohaneConfig.$key" "$studio" || fail "missing studio control for $key"
+  rg -Fq "ValoraConfig.$key" "$studio" || fail "missing studio control for $key"
 done
-test -s modules/raohane/shaders/reveal.frag.qsb || fail 'missing compiled transition shader'
+test -s modules/valora/shaders/reveal.frag.qsb || fail 'missing compiled transition shader'
 rg -Fq 'GraphicsInfo.Software' "$effect" || fail 'software renderer needs a shader fallback'

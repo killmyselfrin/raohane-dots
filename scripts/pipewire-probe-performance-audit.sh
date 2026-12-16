@@ -9,17 +9,17 @@ fail() {
   exit 1
 }
 
-audio='modules/raohane/services/RaohaneAudio.qml'
-privacy='modules/raohane/RaohanePrivacy.qml'
-legacy='modules/raohane/services/RaohanePipeWire.qml'
-qmldir='modules/raohane/services/qmldir'
+audio='modules/valora/services/ValoraAudio.qml'
+privacy='modules/valora/ValoraPrivacy.qml'
+legacy='modules/valora/services/ValoraPipeWire.qml'
+qmldir='modules/valora/services/qmldir'
 
 for path in "$audio" "$privacy" "$qmldir"; do
   [[ -f "$path" ]] || fail "missing native PipeWire contract: $path"
 done
-[[ ! -e "$legacy" ]] || fail 'retired RaohanePipeWire subprocess watcher returned'
-if rg -n '^singleton RaohanePipeWire ' "$qmldir"; then
-  fail 'retired RaohanePipeWire singleton is still registered'
+[[ ! -e "$legacy" ]] || fail 'retired ValoraPipeWire subprocess watcher returned'
+if rg -n '^singleton ValoraPipeWire ' "$qmldir"; then
+  fail 'retired ValoraPipeWire singleton is still registered'
 fi
 
 for path in "$audio" "$privacy"; do
@@ -27,7 +27,7 @@ for path in "$audio" "$privacy"; do
     || fail "$path does not use Quickshell native PipeWire API"
   rg -q 'PwObjectTracker[[:space:]]*\{' "$path" \
     || fail "$path does not bind the native PipeWire objects it reads"
-  if rg -n '\b(pw-mon|pw-dump|wpctl)\b|RaohanePipeWire\.|Quickshell\.Io|Process[[:space:]]*\{|Timer[[:space:]]*\{' "$path"; then
+  if rg -n '\b(pw-mon|pw-dump|wpctl)\b|ValoraPipeWire\.|Quickshell\.Io|Process[[:space:]]*\{|Timer[[:space:]]*\{' "$path"; then
     fail "$path regressed to subprocess or polling based PipeWire state"
   fi
   if rg -n 'function[[:space:]]+[A-Za-z0-9_]+\([^)]*:[[:space:]]*[A-Za-z0-9_]+[[:space:]]*=' "$path"; then

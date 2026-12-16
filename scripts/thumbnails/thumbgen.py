@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Raohane Freedesktop thumbnail generator.
+"""Valora Freedesktop thumbnail generator.
 
 Uses only the Python standard library plus Pillow. Video frames are extracted
 with ffmpeg when available. The output follows the common
@@ -24,7 +24,7 @@ try:
     from PIL import Image, PngImagePlugin
 except ImportError as exc:
     raise SystemExit(
-        "Pillow is required for Raohane thumbnails (Arch package: python-pillow)."
+        "Pillow is required for Valora thumbnails (Arch package: python-pillow)."
     ) from exc
 
 
@@ -67,7 +67,7 @@ def save_thumbnail(image: Image.Image, source: Path, target: Path, size: int) ->
     pnginfo = PngImagePlugin.PngInfo()
     pnginfo.add_text("Thumb::URI", file_uri(source))
     pnginfo.add_text("Thumb::MTime", str(int(source.stat().st_mtime)))
-    pnginfo.add_text("Software", "Raohane")
+    pnginfo.add_text("Software", "Valora")
 
     temporary = target.with_suffix(".png.tmp")
     with temporary.open("wb") as handle:
@@ -108,7 +108,7 @@ def video_thumbnail(source: Path, target: Path, size: int) -> bool:
     if not ffmpeg:
         return False
 
-    fd, temp_name = tempfile.mkstemp(prefix="raohane-thumb-", suffix=".png")
+    fd, temp_name = tempfile.mkstemp(prefix="valora-thumb-", suffix=".png")
     os.close(fd)
     temp = Path(temp_name)
     temp.unlink(missing_ok=True)
@@ -158,7 +158,7 @@ def iter_files(directories: Iterable[Path], recursive: bool) -> list[Path]:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate Raohane/Freedesktop thumbnails")
+    parser = argparse.ArgumentParser(description="Generate Valora/Freedesktop thumbnails")
     parser.add_argument(
         "-d", "--img_dirs", "--directory",
         dest="directories",
@@ -182,7 +182,7 @@ def main() -> int:
     try:
         files = iter_files(directories, args.recursive)
     except ValueError as exc:
-        print(f"[Raohane] {exc}", file=sys.stderr)
+        print(f"[Valora] {exc}", file=sys.stderr)
         return 2
 
     total = len(files)
@@ -201,7 +201,7 @@ def main() -> int:
                 print(f"THUMBNAIL {source}\t{thumbnail_path(source, args.size)}", flush=True)
 
     if not args.machine_progress:
-        print(f"Raohane thumbnails: {total - failures}/{total} processed")
+        print(f"Valora thumbnails: {total - failures}/{total} processed")
 
     return 1 if failures else 0
 

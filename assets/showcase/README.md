@@ -1,4 +1,4 @@
-# Raohane Nocturne — design showcase
+# Valora Nocturne — design showcase
 
 These **original illustrative SVG concept images** accompany the root [README](../../README.md):
 

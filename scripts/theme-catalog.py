@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manage Raohane native theme catalogs."""
+"""Manage Valora native theme catalogs."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$")
 
 def default_catalog_path() -> Path:
     config_home = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-    return config_home / "raohane" / "themes.json"
+    return config_home / "valora" / "themes.json"
 
 
 def slug(value: str) -> str:
@@ -44,7 +44,7 @@ def validate_native(document: dict[str, Any], source_name: str) -> dict[str, Any
     result = dict(document)
     result["id"] = slug(str(result.get("id") or result.get("name") or Path(source_name).stem))
     result["name"] = str(result.get("name") or result["id"]).strip()
-    result["description"] = str(result.get("description") or "Custom Raohane theme")
+    result["description"] = str(result.get("description") or "Custom Valora theme")
     result["tone"] = str(result.get("tone") or "Custom")
 
     for field in NATIVE_FIELDS:
@@ -108,7 +108,7 @@ def read_catalog(path: Path) -> list[dict[str, Any]]:
         return []
     document = read_json(path)
     if not isinstance(document, dict) or document.get("schemaVersion") != CATALOG_SCHEMA or not isinstance(document.get("presets"), list):
-        raise ValueError(f"{path}: expected a Raohane theme catalog schema v{CATALOG_SCHEMA}")
+        raise ValueError(f"{path}: expected a Valora theme catalog schema v{CATALOG_SCHEMA}")
     return [validate_native(item, str(path)) for item in document["presets"]]
 
 
@@ -144,11 +144,11 @@ def merge_presets(existing: list[dict[str, Any]], incoming: list[dict[str, Any]]
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Manage Raohane native theme catalogs")
+    parser = argparse.ArgumentParser(description="Manage Valora native theme catalogs")
     parser.add_argument("--catalog", type=Path, default=default_catalog_path(), help="catalog path")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    importer = commands.add_parser("import", help="import native Raohane theme JSON")
+    importer = commands.add_parser("import", help="import native Valora theme JSON")
     importer.add_argument("source", type=Path)
     commands.add_parser("list", help="list custom themes")
     remover = commands.add_parser("remove", help="remove a custom theme")
@@ -173,12 +173,12 @@ def main() -> int:
         if args.command == "import":
             incoming = load_sources(args.source.expanduser())
             write_catalog(catalog, merge_presets(existing, incoming))
-            print(f"[Raohane] Imported {len(incoming)} theme(s) into {catalog}")
+            print(f"[Valora] Imported {len(incoming)} theme(s) into {catalog}")
             return 0
         if args.command == "upsert-json":
-            preset = parse_inline_preset(args.preset_json, "inline Raohane preset")
+            preset = parse_inline_preset(args.preset_json, "inline Valora preset")
             write_catalog(catalog, merge_presets(existing, [preset]))
-            print(f"[Raohane] Saved {preset['id']} into {catalog}")
+            print(f"[Valora] Saved {preset['id']} into {catalog}")
             return 0
         if args.command == "list":
             for preset in sorted(existing, key=lambda item: item["name"].lower()):
@@ -189,7 +189,7 @@ def main() -> int:
             if len(remaining) == len(existing):
                 raise ValueError(f"Theme not found: {args.theme_id}")
             write_catalog(catalog, remaining)
-            print(f"[Raohane] Removed {args.theme_id} from {catalog}")
+            print(f"[Valora] Removed {args.theme_id} from {catalog}")
             return 0
         if args.command == "export":
             preset = next((item for item in existing if item["id"] == args.theme_id), None)
@@ -197,13 +197,13 @@ def main() -> int:
                 raise ValueError(f"Theme not found: {args.theme_id}")
             destination = args.destination.expanduser()
             write_preset(destination, preset)
-            print(f"[Raohane] Exported {args.theme_id} to {destination}")
+            print(f"[Valora] Exported {args.theme_id} to {destination}")
             return 0
         if args.command == "export-json":
-            preset = parse_inline_preset(args.preset_json, "inline Raohane preset")
+            preset = parse_inline_preset(args.preset_json, "inline Valora preset")
             destination = args.destination.expanduser()
             write_preset(destination, preset)
-            print(f"[Raohane] Exported {preset['id']} to {destination}")
+            print(f"[Valora] Exported {preset['id']} to {destination}")
             return 0
     except ValueError as error:
         parser.error(str(error))

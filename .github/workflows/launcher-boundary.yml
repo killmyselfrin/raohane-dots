@@ -4,24 +4,24 @@ on:
   push:
     branches: [main]
     paths:
-      - 'modules/raohane/RaohaneLauncher.qml'
-      - 'modules/raohane/RaohaneLauncherSearchBar.qml'
-      - 'modules/raohane/RaohaneLauncherModeBar.qml'
-      - 'modules/raohane/RaohaneLauncherIdleContent.qml'
-      - 'modules/raohane/RaohaneLauncherResultsView.qml'
-      - 'modules/raohane/RaohaneLauncherFooter.qml'
-      - 'modules/raohane/qmldir'
+      - 'modules/valora/ValoraLauncher.qml'
+      - 'modules/valora/ValoraLauncherSearchBar.qml'
+      - 'modules/valora/ValoraLauncherModeBar.qml'
+      - 'modules/valora/ValoraLauncherIdleContent.qml'
+      - 'modules/valora/ValoraLauncherResultsView.qml'
+      - 'modules/valora/ValoraLauncherFooter.qml'
+      - 'modules/valora/qmldir'
       - 'scripts/launcher-boundary-audit.sh'
       - '.github/workflows/launcher-boundary.yml'
   pull_request:
     paths:
-      - 'modules/raohane/RaohaneLauncher.qml'
-      - 'modules/raohane/RaohaneLauncherSearchBar.qml'
-      - 'modules/raohane/RaohaneLauncherModeBar.qml'
-      - 'modules/raohane/RaohaneLauncherIdleContent.qml'
-      - 'modules/raohane/RaohaneLauncherResultsView.qml'
-      - 'modules/raohane/RaohaneLauncherFooter.qml'
-      - 'modules/raohane/qmldir'
+      - 'modules/valora/ValoraLauncher.qml'
+      - 'modules/valora/ValoraLauncherSearchBar.qml'
+      - 'modules/valora/ValoraLauncherModeBar.qml'
+      - 'modules/valora/ValoraLauncherIdleContent.qml'
+      - 'modules/valora/ValoraLauncherResultsView.qml'
+      - 'modules/valora/ValoraLauncherFooter.qml'
+      - 'modules/valora/qmldir'
       - 'scripts/launcher-boundary-audit.sh'
       - '.github/workflows/launcher-boundary.yml'
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
   launcher-contract:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Validate Launcher ownership

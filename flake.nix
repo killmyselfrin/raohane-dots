@@ -1,5 +1,5 @@
 {
-  description = "Raohane desktop shell for Hyprland, packaged for NixOS and Home Manager";
+  description = "Valora desktop shell for Hyprland, packaged for NixOS and Home Manager";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -16,22 +16,22 @@
         let package = pkgs.callPackage ./nix/package.nix { };
         in {
           default = package;
-          raohane = package;
+          valora = package;
         });
 
       nixosModules = {
         default = nixosModule;
-        raohane = nixosModule;
+        valora = nixosModule;
       };
 
       homeModules = {
         default = homeModule;
-        raohane = homeModule;
+        valora = homeModule;
       };
 
       homeManagerModules = {
         default = homeModule;
-        raohane = homeModule;
+        valora = homeModule;
       };
       formatter = forAllSystems (pkgs: pkgs.nixfmt-rfc-style);
     };

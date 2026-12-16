@@ -15,7 +15,7 @@ case "$kind" in
 esac
 
 # ~/.cache may be cleared at any time and the initial Quickshell generator can
-# race the audio session. Rebuild the tiny Raohane-owned WAV set on demand so a
+# race the audio session. Rebuild the tiny Valora-owned WAV set on demand so a
 # click can recover without restarting the shell.
 if [[ ! -s "$sound_file" ]]; then
   if command -v python3 >/dev/null 2>&1 && [[ -f "$script_dir/generate-ui-sounds.py" ]]; then
@@ -26,7 +26,7 @@ fi
 [[ -s "$sound_file" ]] || exit 3
 
 # Prefer PipeWire, then PulseAudio/ALSA compatibility tools. pw-play is normally
-# supplied by the Raohane PipeWire dependency set on Arch.
+# supplied by the Valora PipeWire dependency set on Arch.
 if command -v pw-play >/dev/null 2>&1; then
   pw-play --volume="$volume" "$sound_file" >/dev/null 2>&1 && exit 0
 fi

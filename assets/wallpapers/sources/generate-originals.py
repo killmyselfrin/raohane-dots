@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Original Raohane vector collection. No external images, fonts or resources."""
+"""Original Valora vector collection. No external images, fonts or resources."""
 import math, random, json, hashlib
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 entries = json.loads((ROOT / 'catalog.json').read_text())
-entries = [e for e in entries if e.get('source') != 'Raohane original vector artwork']
+entries = [e for e in entries if e.get('source') != 'Valora original vector artwork']
 
 def save(category, index, title, content):
     folder = ROOT/category; folder.mkdir(exist_ok=True)
     file = folder/f'{index:02d}-{title.lower().replace(" ", "-")}.svg'
     file.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 1920 1080"><title>'+title+'</title>'+content+'</svg>')
     entries.append(dict(category=category, file=str(file.relative_to(ROOT)), title=title,
-        authors=['Raohane contributors'], license='GPL-3.0-or-later', source='Raohane original vector artwork',
+        authors=['Valora contributors'], license='GPL-3.0-or-later', source='Valora original vector artwork',
         sha256=hashlib.sha256(file.read_bytes()).hexdigest(), modified=False))
 
 palettes=[('#101d38','#e7a7ae','#273960','#0d1830'),('#123340','#c3e1da','#416b78','#102a38'),

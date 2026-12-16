@@ -9,12 +9,12 @@ fail() {
   exit 1
 }
 
-launcher='modules/raohane/RaohaneLauncher.qml'
-search_bar='modules/raohane/RaohaneLauncherSearchBar.qml'
-mode_bar='modules/raohane/RaohaneLauncherModeBar.qml'
-idle_content='modules/raohane/RaohaneLauncherIdleContent.qml'
-results_view='modules/raohane/RaohaneLauncherResultsView.qml'
-footer='modules/raohane/RaohaneLauncherFooter.qml'
+launcher='modules/valora/ValoraLauncher.qml'
+search_bar='modules/valora/ValoraLauncherSearchBar.qml'
+mode_bar='modules/valora/ValoraLauncherModeBar.qml'
+idle_content='modules/valora/ValoraLauncherIdleContent.qml'
+results_view='modules/valora/ValoraLauncherResultsView.qml'
+footer='modules/valora/ValoraLauncherFooter.qml'
 
 for file in "$launcher" "$search_bar" "$mode_bar" "$idle_content" "$results_view" "$footer"; do
   [[ -f "$file" ]] || fail "missing Launcher boundary file: $file"
@@ -23,11 +23,11 @@ done
 # Launcher owns search/service state and execution. Extracted pieces only render
 # presentation and emit user intent back to the coordinator.
 for component in \
-  RaohaneLauncherSearchBar \
-  RaohaneLauncherModeBar \
-  RaohaneLauncherIdleContent \
-  RaohaneLauncherResultsView \
-  RaohaneLauncherFooter; do
+  ValoraLauncherSearchBar \
+  ValoraLauncherModeBar \
+  ValoraLauncherIdleContent \
+  ValoraLauncherResultsView \
+  ValoraLauncherFooter; do
   grep -Eq "${component}[[:space:]]*\\{" "$launcher" \
     || fail "Launcher lost extracted component: $component"
 done
@@ -40,10 +40,10 @@ if grep -Eq 'No results|Quick access|Dock apps' "$launcher"; then
 fi
 
 for presentation in "$search_bar" "$mode_bar" "$idle_content" "$results_view" "$footer"; do
-  if grep -Eq '^import qs\.modules\.raohane\.(services|config|models)' "$presentation"; then
+  if grep -Eq '^import qs\.modules\.valora\.(services|config|models)' "$presentation"; then
     fail "$presentation imported services/config/models instead of remaining presentation-only"
   fi
-  if grep -Eq 'Raohane(Search|State|Config)\.' "$presentation"; then
+  if grep -Eq 'Valora(Search|State|Config)\.' "$presentation"; then
     fail "$presentation bypasses Launcher coordinator ownership"
   fi
 done
@@ -87,8 +87,8 @@ for contract in \
   'property var idleActions: \[\]' \
   'signal pinnedRequested\(var entry\)' \
   'signal actionRequested\(var action\)' \
-  'component PinnedApp: RaohaneSurface' \
-  'component QuickAction: RaohaneSurface' \
+  'component PinnedApp: ValoraSurface' \
+  'component QuickAction: ValoraSurface' \
   'activeFocusOnTab: true'; do
   grep -Eq "$contract" "$idle_content" \
     || fail "Launcher IdleContent lost contract: $contract"
@@ -99,7 +99,7 @@ for contract in \
   'property int selectedIndex: -1' \
   'signal selectionHovered\(int index\)' \
   'signal activateRequested\(int index\)' \
-  'component ResultRow: RaohaneSurface' \
+  'component ResultRow: ValoraSurface' \
   'text: qsTr\("No results"\)' \
   'activeFocusOnTab: true'; do
   grep -Eq "$contract" "$results_view" \
@@ -107,18 +107,18 @@ for contract in \
 done
 
 for contract in \
-  'text: "VELORA"' \
+  'text: "VALORA"' \
   '↑↓ navigate' \
-  'RaohaneTheme\.borderFaint'; do
+  'ValoraTheme\.borderFaint'; do
   grep -Eq "$contract" "$footer" \
     || fail "Launcher Footer lost contract: $contract"
 done
 
 for contract in \
-  'queryText: RaohaneSearch\.query' \
-  'RaohaneSearch\.query = text' \
+  'queryText: ValoraSearch\.query' \
+  'ValoraSearch\.query = text' \
   'onClearRequested: root\.reset\(\)' \
-  'RaohaneState\.setPrimaryOpen\("settings", true\)' \
+  'ValoraState\.setPrimaryOpen\("settings", true\)' \
   'onEscapeRequested: root\.close\(\)' \
   'selection\.move\(delta\)' \
   'onSubmitRequested: root\.executeSelected\(\)' \
@@ -137,8 +137,8 @@ done
 
 # Search execution and mode-prefix semantics remain owned by the coordinator.
 for contract in \
-  'RaohaneSearch\.results\.slice\(0, RaohaneConfig\.launcherResults\)' \
-  'RaohaneSearch\.actionResults\(""\)\.slice\(0, 6\)' \
+  'ValoraSearch\.results\.slice\(0, ValoraConfig\.launcherResults\)' \
+  'ValoraSearch\.actionResults\(""\)\.slice\(0, 6\)' \
   'function stripMode\(value\): string' \
   'value\.startsWith\("/"\)' \
   'value\.startsWith\(">"\)' \
@@ -149,7 +149,7 @@ for contract in \
   'function executeAction\(action\): void' \
   'result\.execute\(\)' \
   'action\.execute\(\)' \
-  'RaohaneSearch\.executeApplication\(entry\)'; do
+  'ValoraSearch\.executeApplication\(entry\)'; do
   grep -Eq "$contract" "$launcher" \
     || fail "Launcher lost coordinator/search execution contract: $contract"
 done

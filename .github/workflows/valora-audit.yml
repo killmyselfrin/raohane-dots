@@ -1,0 +1,315 @@
+name: Valora audit
+
+on:
+  push:
+    branches: [main, feat/valora-core-foundation]
+    paths:
+      - 'shell.qml'
+      - 'qmldir'
+      - 'defaults/**'
+      - 'install/**'
+      - 'modules/**'
+      - 'panelFamilies/**'
+      - 'translations/**'
+      - 'scripts/**'
+      - 'install-valora.sh'
+      - '.github/workflows/valora-audit.yml'
+  pull_request:
+    paths:
+      - 'shell.qml'
+      - 'qmldir'
+      - 'defaults/**'
+      - 'install/**'
+      - 'modules/**'
+      - 'panelFamilies/**'
+      - 'translations/**'
+      - 'scripts/**'
+      - 'install-valora.sh'
+      - '.github/workflows/valora-audit.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: valora-audit-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-runtime-boundary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Valora
+        uses: actions/checkout@v4
+
+      - name: Install audit dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r source; do
+            [[ -n "$source" ]] || continue
+            sudo mv "$source" "$source.disabled"
+          done < <(grep -RIlE 'dl.google.com/linux/chrome-stable/deb|packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null || true)
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get install -y jq ripgrep qt6-declarative-dev-tools
+
+      - name: Validate shell syntax
+        shell: bash
+        run: |
+          bash -n scripts/valora
+          bash -n scripts/valora-audit.sh
+          bash -n scripts/service-boundary-audit.sh
+          bash -n scripts/bar-boundary-audit.sh
+          bash -n scripts/core-framework-audit.sh
+          bash -n scripts/core-framework-phase3-audit.sh
+          bash -n scripts/phase4-visible-runtime-audit.sh
+          bash -n scripts/phase4-live-check.sh
+          bash -n scripts/multimonitor-boundary-audit.sh
+          bash -n scripts/fullscreen-boundary-audit.sh
+          bash -n scripts/primary-surface-boundary-audit.sh
+          bash -n scripts/overview-pointer-boundary-audit.sh
+          bash -n scripts/welcome-boundary-audit.sh
+          bash -n scripts/privacy-performance-audit.sh
+          bash -n scripts/pipewire-probe-performance-audit.sh
+          bash -n scripts/sidebar-performance-audit.sh
+          bash -n scripts/process-performance-audit.sh
+          bash -n scripts/bluetooth-performance-audit.sh
+          bash -n scripts/keyboard-layout-boundary-audit.sh
+          bash -n scripts/desktop-widget-boundary-audit.sh
+          bash -n scripts/wallpaper-boundary-audit.sh
+          bash -n scripts/wallpaper-studio-audit.sh
+          bash -n scripts/notification-boundary-audit.sh
+          bash -n scripts/lock-boundary-audit.sh
+          bash -n scripts/settings-boundary-audit.sh
+          bash -n scripts/polkit-boundary-audit.sh
+          bash -n scripts/frame-boundary-audit.sh
+          bash -n scripts/screen-corners-boundary-audit.sh
+          bash -n scripts/osk-boundary-audit.sh
+          bash -n scripts/runtime-surface-boundary-audit.sh
+          bash -n scripts/standalone-runtime-audit.sh
+          bash -n scripts/visual-boundary-audit.sh
+          bash -n scripts/ui-polish-audit.sh
+          bash -n scripts/screen-translate.sh
+          bash -n scripts/region-ocr.sh
+          bash -n scripts/region-search.sh
+          bash -n scripts/install-deps.sh
+          bash -n scripts/videos/record.sh
+          bash -n install-valora.sh
+          python3 scripts/migrate-legacy-config.py --help >/dev/null
+          python3 -m py_compile scripts/hyprland-sync.py scripts/hyprland-motion-audit.py
+          python3 scripts/hyprland-motion-audit.py
+          node scripts/test-seasonal-calendar.cjs
+          node scripts/test-color-contrast.cjs
+          python3 scripts/matugen-palette-test.py
+          python3 -m py_compile scripts/matugen-palette.py scripts/matugen-palette-test.py
+
+      - name: Exercise non-invasive performance diagnostics
+        shell: bash
+        run: |
+          set -euo pipefail
+          snapshot="$(bash scripts/valora doctor performance)"
+          printf '%s\\n' "$snapshot"
+          [[ "$snapshot" == *"Valora performance snapshot"* ]]
+          [[ "$snapshot" == *"Running qs processes (all configs):"* ]]
+          python3 -c 'import pathlib,sys; [compile(pathlib.Path(p).read_text(encoding="utf-8"), p, "exec") for p in sys.argv[1:]]' scripts/process-snapshot.py scripts/lyrics-resolve.py
+
+      - name: Parse Valora QML
+        shell: bash
+        run: |
+          set -euo pipefail
+          QMLFORMAT=/usr/lib/qt6/bin/qmlformat
+          [[ -x "$QMLFORMAT" ]] || { echo "qmlformat not found: $QMLFORMAT" >&2; exit 1; }
+          mapfile -t native_qml < <(find modules/valora -type f -name '*.qml' -print | sort)
+          files=(
+            shell.qml
+            panelFamilies/ValoraFamily.qml
+            "${native_qml[@]}"
+          )
+          for file in "${files[@]}"; do
+            echo "Parsing $file"
+            "$QMLFORMAT" "$file" >/dev/null
+          done
+
+      - name: Validate Valora-owned boundaries
+        shell: bash
+        run: |
+          set -x
+          bash scripts/valora-audit.sh
+          bash scripts/service-boundary-audit.sh
+          bash scripts/bar-boundary-audit.sh
+          bash scripts/core-framework-audit.sh
+          bash scripts/core-framework-phase3-audit.sh
+          bash scripts/phase4-visible-runtime-audit.sh
+          bash scripts/multimonitor-boundary-audit.sh
+          bash scripts/fullscreen-boundary-audit.sh
+          bash scripts/primary-surface-boundary-audit.sh
+          bash scripts/overview-pointer-boundary-audit.sh
+          bash scripts/welcome-boundary-audit.sh
+          bash scripts/privacy-performance-audit.sh
+          bash scripts/pipewire-probe-performance-audit.sh
+          bash scripts/sidebar-performance-audit.sh
+          bash scripts/process-performance-audit.sh
+          bash scripts/bluetooth-performance-audit.sh
+          bash scripts/keyboard-layout-boundary-audit.sh
+          bash scripts/desktop-widget-boundary-audit.sh
+          bash scripts/wallpaper-boundary-audit.sh
+          bash scripts/wallpaper-studio-audit.sh
+          bash scripts/notification-boundary-audit.sh
+          bash scripts/lock-boundary-audit.sh
+          bash scripts/settings-boundary-audit.sh
+          bash scripts/polkit-boundary-audit.sh
+          bash scripts/frame-boundary-audit.sh
+          bash scripts/screen-corners-boundary-audit.sh
+          bash scripts/osk-boundary-audit.sh
+          bash scripts/runtime-surface-boundary-audit.sh
+          bash scripts/standalone-runtime-audit.sh
+          bash scripts/visual-boundary-audit.sh
+          bash scripts/ui-polish-audit.sh
+
+      - name: Validate current integration graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_paths=(
+            shell.qml
+            qmldir
+            defaults/native.json
+            install/arch/required.txt
+            install/arch/features.txt
+            modules/valora
+            modules/valora/config/qmldir
+            modules/valora/config/ValoraConfig.qml
+            modules/valora/config/ValoraPaths.qml
+            modules/valora/helpers/qmldir
+            modules/valora/helpers/ValoraUtils.qml
+            modules/valora/models/qmldir
+            modules/valora/models/ValoraSelectionModel.qml
+            modules/valora/ValoraSurface.qml
+            modules/valora/ValoraDivider.qml
+            modules/valora/ValoraIconButton.qml
+            modules/valora/ValoraRuntimeProbe.qml
+            modules/valora/ValoraState.qml
+            modules/valora/ValoraWorkspaces.qml
+            modules/valora/ValoraSysTray.qml
+            modules/valora/ValoraSystemIcons.qml
+            modules/valora/ValoraClock.qml
+            modules/valora/ValoraWallpaperSelector.qml
+            modules/valora/ValoraNotificationCard.qml
+            modules/valora/ValoraNotificationCenter.qml
+            modules/valora/ValoraNotificationPopup.qml
+            modules/valora/ValoraLock.qml
+            modules/valora/ValoraLockContext.qml
+            modules/valora/ValoraLockSurface.qml
+            modules/valora/ValoraPolkit.qml
+            modules/valora/ValoraScreenFrame.qml
+            modules/valora/ValoraRoundCorner.qml
+            modules/valora/ValoraScreenCorners.qml
+            modules/valora/ValoraOnScreenKeyboard.qml
+            modules/valora/ValoraOskContent.qml
+            modules/valora/ValoraOskKey.qml
+            modules/valora/osk/layouts.js
+            modules/valora/ValoraOverlay.qml
+            modules/valora/shaders/reveal.frag
+            modules/valora/shaders/reveal.frag.qsb
+            modules/valora/ValoraRegionSelector.qml
+            modules/valora/ValoraScreenTranslator.qml
+            modules/valora/ValoraVerticalBar.qml
+            modules/valora/ValoraDropShelfPanel.qml
+            modules/valora/ValoraSettings.qml
+            modules/valora/ValoraSettingsSearch.qml
+            modules/valora/ValoraSettingsContentV3.qml
+            modules/valora/ValoraSettingsAbout.qml
+            modules/valora/services/ValoraMedia.qml
+            modules/valora/services/ValoraBluetooth.qml
+            modules/valora/services/ValoraAudio.qml
+            modules/valora/services/ValoraNetwork.qml
+            modules/valora/services/ValoraDisplay.qml
+            modules/valora/services/ValoraNotifications.qml
+            modules/valora/services/ValoraProcesses.qml
+            modules/valora/services/ValoraWallpapers.qml
+            modules/valora/services/ValoraSession.qml
+            modules/valora/services/ValoraSessionWarnings.qml
+            modules/valora/services/ValoraSystemInfo.qml
+            modules/valora/services/ValoraIdle.qml
+            modules/valora/services/ValoraEasyEffects.qml
+            modules/valora/services/ValoraYdotool.qml
+            modules/valora/services/ValoraDropShelf.qml
+            modules/valora/services/ValoraAutostart.qml
+            panelFamilies/ValoraFamily.qml
+            translations
+            scripts/valora
+            scripts/process-snapshot.py
+            scripts/process-performance-audit.sh
+            scripts/pipewire-probe-performance-audit.sh
+            scripts/lyrics-resolve.py
+            scripts/phase4-visible-runtime-audit.sh
+            scripts/phase4-live-check.sh
+            scripts/multimonitor-boundary-audit.sh
+            scripts/fullscreen-boundary-audit.sh
+            scripts/primary-surface-boundary-audit.sh
+            scripts/overview-pointer-boundary-audit.sh
+            scripts/privacy-performance-audit.sh
+            scripts/sidebar-performance-audit.sh
+            scripts/bluetooth-performance-audit.sh
+            scripts/keyboard-layout-boundary-audit.sh
+            scripts/screen-translate.sh
+            scripts/region-ocr.sh
+            scripts/region-search.sh
+            scripts/migrate-legacy-config.py
+            scripts/install-deps.sh
+            scripts/core-framework-audit.sh
+            scripts/core-framework-phase3-audit.sh
+            scripts/wallpaper-boundary-audit.sh
+            scripts/notification-boundary-audit.sh
+            scripts/lock-boundary-audit.sh
+            scripts/settings-boundary-audit.sh
+            scripts/polkit-boundary-audit.sh
+            scripts/frame-boundary-audit.sh
+            scripts/screen-corners-boundary-audit.sh
+            scripts/osk-boundary-audit.sh
+            scripts/runtime-surface-boundary-audit.sh
+            scripts/standalone-runtime-audit.sh
+            scripts/visual-boundary-audit.sh
+            scripts/ui-polish-audit.sh
+          )
+
+          for path in "${required_paths[@]}"; do
+            [[ -e "$path" ]] || { echo "Missing integration path: $path" >&2; exit 1; }
+          done
+
+          jq -e '.schemaVersion == 18' defaults/native.json >/dev/null || {
+            echo 'defaults/native.json is not Valora schema v18.' >&2
+            exit 1
+          }
+
+          [[ ! -e modules/valora/ValoraLegacyBridge.qml ]] || {
+            echo 'Retired ValoraLegacyBridge returned to the integration graph.' >&2
+            exit 1
+          }
+
+          [[ ! -e modules/ii ]] || {
+            echo 'Retired modules/ii source tree returned to the integration graph.' >&2
+            exit 1
+          }
+
+          grep -q 'ValoraFamily' shell.qml || {
+            echo 'shell.qml no longer routes into ValoraFamily.' >&2
+            exit 1
+          }
+
+          if find . -path './.git' -prune -o -type f \
+            \( -iname '*.ttf' -o -iname '*.otf' -o -iname '*.woff' -o -iname '*.woff2' -o -iname '*.eot' \) \
+            -print -quit | grep -q .; then
+            echo 'Vendored font binary detected.' >&2
+            exit 1
+          fi
+
+      - name: Assert checkout remains clean
+        shell: bash
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo 'Audit modified the repository:' >&2
+            git status --short >&2
+            git diff -- >&2
+            exit 1
+          fi

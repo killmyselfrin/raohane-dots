@@ -9,13 +9,13 @@ fail() {
   exit 1
 }
 
-background='modules/raohane/RaohaneBackground.qml'
-bar='modules/raohane/RaohaneBar.qml'
-vertical='modules/raohane/RaohaneVerticalBar.qml'
-dock='modules/raohane/RaohaneDock.qml'
-corners='modules/raohane/RaohaneScreenCorners.qml'
-frame='modules/raohane/RaohaneScreenFrame.qml'
-media='modules/raohane/RaohaneMediaOverlay.qml'
+background='modules/valora/ValoraBackground.qml'
+bar='modules/valora/ValoraBar.qml'
+vertical='modules/valora/ValoraVerticalBar.qml'
+dock='modules/valora/ValoraDock.qml'
+corners='modules/valora/ValoraScreenCorners.qml'
+frame='modules/valora/ValoraScreenFrame.qml'
+media='modules/valora/ValoraMediaOverlay.qml'
 
 for file in "$background" "$bar" "$vertical" "$dock" "$corners" "$frame" "$media"; do
   [[ -f "$file" ]] || fail "missing fullscreen/game surface: $file"
@@ -40,7 +40,7 @@ rg -q '&& !backgroundWindow\.hiddenForFullscreen' "$background" \
 for file in "$bar" "$vertical"; do
   rg -q 'readonly property bool fullscreenSuppressed:[[:space:]]*effectiveFullscreen && !superShow' "$file" \
     || fail "$file lost fullscreen suppression state"
-  rg -q 'visible: RaohaneState\.barOpen && !RaohaneState\.screenLocked' "$file" \
+  rg -q 'visible: ValoraState\.barOpen && !ValoraState\.screenLocked' "$file" \
     || fail "$file lost resident layer-surface visibility contract"
   rg -q 'readonly property bool contentShown:[[:space:]]*!fullscreenSuppressed && mustShow' "$file" \
     || fail "$file content can remain presented during fullscreen"
@@ -82,7 +82,7 @@ rg -q 'item: cornerWindow\.interactionActive \? interactionArea : null' "$corner
 # Decorative screen frame must disappear and release its reservation in games.
 rg -q 'visible: root\.frameVisibleFor\(side\) && !effectiveFullscreen' "$frame" \
   || fail 'screen frame remains visible over fullscreen clients'
-rg -q 'exclusiveZone: visible \? RaohaneConfig\.frameThickness : 0' "$frame" \
+rg -q 'exclusiveZone: visible \? ValoraConfig\.frameThickness : 0' "$frame" \
   || fail 'screen frame can reserve space while hidden for fullscreen'
 
 # The media overlay is intentionally game-capable: it must stay on the overlay

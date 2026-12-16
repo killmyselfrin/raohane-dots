@@ -14,7 +14,7 @@ if [[ "$version_output" =~ ([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
   major="${BASH_REMATCH[1]}"
   minor="${BASH_REMATCH[2]}"
 else
-  echo "[Raohane] Could not parse Hyprland version from: $version_output" >&2
+  echo "[Valora] Could not parse Hyprland version from: $version_output" >&2
   exit 2
 fi
 
@@ -25,7 +25,7 @@ if ((major > 0 || minor >= 57)); then
   fi
   if [[ -f "$legacy_config" ]]; then
     cat >&2 <<'MESSAGE'
-[Raohane] Hyprland 0.57+ requires a Lua configuration, but only
+[Valora] Hyprland 0.57+ requires a Lua configuration, but only
 ~/.config/hypr/hyprland.conf was found.
 
 The installer will not create hyprland.lua automatically because Hyprland

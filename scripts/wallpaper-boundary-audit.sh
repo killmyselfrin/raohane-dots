@@ -9,13 +9,13 @@ fail() {
   exit 1
 }
 
-selector='modules/raohane/RaohaneWallpaperSelector.qml'
-cinema='modules/raohane/RaohaneWallpaperCinema.qml'
-qmldir='modules/raohane/qmldir'
-background='modules/raohane/RaohaneBackground.qml'
-service='modules/raohane/services/RaohaneWallpapers.qml'
-paths='modules/raohane/config/RaohanePaths.qml'
-focus='modules/raohane/RaohaneFocusGrab.qml'
+selector='modules/valora/ValoraWallpaperSelector.qml'
+cinema='modules/valora/ValoraWallpaperCinema.qml'
+qmldir='modules/valora/qmldir'
+background='modules/valora/ValoraBackground.qml'
+service='modules/valora/services/ValoraWallpapers.qml'
+paths='modules/valora/config/ValoraPaths.qml'
+focus='modules/valora/ValoraFocusGrab.qml'
 thumb_wrapper='scripts/thumbnails/thumbgen.sh'
 retired_wrapper='scripts/thumbnails/thumbgen-venv.sh'
 thumb_generator='scripts/thumbnails/thumbgen.py'
@@ -28,13 +28,13 @@ done
 [[ ! -e "$retired_wrapper" ]] || fail 'retired thumbnail venv wrapper returned'
 
 for symbol in \
-  'RaohaneWallpapers\.' \
-  'RaohaneConfig\.' \
-  'RaohaneState\.' \
-  'RaohanePaths\.home' \
-  'RaohanePaths\.pictures' \
-  'RaohaneFocusGrab\.' \
-  'RaohaneIcon[[:space:]]*\{'; do
+  'ValoraWallpapers\.' \
+  'ValoraConfig\.' \
+  'ValoraState\.' \
+  'ValoraPaths\.home' \
+  'ValoraPaths\.pictures' \
+  'ValoraFocusGrab\.' \
+  'ValoraIcon[[:space:]]*\{'; do
   rg -q "$symbol" "$selector" || fail "selector lost native dependency: $symbol"
 done
 
@@ -46,15 +46,15 @@ for symbol in \
   'ScrollBar\.vertical' \
   'readonly property bool selected:' \
   'gallery\.currentIndex[[:space:]]*=[[:space:]]*cell\.index' \
-  'RaohaneWallpapers\.startPreview\(cell\.filePath\)' \
-  'RaohaneWallpapers\.stopPreview\(\)' \
+  'ValoraWallpapers\.startPreview\(cell\.filePath\)' \
+  'ValoraWallpapers\.stopPreview\(\)' \
   'root\.selectPath\(cell\.filePath,[[:space:]]*cell\.isDirectory\)'; do
   rg -q "$symbol" "$selector" || fail "wallpaper gallery lost interaction contract: $symbol"
 done
 
-rg -Fq 'RaohaneWallpaperCinema 1.0 RaohaneWallpaperCinema.qml' "$qmldir" \
+rg -Fq 'ValoraWallpaperCinema 1.0 ValoraWallpaperCinema.qml' "$qmldir" \
   || fail 'cinematic wallpaper picker is not a registered native QML type'
-rg -Fq 'Qt.resolvedUrl("RaohaneWallpaperCinema.qml")' "$selector" \
+rg -Fq 'Qt.resolvedUrl("ValoraWallpaperCinema.qml")' "$selector" \
   || fail 'cinematic wallpaper must be loaded by URL for safe fallback'
 # Deployed Quickshell QML rejects typed default arguments. Any reintroduction
 # makes the loader fail, even while the rest of the shell is running.
@@ -64,14 +64,14 @@ if rg -n 'function[[:space:]]+[A-Za-z0-9_]+\([^)]*:[[:space:]]*[A-Za-z0-9_]+[[:s
 fi
 rg -Fq 'function highlightPath(path: string, previewImmediately): void' "$cinema" \
   || fail 'cinematic preview arguments changed unexpectedly'
-rg -Fq 'source: Qt.resolvedUrl("RaohaneWallpaperCinema.qml")' "$selector" \
+rg -Fq 'source: Qt.resolvedUrl("ValoraWallpaperCinema.qml")' "$selector" \
   || fail 'cinematic Loader.source must be independent from Loader.active'
 rg -Fq 'Qt.callLater(() => {' "$selector" \
   || fail 'cinematic Loader.error recovery must defer state changes'
 
 rg -Fq 'if (status === Loader.Error && selector.cinematicMode)' "$selector" \
   || fail 'failed cinematic view must fall back to working grid mode'
-rg -Fq 'model: selector.cinematicMode ? null : RaohaneWallpapers.folderModel' "$selector" \
+rg -Fq 'model: selector.cinematicMode ? null : ValoraWallpapers.folderModel' "$selector" \
   || fail 'hidden grid continues decoding images alongside cinematic carousel'
 rg -Fq 'signal entryChosen(string path, bool directory)' "$cinema" \
   || fail 'cinematic carousel cannot select the existing wallpaper backend'
@@ -90,7 +90,7 @@ rg -Fq 'if (tile && tile.filePath.length > 0 && !tile.isDirectory)' "$cinema" \
 # The desktop must be visible without an extra tint behind the picker.
 rg -Fq 'transparentIdle: true' "$selector" || fail 'opaque selector'
 rg -Fq 'idleColor: "transparent"' "$selector" || fail 'selector has a backing layer'
-if rg -F 'Qt.rgba(0.01, 0.015, 0.035,' "$selector" modules/raohane/RaohaneSettings.qml; then
+if rg -F 'Qt.rgba(0.01, 0.015, 0.035,' "$selector" modules/valora/ValoraSettings.qml; then
   fail 'fullscreen dimming returned'
 fi
 rg -Uq 'visible: false\s+Image \{\s+id: displayedPreview' "$cinema" || fail 'duplicate preview overlays desktop'
@@ -136,7 +136,7 @@ rg -Fq 'function onFolderChanged(): void' "$cinema" \
 
 rg -Fq 'root.entryChosen(tile.filePath, false)' "$cinema" \
   || fail 'cinematic double-click can no longer apply a selected file'
-if rg -Fq 'RaohaneWallpapers.apply(' "$cinema"; then
+if rg -Fq 'ValoraWallpapers.apply(' "$cinema"; then
   fail 'cinematic browsing bypassed the existing wallpaper confirmation flow'
 fi
 
@@ -153,7 +153,7 @@ done
 if rg -Fq 'required property var modelData' "$cinema"; then
   fail 'carousel reintroduced fragile modelData binding'
 fi
-rg -Fq 'item.folderModel = RaohaneWallpapers.folderModel' "$selector" \
+rg -Fq 'item.folderModel = ValoraWallpapers.folderModel' "$selector" \
   || fail 'lazy carousel does not receive the real file model on load'
 rg -Fq 'property: "width"' "$selector" \
   || fail 'lazy carousel loses visible viewport width'
@@ -165,7 +165,7 @@ rg -Fq 'gallery.hasCurrentCard' "$selector" \
   || fail 'cinema delegate watchdog is missing'
 rg -Fq 'function thumbnailUrl(path: string): string' "$cinema" \
   || fail 'video entries have no poster thumbnail resolver'
-rg -Fq 'RaohaneWallpapers.generateThumbnail("x-large")' "$cinema" \
+rg -Fq 'ValoraWallpapers.generateThumbnail("x-large")' "$cinema" \
   || fail 'video posters cannot be generated from existing thumbnail pipeline'
 rg -Fq 'Qt.md5("file://" + encodedPath)' "$cinema" \
   || fail 'Freedesktop thumbnail URI lookup no longer matches generator'
@@ -193,7 +193,7 @@ rg -Fq 'flickDeceleration: 8300' "$cinema" \
   || fail 'carousel flicking lost fast inertial braking'
 rg -Fq 'extract_video_frame(ffmpeg, source, temp, "5", size)' "$thumb_generator" \
   || fail 'video thumbnail generator lost representative 5-second frame'
-rg -Fq 'RaohaneWallpapers.generatedVideoPosterUrl(path)' "$cinema" \
+rg -Fq 'ValoraWallpapers.generatedVideoPosterUrl(path)' "$cinema" \
   || fail 'cinematic poster ignores the exact cache file reported by the generator'
 rg -Fq 'generatedVideoPosters: ({})' "$service" \
   || fail 'wallpaper service cannot keep an exact poster map'
@@ -218,7 +218,7 @@ fi
 for contract in \
   'scripts/thumbnails/thumbgen\.sh' \
   'scripts/thumbnails/generate-thumbnails-magick\.sh' \
-  'RaohaneConfig\.wallpaperDirectory' \
+  'ValoraConfig\.wallpaperDirectory' \
   'thumbnailGenerationProgress'; do
   rg -q "$contract" "$service" || fail "wallpaper service lost thumbnail contract: $contract"
 done
@@ -232,7 +232,7 @@ fi
 # fading the background to zero keeps MediaPlayer active and wastes GPU/CPU time.
 for contract in \
   'property bool hiddenForFullscreen|readonly property bool hiddenForFullscreen' \
-  'RaohaneConfig\.wallpaperHideWhenFullscreen' \
+  'ValoraConfig\.wallpaperHideWhenFullscreen' \
   'backgroundWindow\.currentIsVideo' \
   '!backgroundWindow\.hiddenForFullscreen' \
   'MediaPlayer[[:space:]]*\{'; do
@@ -240,7 +240,7 @@ for contract in \
 done
 
 rg -q 'exec python3 "\$SCRIPT_DIR/thumbgen\.py" "\$@"' "$thumb_wrapper" \
-  || fail 'thumbnail wrapper does not execute the Raohane Python generator directly'
+  || fail 'thumbnail wrapper does not execute the Valora Python generator directly'
 if rg -n 'ILLOGICAL_IMPULSE|activate|deactivate|virtualenv|venv/bin' "$thumb_wrapper" "$thumb_generator"; then
   fail 'thumbnail pipeline still depends on inherited virtualenv state'
 fi

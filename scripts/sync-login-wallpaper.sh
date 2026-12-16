@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SOURCE="${1:-}"
-CACHE_DIR="${RAOHANE_LOGIN_CACHE_DIR:-/var/cache/raohane-login}"
+CACHE_DIR="${VALORA_LOGIN_CACHE_DIR:-/var/cache/valora-login}"
 TARGET="$CACHE_DIR/wallpaper"
 STATE="$CACHE_DIR/wallpaper.source-state"
 

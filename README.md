@@ -1,22 +1,22 @@
 <div align="center">
 
-<img src="assets/icons/velora.svg" alt="" width="80">
+<img src="assets/icons/valora.svg" alt="" width="80">
 
-# Velora
+# Valora
 
 A Quickshell desktop for **Hyprland**. Match the interface to your wallpaper, place widgets on the desktop and open the day panel from the clock.
 
 [English](README.md) · [Русский](README.ru.md) · [Installation](#installation) · [Documentation](#documentation)
 
-[![Velora](assets/showcase/velora/day.jpg)](assets/showcase/velora/tour.mp4)
+[![Valora](assets/showcase/valora/day.jpg)](assets/showcase/valora/tour.mp4)
 
-[Watch the desktop tour · MP4 · silent](assets/showcase/velora/tour.mp4)
+[Watch the desktop tour · MP4 · silent](assets/showcase/valora/tour.mp4)
 
 </div>
 
 ## Quick start
 
-Velora uses the `raohane` command, service and configuration paths. Back up your existing Raohane configuration before installing. The installer replaces the runtime and keeps saved layouts.
+The launcher is `valora`, the user service is `valora.service`, and the default profile lives in `~/.config/valora/`.
 
 | Shortcut | Action |
 | --- | --- |
@@ -30,6 +30,8 @@ Velora uses the `raohane` command, service and configuration paths. Back up your
 
 Drag the title to the left of the search box to move Settings. Double-click the title to recenter it. **More settings** reveals secondary pages. In **Appearance → Wallpaper background**, select **Blur** or **Liquid glass**. Game Mode and Qt software rendering disable both effects.
 
+Under **Bar & Dock → Presets**, try **Silk** for floating groups, **Eclipse** for a bottom bar or **Prism** for separate tiles around the player. These presets change the module order.
+
 Select **Mosaic** to restore the player, stacked clock with seconds and weather shortcut in the default order. Saved module layouts are preserved until you apply the preset.
 
 Under **Wallpapers**, choose a folder below the wallpaper picker button. **Super + W** opens the gallery. Select **Videos** beside search to browse local clips. Two bundled loops appear when the folder contains no videos. The sliders button opens favorites and collections.
@@ -40,7 +42,7 @@ Under **Wallpapers**, choose a folder below the wallpaper picker button. **Super
 
 Open **Settings → Appearance → Interface font**. Search by family name and compare Cyrillic, Latin and digits. Select a sample to apply it immediately. The folder button loads a local font file. Keep the file in place between sessions. Reset restores Sans Serif.
 
-For an existing Arch installation, add the same font families as the full installer and restart Velora.
+For an existing Arch installation, add the same font families as the full installer and restart Valora.
 
 ```bash
 sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jetbrains-mono ttf-lato ttf-roboto ttf-ubuntu-font-family \
@@ -53,15 +55,15 @@ Right-click the desktop and choose **Edit widgets**. Pick a category at the bott
 
 ## Gallery
 
-Captured in Quickshell on an isolated Sway test desktop. The forecast uses sample data. Velora targets Hyprland.
+Captured in Quickshell on an isolated Sway test desktop. The forecast uses sample data. Valora targets Hyprland.
 
 | Font browser | Control Center |
 | --- | --- |
-| [![Font browser](assets/showcase/velora/fonts.jpg)](assets/showcase/velora/fonts.jpg) | [![Control Center](assets/showcase/velora/cc.jpg)](assets/showcase/velora/cc.jpg) |
+| [![Font browser](assets/showcase/valora/fonts.jpg)](assets/showcase/valora/fonts.jpg) | [![Control Center](assets/showcase/valora/cc.jpg)](assets/showcase/valora/cc.jpg) |
 
 | Widget editor | Wallpapers |
 | --- | --- |
-| [![Widget editor](assets/showcase/velora/edit.jpg)](assets/showcase/velora/edit.jpg) | [![Wallpapers](assets/showcase/velora/classic.jpg)](assets/showcase/velora/classic.jpg) |
+| [![Widget editor](assets/showcase/valora/edit.jpg)](assets/showcase/valora/edit.jpg) | [![Wallpapers](assets/showcase/valora/classic.jpg)](assets/showcase/valora/classic.jpg) |
 
 ## Features
 
@@ -69,7 +71,7 @@ Captured in Quickshell on an isolated Sway test desktop. The forecast uses sampl
 | --- | --- |
 | **Bar & Dock** | Mosaic by default on new installations, horizontal and vertical layouts, configurable module order, workspace indicators, auto-hide, clock styles, Context Island and multiple visual presets. |
 | **Wallpaper Studio** | Classic, Grid and Gallery pickers, favorites, saved folder collections, per-monitor overrides, video previews, slideshow scheduling and adaptive colors. |
-| **Themes & appearance** | Shared Raohane theme system, built-in presets, user theme import/export, configurable visual density and motion preferences. |
+| **Themes & appearance** | Shared Valora theme system, built-in presets, user theme import/export, configurable visual density and motion preferences. |
 | **Dynamic color** | Built-in wallpaper palette extraction, Matugen provider, accent-only coloring and full Material You role mapping. |
 | **Wallpaper transitions** | Random or fixed effects for still images, with duration and strength controls. Choose Fade, Wipe, Circle, Dissolve, Zoom, Silk wave, Lens or Glass blinds. |
 | **Mosaic and search** | Open Wi-Fi or Bluetooth from the bar or the compact Control Center. The controls slide aside when space allows. Open the launcher to browse pinned apps first, then type to filter. |
@@ -87,7 +89,7 @@ Feature availability depends on installed optional packages and the current desk
 
 ### Arch Linux and derivatives
 
-In an existing **Hyprland** session, run the installer from the extracted Velora directory.
+In an existing **Hyprland** session, run the installer from the extracted Valora directory.
 
 ```bash
 bash install.sh
@@ -113,30 +115,30 @@ The flake exports a package, a NixOS module and a Home Manager module. See the [
 
 ## Update
 
-Run these commands from a newly extracted Velora release. The upstream Raohane updater can overwrite Velora.
+Run the following commands from the new checkout. The installer detects a managed Vela profile, copies missing settings without overwriting existing Valora files and disables the earlier service. Keep your previous profile as a backup.
 
 ```bash
-./install-raohane.sh --no-deps --no-login-theme
-raohane restart
+./install-valora.sh --no-deps --no-login-theme
+valora restart
 ```
 
-Pulling source changes alone does not replace the installed runtime under `~/.config/quickshell/raohane`. Re-run the installer when runtime dependencies or installation files change.
+Pulling source changes alone does not replace the installed runtime under `~/.config/quickshell/valora`. Re-run the installer when runtime dependencies or installation files change.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `raohane launcher` | Open the application launcher |
-| `raohane control` | Open Control Center |
-| `raohane settings` | Open Settings |
-| `raohane media` | Open the media overlay |
-| `raohane desktop` | Open desktop controls |
-| `raohane wallpaper` | Open the wallpaper selector |
-| `raohane session` | Open session and power controls |
-| `raohane translate` | Start screen translation |
-| `raohane doctor all` | Inspect installation and runtime dependencies |
-| `raohane doctor performance` | Inspect process CPU, RSS, threads and service restarts |
-| `raohane validate smoke` | Check current-session IPC and significant QML errors |
+| `valora launcher` | Open the application launcher |
+| `valora control` | Open Control Center |
+| `valora settings` | Open Settings |
+| `valora media` | Open the media overlay |
+| `valora desktop` | Open desktop controls |
+| `valora wallpaper` | Open the wallpaper selector |
+| `valora session` | Open session and power controls |
+| `valora translate` | Start screen translation |
+| `valora doctor all` | Inspect installation and runtime dependencies |
+| `valora doctor performance` | Inspect process CPU, RSS, threads and service restarts |
+| `valora validate smoke` | Check current-session IPC and significant QML errors |
 
 ### Panel and wallpaper controls
 
@@ -144,7 +146,7 @@ In **Settings → Bar & Dock → Bar Studio**, select **Mosaic** for a modular t
 
 The left sidebar and its managed Super+A binding have been retired. The shell leaves that shortcut free after Hyprland preferences are synced. Super+C opens Control Center.
 
-Use **Settings → Wallpapers** to select a persistent picker layout. Under **Transition**, hover a card to preview it or select one to switch from random to fixed mode. Duration zero disables desktop transitions. Strength controls distortion in Silk wave, Lens and Glass blinds, and the scale of Zoom. Videos use a fade. Qt Quick's software renderer substitutes a zoom fade for the three shader effects. The compiled shader is shipped with its source in `modules/raohane/shaders`.
+Use **Settings → Wallpapers** to select a persistent picker layout. Under **Transition**, hover a card to preview it or select one to switch from random to fixed mode. Duration zero disables desktop transitions. Strength controls distortion in Silk wave, Lens and Glass blinds, and the scale of Zoom. Videos use a fade. Qt Quick's software renderer substitutes a zoom fade for the three shader effects. The compiled shader is shipped with its source in `modules/valora/shaders`.
 
 Launcher search supports app names, `/` for actions, `>` for commands, `=` for calculations and `:` for clipboard history.
 
@@ -153,22 +155,22 @@ Launcher search supports app names, `/` for actions, `>` for commands, `=` for c
 The native settings file is:
 
 ```text
-~/.config/raohane/native.json
+~/.config/valora/native.json
 ```
 
 User themes are stored separately in:
 
 ```text
-~/.config/raohane/themes.json
+~/.config/valora/themes.json
 ```
 
 The Settings interface is the recommended way to change everyday preferences. The theme CLI can list, import, export and remove user presets:
 
 ```bash
-raohane theme list
-raohane theme import ~/Downloads/my-theme.json
-raohane theme export my-theme ~/Downloads/my-theme.json
-raohane theme remove my-theme
+valora theme list
+valora theme import ~/Downloads/my-theme.json
+valora theme export my-theme ~/Downloads/my-theme.json
+valora theme remove my-theme
 ```
 
 See [Theme format](docs/THEMES.md) for the JSON schema and validation rules.
@@ -179,7 +181,7 @@ The Arch installer includes **Matugen**. Enable it under Appearance to apply wal
 
 - The built-in provider remains the fallback when Matugen is not installed or returns unusable output.
 - Matugen is invoked in a bounded, non-interactive dry-run using a temporary isolated configuration; the user's Matugen templates and hooks are not loaded.
-- The extracted palette can drive Adaptive Accent / Bar Chromatic Flow. The full Material You option maps validated Material roles into the shared Raohane theme.
+- The extracted palette can drive Adaptive Accent / Bar Chromatic Flow. The full Material You option maps validated Material roles into the shared Valora theme.
 - Video wallpapers use a bounded still-frame sample; there is no continuous video color analysis daemon.
 
 For existing Arch installations without Matugen, run `sudo pacman -S --needed matugen` and retry palette extraction in Appearance. Implementation notes and limitations are documented in [Wallpaper Studio redesign](docs/WALLPAPER-STUDIO-MATERIAL-REDESIGN.md).
@@ -188,17 +190,17 @@ For existing Arch installations without Matugen, run `sudo pacman -S --needed ma
 
 **Current source version:** `1.3.0-dev` ([VERSION](VERSION)).
 
-Raohane is actively developed. Automated audits validate source boundaries, configuration contracts, localization and selected integration invariants. They do **not** prove that every feature works correctly on every Hyprland/GPU combination.
+Valora is actively developed. Automated audits validate source boundaries, configuration contracts, localization and selected integration invariants. They do **not** prove that every feature works correctly on every Hyprland/GPU combination.
 
 Before treating a build as release-ready, validate it on real hardware: installation and upgrade, horizontal/vertical Bar, focus and shortcuts, multi-monitor layouts, fullscreen/game behavior, audio/network devices, wallpaper/video playback, PAM/Polkit, suspend/resume and long-session resource usage.
 
 Useful checks:
 
 ```bash
-bash scripts/raohane-audit.sh
+bash scripts/valora-audit.sh
 bash scripts/runtime-payload-audit.sh
-raohane doctor all
-raohane validate smoke
+valora doctor all
+valora validate smoke
 ```
 
 The full live release procedure is in [Release validation](docs/RELEASE-VALIDATION.md). Known open stabilization work is tracked in the [roadmap](docs/ROADMAP.md).
@@ -222,6 +224,6 @@ The full live release procedure is in [Release validation](docs/RELEASE-VALIDATI
 
 ## Credits and license
 
-Raohane is developed and maintained by [@killmyselfrin](https://github.com/killmyselfrin).
+Valora is developed and maintained by [@killmyselfrin](https://github.com/killmyselfrin).
 
 Released under the [GNU General Public License v3.0](LICENSE). Retained or adapted code, translations and assets preserve their applicable licenses and attribution; see [NOTICE-UPSTREAM.md](NOTICE-UPSTREAM.md), [wallpaper credits](assets/wallpapers/README.md) and [screenshot notes](assets/screenshots/README.md).

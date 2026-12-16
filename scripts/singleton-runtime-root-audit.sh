@@ -9,16 +9,16 @@ fail() {
   exit 1
 }
 
-SERVICES=modules/raohane/services
-PERFORMANCE="$SERVICES/RaohanePerformance.qml"
+SERVICES=modules/valora/services
+PERFORMANCE="$SERVICES/ValoraPerformance.qml"
 
-[[ -f "$PERFORMANCE" ]] || fail 'RaohanePerformance.qml is missing'
+[[ -f "$PERFORMANCE" ]] || fail 'ValoraPerformance.qml is missing'
 rg -q '^pragma Singleton$' "$PERFORMANCE" \
-  || fail 'RaohanePerformance lost pragma Singleton'
+  || fail 'ValoraPerformance lost pragma Singleton'
 rg -q '^Singleton[[:space:]]*\{' "$PERFORMANCE" \
-  || fail 'RaohanePerformance must use Quickshell Singleton as its runtime root'
+  || fail 'ValoraPerformance must use Quickshell Singleton as its runtime root'
 if rg -q '^QtObject[[:space:]]*\{' "$PERFORMANCE"; then
-  fail 'RaohanePerformance regressed to QtObject; Process/Timer children require a runtime root with a default child property'
+  fail 'ValoraPerformance regressed to QtObject; Process/Timer children require a runtime root with a default child property'
 fi
 
 while IFS= read -r file; do

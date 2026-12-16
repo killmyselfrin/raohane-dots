@@ -9,8 +9,8 @@ fail() {
   exit 1
 }
 
-section='modules/raohane/RaohaneSettingsSectionPage.qml'
-row='modules/raohane/RaohaneSettingsControlRow.qml'
+section='modules/valora/ValoraSettingsSectionPage.qml'
+row='modules/valora/ValoraSettingsControlRow.qml'
 
 for file in "$section" "$row"; do
   [[ -f "$file" ]] || fail "missing Settings form file: $file"
@@ -22,7 +22,7 @@ for contract in \
   'function entryOffset\(index: int\): real' \
   'root\.entryOffset\(index\)' \
   'root\.compactLayout \? 680 : 1080' \
-  'RaohaneSettingsControlRow[[:space:]]*\{'; do
+  'ValoraSettingsControlRow[[:space:]]*\{'; do
   grep -Eq "$contract" "$section" || fail "Settings section lost form-layout contract: $contract"
 done
 
@@ -32,12 +32,12 @@ fi
 
 for contract in \
   'height:[[:space:]]*root\.numberRow && root\.compactRow \? 80 : root\.textRow \? 64 : 56' \
-  'RaohaneSlider[[:space:]]*\{' \
+  'ValoraSlider[[:space:]]*\{' \
   'Controls\.ComboBox[[:space:]]*\{' \
   'activeFocusOnTab:[[:space:]]*root\.toggleRow \|\| root\.numberRow \|\| root\.choiceRow' \
   'readonly property bool compactRow:' \
   'maximumLineCount:[[:space:]]*2' \
-  'RaohaneDivider[[:space:]]*\{' \
+  'ValoraDivider[[:space:]]*\{' \
   'enabled:[[:space:]]*root\.toggleRow' \
   'root\.numberRow && event\.key === Qt\.Key_Left' \
   'root\.numberRow && event\.key === Qt\.Key_Right' \

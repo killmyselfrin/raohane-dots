@@ -6,13 +6,13 @@ on:
     paths:
       - 'scripts/screen-translate.sh'
       - 'scripts/screen-translate-boundary-audit.sh'
-      - 'modules/raohane/RaohaneScreenTranslator.qml'
+      - 'modules/valora/ValoraScreenTranslator.qml'
       - '.github/workflows/screen-translate-boundary.yml'
   pull_request:
     paths:
       - 'scripts/screen-translate.sh'
       - 'scripts/screen-translate-boundary-audit.sh'
-      - 'modules/raohane/RaohaneScreenTranslator.qml'
+      - 'modules/valora/ValoraScreenTranslator.qml'
       - '.github/workflows/screen-translate-boundary.yml'
   workflow_dispatch:
 
@@ -23,7 +23,7 @@ jobs:
   screen-translate-contract:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Validate bounded screen translation backend

@@ -1,4 +1,4 @@
-name: Raohane release boundary
+name: Valora release boundary
 
 on:
   push:
@@ -16,7 +16,7 @@ on:
       - 'panelFamilies/**'
       - 'scripts/**'
       - 'translations/**'
-      - 'install-raohane.sh'
+      - 'install-valora.sh'
       - '.github/workflows/release-boundary.yml'
   pull_request:
     paths:
@@ -32,12 +32,12 @@ on:
       - 'panelFamilies/**'
       - 'scripts/**'
       - 'translations/**'
-      - 'install-raohane.sh'
+      - 'install-valora.sh'
       - '.github/workflows/release-boundary.yml'
   workflow_dispatch:
 
 concurrency:
-  group: raohane-release-boundary-${{ github.event.pull_request.number || github.sha }}
+  group: valora-release-boundary-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: false
 
 permissions:
@@ -47,7 +47,7 @@ jobs:
   source-and-package:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Install audit dependencies
@@ -71,11 +71,11 @@ jobs:
           bash -n scripts/runtime-payload-audit.sh
           bash -n scripts/prune-runtime.sh
           bash -n scripts/validate-runtime-payload.sh
-          bash -n scripts/raohane
+          bash -n scripts/valora
           bash scripts/release-live-check.sh --help >/dev/null
-          bash scripts/raohane --help | grep -F 'validate release'
-          rg -q 'run_release_validator' scripts/raohane
-          rg -q 'release-live-check\.sh' scripts/raohane
+          bash scripts/valora --help | grep -F 'validate release'
+          rg -q 'run_release_validator' scripts/valora
+          rg -q 'release-live-check\.sh' scripts/valora
 
       - name: Validate source lineage
         shell: bash
@@ -85,7 +85,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          release_dir="$RUNNER_TEMP/raohane-release"
+          release_dir="$RUNNER_TEMP/valora-release"
           bash scripts/package-release.sh "$release_dir"
           cd "$release_dir"
           sha256sum -c ./*.sha256

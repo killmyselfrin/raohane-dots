@@ -11,7 +11,7 @@ fail() {
 
 # Build the retired upstream token without spelling it in source. The legal
 # provenance notice is the sole allowed location; product/runtime/install/docs
-# must contain only Raohane identity.
+# must contain only Valora identity.
 legacy_token="$(printf '%s%s' 'i' 'nir')"
 legacy_pattern="(^|[^A-Za-z])${legacy_token}"
 
@@ -31,4 +31,4 @@ while IFS= read -r path; do
   fail "retired upstream identity is present in a repository path: $path"
 done < <(find . -path './.git' -prune -o -iname "*${legacy_token}*" -print)
 
-printf 'product-branding-audit: Raohane product tree contains no retired upstream identity\n'
+printf 'product-branding-audit: Valora product tree contains no retired upstream identity\n'

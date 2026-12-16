@@ -1,17 +1,21 @@
-name: Raohane installer checks
+name: Valora installer checks
 
 on:
   push:
     paths:
-      - "install-raohane.sh"
+      - "install-valora.sh"
       - "scripts/hyprland-config-mode.sh"
       - "scripts/test-hyprland-config-mode.sh"
+      - "scripts/import-shell-profile.py"
+      - "scripts/test-profile-import.py"
       - ".github/workflows/installer-check.yml"
   pull_request:
     paths:
-      - "install-raohane.sh"
+      - "install-valora.sh"
       - "scripts/hyprland-config-mode.sh"
       - "scripts/test-hyprland-config-mode.sh"
+      - "scripts/import-shell-profile.py"
+      - "scripts/test-profile-import.py"
       - ".github/workflows/installer-check.yml"
 
 permissions:
@@ -27,9 +31,12 @@ jobs:
 
       - name: Check shell syntax
         run: |
-          bash -n install-raohane.sh
+          bash -n install-valora.sh
           bash -n scripts/hyprland-config-mode.sh
           bash -n scripts/test-hyprland-config-mode.sh
 
       - name: Test Hyprland config selection
         run: bash scripts/test-hyprland-config-mode.sh
+
+      - name: Test profile upgrades
+        run: python3 scripts/test-profile-import.py

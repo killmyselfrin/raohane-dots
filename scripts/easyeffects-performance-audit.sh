@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-SERVICE="modules/raohane/services/RaohaneEasyEffects.qml"
-CONTROL="modules/raohane/RaohaneControlCenter.qml"
+SERVICE="modules/valora/services/ValoraEasyEffects.qml"
+CONTROL="modules/valora/ValoraControlCenter.qml"
 
 fail() {
   printf 'easyeffects-performance-audit: %s\n' "$*" >&2
@@ -49,7 +49,7 @@ if rg -n 'repeat:[[:space:]]*true' "$SERVICE"; then
   fail 'EasyEffects service must not run a repeating state poll'
 fi
 
-rg -q 'RaohaneEasyEffects\.refresh\(\)' "$CONTROL" \
+rg -q 'ValoraEasyEffects\.refresh\(\)' "$CONTROL" \
   || fail 'Control Center must request cached EasyEffects state when opened'
 rg -q 'onControlCenterOpenChanged' "$CONTROL" \
   || fail 'Control Center lost open-state refresh hook'

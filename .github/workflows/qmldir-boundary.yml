@@ -4,14 +4,14 @@ on:
   push:
     branches: [main]
     paths:
-      - 'modules/raohane/*.qml'
-      - 'modules/raohane/qmldir'
+      - 'modules/valora/*.qml'
+      - 'modules/valora/qmldir'
       - 'scripts/qmldir-boundary-audit.sh'
       - '.github/workflows/qmldir-boundary.yml'
   pull_request:
     paths:
-      - 'modules/raohane/*.qml'
-      - 'modules/raohane/qmldir'
+      - 'modules/valora/*.qml'
+      - 'modules/valora/qmldir'
       - 'scripts/qmldir-boundary-audit.sh'
       - '.github/workflows/qmldir-boundary.yml'
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
   qmldir-contract:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Validate QML module registration

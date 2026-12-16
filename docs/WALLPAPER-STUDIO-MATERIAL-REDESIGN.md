@@ -4,10 +4,10 @@ The Settings navigation exposes a dedicated **Wallpapers** page. It follows the 
 
 ## Shared wallpaper pipeline
 
-- The hero reads the active path from `RaohaneConfig.wallpaperPath` and uses the existing generated video poster for video wallpapers.
-- Select wallpaper opens the existing wallpaper selector; folder selection uses a native folder dialog and the existing `RaohaneWallpapers.setDirectory()` validation path.
+- The hero reads the active path from `ValoraConfig.wallpaperPath` and uses the existing generated video poster for video wallpapers.
+- Select wallpaper opens the existing wallpaper selector; folder selection uses a native folder dialog and the existing `ValoraWallpapers.setDirectory()` validation path.
 - Transition mode and effect are persisted in the existing `native.json` wallpaper object. No second settings file or wallpaper daemon is introduced.
-- The same `RaohaneWallpaperTransitionEffect.qml` component is used by the preview cards and the desktop background renderer.
+- The same `ValoraWallpaperTransitionEffect.qml` component is used by the preview cards and the desktop background renderer.
 
 ## Transition modes
 
@@ -22,18 +22,18 @@ Video wallpapers retain the existing muted `MediaPlayer` path and use the select
 
 ## Optional Matugen palette provider
 
-Wallpaper Studio includes an optional **Matugen · Material You** palette provider alongside the built-in Raohane extractor.
+Wallpaper Studio includes an optional **Matugen · Material You** palette provider alongside the built-in Valora extractor.
 
 - Install Matugen separately; on Arch Linux / CachyOS the upstream README documents `sudo pacman -S matugen`.
 - Select **Matugen · Material You** in Settings → Wallpapers → Dynamic color engine.
 - The provider supplies the color pair consumed by the existing wallpaper Adaptive Accent and Bar Chromatic Flow features; enable one of those features to see the generated colors applied. The built-in provider remains the default.
-- Raohane invokes `matugen image <wallpaper> --json hex --dry-run --source-color-index 0 -c <temporary-config>` through an argument array (no shell interpolation); `--source-color-index 0` selects the dominant color without an interactive prompt. The adapter supplies an isolated empty temporary config, so the user's Matugen templates, hooks and wallpaper command are not loaded; `--dry-run` also prevents generated output or hooks from being written or executed.
+- Valora invokes `matugen image <wallpaper> --json hex --dry-run --source-color-index 0 -c <temporary-config>` through an argument array (no shell interpolation); `--source-color-index 0` selects the dominant color without an interactive prompt. The adapter supplies an isolated empty temporary config, so the user's Matugen templates, hooks and wallpaper command are not loaded; `--dry-run` also prevents generated output or hooks from being written or executed.
 - If Matugen is missing, returns an unsupported JSON payload, or fails, the adapter logs a warning and falls back to the existing `wallpaper-palette.py` extractor.
-- The Matugen adapter exports the Material You dark and light schemes as validated role maps. Enable **Apply full Material You palette** to map primary/secondary/tertiary and their container/fixed roles, backgrounds, surface containers, outlines, inverse colors, text contrast and error roles into RaohaneTheme. Existing Raohane presets remain the fallback for any role not emitted by Matugen.
+- The Matugen adapter exports the Material You dark and light schemes as validated role maps. Enable **Apply full Material You palette** to map primary/secondary/tertiary and their container/fixed roles, backgrounds, surface containers, outlines, inverse colors, text contrast and error roles into ValoraTheme. Existing Valora presets remain the fallback for any role not emitted by Matugen.
 - The full-palette toggle is independent of Adaptive Accent: the former recolors the full shell, while the latter remains available as an accent-only mode. The Bar Chromatic Flow colors continue to use the extracted primary/secondary pair.
 - Matugen v4 JSON is read from `colors.dark` and `colors.light`; only known Material roles and six-digit hex colors are accepted into native.json. Invalid or missing roles are ignored, not blindly applied.
 - Video wallpapers are sampled through one bounded FFmpeg still frame before Matugen runs; no looping decoder or additional background service is started.
-- The adapter does not replace the full Raohane theme-token system or overwrite user Matugen configuration/templates.
+- The adapter does not replace the full Valora theme-token system or overwrite user Matugen configuration/templates.
 
 ## Validation
 

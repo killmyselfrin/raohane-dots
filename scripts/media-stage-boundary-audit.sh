@@ -9,11 +9,11 @@ fail() {
   exit 1
 }
 
-MEDIA='modules/raohane/RaohaneMediaOverlay.qml'
-STAGE='modules/raohane/RaohaneMediaLyricsStage.qml'
-HEADER='modules/raohane/RaohaneMediaLyricsHeader.qml'
-STATUS='modules/raohane/RaohaneMediaLyricsStatus.qml'
-VIEWPORT='modules/raohane/RaohaneMediaLyricsViewport.qml'
+MEDIA='modules/valora/ValoraMediaOverlay.qml'
+STAGE='modules/valora/ValoraMediaLyricsStage.qml'
+HEADER='modules/valora/ValoraMediaLyricsHeader.qml'
+STATUS='modules/valora/ValoraMediaLyricsStatus.qml'
+VIEWPORT='modules/valora/ValoraMediaLyricsViewport.qml'
 
 for path in "$MEDIA" "$STAGE" "$HEADER" "$STATUS" "$VIEWPORT"; do
   [[ -f "$path" ]] || fail "missing media lyrics stage path: $path"
@@ -22,23 +22,23 @@ done
 # Overlay owns service state and actions, while Stage receives display-ready
 # values and emits intent signals back to the coordinator.
 for contract in \
-  'RaohaneMediaLyricsStage[[:space:]]*\{' \
+  'ValoraMediaLyricsStage[[:space:]]*\{' \
   'id: lyricsStage' \
   'focusMode: root\.lyricsFocus' \
-  'artUrl: RaohaneMedia\.artUrl' \
-  'lyricsLoading: RaohaneLyrics\.loading' \
-  'lyricsAvailable: RaohaneLyrics\.available' \
-  'instrumental: RaohaneLyrics\.instrumental' \
-  'lines: RaohaneLyrics\.displayLines' \
-  'syncedAvailable: RaohaneLyrics\.syncedAvailable' \
-  'syncedIndex: RaohaneLyrics\.currentLineIndex' \
-  'canSeek: RaohaneMedia\.canSeek' \
+  'artUrl: ValoraMedia\.artUrl' \
+  'lyricsLoading: ValoraLyrics\.loading' \
+  'lyricsAvailable: ValoraLyrics\.available' \
+  'instrumental: ValoraLyrics\.instrumental' \
+  'lines: ValoraLyrics\.displayLines' \
+  'syncedAvailable: ValoraLyrics\.syncedAvailable' \
+  'syncedIndex: ValoraLyrics\.currentLineIndex' \
+  'canSeek: ValoraMedia\.canSeek' \
   'onBackRequested:' \
-  'onRefreshRequested: RaohaneLyrics\.forceRefresh\(\)' \
+  'onRefreshRequested: ValoraLyrics\.forceRefresh\(\)' \
   'onFocusRequested: root\.toggleLyricsFocus\(\)' \
   'onCloseRequested: root\.close\(\)' \
   'onSeekRequested: time =>' \
-  'RaohaneMedia\.seekRatio\(time / RaohaneMedia\.length\)' \
+  'ValoraMedia\.seekRatio\(time / ValoraMedia\.length\)' \
   'lyricsStage\.centerCurrentLine\(animated\)'; do
   rg -q "$contract" "$MEDIA" || fail "overlay lost lyrics-stage coordinator contract: $contract"
 done
@@ -56,9 +56,9 @@ for contract in \
   'signal seekRequested\(real time\)' \
   'function centerCurrentLine\(animated: bool\): void' \
   'lyricsViewport\.centerCurrentLine\(animated\)' \
-  'RaohaneMediaLyricsHeader[[:space:]]*\{' \
-  'RaohaneMediaLyricsStatus[[:space:]]*\{' \
-  'RaohaneMediaLyricsViewport[[:space:]]*\{' \
+  'ValoraMediaLyricsHeader[[:space:]]*\{' \
+  'ValoraMediaLyricsStatus[[:space:]]*\{' \
+  'ValoraMediaLyricsViewport[[:space:]]*\{' \
   'id: lyricsViewport' \
   'onSeekRequested: time => root\.seekRequested\(time\)' \
   'visible: root\.focusMode' \
@@ -69,16 +69,16 @@ done
 
 # Stage and leaves never own services/config/process execution.
 for file in "$STAGE" "$HEADER" "$STATUS" "$VIEWPORT"; do
-  if rg -n '^import qs\.modules\.raohane\.(services|config)' "$file"; then
+  if rg -n '^import qs\.modules\.valora\.(services|config)' "$file"; then
     fail "$file imported service/config modules"
   fi
-  if rg -n 'Raohane(Media|Lyrics|Scenes|State|Config)\.|seekRatio|playerctl|Quickshell\.execDetached|\bProcess[[:space:]]*\{' "$file"; then
+  if rg -n 'Valora(Media|Lyrics|Scenes|State|Config)\.|seekRatio|playerctl|Quickshell\.execDetached|\bProcess[[:space:]]*\{' "$file"; then
     fail "$file bypasses media stage/service ownership"
   fi
 done
 
 # Overlay should compose Stage, not silently rebuild its leaf hierarchy.
-if rg -n 'RaohaneMediaLyrics(Header|Status|Viewport)[[:space:]]*\{' "$MEDIA"; then
+if rg -n 'ValoraMediaLyrics(Header|Status|Viewport)[[:space:]]*\{' "$MEDIA"; then
   fail 'Overlay regained direct lyrics leaf composition'
 fi
 

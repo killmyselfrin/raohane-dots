@@ -5,12 +5,12 @@ on:
     branches: [main]
     paths:
       - 'display-manager/**'
-      - 'modules/raohane/services/RaohaneUiFeedback.qml'
+      - 'modules/valora/services/ValoraUiFeedback.qml'
       - 'scripts/play-ui-sound.sh'
       - 'scripts/install-sddm-theme.sh'
       - 'scripts/install-login-theme.sh'
       - 'scripts/sync-login-wallpaper.sh'
-      - 'install-raohane.sh'
+      - 'install-valora.sh'
       - 'scripts/sddm-theme-audit.sh'
       - 'scripts/test-sddm-theme.py'
       - 'install/arch/**'
@@ -18,12 +18,12 @@ on:
   pull_request:
     paths:
       - 'display-manager/**'
-      - 'modules/raohane/services/RaohaneUiFeedback.qml'
+      - 'modules/valora/services/ValoraUiFeedback.qml'
       - 'scripts/play-ui-sound.sh'
       - 'scripts/install-sddm-theme.sh'
       - 'scripts/install-login-theme.sh'
       - 'scripts/sync-login-wallpaper.sh'
-      - 'install-raohane.sh'
+      - 'install-valora.sh'
       - 'scripts/sddm-theme-audit.sh'
       - 'scripts/test-sddm-theme.py'
       - 'install/arch/**'
@@ -37,13 +37,13 @@ jobs:
   static:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Install audit dependencies
         run: sudo apt-get update && sudo apt-get install -y ripgrep qt6-declarative-dev-tools
 
-      - name: Validate Raohane SDDM theme and UI audio fallback
+      - name: Validate Valora SDDM theme and UI audio fallback
         shell: bash
         run: bash scripts/sddm-theme-audit.sh
 

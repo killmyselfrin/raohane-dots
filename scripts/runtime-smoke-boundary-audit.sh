@@ -13,10 +13,10 @@ smoke='scripts/runtime-smoke-check.sh'
 payload='scripts/validate-runtime-payload.sh'
 pruner='scripts/prune-runtime.sh'
 phase4_audit='scripts/phase4-visible-runtime-audit.sh'
-cli='scripts/raohane'
-diagnostics='modules/raohane/services/RaohaneDiagnostics.qml'
-services_qmldir='modules/raohane/services/qmldir'
-about='modules/raohane/RaohaneSettingsAbout.qml'
+cli='scripts/valora'
+diagnostics='modules/valora/services/ValoraDiagnostics.qml'
+services_qmldir='modules/valora/services/qmldir'
+about='modules/valora/ValoraSettingsAbout.qml'
 
 for file in "$smoke" "$payload" "$pruner" "$phase4_audit" "$cli" "$diagnostics" "$services_qmldir" "$about"; do
   [[ -f "$file" ]] || fail "missing runtime-smoke boundary file: $file"
@@ -66,11 +66,11 @@ for contract in \
   '^[[:space:]]*phase4\)' \
   'run_phase4_validator "\$@"' \
   'run_runtime_smoke_validator'; do
-  grep -Eq "$contract" "$cli" || fail "Raohane CLI lost runtime-smoke route: $contract"
+  grep -Eq "$contract" "$cli" || fail "Valora CLI lost runtime-smoke route: $contract"
 done
 
-grep -Eq '^singleton RaohaneDiagnostics 1\.0 RaohaneDiagnostics\.qml$' "$services_qmldir" \
-  || fail 'RaohaneDiagnostics is not registered in the native services module'
+grep -Eq '^singleton ValoraDiagnostics 1\.0 ValoraDiagnostics\.qml$' "$services_qmldir" \
+  || fail 'ValoraDiagnostics is not registered in the native services module'
 for contract in \
   'readonly property string smokeScript: Quickshell\.shellPath\("scripts/runtime-smoke-check\.sh"\)' \
   'property bool running: false' \
@@ -89,17 +89,17 @@ if grep -Eq 'Component\.onCompleted.*runSmoke|Timer[[:space:]]*\{|validate[[:spa
 fi
 
 for contract in \
-  'RaohaneDiagnostics\.running' \
-  'RaohaneDiagnostics\.hasResult' \
-  'RaohaneDiagnostics\.lastOk' \
-  'RaohaneDiagnostics\.lastOutput' \
-  'RaohaneDiagnostics\.runSmoke\(\)' \
-  'raohane validate smoke' \
-  'RaohaneSwitch[[:space:]]*\{'; do
+  'ValoraDiagnostics\.running' \
+  'ValoraDiagnostics\.hasResult' \
+  'ValoraDiagnostics\.lastOk' \
+  'ValoraDiagnostics\.lastOutput' \
+  'ValoraDiagnostics\.runSmoke\(\)' \
+  'valora validate smoke' \
+  'ValoraSwitch[[:space:]]*\{'; do
   grep -Eq "$contract" "$about" || fail "Settings About lost runtime diagnostics UX contract: $contract"
 done
 
-if grep -Eq 'Component\.onCompleted.*RaohaneDiagnostics\.runSmoke|validate[[:space:]]+phase4[[:space:]]+--full|ipc[[:space:]]+(lock|region|screenTranslator)' "$about"; then
+if grep -Eq 'Component\.onCompleted.*ValoraDiagnostics\.runSmoke|validate[[:space:]]+phase4[[:space:]]+--full|ipc[[:space:]]+(lock|region|screenTranslator)' "$about"; then
   fail 'Settings About runs runtime diagnostics automatically or exposes destructive validation'
 fi
 

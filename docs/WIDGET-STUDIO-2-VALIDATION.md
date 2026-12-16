@@ -4,10 +4,10 @@
 
 ## Expected interaction
 
-1. **Right-click** an empty area of the wallpaper or an existing desktop widget. Raohane's regular desktop menu opens at the pointer.
+1. **Right-click** an empty area of the wallpaper or an existing desktop widget. Valora's regular desktop menu opens at the pointer.
 2. Choose **Desktop widgets**. The context menu closes. A subtle 32 px grid appears on the **actual wallpaper** with the **real running widgets**, not proxy cards or a smaller preview in Settings.
 3. The editor switches to **Free layout** if necessary. Previously saved Balanced/Left/Right compositions are kept intact. The widget layer is enabled if it was disabled.
-4. Drag the body of a widget to move it. Drag the highlighted lower-right handle to resize it. The widget stays visible as it moves and snaps to the grid when released. Position and scale are committed to `RaohaneConfig` **once at the end of the gesture**, then saved via the existing debounced config write.
+4. Drag the body of a widget to move it. Drag the highlighted lower-right handle to resize it. The widget stays visible as it moves and snaps to the grid when released. Position and scale are committed to `ValoraConfig` **once at the end of the gesture**, then saved via the existing debounced config write.
 5. A narrow toolbar above the desktop contains the widget-type icons, **Reset** for the selected widget, **Hide**, and **Done**. Selecting a hidden type enables it. Click **Done** or press **Escape** to leave edit mode.
 6. The edit grid and full-screen input area are unloaded/disarmed outside edit mode, so normal wallpaper right clicks and widget media controls are restored. Editing also exits on screen lock, fullscreen activation on the edited output, and removal of that monitor.
 
@@ -18,27 +18,27 @@ Only the four existing native widget types (Clock, Media/Context, System, Motto)
 Back up the current settings before updating:
 
 ```bash
-test -f ~/.config/raohane/native.json && cp ~/.config/raohane/native.json ~/.config/raohane/native.json.before-desktop-grid
-cd ~/raohane-dots
+test -f ~/.config/valora/native.json && cp ~/.config/valora/native.json ~/.config/valora/native.json.before-desktop-grid
+cd ~/Valora
 git pull --ff-only
 bash scripts/desktop-widget-boundary-audit.sh
-./install-raohane.sh --no-deps --no-login-theme
-raohane restart
+./install-valora.sh --no-deps --no-login-theme
+valora restart
 ```
 
 Then verify:
 
 1. Right-click the wallpaper → **Desktop widgets**. Confirm the popup **disappears** and the grid appears across the real desktop, showing actual widget content. No card gallery/secondary popup should appear.
-2. Drag Clock to a new location and release. Move it again, then resize with the lower-right handle. Test System/Motto/Media too. Confirm live position and scale persist after `raohane restart`.
+2. Drag Clock to a new location and release. Move it again, then resize with the lower-right handle. Test System/Motto/Media too. Confirm live position and scale persist after `valora restart`.
 3. Click **Reset** and **Hide** for the selected widget. Click its icon in the toolbar to restore a hidden widget. The other widget positions must remain unchanged.
 4. Choose **Done**, then right-click an empty wallpaper area: the usual compact menu must work. Left-click playback/media controls must work again. Check Escape exit separately.
 5. Switch the saved layout back to **Balanced**, then to **Free**: the previous rail order and individually saved free positions must be preserved.
 6. On multiple monitors, edit each separately. Disconnect the selected monitor while editing; no ghost fullscreen input region or focus trap should remain.
 7. Enter fullscreen and lock the screen: editing must exit and must not capture inputs over apps/games.
 8. Check pointer hit boxes with global Widget scale at 0.75 and 1.25 and mixed-DPI setups.
-9. Run `raohane validate smoke`, `raohane doctor runtime`, and `raohane doctor performance`. Inspect `raohane logs` for QML errors.
+9. Run `valora validate smoke`, `valora doctor runtime`, and `valora doctor performance`. Inspect `valora logs` for QML errors.
 
-Source audits: `bash scripts/desktop-widget-boundary-audit.sh`, `bash scripts/raohane-audit.sh`, `bash scripts/runtime-payload-audit.sh`. These are **not** a substitute for runtime/visual testing.
+Source audits: `bash scripts/desktop-widget-boundary-audit.sh`, `bash scripts/valora-audit.sh`, `bash scripts/runtime-payload-audit.sh`. These are **not** a substitute for runtime/visual testing.
 
 ## Rollback
 

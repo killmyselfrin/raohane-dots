@@ -27,7 +27,7 @@ jobs:
   en-ru-runtime-coverage:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Raohane
+      - name: Checkout Valora
         uses: actions/checkout@v4
 
       - name: Validate localization audit syntax

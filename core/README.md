@@ -1,6 +1,6 @@
-# Raohane Core
+# Valora Core
 
-Raohane Core is the system-service layer planned for the Raohane desktop shell.
+Valora Core is the system-service layer planned for the Valora desktop shell.
 This first increment establishes the daemon boundary and a small, versioned
 D-Bus manager interface. It intentionally does not replace existing QML
 services yet.
@@ -10,9 +10,9 @@ services yet.
 Implemented in this foundation:
 
 - A standalone Rust executable.
-- A session D-Bus name: `org.raohane.Core1`.
-- An object path: `/org/raohane/Core1`.
-- A manager interface: `org.raohane.Core1.Manager`.
+- A session D-Bus name: `org.valora.Core1`.
+- An object path: `/org/valora/Core1`.
+- A manager interface: `org.valora.Core1.Manager`.
 - A read-only system interface for memory, uptime and available CPU count.
 - Health, version and capability methods.
 - On-demand memory, uptime, CPU-count and cumulative CPU-time snapshots from Linux procfs/runtime APIs.
@@ -46,7 +46,7 @@ cargo build --release --manifest-path core/Cargo.toml
 The executable is produced at:
 
 ```text
-core/target/release/raohane-core
+core/target/release/valora-core
 ```
 
 ## Run manually
@@ -60,15 +60,15 @@ RUST_LOG=info cargo run --manifest-path core/Cargo.toml
 In another terminal, inspect the service:
 
 ```sh
-busctl --user introspect org.raohane.Core1 /org/raohane/Core1
-busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manager Ping
-busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manager GetVersion
-busctl --user call org.raohane.Core1 /org/raohane/Core1 org.raohane.Core1.Manager GetCapabilities
-busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetMemorySnapshot
-busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetUptimeSeconds
-busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetCpuCount
-busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System GetCpuTimes
-busctl --user call org.raohane.Core1 /org/raohane/Core1/System org.raohane.Core1.System AcquireSamplingLease su cpu 1000
+busctl --user introspect org.valora.Core1 /org/valora/Core1
+busctl --user call org.valora.Core1 /org/valora/Core1 org.valora.Core1.Manager Ping
+busctl --user call org.valora.Core1 /org/valora/Core1 org.valora.Core1.Manager GetVersion
+busctl --user call org.valora.Core1 /org/valora/Core1 org.valora.Core1.Manager GetCapabilities
+busctl --user call org.valora.Core1 /org/valora/Core1/System org.valora.Core1.System GetMemorySnapshot
+busctl --user call org.valora.Core1 /org/valora/Core1/System org.valora.Core1.System GetUptimeSeconds
+busctl --user call org.valora.Core1 /org/valora/Core1/System org.valora.Core1.System GetCpuCount
+busctl --user call org.valora.Core1 /org/valora/Core1/System org.valora.Core1.System GetCpuTimes
+busctl --user call org.valora.Core1 /org/valora/Core1/System org.valora.Core1.System AcquireSamplingLease su cpu 1000
 ```
 
 Do not enable the supplied systemd unit yet. Its install path is a packaging

@@ -5,45 +5,45 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 fail() {
-  printf 'raohane-service-audit: %s\n' "$*" >&2
+  printf 'valora-service-audit: %s\n' "$*" >&2
   exit 1
 }
 
-MODULE=modules/raohane/services
+MODULE=modules/valora/services
 QMLDIR="$MODULE/qmldir"
-CONFIG_MODULE=modules/raohane/config
-FAMILY=panelFamilies/RaohaneFamily.qml
-SEARCH="$MODULE/RaohaneSearch.qml"
-SESSION="$MODULE/RaohaneSession.qml"
-PROCESSES="$MODULE/RaohaneProcesses.qml"
+CONFIG_MODULE=modules/valora/config
+FAMILY=panelFamilies/ValoraFamily.qml
+SEARCH="$MODULE/ValoraSearch.qml"
+SESSION="$MODULE/ValoraSession.qml"
+PROCESSES="$MODULE/ValoraProcesses.qml"
 PROCESS_SNAPSHOT=scripts/process-snapshot.py
-TASK_MANAGER=modules/raohane/RaohaneTaskManager.qml
-SURFACE_ROUTER=modules/raohane/RaohaneSurfaceRouter.qml
-AUDIO="$MODULE/RaohaneAudio.qml"
-PRIVACY=modules/raohane/RaohanePrivacy.qml
-EASY_EFFECTS="$MODULE/RaohaneEasyEffects.qml"
-PERFORMANCE="$MODULE/RaohanePerformance.qml"
-CONTROL_CENTER=modules/raohane/RaohaneControlCenter.qml
-QUICK_CONTROLS=modules/raohane/RaohaneQuickControls.qml
-QUICK_TILE=modules/raohane/RaohaneQuickControlTile.qml
+TASK_MANAGER=modules/valora/ValoraTaskManager.qml
+SURFACE_ROUTER=modules/valora/ValoraSurfaceRouter.qml
+AUDIO="$MODULE/ValoraAudio.qml"
+PRIVACY=modules/valora/ValoraPrivacy.qml
+EASY_EFFECTS="$MODULE/ValoraEasyEffects.qml"
+PERFORMANCE="$MODULE/ValoraPerformance.qml"
+CONTROL_CENTER=modules/valora/ValoraControlCenter.qml
+QUICK_CONTROLS=modules/valora/ValoraQuickControls.qml
+QUICK_TILE=modules/valora/ValoraQuickControlTile.qml
 AUTOSTART_SCRIPT=scripts/autostart.sh
 RECORDER=scripts/videos/record.sh
-CLI=scripts/raohane
+CLI=scripts/valora
 FEATURES=install/arch/features.txt
 REQUIRED=install/arch/required.txt
 
 for path in \
-  "$QMLDIR" "$CONFIG_MODULE/qmldir" "$CONFIG_MODULE/RaohaneConfig.qml" \
+  "$QMLDIR" "$CONFIG_MODULE/qmldir" "$CONFIG_MODULE/ValoraConfig.qml" \
   "$SEARCH" "$SESSION" "$PROCESSES" "$PROCESS_SNAPSHOT" "$TASK_MANAGER" "$SURFACE_ROUTER" "$AUDIO" "$PRIVACY" "$EASY_EFFECTS" "$PERFORMANCE" \
   "$CONTROL_CENTER" "$QUICK_CONTROLS" "$QUICK_TILE" "$AUTOSTART_SCRIPT" "$RECORDER" "$CLI" \
   "$FEATURES" "$REQUIRED"; do
   [[ -f "$path" ]] || fail "missing native service/runtime path: $path"
 done
 
-rg -q '^singleton RaohaneConfig .*RaohaneConfig.qml$' "$CONFIG_MODULE/qmldir" \
-  || fail 'RaohaneConfig is not registered in the native config module'
-if rg -n '^import qs$|modules\.common|JsonAdapter|\bConfig\.' "$CONFIG_MODULE/RaohaneConfig.qml"; then
-  fail 'RaohaneConfig depends on inherited config/common framework'
+rg -q '^singleton ValoraConfig .*ValoraConfig.qml$' "$CONFIG_MODULE/qmldir" \
+  || fail 'ValoraConfig is not registered in the native config module'
+if rg -n '^import qs$|modules\.common|JsonAdapter|\bConfig\.' "$CONFIG_MODULE/ValoraConfig.qml"; then
+  fail 'ValoraConfig depends on inherited config/common framework'
 fi
 
 require_service() {
@@ -57,24 +57,24 @@ require_service() {
     || fail "$name lost direct system/Quickshell backend: $backend_pattern"
 }
 
-require_service RaohaneMedia 'Quickshell\.Services\.Mpris'
-require_service RaohaneBluetooth 'Quickshell\.Bluetooth'
-require_service RaohaneAudio 'Quickshell\.Services\.Pipewire'
-require_service RaohaneNetwork '\bnmcli\b'
-require_service RaohaneDisplay 'brightnessctl|ddcutil|hyprsunset'
-require_service RaohaneNotifications 'Quickshell\.Services\.Notifications'
-require_service RaohaneWallpapers 'Qt\.labs\.folderlistmodel'
-require_service RaohaneSession 'hyprctl.*dispatch.*exit'
-require_service RaohaneSessionWarnings 'pacman|/var/lib/pacman/db\.lck'
-require_service RaohaneSystemInfo '/etc/os-release'
-require_service RaohaneSearch 'DesktopEntries'
-require_service RaohaneProcesses 'process-snapshot\.py'
-require_service RaohaneIdle 'IdleInhibitor'
-require_service RaohaneEasyEffects 'easyeffects'
-require_service RaohanePerformance '\bhyprctl\b'
-require_service RaohaneYdotool 'ydotool'
-require_service RaohaneDropShelf 'wl-copy --type text/uri-list'
-require_service RaohaneAutostart 'scripts/autostart\.sh'
+require_service ValoraMedia 'Quickshell\.Services\.Mpris'
+require_service ValoraBluetooth 'Quickshell\.Bluetooth'
+require_service ValoraAudio 'Quickshell\.Services\.Pipewire'
+require_service ValoraNetwork '\bnmcli\b'
+require_service ValoraDisplay 'brightnessctl|ddcutil|hyprsunset'
+require_service ValoraNotifications 'Quickshell\.Services\.Notifications'
+require_service ValoraWallpapers 'Qt\.labs\.folderlistmodel'
+require_service ValoraSession 'hyprctl.*dispatch.*exit'
+require_service ValoraSessionWarnings 'pacman|/var/lib/pacman/db\.lck'
+require_service ValoraSystemInfo '/etc/os-release'
+require_service ValoraSearch 'DesktopEntries'
+require_service ValoraProcesses 'process-snapshot\.py'
+require_service ValoraIdle 'IdleInhibitor'
+require_service ValoraEasyEffects 'easyeffects'
+require_service ValoraPerformance '\bhyprctl\b'
+require_service ValoraYdotool 'ydotool'
+require_service ValoraDropShelf 'wl-copy --type text/uri-list'
+require_service ValoraAutostart 'scripts/autostart\.sh'
 
 for package in bluez-utils brightnessctl ddcutil hyprsunset easyeffects ydotool libqalculate; do
   rg -q "^${package}$" "$FEATURES" \
@@ -86,11 +86,11 @@ fi
 
 # Native Task Manager: the QML service launches a low-overhead Python helper
 # which samples procfs directly. It intentionally keeps qs/quickshell visible so
-# the Task Manager can diagnose Raohane itself and distinguish browser/helper
+# the Task Manager can diagnose Valora itself and distinguish browser/helper
 # process roles without spawning procps tools. Collection remains on-demand and
 # destructive actions stay explicit.
-rg -q '^singleton RaohaneProcesses .*RaohaneProcesses.qml$' "$QMLDIR" \
-  || fail 'RaohaneProcesses is not registered in native services'
+rg -q '^singleton ValoraProcesses .*ValoraProcesses.qml$' "$QMLDIR" \
+  || fail 'ValoraProcesses is not registered in native services'
 for contract in \
   'process-snapshot\.py' \
   'property var processes:' \
@@ -128,32 +128,32 @@ PY
 # confirmation. Its IPC/global shortcut entrypoints live in the resident surface
 # router so the heavyweight UI graph can be destroyed while closed.
 for contract in \
-  'RaohaneProcesses\.' \
-  'running:[[:space:]]*RaohaneState\.taskManagerOpen' \
+  'ValoraProcesses\.' \
+  'running:[[:space:]]*ValoraState\.taskManagerOpen' \
   'interval:[[:space:]]*3000' \
   'function prepareOpen\(\): void' \
   'Component\.onCompleted:' \
   'pendingAction' \
   'requestSignal\(' \
-  'RaohaneState\.setPrimaryOpen\("taskManager", false\)'; do
+  'ValoraState\.setPrimaryOpen\("taskManager", false\)'; do
   rg -q "$contract" "$TASK_MANAGER" || fail "native Task Manager lost UI/safety contract: $contract"
 done
 for contract in \
   'target:[[:space:]]*"taskManager"' \
-  'function toggle\(\): void.*RaohaneState\.togglePrimary\("taskManager"\)' \
-  'function open\(\): void.*RaohaneState\.setPrimaryOpen\("taskManager", true\)' \
-  'function close\(\): void.*RaohaneState\.setPrimaryOpen\("taskManager", false\)' \
-  'function refresh\(\): void.*RaohaneProcesses\.refresh\(\)' \
+  'function toggle\(\): void.*ValoraState\.togglePrimary\("taskManager"\)' \
+  'function open\(\): void.*ValoraState\.setPrimaryOpen\("taskManager", true\)' \
+  'function close\(\): void.*ValoraState\.setPrimaryOpen\("taskManager", false\)' \
+  'function refresh\(\): void.*ValoraProcesses\.refresh\(\)' \
   'name:[[:space:]]*"taskManagerToggle"'; do
   rg -q "$contract" "$SURFACE_ROUTER" || fail "resident surface router lost Task Manager entrypoint: $contract"
 done
 if rg -n 'target:[[:space:]]*"taskManager"|name:[[:space:]]*"taskManagerToggle"' "$TASK_MANAGER"; then
   fail 'on-demand Task Manager still owns resident IPC or shortcut entrypoints'
 fi
-rg -q '^RaohaneTaskManager .*RaohaneTaskManager.qml$' modules/raohane/qmldir \
-  || fail 'RaohaneTaskManager is not registered in native UI module'
-rg -q 'component:[[:space:]]*RaohaneTaskManager[[:space:]]*\{' "$FAMILY" \
-  || fail 'RaohaneFamily does not load native Task Manager'
+rg -q '^ValoraTaskManager .*ValoraTaskManager.qml$' modules/valora/qmldir \
+  || fail 'ValoraTaskManager is not registered in native UI module'
+rg -q 'component:[[:space:]]*ValoraTaskManager[[:space:]]*\{' "$FAMILY" \
+  || fail 'ValoraFamily does not load native Task Manager'
 rg -q 'taskManagerCommand' "$SESSION" \
   || fail 'custom Task Manager command override was lost'
 rg -q 'ipc", "call", "taskManager", "open"' "$SESSION" \
@@ -163,20 +163,20 @@ if rg -n 'command -v (btop|htop)|exec (btop|htop|top)' "$SESSION"; then
 fi
 
 # Audio and privacy consume Quickshell's in-process PipeWire graph directly.
-# No Raohane-owned pw-mon, wpctl or pw-dump watcher is allowed back into the
+# No Valora-owned pw-mon, wpctl or pw-dump watcher is allowed back into the
 # runtime: default devices, volume, mute, capture nodes and active links all
 # come from the native graph and are bound only where extended data is needed.
-[[ ! -e "$MODULE/RaohanePipeWire.qml" ]] \
-  || fail 'retired RaohanePipeWire subprocess watcher returned'
-if rg -n '^singleton RaohanePipeWire ' "$QMLDIR"; then
-  fail 'retired RaohanePipeWire singleton is still registered'
+[[ ! -e "$MODULE/ValoraPipeWire.qml" ]] \
+  || fail 'retired ValoraPipeWire subprocess watcher returned'
+if rg -n '^singleton ValoraPipeWire ' "$QMLDIR"; then
+  fail 'retired ValoraPipeWire singleton is still registered'
 fi
 for path in "$AUDIO" "$PRIVACY"; do
   rg -q '^import Quickshell\.Services\.Pipewire$' "$path" \
     || fail "$path does not use native Quickshell PipeWire"
   rg -q 'PwObjectTracker[[:space:]]*\{' "$path" \
     || fail "$path does not bind the native PipeWire objects it reads"
-  if rg -n '\b(pw-mon|pw-dump|wpctl)\b|RaohanePipeWire\.|Quickshell\.Io|Process[[:space:]]*\{|Timer[[:space:]]*\{' "$path"; then
+  if rg -n '\b(pw-mon|pw-dump|wpctl)\b|ValoraPipeWire\.|Quickshell\.Io|Process[[:space:]]*\{|Timer[[:space:]]*\{' "$path"; then
     fail "$path regressed to subprocess or polling based PipeWire state"
   fi
 done
@@ -201,7 +201,7 @@ rg -q '^pipewire$' "$REQUIRED" \
 if rg -n 'interval:[[:space:]]*5000|running:[[:space:]]*root\.available' "$EASY_EFFECTS"; then
   fail 'EasyEffects service regressed to permanent background state polling'
 fi
-rg -q 'RaohaneEasyEffects\.refresh\(\)' "$CONTROL_CENTER" \
+rg -q 'ValoraEasyEffects\.refresh\(\)' "$CONTROL_CENTER" \
   || fail 'Control Center no longer refreshes EasyEffects state on demand'
 for contract in \
   'function requestActive\(value: bool\): void' \
@@ -219,77 +219,77 @@ done
 # toggles from repeatedly spawning hyprctl probes; post-action verification can
 # explicitly bypass the cache.
 rg -q 'function refreshGameMode\(force\): void' "$PERFORMANCE" \
-  || fail 'RaohanePerformance lost throttled on-demand Game Mode refresh'
+  || fail 'ValoraPerformance lost throttled on-demand Game Mode refresh'
 rg -q 'readonly property int minimumRefreshInterval:[[:space:]]*6000' "$PERFORMANCE" \
   || fail 'Game Mode refresh cooldown is missing or too aggressive'
 for guard in 'gameModeProbe\.running' 'gameModeCommand\.running' 'legacyGameModeCommand\.running'; do
   rg -q "$guard" "$PERFORMANCE" \
     || fail "Game Mode refresh lost transaction guard: $guard"
 done
-rg -q 'RaohanePerformance\.refreshGameMode\(\)' "$CONTROL_CENTER" \
+rg -q 'ValoraPerformance\.refreshGameMode\(\)' "$CONTROL_CENTER" \
   || fail 'Control Center no longer refreshes Game Mode when opened'
-rg -q 'RaohanePerformance\.setGameMode\(false\)' "$QUICK_TILE" \
+rg -q 'ValoraPerformance\.setGameMode\(false\)' "$QUICK_TILE" \
   || fail 'Game Mode reset bypasses native performance service'
-rg -q 'RaohanePerformance\.toggleGameMode\(\)' "$QUICK_TILE" \
+rg -q 'ValoraPerformance\.toggleGameMode\(\)' "$QUICK_TILE" \
   || fail 'Game Mode toggle bypasses native performance service'
 rg -q 'signal gameModeApplied\(bool enabled\)' "$PERFORMANCE" \
   || fail 'Game Mode service lost confirmed-state signal'
 rg -q 'root\.gameModeActive[[:space:]]*===[[:space:]]*root\.requestedGameMode' "$PERFORMANCE" \
   || fail 'Game Mode service no longer verifies the compositor state'
 if rg -n '\bhyprctl\b' "$QUICK_CONTROLS" "$QUICK_TILE"; then
-  fail 'Quick Controls bypasses RaohanePerformance for compositor state'
+  fail 'Quick Controls bypasses ValoraPerformance for compositor state'
 fi
 if rg -n '^[[:space:]]*running:[[:space:]]*true[[:space:]]*$' "$PERFORMANCE"; then
-  fail 'RaohanePerformance contains an unconditional background Process/Timer'
+  fail 'ValoraPerformance contains an unconditional background Process/Timer'
 fi
 
 # Quick Controls host owns sliders/pickers. Registry-backed tile renderer owns
 # per-tile service state and actions.
-rg -q 'RaohaneQuickControlTile[[:space:]]*\{' "$QUICK_CONTROLS" \
+rg -q 'ValoraQuickControlTile[[:space:]]*\{' "$QUICK_CONTROLS" \
   || fail 'Quick Controls host no longer composes registry-backed tile renderer'
-rg -q 'RaohaneQuickControlRegistry\.sanitizeLayout' "$QUICK_CONTROLS" \
+rg -q 'ValoraQuickControlRegistry\.sanitizeLayout' "$QUICK_CONTROLS" \
   || fail 'Quick Controls host no longer validates tile layout through registry'
 for pair in \
-  'modules/raohane/RaohaneContext.qml:RaohaneMedia\.' \
-  'modules/raohane/RaohaneMediaOverlay.qml:RaohaneMedia\.' \
-  'modules/raohane/RaohaneQuickControls.qml:RaohaneAudio\.' \
-  'modules/raohane/RaohaneQuickControls.qml:RaohaneDisplay\.' \
-  'modules/raohane/RaohaneQuickControlTile.qml:RaohaneBluetooth\.' \
-  'modules/raohane/RaohaneQuickControlTile.qml:RaohaneNetwork\.' \
-  'modules/raohane/RaohaneQuickControlTile.qml:RaohaneDisplay\.' \
-  'modules/raohane/RaohaneQuickControlTile.qml:RaohaneIdle\.' \
-  'modules/raohane/RaohaneQuickControlTile.qml:RaohaneEasyEffects\.' \
-  'modules/raohane/RaohaneQuickControlTile.qml:RaohanePerformance\.' \
-  'modules/raohane/RaohaneOsd.qml:RaohaneAudio\.' \
-  'modules/raohane/RaohaneOsd.qml:RaohaneDisplay\.' \
-  'modules/raohane/RaohaneLauncher.qml:RaohaneSearch\.' \
-  'modules/raohane/RaohaneTaskManager.qml:RaohaneProcesses\.' \
-  'modules/raohane/RaohaneWallpaperSelector.qml:RaohaneWallpapers\.'; do
+  'modules/valora/ValoraContext.qml:ValoraMedia\.' \
+  'modules/valora/ValoraMediaOverlay.qml:ValoraMedia\.' \
+  'modules/valora/ValoraQuickControls.qml:ValoraAudio\.' \
+  'modules/valora/ValoraQuickControls.qml:ValoraDisplay\.' \
+  'modules/valora/ValoraQuickControlTile.qml:ValoraBluetooth\.' \
+  'modules/valora/ValoraQuickControlTile.qml:ValoraNetwork\.' \
+  'modules/valora/ValoraQuickControlTile.qml:ValoraDisplay\.' \
+  'modules/valora/ValoraQuickControlTile.qml:ValoraIdle\.' \
+  'modules/valora/ValoraQuickControlTile.qml:ValoraEasyEffects\.' \
+  'modules/valora/ValoraQuickControlTile.qml:ValoraPerformance\.' \
+  'modules/valora/ValoraOsd.qml:ValoraAudio\.' \
+  'modules/valora/ValoraOsd.qml:ValoraDisplay\.' \
+  'modules/valora/ValoraLauncher.qml:ValoraSearch\.' \
+  'modules/valora/ValoraTaskManager.qml:ValoraProcesses\.' \
+  'modules/valora/ValoraWallpaperSelector.qml:ValoraWallpapers\.'; do
   file="${pair%%:*}"
   pattern="${pair#*:}"
   rg -q "$pattern" "$file" || fail "$file lost native service dependency: $pattern"
 done
 
-for surface in RaohaneNotificationCenter.qml RaohaneNotificationPopup.qml RaohaneNotificationCard.qml; do
-  rg -q 'RaohaneNotifications\.' "modules/raohane/$surface" \
-    || fail "$surface does not consume RaohaneNotifications"
+for surface in ValoraNotificationCenter.qml ValoraNotificationPopup.qml ValoraNotificationCard.qml; do
+  rg -q 'ValoraNotifications\.' "modules/valora/$surface" \
+    || fail "$surface does not consume ValoraNotifications"
 done
 
 if rg -n \
   '\bMprisController\b|\bBluetoothStatus\.|(^|[^A-Za-z])Audio\.|(^|[^A-Za-z])Network\.|(^|[^A-Za-z])Brightness\.|(^|[^A-Za-z])Hyprsunset\.|(^|[^A-Za-z])Idle\.|(^|[^A-Za-z])EasyEffects\.' \
-  modules/raohane/RaohaneContext.qml \
-  modules/raohane/RaohaneMediaOverlay.qml \
-  modules/raohane/RaohaneQuickControls.qml \
-  modules/raohane/RaohaneQuickControlTile.qml \
-  modules/raohane/RaohaneOsd.qml; then
-  fail 'active Raohane surfaces reference inherited service APIs'
+  modules/valora/ValoraContext.qml \
+  modules/valora/ValoraMediaOverlay.qml \
+  modules/valora/ValoraQuickControls.qml \
+  modules/valora/ValoraQuickControlTile.qml \
+  modules/valora/ValoraOsd.qml; then
+  fail 'active Valora surfaces reference inherited service APIs'
 fi
 
-if rg -n '\bLauncherSearch\b|\bLauncherSearchResult\b|\bAppSearch\b|qs\.modules\.common\.models' modules/raohane/RaohaneLauncher.qml; then
-  fail 'RaohaneLauncher regressed to inherited search model'
+if rg -n '\bLauncherSearch\b|\bLauncherSearchResult\b|\bAppSearch\b|qs\.modules\.common\.models' modules/valora/ValoraLauncher.qml; then
+  fail 'ValoraLauncher regressed to inherited search model'
 fi
 if rg -n '^import qs$|^import qs\.services|modules\.common|LauncherSearch|AppSearch|StringUtils|Fuzzy\.' "$SEARCH"; then
-  fail 'RaohaneSearch depends on inherited search/common services'
+  fail 'ValoraSearch depends on inherited search/common services'
 fi
 
 # Launcher modes advertised by the UI must have real native backends.
@@ -297,8 +297,8 @@ rg -q 'calculator\.command = \["qalc", "-t", expression\]' "$SEARCH" \
   || fail 'launcher calculator no longer uses qalc backend'
 rg -q '"libqalculate"|^libqalculate$' "$FEATURES" \
   || fail 'launcher calculator backend package is missing'
-rg -q '\["qs", "-c", "raohane", "ipc", "call", "lock", "activate"\]' "$SEARCH" \
-  || fail 'launcher lock action does not route to native Raohane lock IPC'
+rg -q '\["qs", "-c", "valora", "ipc", "call", "lock", "activate"\]' "$SEARCH" \
+  || fail 'launcher lock action does not route to native Valora lock IPC'
 if rg -n 'loginctl[" ,]+lock-session' "$SEARCH"; then
   fail 'launcher lock action regressed to logind instead of native WlSessionLock'
 fi
@@ -336,8 +336,8 @@ if rg -n 'check_cmd (cava|ffplay|btop)\b' "$CLI"; then
   fail 'doctor deps still advertises retired/non-runtime cava, ffplay or btop probes'
 fi
 
-for service in RaohaneSession.qml RaohaneDisplay.qml RaohaneWallpapers.qml; do
-  rg -q 'qs\.modules\.raohane\.config' "$MODULE/$service" \
+for service in ValoraSession.qml ValoraDisplay.qml ValoraWallpapers.qml; do
+  rg -q 'qs\.modules\.valora\.config' "$MODULE/$service" \
     || fail "$service does not consume native config"
   if rg -n '\bConfig\.' "$MODULE/$service"; then
     fail "$service still consumes inherited Config"
@@ -346,23 +346,23 @@ done
 
 for contract in \
   'HYPRLAND_INSTANCE_SIGNATURE' \
-  'raohane-autostart-' \
+  'valora-autostart-' \
   'setsid bash -lc' \
   'run|rerun|reset|status|config'; do
   rg -q "$contract" "$AUTOSTART_SCRIPT" \
     || fail "native autostart backend lost session contract: $contract"
 done
-rg -q 'RaohaneAutostart\.runOnce\(\)' "$FAMILY" \
-  || fail 'RaohaneFamily no longer starts the native autostart service'
-rg -q '^import qs\.modules\.raohane\.services$' "$FAMILY" \
-  || fail 'RaohaneFamily does not import native services for autostart'
+rg -q 'ValoraAutostart\.runOnce\(\)' "$FAMILY" \
+  || fail 'ValoraFamily no longer starts the native autostart service'
+rg -q '^import qs\.modules\.valora\.services$' "$FAMILY" \
+  || fail 'ValoraFamily does not import native services for autostart'
 bash -n "$AUTOSTART_SCRIPT"
 
-if rg -n 'illogical-impulse|raohane/config\.json|CONFIG_FILE=.*/config\.json' "$RECORDER"; then
+if rg -n 'illogical-impulse|valora/config\.json|CONFIG_FILE=.*/config\.json' "$RECORDER"; then
   fail 'native recorder still reads a retired compatibility config'
 fi
 for contract in \
-  'RAOHANE_RECORDING_DIR' \
+  'VALORA_RECORDING_DIR' \
   'xdg-user-dir VIDEOS' \
   '\bwf-recorder\b' \
   '\bslurp\b' \
@@ -379,11 +379,11 @@ rg -q '^xdg-user-dirs$' "$REQUIRED" \
   || fail 'recorder XDG Videos fallback requires xdg-user-dirs'
 bash -n "$RECORDER"
 
-if [[ -e modules/raohane/RaohaneLegacyBridge.qml ]]; then
+if [[ -e modules/valora/ValoraLegacyBridge.qml ]]; then
   fail 'retired compatibility bridge returned to the native runtime tree'
 fi
-if rg -n '\bRaohaneLegacyBridge\b' "$FAMILY" modules/raohane/qmldir; then
+if rg -n '\bValoraLegacyBridge\b' "$FAMILY" modules/valora/qmldir; then
   fail 'active runtime references the retired compatibility bridge'
 fi
 
-printf 'raohane-service-audit: native services, procfs Task Manager, native PipeWire graph ownership, throttled Game Mode state, registry-backed Quick Controls, verified EasyEffects actions, launcher modes, doctor probes, recorder and autostart contracts are valid\n'
+printf 'valora-service-audit: native services, procfs Task Manager, native PipeWire graph ownership, throttled Game Mode state, registry-backed Quick Controls, verified EasyEffects actions, launcher modes, doctor probes, recorder and autostart contracts are valid\n'
