@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../ValoraLyricTiming.js" as Timing
 import Quickshell
 import Quickshell.Io
 
@@ -72,6 +73,7 @@ Singleton {
         return [
             root.comparable(meta.artist),
             root.comparable(meta.title),
+            root.comparable(meta.album),
             meta.duration
         ].join("|")
     }
@@ -115,11 +117,22 @@ Singleton {
         root.debugStatus = "idle"
     }
 
+    property string scheduledKey: ""
     function scheduleLookup(): void {
+        const meta = root.metadata()
+        const key = root.trackKey(meta)
+        if (key === root.scheduledKey && ValoraMedia.available) return
+        root.scheduledKey = ValoraMedia.available ? key : ""
+        ++root.requestSerial
+        root.clear()
+        lookupTimer.stop()
+        if (!ValoraMedia.available || !meta.title || !meta.artist) return
+        root.loading = true
         lookupTimer.restart()
     }
 
     function forceRefresh(): void {
+        lookupTimer.stop()
         const meta = root.metadata()
         const key = root.trackKey(meta)
         root.forgetCachedRecord(key)
@@ -197,13 +210,13 @@ Singleton {
 
         const wantedDuration = Number(meta.duration) || 0
         const recordDuration = Number(record.duration) || 0
-        if (strictDuration && wantedDuration > 0 && recordDuration > 0)
-            return Math.abs(wantedDuration - recordDuration) <= 4
+        if (wantedDuration > 0 && recordDuration > 0)
+            return Math.abs(wantedDuration - recordDuration) <= (strictDuration ? 4 : 10)
         return true
     }
 
     function applyResolverPayload(serial: int, key: string, meta, payload: string): void {
-        if (serial !== root.requestSerial)
+        if (serial !== root.requestSerial || key !== root.trackKey(root.metadata()))
             return
 
         requestWatchdog.stop()
@@ -230,6 +243,7 @@ Singleton {
         }
 
         const record = result.record
+        if (record) record.local = result.status === "local"
         if (!root.recordMatches(record, meta, false)) {
             root.instrumental = false
             root.plainLyrics = ""
@@ -255,12 +269,14 @@ Singleton {
             artistName: String(record.artistName ?? ""),
             albumName: String(record.albumName ?? ""),
             duration: Number(record.duration) || 0,
+            local: record.local === true,
             instrumental: Boolean(record.instrumental),
             plainLyrics: String(record.plainLyrics ?? ""),
             syncedLyrics: String(record.syncedLyrics ?? "")
         }
 
         root.rememberRecord(key, compact)
+        root.providerName = compact.local ? qsTr("Local file") : "LRCLIB"
         root.instrumental = compact.instrumental
         root.plainLyrics = compact.plainLyrics
         root.lines = root.parseSyncedLyrics(compact.syncedLyrics)
@@ -271,28 +287,7 @@ Singleton {
     }
 
     function parseSyncedLyrics(value: string): var {
-        const result = []
-        const rows = String(value ?? "").split(/\r?\n/)
-        for (const row of rows) {
-            const timestampPattern = /\[(\d{1,3}):(\d{2}(?:\.\d{1,3})?)\]/g
-            const times = []
-            let match = null
-            while ((match = timestampPattern.exec(row)) !== null) {
-                const minutes = Number(match[1]) || 0
-                const seconds = Number(match[2]) || 0
-                times.push(minutes * 60 + seconds)
-            }
-            if (times.length === 0)
-                continue
-
-            const text = row.replace(/\[[^\]]+\]/g, "").trim()
-            if (text.length === 0)
-                continue
-            for (const time of times)
-                result.push({ time: time, text: text })
-        }
-        result.sort((left, right) => left.time - right.time)
-        return result
+        return Timing.parse(value)
     }
 
     function makePlainLines(value: string): var {
@@ -306,14 +301,7 @@ Singleton {
     }
 
     function findCurrentLine(position: real): int {
-        if (!root.syncedAvailable)
-            return -1
-        const current = Number(position) || 0
-        for (let index = root.lines.length - 1; index >= 0; --index) {
-            if (current + 0.08 >= Number(root.lines[index].time))
-                return index
-        }
-        return -1
+        return Timing.indexAt(root.lines, position)
     }
 
     Process {
@@ -351,6 +339,7 @@ Singleton {
         function onArtistChanged(): void { root.scheduleLookup() }
         function onAlbumChanged(): void { root.scheduleLookup() }
         function onLengthChanged(): void { root.scheduleLookup() }
+        function onAvailableChanged(): void { root.scheduleLookup() }
         function onActivePlayerChanged(): void { root.scheduleLookup() }
     }
 
@@ -366,6 +355,7 @@ Singleton {
         interval: 15000
         repeat: false
         onTriggered: {
+            ++root.requestSerial
             resolver.running = false
             root.loading = false
             root.debugStatus = "timeout"

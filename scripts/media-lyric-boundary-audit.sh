@@ -51,8 +51,10 @@ for file in "$EFFECT" "$VOCABULARY" "$WINGS"; do
     fail "$file crossed the native lyric presentation boundary"
   fi
 done
+python3 scripts/test-lyrics-resolver.py
 if command -v node >/dev/null 2>&1; then
   node scripts/lyric-effects-test.cjs
+  node scripts/test-lyric-timing.cjs
 else
   python3 - "$VOCABULARY" <<'PY'
 import re

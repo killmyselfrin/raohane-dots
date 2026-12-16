@@ -13,6 +13,20 @@ Singleton {
 
     property MprisPlayer activePlayer: null
     property real livePosition: 0
+    property double sampledAt: Date.now()
+    readonly property real playbackRate: activePlayerKnown && Number(activePlayer?.rate) > 0
+        ? Number(activePlayer.rate) : 1
+
+    function samplePosition(seconds: real): void {
+        root.sampledAt = Date.now()
+        root.livePosition = Math.max(0, seconds)
+    }
+
+    // Only extrapolate between player updates. Never poll D-Bus from a frame handler.
+    function positionAt(now: real): real {
+        const elapsed = isPlaying ? Math.max(0, Math.min(1, (now - sampledAt) / 1000)) : 0
+        return Math.min(length > 0 ? length : Infinity, position + elapsed * playbackRate)
+    }
 
     readonly property list<MprisPlayer> players: Mpris.players.values.filter(player => root.acceptPlayer(player))
     readonly property int playerCount: players.length
@@ -128,14 +142,14 @@ Singleton {
             return
         const target = Math.max(0, Math.min(1, ratio)) * root.length
         root.activePlayer.position = target
-        root.livePosition = target
+        root.samplePosition(target)
     }
 
     function seekSeconds(offset: real): void {
         if (!root.activePlayerKnown || !root.activePlayer?.canSeek)
             return
         root.activePlayer.seek(offset)
-        root.livePosition = Math.max(0, root.livePosition + offset)
+        root.samplePosition(root.livePosition + offset)
     }
 
     function setVolume(value: real): void {
@@ -174,14 +188,18 @@ Singleton {
             root.livePosition = 0
             return
         }
-        root.livePosition = Math.max(0, Number(root.activePlayer.position ?? 0))
+        root.samplePosition(Number(root.activePlayer.position ?? 0))
     }
 
-    function advanceLocalPosition(seconds: real): void {
-        if (!root.activePlayerKnown || !root.isPlaying)
+    function advanceLocalPosition(): void {
+        if (!root.activePlayerKnown || !root.isPlaying) return
+        const now = Date.now()
+        if (now < root.sampledAt || now - root.sampledAt > 1500) {
+            root.refreshPosition()
             return
-        const maximum = root.length > 0 ? root.length : Number.POSITIVE_INFINITY
-        root.livePosition = Math.min(maximum, Math.max(0, root.livePosition + seconds))
+        }
+        root.samplePosition(root.livePosition + (now - root.sampledAt) / 1000 * root.playbackRate)
+        if (root.length > 0) root.livePosition = Math.min(root.length, root.livePosition)
     }
 
     function formatTime(seconds: real): string {
@@ -204,7 +222,7 @@ Singleton {
         interval: 500
         repeat: true
         running: root.activePlayerKnown && root.isPlaying
-        onTriggered: root.advanceLocalPosition(interval / 1000)
+        onTriggered: root.advanceLocalPosition()
     }
 
     Instantiator {
@@ -233,6 +251,10 @@ Singleton {
                 }
             }
 
+            function onRateChanged(): void {
+                if (root.activePlayer === modelData) root.refreshPosition()
+            }
+
             function onPostTrackChanged(): void {
                 if (modelData.isPlaying || root.activePlayer === modelData) {
                     root.activePlayer = modelData
@@ -242,7 +264,7 @@ Singleton {
 
             function onPositionChanged(): void {
                 if (root.activePlayer === modelData && root.activePlayerKnown)
-                    root.livePosition = Math.max(0, Number(modelData.position ?? root.livePosition))
+                    root.samplePosition(Number(modelData.position ?? root.livePosition))
             }
         }
     }

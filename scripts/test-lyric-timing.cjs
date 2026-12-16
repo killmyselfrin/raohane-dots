@@ -1,0 +1,27 @@
+const assert = require("node:assert/strict")
+const fs = require("node:fs")
+const vm = require("node:vm")
+const timing = vm.createContext({})
+vm.runInContext(fs.readFileSync("modules/valora/ValoraLyricTiming.js", "utf8"), timing)
+const data = timing.parse([
+    "[ar:Vela]", "[offset:+150]", "[00:14.5]След",
+    "[00:02.30][00:08.30]<00:02.30>День <00:03.30>начался",
+    "[00:04,650]", "[00:14.50]След", "[00:14.50]Trace", "[00:60]Invalid"
+].join("\r\n"))
+assert.equal(data.length, 3)
+assert.equal(data[0].text, "День начался")
+assert.equal(data[0].end, 4.5)
+assert.equal(data[2].text, "След\nTrace")
+assert.equal(timing.indexAt(data, 0), -1)
+assert.equal(timing.indexAt(data, 2.15), 0)
+assert.equal(timing.indexAt(data, 4.5), -1)
+assert.equal(timing.indexAt(data, 11), 1)
+assert.equal(timing.indexAt(data, 3), 0)
+assert.equal(timing.indexAt(data, 14.35), 2)
+assert.equal(timing.highlight(data[1], 8.5, "#abc"), '<font color="#abc">День </font>начался')
+assert.equal(timing.highlight(data[1], 9.5, "#abc"), '<font color="#abc">День начался</font>')
+assert.equal(timing.parse("[offset:-250]\n[00:01]После")[0].time, 1.25)
+assert.equal(timing.parse("[00:00]\n[00:05]").length, 0)
+assert.equal(timing.parse("[00:01] [Припев] A < B")[0].text, "[Припев] A < B")
+assert.equal(timing.escapeText("<img> & x"), "&lt;img&gt; &amp; x")
+console.log("LRC offsets, repeats, words, breaks, translations and seeks passed")

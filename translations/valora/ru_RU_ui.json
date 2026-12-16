@@ -1,4 +1,11 @@
 {
+  "Desktop lyrics · %1": "Текст на рабочем столе · %1",
+  "Scroll with the song. Click a line to jump to it.": "Текст прокручивается в такт песне. Нажмите на строку для перемотки.",
+  "Show one large line at a time.": "Текущая строка отображается крупным шрифтом.",
+  "Follow line progress and highlight words when timing is available.": "Полоска показывает ход строки. Если у слов есть метки времени, они подсвечиваются.",
+  "Local file": "Локальный файл",
+  "Flow": "Поток",
+  "Karaoke": "Караоке",
   "Three floating groups with a centered clock": "Три парящие группы и часы по центру",
   "Separate tiles with the player in the middle": "Отдельные модули с плеером по центру",
   "A low profile bottom panel with central workspaces": "Узкая нижняя панель с рабочими столами по центру",

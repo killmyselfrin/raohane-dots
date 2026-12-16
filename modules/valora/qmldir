@@ -43,6 +43,8 @@ ValoraDesktopClockStyles 1.0 ValoraDesktopClockStyles.qml
 ValoraDesktopMediaStyles 1.0 ValoraDesktopMediaStyles.qml
 ValoraDesktopSystemStyles 1.0 ValoraDesktopSystemStyles.qml
 ValoraDesktopWidgetStyleStudio 1.0 ValoraDesktopWidgetStyleStudio.qml
+ValoraDesktopLyricModes 1.0 ValoraDesktopLyricModes.qml
+ValoraDesktopLyrics 1.0 ValoraDesktopLyrics.qml
 ValoraDesktopContextWidget 1.0 ValoraDesktopContextWidget.qml
 ValoraDesktopSystemWidget 1.0 ValoraDesktopSystemWidget.qml
 ValoraDesktopVelaWidget 1.0 ValoraDesktopVelaWidget.qml
