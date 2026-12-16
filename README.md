@@ -8,9 +8,9 @@ A Quickshell desktop for **Hyprland**. Match the interface to your wallpaper, pl
 
 [English](README.md) · [Русский](README.ru.md) · [Installation](#installation) · [Music player](#music-player) · [Documentation](#documentation)
 
-[![Valora](assets/showcase/valora/day.jpg)](assets/showcase/valora/tour.mp4)
+[![Valora desktop, lyrics and wallpaper transitions](assets/showcase/valora/preview.gif)](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-Raining-Again.mp4)
 
-[Watch the desktop tour · MP4 · silent](assets/showcase/valora/tour.mp4)
+**[▶ Watch Valora with sound](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-Raining-Again.mp4)** · Staind — Raining Again · 0:44 · MP4 · 720p
 
 </div>
 
@@ -72,6 +72,8 @@ sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jet
 Right-click the desktop and choose **Edit widgets**. Pick a category at the bottom. A dot marks widgets already on the desktop. Select one to resize it or change its style where available. The grid button enables 32-pixel snapping. Choose **Done** or press **Esc** to finish.
 
 ## Gallery
+
+The film uses an excerpt of **Staind — Raining Again**. The recording is excluded from the project’s software license. The lyrics widget shows a separate demo track.
 
 Captured in Quickshell on an isolated Sway test desktop. The forecast uses sample data. Valora targets Hyprland.
 

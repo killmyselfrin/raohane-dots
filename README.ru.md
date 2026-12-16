@@ -8,9 +8,9 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Установка](#установка) · [Плеер](#плеер-и-текст-песни) · [Документация](#документация)
 
-[![Valora](assets/showcase/valora/day.jpg)](assets/showcase/valora/tour.mp4)
+[![Рабочий стол Valora, текст песни и смена обоев](assets/showcase/valora/preview.gif)](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-Raining-Again.mp4)
 
-[Посмотреть обзор рабочего стола · MP4 без звука](assets/showcase/valora/tour.mp4)
+**[▶ Смотреть Valora со звуком](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-Raining-Again.mp4)** · Staind — Raining Again · 0:44 · MP4 · 720p
 
 </div>
 
@@ -72,6 +72,8 @@ sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jet
 Нажмите правой кнопкой на рабочем столе и выберите **Редактировать виджеты**. Категории находятся внизу, точка на карточке отмечает уже добавленный виджет. Выберите его для изменения размера и стиля. Кнопка сетки включает привязку к шагу 32 пикселя. Нажмите **Готово** или **Esc** для выхода.
 
 ## Галерея
+
+В ролике звучит фрагмент **Staind — Raining Again**. Лицензия на код проекта не распространяется на аудиозапись. В виджете показан отдельный тестовый трек.
 
 Снимки сделаны в Quickshell на тестовом рабочем столе Sway. Прогноз показан на тестовых данных. Для установки Valora нужен Hyprland.
 
