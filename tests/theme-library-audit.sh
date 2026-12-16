@@ -138,7 +138,7 @@ rg -q 'theme \[list|import FILE|remove ID|export ID FILE' scripts/valora \
   || fail 'CLI usage does not expose native theme management'
 
 if rg -ni 'serpantinum' \
-  README.md CHANGELOG.md docs/THEMES.md scripts/theme-catalog.py scripts/valora \
+  README.md docs/README.ru.md docs/CHANGELOG.md docs/THEMES.md scripts/theme-catalog.py scripts/valora \
   modules/valora/ValoraThemeLibrary.qml; then
   fail 'stable product theme path still contains retired catalog references'
 fi

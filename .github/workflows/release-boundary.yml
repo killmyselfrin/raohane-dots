@@ -95,6 +95,13 @@ jobs:
           bash scripts/package-release.sh "$release_dir"
           cd "$release_dir"
           sha256sum -c ./*.sha256
+          # Existing updaters identify the source root by install-valora.sh.
+          mkdir unpacked
+          tar -xzf ./*.tar.gz -C unpacked --strip-components=1
+          bash unpacked/install.sh --help >/dev/null
+          bash unpacked/install-valora.sh --help >/dev/null
+          test -f unpacked/tests/valora-audit.sh
+          test -f unpacked/docs/licenses/NOTICE-UPSTREAM.md
 
       - name: Assert checkout remains clean
         shell: bash
