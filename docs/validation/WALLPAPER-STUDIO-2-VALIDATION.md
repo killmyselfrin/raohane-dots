@@ -72,9 +72,9 @@ Back up `~/.config/valora/native.json`, then run:
 ```fish
 cd ~/Valora
 git pull --ff-only
-bash scripts/wallpaper-boundary-audit.sh
-bash scripts/wallpaper-studio-audit.sh
-bash scripts/runtime-payload-audit.sh
+bash tests/wallpaper-boundary-audit.sh
+bash tests/wallpaper-studio-audit.sh
+bash tests/runtime-payload-audit.sh
 ./install-valora.sh --no-deps --no-login-theme --no-start
 systemctl --user reset-failed valora.service
 systemctl --user start valora.service

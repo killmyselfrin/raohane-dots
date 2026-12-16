@@ -5,10 +5,10 @@ on:
     branches: [main]
     paths:
       - 'scripts/runtime-smoke-check.sh'
-      - 'scripts/runtime-smoke-boundary-audit.sh'
+      - 'tests/runtime-smoke-boundary-audit.sh'
       - 'scripts/validate-runtime-payload.sh'
       - 'scripts/prune-runtime.sh'
-      - 'scripts/phase4-visible-runtime-audit.sh'
+      - 'tests/phase4-visible-runtime-audit.sh'
       - 'scripts/valora'
       - 'modules/valora/services/ValoraDiagnostics.qml'
       - 'modules/valora/services/qmldir'
@@ -17,10 +17,10 @@ on:
   pull_request:
     paths:
       - 'scripts/runtime-smoke-check.sh'
-      - 'scripts/runtime-smoke-boundary-audit.sh'
+      - 'tests/runtime-smoke-boundary-audit.sh'
       - 'scripts/validate-runtime-payload.sh'
       - 'scripts/prune-runtime.sh'
-      - 'scripts/phase4-visible-runtime-audit.sh'
+      - 'tests/phase4-visible-runtime-audit.sh'
       - 'scripts/valora'
       - 'modules/valora/services/ValoraDiagnostics.qml'
       - 'modules/valora/services/qmldir'
@@ -42,6 +42,6 @@ jobs:
         shell: bash
         run: |
           bash -n scripts/runtime-smoke-check.sh
-          bash -n scripts/runtime-smoke-boundary-audit.sh
+          bash -n tests/runtime-smoke-boundary-audit.sh
           bash -n scripts/valora
-          bash scripts/runtime-smoke-boundary-audit.sh
+          bash tests/runtime-smoke-boundary-audit.sh

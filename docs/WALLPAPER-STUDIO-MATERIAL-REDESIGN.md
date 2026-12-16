@@ -40,8 +40,8 @@ Wallpaper Studio includes an optional **Matugen · Material You** palette provid
 Run:
 
 ```bash
-bash scripts/wallpaper-studio-audit.sh
-bash scripts/runtime-payload-audit.sh
+bash tests/wallpaper-studio-audit.sh
+bash tests/runtime-payload-audit.sh
 ```
 
 Then validate in a live Quickshell session:

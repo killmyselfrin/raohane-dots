@@ -5,13 +5,13 @@ on:
     paths:
       - 'modules/valora/ValoraSettingsSectionPage.qml'
       - 'modules/valora/ValoraSettingsControlRow.qml'
-      - 'scripts/settings-form-boundary-audit.sh'
+      - 'tests/settings-form-boundary-audit.sh'
       - '.github/workflows/settings-form-boundary.yml'
   pull_request:
     paths:
       - 'modules/valora/ValoraSettingsSectionPage.qml'
       - 'modules/valora/ValoraSettingsControlRow.qml'
-      - 'scripts/settings-form-boundary-audit.sh'
+      - 'tests/settings-form-boundary-audit.sh'
       - '.github/workflows/settings-form-boundary.yml'
 
 permissions:
@@ -26,5 +26,5 @@ jobs:
       - name: Validate Settings form contract
         shell: bash
         run: |
-          bash -n scripts/settings-form-boundary-audit.sh
-          bash scripts/settings-form-boundary-audit.sh
+          bash -n tests/settings-form-boundary-audit.sh
+          bash tests/settings-form-boundary-audit.sh

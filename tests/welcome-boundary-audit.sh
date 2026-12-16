@@ -64,7 +64,7 @@ PY
 rg -Uq '"welcome":[[:space:]]*\{[^}]*deferredUnload:[[:space:]]*true' modules/valora/ValoraSurfaceRegistry.qml \
   || fail 'Welcome buttons can be destroyed before click callbacks finish'
 
-rg -Fq 'assets "$runtime/"' scripts/runtime-payload-audit.sh \
+rg -Fq 'assets "$runtime/"' tests/runtime-payload-audit.sh \
   || fail 'mascot might be omitted from installed shell payload'
 
 # The mascot remains a small static SVG with no remote dependencies or script.

@@ -5,13 +5,13 @@ on:
     paths:
       - 'modules/valora/ValoraBackupSettings.qml'
       - 'modules/valora/ValoraSettingsLanguage.qml'
-      - 'scripts/settings-specialized-boundary-audit.sh'
+      - 'tests/settings-specialized-boundary-audit.sh'
       - '.github/workflows/settings-specialized-boundary.yml'
   pull_request:
     paths:
       - 'modules/valora/ValoraBackupSettings.qml'
       - 'modules/valora/ValoraSettingsLanguage.qml'
-      - 'scripts/settings-specialized-boundary-audit.sh'
+      - 'tests/settings-specialized-boundary-audit.sh'
       - '.github/workflows/settings-specialized-boundary.yml'
 
 permissions:
@@ -26,5 +26,5 @@ jobs:
       - name: Validate specialized Settings contract
         shell: bash
         run: |
-          bash -n scripts/settings-specialized-boundary-audit.sh
-          bash scripts/settings-specialized-boundary-audit.sh
+          bash -n tests/settings-specialized-boundary-audit.sh
+          bash tests/settings-specialized-boundary-audit.sh

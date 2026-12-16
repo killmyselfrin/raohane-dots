@@ -4,7 +4,7 @@ from pathlib import Path
 import runpy
 import tempfile
 
-api = runpy.run_path(str(Path(__file__).with_name("import-shell-profile.py")))
+api = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "import-shell-profile.py"))
 with tempfile.TemporaryDirectory() as tmp:
     home = Path(tmp)
     config, state = home / "config", home / "state"

@@ -169,6 +169,9 @@ source_only=(
   .git
   .github
   docs
+  tests
+  install/patches
+  install/install-valora.sh
   patches
   AGENTS.md
   ARCHITECTURE.md

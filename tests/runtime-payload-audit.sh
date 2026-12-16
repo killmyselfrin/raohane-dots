@@ -112,7 +112,7 @@ bash scripts/validate-runtime-payload.sh "$runtime" >/dev/null
 # Prove common source-only paths never enter a clean staged runtime even before
 # an actual Hyprland session is involved.
 for path in \
-  .git .github docs patches AGENTS.md ARCHITECTURE.md INDEPENDENCE-PLAN.md \
+  .git .github docs tests patches AGENTS.md ARCHITECTURE.md INDEPENDENCE-PLAN.md \
   README.md install-valora.sh modules/common modules/ii services; do
   [[ ! -e "$runtime/$path" ]] || fail "source-only path entered staged runtime: $path"
 done

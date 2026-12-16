@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-BACKEND="$ROOT/install-valora.sh"
+BACKEND="$ROOT/install/install-valora.sh"
 DEPS="$ROOT/scripts/install-deps.sh"
 ASSUME_YES=0
 INSTALL_LOGIN_THEME=1
@@ -108,7 +108,7 @@ if [[ ${EUID:-$(id -u)} -eq 0 ]]; then
   exit 1
 fi
 
-[[ -x "$BACKEND" || -f "$BACKEND" ]] || { fail 'install-valora.sh is missing.'; exit 1; }
+[[ -x "$BACKEND" || -f "$BACKEND" ]] || { fail 'install/install-valora.sh is missing.'; exit 1; }
 [[ -f "$DEPS" ]] || { fail 'scripts/install-deps.sh is missing.'; exit 1; }
 
 section 'System preflight'

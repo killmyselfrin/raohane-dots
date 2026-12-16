@@ -23,13 +23,13 @@ were transplanted.
 ## Checks performed
 
 - Parsed the changed QML and the top-level shell components with Qt 6 qmlformat.
-- `bash scripts/welcome-boundary-audit.sh`: passed, including keyboard action,
+- `bash tests/welcome-boundary-audit.sh`: passed, including keyboard action,
   deferred-unload, local logo, Settings routes and loaded translation contracts.
-- `bash scripts/theme-library-audit.sh`: passed.
-- `bash scripts/qmldir-boundary-audit.sh`: passed.
-- `bash scripts/runtime-payload-audit.sh`: passed.
-- `bash scripts/source-lineage-audit.sh`: passed.
-- `bash -n scripts/welcome-boundary-audit.sh` and `git diff --check`: passed.
+- `bash tests/theme-library-audit.sh`: passed.
+- `bash tests/qmldir-boundary-audit.sh`: passed.
+- `bash tests/runtime-payload-audit.sh`: passed.
+- `bash tests/source-lineage-audit.sh`: passed.
+- `bash -n tests/welcome-boundary-audit.sh` and `git diff --check`: passed.
 - Opened Welcome at 1920×1080 and 800×600, scale 1, using Quickshell 0.3.2,
   Qt 6.11.2 and a virtual Sway/pixman output with Qt software rendering.
   Captured dark and Paper theme screenshots; restored the original test preset.
@@ -41,7 +41,7 @@ were transplanted.
   pointer/keyboard activation still needs a real compositor session.
 - The existing runtime smoke validator passed in the active diagnostic container.
 
-The umbrella `bash scripts/valora-audit.sh` still fails on the existing
+The umbrella `bash tests/valora-audit.sh` still fails on the existing
 `desktop-widget-boundary-audit.sh` assertion requiring
 `source: root.definition?.source`, while the host uses registry-based face
 selection. That unrelated baseline assertion was not changed to hide the failure.

@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - "scripts/graphics-driver-check.py"
-      - "scripts/graphics-driver-boundary-audit.sh"
+      - "tests/graphics-driver-boundary-audit.sh"
       - "scripts/validate-runtime-payload.sh"
       - "modules/valora/ValoraSettingsGraphics.qml"
       - "modules/valora/ValoraSettingsPageRegistry.qml"
@@ -18,7 +18,7 @@ on:
     branches: [main]
     paths:
       - "scripts/graphics-driver-check.py"
-      - "scripts/graphics-driver-boundary-audit.sh"
+      - "tests/graphics-driver-boundary-audit.sh"
       - "scripts/validate-runtime-payload.sh"
       - "modules/valora/ValoraSettingsGraphics.qml"
       - "modules/valora/ValoraSettingsPageRegistry.qml"
@@ -43,7 +43,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ripgrep
 
       - name: Validate shell syntax
-        run: bash -n scripts/graphics-driver-boundary-audit.sh
+        run: bash -n tests/graphics-driver-boundary-audit.sh
 
       - name: Validate graphics driver boundary
-        run: bash scripts/graphics-driver-boundary-audit.sh
+        run: bash tests/graphics-driver-boundary-audit.sh

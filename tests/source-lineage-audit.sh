@@ -9,7 +9,7 @@ fail() {
   exit 1
 }
 
-for path in LICENSE NOTICE-UPSTREAM.md modules/valora panelFamilies/ValoraFamily.qml shell.qml install-valora.sh; do
+for path in LICENSE docs/licenses/NOTICE-UPSTREAM.md modules/valora panelFamilies/ValoraFamily.qml shell.qml install/install-valora.sh; do
   [[ -e "$path" ]] || fail "required provenance/runtime path is missing: $path"
 done
 
@@ -24,7 +24,7 @@ for marker in \
   'assets' \
   'translations' \
   'defaults'; do
-  rg -q -F "$marker" NOTICE-UPSTREAM.md || fail "NOTICE-UPSTREAM.md is missing lineage marker: $marker"
+  rg -q -F "$marker" docs/licenses/NOTICE-UPSTREAM.md || fail "docs/licenses/NOTICE-UPSTREAM.md is missing lineage marker: $marker"
 done
 
 # These migration/source trees must never return to the repository-level active graph.
@@ -49,7 +49,7 @@ fi
 # in documentation, but executable install/runtime paths may not fetch another shell.
 if rg -n \
   'git[[:space:]]+clone.*(end4|illogical)|sync-end4-foundation|install-foundation-deps' \
-  install-valora.sh scripts/valora scripts/install-deps.sh; then
+  install/install-valora.sh scripts/valora scripts/install-deps.sh; then
   fail 'normal install/runtime path can fetch or execute an upstream shell'
 fi
 

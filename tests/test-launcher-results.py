@@ -1,4 +1,4 @@
-"""Offscreen results viewport test: QML=/path/to/qml python3 scripts/test-launcher-results.py."""
+"""Offscreen results viewport test: QML=/path/to/qml python3 tests/test-launcher-results.py."""
 import importlib.util
 import os
 from pathlib import Path

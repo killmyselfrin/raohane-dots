@@ -1,4 +1,4 @@
-"""Offscreen Qt 6 radio and Control Center layout test. Run with python3 scripts/test-control-radios.py."""
+"""Offscreen Qt 6 radio and Control Center layout test. Run with python3 tests/test-control-radios.py."""
 import os
 from pathlib import Path
 import shutil

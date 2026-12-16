@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="assets/icons/valora.svg" alt="" width="80">
+<img src="../assets/icons/valora.svg" alt="" width="80">
 
 # Valora
 
 Оболочка на Quickshell для **Hyprland**. Подберите цвета интерфейса под обои, расставьте виджеты и откройте календарь кликом по часам.
 
-[English](README.md) · [Русский](README.ru.md) · [Установка](#установка) · [Плеер](#плеер-и-текст-песни) · [Документация](#документация)
+[English](../README.md) · [Русский](README.ru.md) · [Установка](#установка) · [Плеер](#плеер-и-текст-песни) · [Документация](#документация)
 
-[![Рабочий стол Valora, текст песни и смена обоев](assets/showcase/valora/preview.gif)](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-After-Rain.mp4)
+[![Рабочий стол Valora, текст песни и смена обоев](../assets/showcase/valora/preview.gif)](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-After-Rain.mp4)
 
 **[▶ Смотреть Valora — After Rain со звуком](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-After-Rain.mp4)** · Staind — Raining Again · 0:57 · MP4 · 720p
 
@@ -28,7 +28,7 @@
 
 ## Плеер и текст песни
 
-| ![Три режима текста в Valora](assets/showcase/valora/lyrics.gif) | **Поток** прокручивает текст. Нажмите на строку, чтобы перейти к ней, если плеер поддерживает перемотку.<br><br>**Фокус** выводит одну фразу крупным шрифтом.<br><br>**Караоке** показывает ход строки и подсвечивает слова, если для них есть отдельные метки времени. |
+| ![Три режима текста в Valora](../assets/showcase/valora/lyrics.gif) | **Поток** прокручивает текст. Нажмите на строку, чтобы перейти к ней, если плеер поддерживает перемотку.<br><br>**Фокус** выводит одну фразу крупным шрифтом.<br><br>**Караоке** показывает ход строки и подсвечивает слова, если для них есть отдельные метки времени. |
 | :---: | :--- |
 
 Откройте **Редактировать виджеты → Музыка и живой контекст**. Выберите классический вид и запустите музыку в плеере с поддержкой MPRIS. Режим переключается кнопками рядом с текстом или через **Все настройки → Медиа и OSD → Медиа-панель**. Компактные карточки отображают текущую строку.
@@ -40,7 +40,7 @@
 
 В LRC можно указать смещение. Например, `[offset:200]` сдвигает показ на 200 мс раньше. Для караоке нужны метки слов вида `[00:02.00]<00:02.00>Свет <00:02.70>в окне`. Текст без меток можно прокручивать вручную.
 
-Запись сделана на тестовом плеере MPRIS с демонстрационным текстом. Обложка использует фотографию [Evening Glow](assets/wallpapers/catalog.json) Иэна Хекса, LGPLv3.
+Запись сделана на тестовом плеере MPRIS с демонстрационным текстом. Обложка использует фотографию [Evening Glow](../assets/wallpapers/catalog.json) Иэна Хекса, LGPLv3.
 
 </details>
 
@@ -73,17 +73,17 @@ sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jet
 
 ## Галерея
 
-В ролике After Rain звучат фрагменты песни **Staind — Raining Again**. Лицензия на код проекта не распространяется на аудиозапись. Для съёмки использовали тестовый MPRIS-плеер и демонстрационные данные о погоде. [Авторы обоев](assets/wallpapers/catalog.json).
+В ролике After Rain звучат фрагменты песни **Staind — Raining Again**. Лицензия на код проекта не распространяется на аудиозапись. Для съёмки использовали тестовый MPRIS-плеер и демонстрационные данные о погоде. [Авторы обоев](../assets/wallpapers/catalog.json).
 
 Снимки сделаны в Quickshell на тестовом рабочем столе Sway. Прогноз показан на тестовых данных. Для установки Valora нужен Hyprland.
 
 | Каталог шрифтов | Центр управления |
 | --- | --- |
-| [![Каталог шрифтов](assets/showcase/valora/fonts.jpg)](assets/showcase/valora/fonts.jpg) | [![Центр управления](assets/showcase/valora/cc.jpg)](assets/showcase/valora/cc.jpg) |
+| [![Каталог шрифтов](../assets/showcase/valora/fonts.jpg)](../assets/showcase/valora/fonts.jpg) | [![Центр управления](../assets/showcase/valora/cc.jpg)](../assets/showcase/valora/cc.jpg) |
 
 | Редактор виджетов | Обои |
 | --- | --- |
-| [![Редактор виджетов](assets/showcase/valora/edit.jpg)](assets/showcase/valora/edit.jpg) | [![Обои](assets/showcase/valora/classic.jpg)](assets/showcase/valora/classic.jpg) |
+| [![Редактор виджетов](../assets/showcase/valora/edit.jpg)](../assets/showcase/valora/edit.jpg) | [![Обои](../assets/showcase/valora/classic.jpg)](../assets/showcase/valora/classic.jpg) |
 
 ## Возможности
 
@@ -124,12 +124,12 @@ bash install.sh --yes
 Этот режим принимает стандартные варианты установщика. Драйверы GPU автоматически не заменяются.
 
 Зависимости разделены на два списка:
-- [Обязательные пакеты](install/arch/required.txt)
-- [Дополнительные пакеты функций](install/arch/features.txt)
+- [Обязательные пакеты](../install/arch/required.txt)
+- [Дополнительные пакеты функций](../install/arch/features.txt)
 
 ### NixOS / Home Manager
 
-Flake предоставляет пакет, модуль NixOS и модуль Home Manager. Инструкции — в [руководстве по Nix](docs/NIX.md) и [описании модулей](nix/).
+Flake предоставляет пакет, модуль NixOS и модуль Home Manager. Инструкции — в [руководстве по Nix](NIX.md) и [описании модулей](../nix).
 
 ## Обновление
 
@@ -183,7 +183,7 @@ valora theme export my-theme ~/Downloads/my-theme.json
 valora theme remove my-theme
 ```
 
-Формат JSON и правила проверки описаны в документе [Темы](docs/THEMES.md).
+Формат JSON и правила проверки описаны в документе [Темы](THEMES.md).
 
 ### Цвета обоев и Matugen
 
@@ -194,11 +194,11 @@ valora theme remove my-theme
 - Палитра может использоваться для Adaptive Accent / Bar Chromatic Flow. Полный режим Material You сопоставляет проверенные роли Material с общей темой Valora.
 - Для видеообоев используется один ограниченный по времени стоп-кадр; постоянного анализа видео нет.
 
-Если пакет отсутствует, выполните `sudo pacman -S --needed matugen` и повторите извлечение палитры. Подробности реализации и ограничения описаны в [документе редизайна Wallpaper Studio](docs/WALLPAPER-STUDIO-MATERIAL-REDESIGN.md).
+Если пакет отсутствует, выполните `sudo pacman -S --needed matugen` и повторите извлечение палитры. Подробности реализации и ограничения описаны в [документе редизайна Wallpaper Studio](WALLPAPER-STUDIO-MATERIAL-REDESIGN.md).
 
 ## Состояние проекта и проверки
 
-**Текущая версия исходников:** `1.3.0-dev` ([VERSION](VERSION)).
+**Текущая версия исходников:** `1.3.0-dev` ([VERSION](../VERSION)).
 
 Valora активно разрабатывается. Автоматические аудиты проверяют границы исходного кода, контракты конфигурации, локализацию и отдельные интеграционные условия. Они **не гарантируют**, что все функции корректно работают на любой конфигурации Hyprland/GPU.
 
@@ -207,33 +207,22 @@ Valora активно разрабатывается. Автоматически
 Полезные проверки:
 
 ```bash
-bash scripts/valora-audit.sh
-bash scripts/runtime-payload-audit.sh
+bash tests/valora-audit.sh
+bash tests/runtime-payload-audit.sh
 valora doctor all
 valora validate smoke
 ```
 
-Полная процедура проверки релиза описана в [Release validation](docs/RELEASE-VALIDATION.md). Известные задачи стабилизации находятся в [Roadmap](docs/ROADMAP.md).
+Полная процедура проверки релиза описана в [Release validation](RELEASE-VALIDATION.md). Известные задачи стабилизации находятся в [Roadmap](ROADMAP.md).
 
 ## Документация
 
-- [Архитектура](docs/ARCHITECTURE.md)
-- [План развития](docs/ROADMAP.md)
-- [Проверка релиза](docs/RELEASE-VALIDATION.md)
-- [Формат тем и пользовательские пресеты](docs/THEMES.md)
-- [Wallpaper Studio 2.0](docs/WALLPAPER-STUDIO-2-VALIDATION.md)
-- [Редизайн Wallpaper Studio и Matugen](docs/WALLPAPER-STUDIO-MATERIAL-REDESIGN.md)
-- [Панель, Welcome и коллекция обоев](docs/BAR-WELCOME-PACK-VALIDATION.md)
-- [Halo Bar и Chromatic Flow](docs/HALO-BAR-VALIDATION.md)
-- [Библиотека стилей виджетов](docs/WIDGET-FACE-LIBRARY.md)
-- [NixOS / Home Manager](docs/NIX.md)
-- [Участие в разработке](CONTRIBUTING.md)
-- [Локализация](translations/l10n/README.md)
-- [История изменений](CHANGELOG.md)
-- [Условия съёмки и авторство изображений](assets/screenshots/README.md)
+- [Все руководства](README.md) · [Темы оформления](THEMES.md) · [NixOS](NIX.md)
+- [Архитектура](ARCHITECTURE.md) · [Участие в разработке](../.github/CONTRIBUTING.md) · [Локализация](../translations/l10n/README.md)
+- [История изменений](CHANGELOG.md) · [План развития](ROADMAP.md) · [Проверка релиза](RELEASE-VALIDATION.md)
 
 ## Авторство и лицензия
 
 Разработчик и сопровождающий Valora — [@killmyselfrin](https://github.com/killmyselfrin).
 
-Проект распространяется по лицензии [GNU General Public License v3.0](LICENSE). Для сохранённых или адаптированных компонентов, переводов и ассетов действуют соответствующие лицензии и требования к указанию авторства. См. [NOTICE-UPSTREAM.md](NOTICE-UPSTREAM.md), [авторство обоев](assets/wallpapers/README.md) и [примечания к скриншотам](assets/screenshots/README.md).
+Проект распространяется по лицензии [GNU General Public License v3.0](../LICENSE). Для сохранённых или адаптированных компонентов, переводов и ассетов действуют соответствующие лицензии и требования к указанию авторства. См. [NOTICE-UPSTREAM.md](licenses/NOTICE-UPSTREAM.md), [авторство обоев](../assets/wallpapers/README.md) и [примечания к скриншотам](../assets/screenshots/README.md).

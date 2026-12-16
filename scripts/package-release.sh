@@ -64,8 +64,8 @@ head_version="$(git show HEAD:VERSION 2>/dev/null | tr -d '\r\n')"
   exit 1
 }
 
-bash scripts/source-lineage-audit.sh
-bash scripts/runtime-payload-audit.sh
+bash tests/source-lineage-audit.sh
+bash tests/runtime-payload-audit.sh
 
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(realpath -m -- "$OUTPUT_DIR")"

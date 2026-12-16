@@ -36,7 +36,7 @@ settings_language='modules/valora/ValoraSettingsLanguage.qml'
 backup='modules/valora/ValoraBackupSettings.qml'
 family='panelFamilies/ValoraFamily.qml'
 shell='shell.qml'
-installer='install-valora.sh'
+installer='install/install-valora.sh'
 root_qmldir='qmldir'
 
 required=(
