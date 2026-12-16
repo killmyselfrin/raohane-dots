@@ -182,6 +182,7 @@ Singleton {
     property var style: ({
         interfaceFont: "",
         frostedWallpaper: false,
+        liquidGlass: false,
         glassOpacity: 1.0,
         borderStrength: 1.0,
         radiusScale: 1.0,
@@ -502,6 +503,7 @@ Singleton {
         return {
             interfaceFont: "",
             frostedWallpaper: false,
+            liquidGlass: false,
             glassOpacity: 1.0,
             borderStrength: 1.0,
             radiusScale: 1.0,
@@ -557,6 +559,7 @@ Singleton {
         const input = value && typeof value === "object" ? value : {}
         return {
             interfaceFont: typeof input.interfaceFont === "string" ? input.interfaceFont.slice(0, 4096) : "",
+            liquidGlass: input.liquidGlass === true,
             frostedWallpaper: input.frostedWallpaper === true,
             glassOpacity: root.clampNumber(input.glassOpacity, 0.55, 1.0, 1.0),
             borderStrength: root.clampNumber(input.borderStrength, 0.45, 1.5, 1.0),

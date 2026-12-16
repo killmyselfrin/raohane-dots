@@ -28,7 +28,7 @@ Velora uses the `raohane` command, service and configuration paths. Back up your
 
 ## Settings and wallpapers
 
-Drag the title to the left of the search box to move Settings. Double-click the title to recenter it. **More settings** reveals secondary pages. Under **Appearance**, adjust corner radius and glass opacity or blur the wallpaper inside Settings.
+Drag the title to the left of the search box to move Settings. Double-click the title to recenter it. **More settings** reveals secondary pages. In **Appearance → Wallpaper background**, select **Blur** or **Liquid glass**. Game Mode and Qt software rendering disable both effects.
 
 Select **Mosaic** to restore the player, stacked clock with seconds and weather shortcut in the default order. Saved module layouts are preserved until you apply the preset.
 

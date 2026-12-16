@@ -396,8 +396,8 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
-                title: qsTr("Style Studio")
-                detail: qsTr("Global material, geometry and motion. Every value is saved in native.json.")
+                title: root.appearanceOnly ? qsTr("Interface") : qsTr("Style Studio")
+                detail: root.appearanceOnly ? "" : qsTr("Global material, geometry and motion. Every value is saved in native.json.")
                 actionText: qsTr("Reset style")
                 onAction: RaohaneTheme.resetStyle()
             }
@@ -583,8 +583,9 @@ Item {
                 StyleSlider { icon: "opacity"; Layout.fillWidth: true; title: qsTr("Glass opacity"); detail: qsTr("How solid the frosted surfaces feel"); value: Number(root.styleValue("glassOpacity", 1.0)); minimum: 0.55; maximum: 1.0; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("glassOpacity", value) }
                 StyleToggle {
                     Layout.fillWidth: true
-                    title: qsTr("Frosted wallpaper")
-                    detail: qsTr("Blur the wallpaper inside the settings window")
+                    chooseMaterial: true
+                    title: qsTr("Wallpaper background")
+                    detail: qsTr("Show the wallpaper inside Settings")
                     checked: Boolean(root.styleValue("frostedWallpaper", false))
                     onUserToggled: value => root.setStyle("frostedWallpaper", value)
                 }
@@ -1079,6 +1080,7 @@ Item {
         required property string title
         required property string detail
         property bool checked: false
+        property bool chooseMaterial: false
         signal userToggled(bool value)
 
         Layout.preferredHeight: 54
@@ -1126,6 +1128,39 @@ Item {
                     color: RaohaneTheme.textMuted
                     font.pixelSize: 8
                     elide: Text.ElideRight
+                }
+            }
+
+            RowLayout {
+                visible: toggle.chooseMaterial
+                spacing: 2
+                Repeater {
+                    model: toggle.chooseMaterial ? [qsTr("Blur"), qsTr("Liquid glass")] : []
+                    delegate: Button {
+                        required property int index
+                        required property string modelData
+                        readonly property bool selected: Boolean(root.styleValue("liquidGlass", false)) === (index === 1)
+                        implicitHeight: 30
+                        implicitWidth: label.implicitWidth + 18
+                        Accessible.name: modelData
+                        contentItem: Text {
+                            id: label
+                            text: parent.modelData
+                            font.family: RaohaneTheme.interfaceFont
+                            font.pixelSize: 11
+                            color: parent.selected ? RaohaneTheme.onAccent : RaohaneTheme.text
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        background: Rectangle {
+                            radius: 8
+                            color: parent.selected ? RaohaneTheme.accent : RaohaneTheme.surfaceDeep
+                        }
+                        onClicked: {
+                            root.setStyle("liquidGlass", index === 1)
+                            if (!toggle.checked) toggle.userToggled(true)
+                        }
+                    }
                 }
             }
 

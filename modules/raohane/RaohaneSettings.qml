@@ -137,9 +137,11 @@ Scope {
             focus: RaohaneState.settingsOpen
 
             Loader {
+                id: wallpaperBackdrop
                 anchors.fill: parent
                 anchors.margins: 1
                 active: RaohaneConfig.style.frostedWallpaper === true
+                    && !RaohanePerformance.gameModeActive && GraphicsInfo.api !== GraphicsInfo.Software
                 sourceComponent: Image {
                     readonly property string path: RaohaneConfig.wallpaperPath || RaohanePaths.defaultWallpaperPath
                     source: RaohaneWallpapers.isVideo(path)
@@ -149,7 +151,19 @@ Scope {
                     asynchronous: true
                     opacity: 0.32
                     layer.enabled: true
-                    layer.effect: MultiEffect {
+                    layer.effect: RaohaneConfig.style.liquidGlass ? liquid : frost
+                }
+                Component {
+                    id: liquid
+                    ShaderEffect {
+                        property real aspect: width / Math.max(1, height)
+                        property variant source
+                        fragmentShader: Qt.resolvedUrl("shaders/liquid.frag.qsb")
+                    }
+                }
+                Component {
+                    id: frost
+                    MultiEffect {
                         blurEnabled: true
                         blur: 1
                         blurMax: 48
@@ -181,6 +195,7 @@ Scope {
 
             RaohaneSettingsContentV3 {
                 id: settingsContent
+                wallpaperVisible: wallpaperBackdrop.active && wallpaperBackdrop.item?.status === Image.Ready
                 anchors.fill: parent
                 anchors.topMargin: 52
             }

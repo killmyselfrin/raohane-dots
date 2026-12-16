@@ -14,7 +14,8 @@ Item {
     property int currentPage: 0
     property bool compact: false
     property bool detailed: false
-    readonly property var secondary: ["sound", "backup", "profile", "themes", "screenshot", "quick", "scenes", "graphics", "services", "hyprland"]
+    readonly property var secondary: ["sound", "backup", "profile", "themes", "screenshot", "quick", "scenes", "graphics", "services", "hyprland",
+        "wellbeing", "idle", "general", "about", "weather", "desktop", "lockscreen"]
 
 
     signal pageRequested(int index)
@@ -144,7 +145,11 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.detailed = !root.detailed
+                onClicked: {
+                    root.detailed = !root.detailed
+                    root.expandPage(root.currentPage)
+                    Qt.callLater(() => root.revealPage(root.currentPage))
+                }
             }
         }
 
@@ -230,9 +235,10 @@ Item {
                             function focusControl(): void { navItem.forceActiveFocus(Qt.TabFocusReason) }
 
                             width: navColumn.width
-                            readonly property bool folded: !root.compact && (Boolean(root.collapsed[modelData.group])
-                                || (!root.detailed && !selected && root.secondary.includes(modelData.key)))
-                            readonly property bool heading: !root.compact && firstInGroup
+                            readonly property bool folded: !root.compact && (root.detailed
+                                ? Boolean(root.collapsed[modelData.group])
+                                : !selected && root.secondary.includes(modelData.key))
+                            readonly property bool heading: root.detailed && !root.compact && firstInGroup
                             visible: heading || !folded
                             height: (heading ? 34 : 0) + (folded ? 0 : 34)
 

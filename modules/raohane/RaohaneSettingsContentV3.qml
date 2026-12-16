@@ -8,6 +8,7 @@ import qs.modules.raohane.services
 Item {
     id: root
 
+    property bool wallpaperVisible: false
     property int currentPage: 0
     property int transitionDirection: 1
     property string pendingControl: ""
@@ -132,7 +133,7 @@ Item {
                 sideTone.r,
                 sideTone.g,
                 sideTone.b,
-                1
+                root.wallpaperVisible ? 0.62 : 1
             )
 
             RaohaneSettingsNavigation {
@@ -168,7 +169,7 @@ Item {
                 RaohaneTheme.background.r,
                 RaohaneTheme.background.g,
                 RaohaneTheme.background.b,
-                1
+                root.wallpaperVisible ? 0.48 : 1
             )
 
             ColumnLayout {

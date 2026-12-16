@@ -68,6 +68,8 @@ Window {
             const editor = win.item(hero, "editMaterialYou")
             const actions = win.item(hero, "wallpaperHeroActions")
             const preview = win.item(hero, "wallpaperPreview")
+            const palette = win.bounds(win.item(hero, "wallpaperPalette"))
+            win.check(palette.height > 0 && palette.y + palette.height <= win.bounds(actions).y, "palette overlaps picker actions")
             const c = win.bounds(choose)
             const e = win.bounds(editor)
             win.check(c.x >= 0 && c.x + c.width <= e.x && e.x + e.width <= hero.width
@@ -90,7 +92,7 @@ Window {
                 break
             case 2:
                 win.check(!hero.previewReady && hero.previewUnavailable, "missing preview must show fallback")
-                win.check(hero.height > e.y + e.height, "palette row must fit beneath the actions")
+                win.check(hero.height > e.y + e.height, "bottom action must fit within the hero")
                 probe.stop()
                 console.log("wallpaper hero checks passed")
                 Qt.quit()

@@ -210,7 +210,7 @@ Item {
                             readonly property string styleKey: ["classic", "grid", "gallery"][index]
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
-                            Layout.preferredHeight: 90
+                            Layout.preferredHeight: Math.min(154, Math.max(108, root.width * 0.18))
                             surfaceRadius: RaohaneTheme.radiusSmall
                             active: RaohaneConfig.wallpaperPickerStyle === styleKey
                             hovered: styleMouse.containsMouse || activeFocus
@@ -222,22 +222,37 @@ Item {
                             Keys.onSpacePressed: choose()
                             Keys.onReturnPressed: choose()
                             Accessible.onPressAction: choose()
-                            Grid {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                y: 7
-                                columns: styleCard.index === 1 ? 4 : 5
-                                spacing: 3
+                            Rectangle {
+                                id: sample
+                                anchors { fill: parent; margins: 6; bottomMargin: 30 }
+                                color: RaohaneTheme.surfaceDeep
+                                radius: 8
+                                clip: true
+                                readonly property bool gridMode: styleCard.index === 1
+                                readonly property bool classicMode: styleCard.index === 0
                                 Repeater {
-                                    model: styleCard.index === 1 ? 8 : 5
+                                    model: sample.gridMode ? 12 : 5
                                     delegate: Rectangle {
                                         required property int index
-                                        width: Math.max(4, Math.min(32, (styleCard.width - 36) / 5))
-                                        height: styleCard.index === 1 ? 25 : 53
+                                        id: miniTile
+                                        readonly property int distance: Math.abs(index - 2)
+                                        readonly property real slotWidth: sample.width / 5
+                                        width: sample.gridMode ? sample.width / 4 - 4
+                                            : slotWidth * (index === 2 ? 1.52 : 0.94)
+                                        height: sample.gridMode ? sample.height / 3 - 4
+                                            : sample.height * (0.88 - distance * 0.14)
+                                        x: sample.gridMode ? index % 4 * sample.width / 4 + 2
+                                            : (index + 0.5) * slotWidth - width / 2
+                                        y: sample.gridMode ? Math.floor(index / 4) * sample.height / 3 + 2
+                                            : (sample.height - height) / 2
+                                        z: sample.gridMode ? 0 : 3 - distance
                                         radius: 3
-                                        scale: styleCard.index === 2 ? 1 - Math.abs(index - 2) * 0.17 : 1
-                                        rotation: styleCard.index === 0 ? 12 : 0
-                                        color: styleCard.active ? RaohaneTheme.accent : RaohaneTheme.textMuted
-                                        opacity: 1 - Math.abs(index % 5 - 2) * 0.24
+                                        transform: Shear { xFactor: sample.classicMode ? -0.28 : 0; origin.y: miniTile.height / 2 }
+                                        gradient: Gradient {
+                                            GradientStop { position: 0; color: styleCard.active ? RaohaneTheme.accent : RaohaneTheme.textMuted }
+                                            GradientStop { position: 1; color: styleCard.active ? RaohaneTheme.accentSecondary : RaohaneTheme.surfaceBright }
+                                        }
+                                        opacity: sample.gridMode ? 0.8 : 1 - distance * 0.24
                                     }
                                 }
                             }
