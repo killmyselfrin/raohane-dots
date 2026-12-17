@@ -25,6 +25,7 @@ Item {
     property bool canShow: true
     property string groupStyle: ValoraConfig.barGroupStyle
     property bool showBackground: ValoraConfig.barShowBackground
+    property bool zoneBackgroundVisible: false
     property var primaryAction: null
     property var transientAction: null
 
@@ -296,7 +297,8 @@ Item {
         ValoraContextIsland {
             densityMode: root.densityMode
             chromaticBackground: root.chromaticBackground
-            integratedBackground: !root.showBackground || ValoraConfig.barSurfaceStyle === "panel"
+            integratedBackground: !root.showBackground || root.zoneBackgroundVisible
+                || ValoraConfig.barSurfaceStyle === "panel"
                 || ValoraConfig.barStylePreset === "orbit"
             MouseArea {
                 anchors.fill: parent

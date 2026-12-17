@@ -1,4 +1,4 @@
-"""Find a managed Vela desktop profile and import only missing user settings."""
+"""Find a managed predecessor desktop profile and import only missing user settings."""
 import json
 import os
 from pathlib import Path
@@ -15,13 +15,25 @@ def managed_profile(config, home):
             continue
         module = runtime / "modules" / name
         unit = config / "systemd/user" / (name + ".service")
-        widget = module / (name.capitalize() + "DesktopVelaWidget.qml")
-        if not (widget.is_file() and unit.is_file() and (config / name / "native.json").is_file()):
+        if not (unit.is_file() and (config / name / "native.json").is_file()):
             continue
-        if f"ExecStart={home}/.local/bin/{name} run" in unit.read_text().splitlines():
+        if runtime.is_symlink() or unit.is_symlink():
+            continue
+        unit_lines = unit.read_text().splitlines()
+        if f"ExecStart={home}/.local/bin/{name} run" not in unit_lines:
+            continue
+        vela_widget = module / (name.capitalize() + "DesktopVelaWidget.qml")
+        # Older releases predate the Vela widget. Require the exact generated
+        # service identity and runtime marker before retiring that integration.
+        legacy_release = (
+            name == "raohane"
+            and "Description=Raohane shell for Hyprland" in unit_lines
+            and (module / "RaohaneDesktopWidgetHost.qml").is_file()
+        )
+        if vela_widget.is_file() or legacy_release:
             candidates.append(name)
     if len(candidates) > 1:
-        sys.exit("Multiple Vela profiles found. Select the profile manually before installing.")
+        sys.exit("Multiple earlier shell profiles found. Select the profile manually before installing.")
     return candidates[0] if candidates else ""
 
 
