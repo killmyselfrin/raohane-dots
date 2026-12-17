@@ -198,8 +198,10 @@ if rg -n 'VALORA / SIDE|VALORA / SESSION|VALORA / LOCK|VALORA / POLKIT|VALORA / 
   fail 'an active surface regressed to decorative legacy labels or arbitrary glyph controls'
 fi
 
-rg -q 'implicitHeight:[[:space:]]*Math\.max\(40,[[:space:]]*barWindow\.podHeight[[:space:]]*\+[[:space:]]*barWindow\.outerGap[[:space:]]*\*[[:space:]]*2\)' "$bar" || fail 'horizontal bar lost the adaptive compositor height contract'
-rg -q 'podHeight:[[:space:]]*Math\.max\(34,[[:space:]]*Math\.min\(64,' "$bar" || fail 'horizontal bar lost safe adaptive pod-height bounds'
+placement='modules/valora/ValoraPanelPlacement.js'
+rg -Fq 'implicitHeight: dockGeometry.baseHeight + (canDockLauncher ? dockGeometry.launcherStretch : 0)' "$bar" || fail 'horizontal bar lost its shared geometry or launcher stretch allowance'
+rg -Fq 'const baseHeight = Math.max(40, podHeight + 2 * outerGap)' "$placement" || fail 'horizontal bar lost the adaptive compositor height floor'
+rg -Fq 'const podHeight = Math.max(34, Math.min(64,' "$placement" || fail 'horizontal bar lost safe adaptive pod-height bounds'
 rg -q 'ValoraBarModule[[:space:]]*\{' "$bar" || fail 'horizontal bar no longer composes through the native module host'
 rg -q 'ValoraBarModule[[:space:]]*\{' "$vertical" || fail 'vertical bar no longer composes through the native module host'
 rg -q 'orientation:[[:space:]]*"vertical"' "$vertical" || fail 'vertical bar does not request vertical module presentation'
