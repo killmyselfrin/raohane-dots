@@ -5,6 +5,7 @@ on:
     paths:
       - "install-valora.sh"
       - 'install.sh'
+      - 'install-online.sh'
       - 'install/install-valora.sh'
       - "scripts/hyprland-config-mode.sh"
       - "tests/test-hyprland-config-mode.sh"
@@ -15,6 +16,7 @@ on:
     paths:
       - "install-valora.sh"
       - 'install.sh'
+      - 'install-online.sh'
       - 'install/install-valora.sh'
       - "scripts/hyprland-config-mode.sh"
       - "tests/test-hyprland-config-mode.sh"
@@ -36,6 +38,7 @@ jobs:
       - name: Check shell syntax
         run: |
           bash -n install.sh
+          bash -n install-online.sh
           bash -n install-valora.sh
           bash -n install/install-valora.sh
           bash -n scripts/hyprland-config-mode.sh
