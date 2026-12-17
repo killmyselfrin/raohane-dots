@@ -109,7 +109,22 @@ Feature availability depends on installed optional packages and the current desk
 
 ### Arch Linux and derivatives
 
-In an existing **Hyprland** session, run the installer from the extracted Valora directory.
+From a terminal in your **Hyprland** session, download the current `main` source archive with `curl` and start the interactive installer:
+
+```bash
+(
+  set -e
+  workdir="$(mktemp -d)"
+  trap 'rm -rf -- "$workdir"' EXIT
+  curl -fL --retry 3 https://codeload.github.com/killmyselfrin/Velora/tar.gz/refs/heads/main \
+    -o "$workdir/valora.tar.gz"
+  tar -xzf "$workdir/valora.tar.gz" -C "$workdir"
+  cd "$workdir/Velora-main"
+  bash install.sh
+)
+```
+
+If you already have the source tree, run this from its root:
 
 ```bash
 bash install.sh

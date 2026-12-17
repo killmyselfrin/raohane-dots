@@ -380,6 +380,7 @@ Scope {
                                         && (moduleId === "launcher" || moduleId === "system"))
                                 groupStyle: barWindow.groupStyle
                                 showBackground: ValoraConfig.barShowBackground
+                                zoneBackgroundVisible: barWindow.zoneBackgroundVisible
                                 primaryAction: root.togglePrimarySurface
                                 transientAction: root.toggleTransientSurface
                                 Layout.alignment: Qt.AlignVCenter
@@ -460,6 +461,7 @@ Scope {
                                         && (moduleId === "launcher" || moduleId === "system"))
                                 groupStyle: barWindow.groupStyle
                                 showBackground: ValoraConfig.barShowBackground
+                                zoneBackgroundVisible: barWindow.zoneBackgroundVisible
                                 primaryAction: root.togglePrimarySurface
                                 transientAction: root.toggleTransientSurface
                                 Layout.alignment: Qt.AlignVCenter
@@ -542,6 +544,7 @@ Scope {
                                         && (moduleId === "launcher" || moduleId === "system"))
                                 groupStyle: barWindow.groupStyle
                                 showBackground: ValoraConfig.barShowBackground
+                                zoneBackgroundVisible: barWindow.zoneBackgroundVisible
                                 primaryAction: root.togglePrimarySurface
                                 transientAction: root.toggleTransientSurface
                                 Layout.alignment: Qt.AlignVCenter

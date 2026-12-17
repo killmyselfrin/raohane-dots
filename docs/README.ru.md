@@ -107,7 +107,22 @@ sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jet
 
 ### Arch Linux и производные
 
-В настроенной сессии **Hyprland** откройте терминал в корне распакованного архива Valora и запустите мастер установки.
+Из терминала в сессии **Hyprland** скачайте архив исходников текущей ветки `main` через `curl` и запустите мастер установки:
+
+```bash
+(
+  set -e
+  workdir="$(mktemp -d)"
+  trap 'rm -rf -- "$workdir"' EXIT
+  curl -fL --retry 3 https://codeload.github.com/killmyselfrin/Velora/tar.gz/refs/heads/main \
+    -o "$workdir/valora.tar.gz"
+  tar -xzf "$workdir/valora.tar.gz" -C "$workdir"
+  cd "$workdir/Velora-main"
+  bash install.sh
+)
+```
+
+Если исходники уже скачаны, запустите установщик из корня проекта:
 
 ```bash
 bash install.sh

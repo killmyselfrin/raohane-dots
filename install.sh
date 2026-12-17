@@ -58,7 +58,7 @@ line() {
 
 header() {
   clear 2>/dev/null || true
-  printf '\n%s%s  ラオハネ%s  %sVALORA%s\n' "$BOLD" "$VIOLET" "$RESET" "$BOLD$WHITE" "$RESET"
+  printf '\n%s  VALORA%s\n' "$BOLD$WHITE" "$RESET"
   printf '%s  Hyprland desktop shell · guided installation%s\n\n' "$DIM" "$RESET"
   line
 }
