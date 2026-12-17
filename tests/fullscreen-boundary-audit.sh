@@ -48,7 +48,7 @@ for file in "$bar" "$vertical"; do
     || fail "$file lost fullscreen input mask"
   rg -q 'width: barWindow\.fullscreenSuppressed \? 0 : barWindow\.width' "$file" \
     || fail "$file input mask does not release fullscreen pointer input"
-  rg -q 'height: barWindow\.fullscreenSuppressed \? 0 : barWindow\.height' "$file" \
+  rg -q 'height: barWindow\.fullscreenSuppressed \? 0 : barWindow\.(height|dockGeometry\.baseHeight)' "$file" \
     || fail "$file input mask does not collapse during fullscreen"
   rg -q 'exclusiveZone: fullscreenSuppressed' "$file" \
     || fail "$file can keep reserving compositor space during fullscreen"

@@ -7,12 +7,29 @@ import Quickshell.Wayland
 import qs.modules.valora.config
 import qs.modules.valora.models
 import qs.modules.valora.services
+import "ValoraPanelPlacement.js" as Placement
 
 Scope {
     id: root
 
     readonly property var focusedScreen: Quickshell.screens.find(screen => screen.name === Hyprland.focusedMonitor?.name)
         ?? Quickshell.screens[0]
+    readonly property var monitor: focusedScreen ? Hyprland.monitorFor(focusedScreen) : null
+    readonly property bool dockedToIsland: {
+        if (!focusedScreen || !ValoraState.barOpen || ValoraState.screenLocked)
+            return false
+        if (monitor?.activeWorkspace?.hasFullscreen && !monitor?.lastIpcObject?.specialWorkspace?.name)
+            return false
+        const screens = ValoraBarModuleRegistry.selectBarScreens(
+            Quickshell.screens, ValoraConfig.barScreenList, Hyprland.focusedMonitor?.name ?? "")
+        const center = ValoraBarModuleRegistry.sanitizeLayout(ValoraConfig.barModuleLayout, "horizontal").center
+        return screens.some(screen => screen.name === focusedScreen.name)
+            && Placement.launcherCanDock(ValoraConfig.barVertical, ValoraConfig.barBottom,
+                ValoraConfig.barSurfaceStyle, ValoraConfig.barStylePreset, ValoraConfig.barShowBackground, center)
+    }
+    readonly property real barScale: Number(ValoraConfig.style?.barScale ?? 1)
+    readonly property var dockGeometry: Placement.horizontalBar(ValoraConfig.barHeight,
+        barScale, ValoraConfig.barSurfaceStyle)
     readonly property bool browsing: ValoraSearch.query.trim().length === 0
     readonly property var results: {
         if (!browsing) return ValoraSearch.results.slice(0, ValoraConfig.launcherResults)
@@ -111,6 +128,7 @@ Scope {
 
         visible: heldVisible
         screen: root.focusedScreen
+        exclusionMode: root.dockedToIsland ? ExclusionMode.Ignore : ExclusionMode.Normal
         exclusiveZone: 0
         // Compositor blur follows the layer window, not the card's QML
         // bounds. Keep those bounds identical so no blur spills onto the desktop.
@@ -129,7 +147,8 @@ Scope {
 
         // With only the top edge anchored, layer-shell centers horizontally.
         anchors.top: true
-        margins.top: ValoraTheme.barHeight + ValoraTheme.spacingSmall
+        margins.top: root.dockedToIsland ? root.dockGeometry.launcherTop
+            : ValoraTheme.barHeight + ValoraTheme.spacingSmall
 
         function present(): void {
             closeHold.stop()
