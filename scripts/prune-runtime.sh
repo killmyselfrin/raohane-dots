@@ -107,6 +107,7 @@ rm -rf -- \
 rm -f -- \
   "$TARGET/defaults/config.json" \
   "$TARGET/scripts/presets.sh" \
+  "$TARGET/scripts/import-shell-profile.py" \
   "$TARGET/scripts/migrate-legacy-config.py" \
   "$TARGET/scripts/valora" \
   "$TARGET/scripts/valora-audit.sh"
@@ -194,6 +195,7 @@ for retired in \
   "$TARGET/scripts/musicRecognition" \
   "$TARGET/scripts/theming" \
   "$TARGET/scripts/presets.sh" \
+  "$TARGET/scripts/import-shell-profile.py" \
   "$TARGET/scripts/migrate-legacy-config.py" \
   "$TARGET/scripts/valora" \
   "$TARGET/scripts/valora-audit.sh"; do

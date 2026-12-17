@@ -150,7 +150,7 @@ The flake exports a package, a NixOS module and a Home Manager module. See the [
 
 ## Update
 
-Run the following commands from the new checkout. The installer detects a managed Vela profile, copies missing settings without overwriting existing Valora files and disables the earlier service. Keep your previous profile as a backup.
+Run the following commands from the new checkout. The installer detects supported earlier profiles, copies missing settings without overwriting existing Valora files, and disables the earlier service and managed Settings launcher. Your previous profile remains as a backup. If the old name appears on the login screen, rerun with the Valora SDDM theme enabled (omit `--no-login-theme`).
 
 ```bash
 ./install-valora.sh --no-deps --no-login-theme
