@@ -112,10 +112,13 @@ Scope {
         visible: heldVisible
         screen: root.focusedScreen
         exclusiveZone: 0
-        implicitWidth: ValoraConfig.launcherWidth + 36
+        // Compositor blur follows the layer window, not the card's QML
+        // bounds. Keep those bounds identical so no blur spills onto the desktop.
+        implicitWidth: Math.max(1, Math.min(ValoraConfig.launcherWidth,
+            (root.focusedScreen?.width ?? 1024) - 2 * ValoraTheme.panelPadding))
         readonly property int usableHeight: Math.min(690,
             Math.max(0, (root.focusedScreen?.height ?? 768) - margins.top - ValoraTheme.panelPadding))
-        implicitHeight: Math.max(1, Math.min(usableHeight, launcherSurface.implicitHeight + 22))
+        implicitHeight: Math.max(1, Math.min(usableHeight, launcherSurface.implicitHeight))
         color: "transparent"
 
         WlrLayershell.namespace: "quickshell:valora-launcher"
@@ -124,11 +127,8 @@ Scope {
             ? WlrKeyboardFocus.Exclusive
             : WlrKeyboardFocus.None
 
-        anchors {
-            top: true
-            left: true
-            right: true
-        }
+        // With only the top edge anchored, layer-shell centers horizontally.
+        anchors.top: true
         margins.top: ValoraTheme.barHeight + ValoraTheme.spacingSmall
 
         function present(): void {
@@ -187,12 +187,11 @@ Scope {
             id: launcherSurface
             property bool entered: false
 
-            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.fill: parent
             readonly property int inset: ValoraTheme.panelPadding + ValoraTheme.spacingTiny
-            readonly property int bodyBudget: Math.max(0, panelWindow.usableHeight - 22 - 2 * inset
+            readonly property int bodyBudget: Math.max(0, panelWindow.usableHeight - 2 * inset
                 - searchBar.implicitHeight - modeBar.implicitHeight - footer.implicitHeight - 3 * content.spacing)
 
-            width: Math.max(0, Math.min(ValoraConfig.launcherWidth, parent.width - 2 * ValoraTheme.panelPadding))
             implicitHeight: content.implicitHeight + 2 * inset
             surfaceRadius: ValoraTheme.radiusLarge
             raised: true
@@ -200,18 +199,6 @@ Scope {
             idleBorderColor: ValoraTheme.borderStrong
             clip: true
             opacity: entered ? 1 : 0
-
-            transform: Translate {
-                y: launcherSurface.entered || !ValoraMotion.panelTransformEnabled ? 0 : -8
-                Behavior on y {
-                    enabled: ValoraMotion.panelTransformEnabled
-                    NumberAnimation {
-                        duration: launcherSurface.entered
-                            ? ValoraMotion.panelEnterDuration : ValoraMotion.panelExitDuration
-                        easing.type: launcherSurface.entered ? ValoraMotion.easeEnter : ValoraMotion.easeExit
-                    }
-                }
-            }
 
             Behavior on opacity {
                 enabled: ValoraMotion.panelMotionEnabled

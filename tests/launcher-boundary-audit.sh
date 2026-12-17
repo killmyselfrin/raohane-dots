@@ -154,4 +154,21 @@ for contract in \
     || fail "Launcher lost coordinator/search execution contract: $contract"
 done
 
+# The compositor blurs the layer bounds: anchoring both horizontal edges
+# makes the entire output as wide as the launcher despite its narrow card.
+python3 - "$launcher" <<'PYTEST'
+import pathlib
+import sys
+
+source = pathlib.Path(sys.argv[1]).read_text()
+window = source.split("PanelWindow {", 1)[1].split("function present()", 1)[0]
+assert "anchors.top: true" in window
+assert not any(edge in window for edge in ("left: true", "right: true",
+                                            "anchors.left:", "anchors.right:"))
+assert 'root.focusedScreen?.width' in window
+assert "Math.min(usableHeight, launcherSurface.implicitHeight)" in window
+surface = source.split("id: launcherSurface", 1)[1].split("ColumnLayout {", 1)[0]
+assert "anchors.fill: parent" in surface
+PYTEST
+
 printf 'launcher-boundary-audit: extracted SearchBar/ModeBar/IdleContent/ResultsView/Footer remain presentation-only while query, selection and execution stay coordinator-owned\n'
