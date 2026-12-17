@@ -219,6 +219,18 @@ Scope {
             clip: true
             opacity: entered ? 1 : 0
 
+            // Animate inside the tight layer bounds instead of translating
+            // the card outside the compositor's blur area.
+            scale: entered || !ValoraMotion.panelTransformEnabled ? 1 : 0.985
+            Behavior on scale {
+                enabled: ValoraMotion.panelTransformEnabled
+                NumberAnimation {
+                    duration: launcherSurface.entered
+                        ? ValoraMotion.panelEnterDuration : ValoraMotion.panelExitDuration
+                    easing.type: launcherSurface.entered ? ValoraMotion.easeEnter : ValoraMotion.easeExit
+                }
+            }
+
             Behavior on opacity {
                 enabled: ValoraMotion.panelMotionEnabled
                 NumberAnimation {
