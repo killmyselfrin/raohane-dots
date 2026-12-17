@@ -10,10 +10,13 @@ import Quickshell.Hyprland
 
 import qs.modules.valora.config
 import qs.modules.valora.services
+import "ValoraPanelPlacement.js" as Placement
 
 Scope {
     id: root
 
+    readonly property var focusedScreen: Quickshell.screens.find(screen => screen.name === Hyprland.focusedMonitor?.name)
+        ?? Quickshell.screens[0]
     readonly property var activeLayout: ValoraBarModuleRegistry.sanitizeLayout(
         ValoraConfig.barModuleLayout,
         "horizontal"
@@ -56,7 +59,7 @@ Scope {
             screen: modelData
             color: "transparent"
             exclusionMode: ExclusionMode.Ignore
-            implicitHeight: Math.max(40, barWindow.podHeight + barWindow.outerGap * 2)
+            implicitHeight: dockGeometry.baseHeight + (canDockLauncher ? dockGeometry.launcherStretch : 0)
 
             property bool superShow: false
             readonly property bool autoHide: ValoraConfig.barAutoHide
@@ -64,7 +67,8 @@ Scope {
                 && (ValoraContext.mode === "event"
                     || ValoraContext.mode === "recording"
                     || ValoraContext.mode === "privacy")
-            readonly property bool mustShow: !autoHide || hoverRegion.containsMouse || superShow || contextAttention
+            readonly property bool normalReveal: !autoHide || hoverRegion.containsMouse || superShow || contextAttention
+            readonly property bool mustShow: normalReveal || launcherDockActive
             readonly property var hyprMonitor: Hyprland.monitorFor(barWindow.screen)
             readonly property bool monitorHasFullscreen: hyprMonitor?.activeWorkspace?.hasFullscreen ?? false
             readonly property bool monitorHasSpecialOpen: (hyprMonitor?.lastIpcObject?.specialWorkspace?.name ?? "") !== ""
@@ -72,7 +76,13 @@ Scope {
             readonly property bool fullscreenSuppressed: effectiveFullscreen && !superShow
             readonly property bool contentShown: !fullscreenSuppressed && mustShow
             readonly property real podScale: Number(root.styleValue("barScale", 1.0))
-            readonly property int podHeight: Math.max(34, Math.min(64, Math.round(ValoraConfig.barHeight * podScale)))
+            readonly property var dockGeometry: Placement.horizontalBar(ValoraConfig.barHeight, podScale, surfaceStyle)
+            readonly property int podHeight: dockGeometry.podHeight
+            readonly property bool canDockLauncher: Placement.launcherCanDock(ValoraConfig.barVertical,
+                ValoraConfig.barBottom, surfaceStyle, ValoraConfig.barStylePreset,
+                ValoraConfig.barShowBackground, root.activeLayout.center)
+            readonly property bool launcherDockActive: canDockLauncher && ValoraState.launcherOpen
+                && barWindow.screen?.name === root.focusedScreen?.name && !effectiveFullscreen
             readonly property string surfaceStyle: ValoraConfig.barSurfaceStyle
             readonly property string groupStyle: ValoraConfig.barGroupStyle
             readonly property bool cinematicPreset: ValoraConfig.barStylePreset === "cinematic"
@@ -101,7 +111,7 @@ Scope {
                     haloPreset ? 405 : compactPreset ? 320 : 460))
             readonly property int edgeMargin: Math.max(0, Math.round(ValoraConfig.barEdgeMargin * ValoraTheme.densityScale))
             readonly property int effectiveEdgeMargin: surfaceStyle === "hug" || surfaceStyle === "panel" ? 0 : edgeMargin
-            readonly property int outerGap: surfaceStyle === "hug" || surfaceStyle === "panel" ? 0 : 6
+            readonly property int outerGap: dockGeometry.outerGap
             readonly property int podRadius: Math.max(0, Math.min(Math.round(ValoraConfig.barRadius), Math.floor(podHeight / 2)))
             readonly property int effectiveRadius: surfaceStyle === "hug" ? Math.min(10, podRadius) : podRadius
             readonly property int moduleSpacing: Math.max(0, Math.round(ValoraConfig.barModuleSpacing))
@@ -131,13 +141,13 @@ Scope {
             visible: ValoraState.barOpen && !ValoraState.screenLocked
             mask: Region {
                 width: barWindow.fullscreenSuppressed ? 0 : barWindow.width
-                height: barWindow.fullscreenSuppressed ? 0 : barWindow.height
+                height: barWindow.fullscreenSuppressed ? 0 : barWindow.dockGeometry.baseHeight
             }
             exclusiveZone: fullscreenSuppressed
                 ? 0
-                : (autoHide && (!mustShow || !ValoraConfig.barAutoHidePushWindows))
+                : (autoHide && (!normalReveal || !ValoraConfig.barAutoHidePushWindows))
                     ? 0
-                    : implicitHeight
+                    : dockGeometry.baseHeight
 
             WlrLayershell.namespace: "quickshell:valora-bar"
             WlrLayershell.layer: (monitorHasFullscreen && (monitorHasSpecialOpen || superShow))
@@ -174,7 +184,8 @@ Scope {
 
             MouseArea {
                 id: hoverRegion
-                anchors.fill: parent
+                width: parent.width
+                height: barWindow.dockGeometry.baseHeight
                 hoverEnabled: true
                 acceptedButtons: Qt.NoButton
             }
@@ -190,7 +201,7 @@ Scope {
                 }
                 width: Math.min(parent.width, barWindow.contentWidthLimit)
                 anchors.horizontalCenter: parent.horizontalCenter
-                height: barWindow.implicitHeight
+                height: barWindow.dockGeometry.baseHeight
                 // Side zones reserve the complete center footprint plus a
                 // real gap. The footprint does not depend on either side's
                 // implicit width, so custom layouts cannot create loops.
@@ -392,22 +403,31 @@ Scope {
                 ValoraSurface {
                     id: centerIsland
                     visible: root.activeLayout.center.length > 0
-                    anchors.centerIn: parent
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: launcherExtension / 2
+                    property real launcherExtension: barWindow.launcherDockActive ? barWindow.dockGeometry.launcherStretch : 0
+                    readonly property bool ownsBackdrop: barWindow.zoneBackgroundVisible || launcherExtension > 0
+
+                    Behavior on launcherExtension {
+                        enabled: barWindow.surfaceMotionAllowed
+                        NumberAnimation { duration: ValoraMotion.standard; easing.type: ValoraMotion.easeStandard }
+                    }
                     width: visible
                         ? Math.min(barWindow.centerWidthLimit, Math.max(0, centerRow.implicitWidth + barWindow.effectivePadding * 2))
                         : 0
-                    height: visible ? barWindow.podHeight : 0
+                    height: visible ? barWindow.podHeight + launcherExtension : 0
                     clip: true
                     surfaceRadius: barWindow.effectiveRadius
                     opacity: barWindow.haloPreset ? 1 : ValoraConfig.barOpacity
                     raised: !barWindow.chromaticFlowEnabled
                         && !barWindow.haloPreset && ValoraConfig.barShadow
                     transparentIdle: barWindow.chromaticFlowEnabled
-                        || barWindow.haloPreset || !barWindow.zoneBackgroundVisible
+                        || barWindow.haloPreset || !ownsBackdrop
                     showSheen: !barWindow.chromaticFlowEnabled
                         && barWindow.cinematicPreset && ValoraConfig.barShowBackground
                     showInnerRim: !barWindow.chromaticFlowEnabled
-                    border.color: barWindow.zoneBackgroundVisible
+                    border.color: ownsBackdrop
                         ? (barWindow.cinematicPreset ? ValoraTheme.accentBorder : ValoraTheme.border)
                         : "transparent"
 
@@ -438,6 +458,7 @@ Scope {
                             fill: parent
                             leftMargin: barWindow.effectivePadding
                             rightMargin: barWindow.effectivePadding
+                            bottomMargin: centerIsland.launcherExtension
                         }
                         spacing: barWindow.effectiveModuleSpacing
 
@@ -461,7 +482,7 @@ Scope {
                                         && (moduleId === "launcher" || moduleId === "system"))
                                 groupStyle: barWindow.groupStyle
                                 showBackground: ValoraConfig.barShowBackground
-                                zoneBackgroundVisible: barWindow.zoneBackgroundVisible
+                                zoneBackgroundVisible: centerIsland.ownsBackdrop
                                 primaryAction: root.togglePrimarySurface
                                 transientAction: root.toggleTransientSurface
                                 Layout.alignment: Qt.AlignVCenter
