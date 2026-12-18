@@ -182,7 +182,6 @@ Item {
                 label: qsTr("Choose wallpaper")
                 icon: "wallpaper"
                 onTriggered: {
-                    ValoraState.wallpaperSelectorTarget = "wallpaper"
                     ValoraState.setPrimaryOpen("wallpaper", true)
                 }
             }

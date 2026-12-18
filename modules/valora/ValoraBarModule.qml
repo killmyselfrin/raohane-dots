@@ -392,12 +392,13 @@ Item {
         id: controlComponent
 
         ValoraIconButton {
-            implicitWidth: 30
-            implicitHeight: 30
-            buttonSize: 30
-            iconSize: 16
+            implicitWidth: 34
+            implicitHeight: 32
+            buttonSize: 32
+            iconSize: 20
             icon: "tune"
-            transparentIdle: true
+            transparentIdle: false
+            idleColor: Qt.tint(ValoraTheme.surfaceRaised, Qt.alpha(ValoraTheme.accent, 0.15))
             emphasized: ValoraState.controlCenterOpen
             onClicked: root.requestControlCenter()
         }

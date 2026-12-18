@@ -19,7 +19,7 @@ Scope {
         property bool entered: false
 
         visible: !ValoraStartupState.introVisible
-            && ((ValoraState.welcomeOpen && !ValoraI18n.languageChosen) || ValoraI18n.pickerOpen)
+            && ValoraI18n.pickerOpen
         screen: root.focusedScreen
         color: "transparent"
         exclusiveZone: 0
@@ -55,7 +55,7 @@ Scope {
 
             MouseArea {
                 anchors.fill: parent
-                enabled: ValoraI18n.languageChosen
+                enabled: true
                 onClicked: ValoraI18n.closePicker()
             }
         }
@@ -127,7 +127,7 @@ Scope {
                     }
 
                     ValoraIconButton {
-                        visible: ValoraI18n.languageChosen
+                        visible: true
                         buttonSize: 28
                         iconSize: 14
                         icon: "close"
@@ -202,7 +202,7 @@ Scope {
             }
 
             Keys.onPressed: event => {
-                if (event.key === Qt.Key_Escape && ValoraI18n.languageChosen) {
+                if (event.key === Qt.Key_Escape) {
                     ValoraI18n.closePicker()
                     event.accepted = true
                 }

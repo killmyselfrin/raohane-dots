@@ -17,7 +17,7 @@ ValoraSurface {
     raised: false
     showSheen: true
     showInnerRim: true
-    idleColor: ValoraTheme.surfaceSubtle
+    idleColor: notifications.length ? ValoraTheme.surfaceSubtle : ValoraTheme.surfaceRaised
     idleBorderColor: ValoraTheme.borderFaint
     clip: true
     showStateRail: false
@@ -212,6 +212,7 @@ ValoraSurface {
                 Text {
                     font.family: ValoraTheme.interfaceFont
                     anchors.horizontalCenter: parent.horizontalCenter
+                    visible: parent.parent.height >= 48
                     text: qsTr("New activity will appear here")
                     color: ValoraTheme.textFaint
                     font.pixelSize: ValoraTheme.typeMicro

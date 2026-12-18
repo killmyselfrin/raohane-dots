@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
+import QtMultimedia
 import Quickshell.Hyprland
 import Quickshell.Io
 
@@ -17,11 +18,10 @@ Item {
     property bool entered: false
 
     readonly property bool compact: width < 920 || height < 650
-    readonly property bool failureMotionAllowed: ValoraMotion.transformMotionEnabled
+    readonly property bool motionAllowed: ValoraMotion.transformMotionEnabled
         && !ValoraPerformance.gameModeActive
-    readonly property string wallpaperSource: ValoraConfig.lockWallpaperPath.length > 0
-        ? ValoraConfig.lockWallpaperPath
-        : (ValoraConfig.wallpaperPath.length > 0 ? ValoraConfig.wallpaperPath : ValoraPaths.defaultWallpaperUrl)
+    property string outputName: ""
+    readonly property string wallpaperSource: ValoraConfig.wallpaperPathForScreen(outputName) || ValoraPaths.defaultWallpaperPath
     readonly property string displayName: ValoraConfig.profileDisplayName.length > 0
         ? ValoraConfig.profileDisplayName
         : (ValoraPaths.username.length > 0 ? ValoraPaths.username : qsTr("User"))
@@ -48,10 +48,11 @@ Item {
         }
     }
     Component.onCompleted: {
-        Qt.callLater(() => root.entered = true)
+        Qt.callLater(() => root.entered = root.visible)
         keyboard.running = true
     }
 
+    onVisibleChanged: entered = visible
     Timer {
         interval: 1000
         repeat: true
@@ -61,16 +62,43 @@ Item {
     }
 
     Rectangle { anchors.fill: parent; color: ValoraTheme.surfaceDeep }
+    readonly property bool videoWallpaper: ValoraWallpapers.isVideo(wallpaperSource)
+    readonly property string poster: videoWallpaper ? ValoraWallpapers.generatedVideoPosterUrl(wallpaperSource) : ""
     Image {
         anchors.fill: parent
         layer.enabled: !ValoraPerformance.gameModeActive && GraphicsInfo.api !== GraphicsInfo.Software
-        layer.effect: MultiEffect { blurEnabled: true; blur: 0.85; blurMax: 48 }
-        source: ValoraWallpapers.isVideo(root.wallpaperSource)
-            ? (ValoraWallpapers.generatedVideoPosterUrl(root.wallpaperSource) || ValoraPaths.defaultWallpaperUrl)
-            : ValoraPaths.fileUrl(root.wallpaperSource)
+        layer.effect: MultiEffect { blurEnabled: true; blur: 0.46; blurMax: 36 }
+        source: root.videoWallpaper ? root.poster : ValoraPaths.fileUrl(root.wallpaperSource)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: false
+        scale: (root.entered && status === Image.Ready) || !root.motionAllowed ? 1 : 1.07
+        Behavior on scale {
+            enabled: root.motionAllowed && root.visible
+            NumberAnimation { duration: 850; easing.type: Easing.OutCubic }
+        }
+    }
+
+    // A monitor can use a video that has never been opened in the picker.
+    // Decode one still from that file without an audio output or a loop.
+    Loader {
+        anchors.fill: parent
+        active: root.videoWallpaper && !root.poster && root.visible
+        sourceComponent: VideoOutput {
+            id: still
+            fillMode: VideoOutput.PreserveAspectCrop
+            MediaPlayer {
+                source: ValoraPaths.fileUrl(root.wallpaperSource)
+                videoOutput: still
+                activeAudioTrack: -1
+                onTracksChanged: activeAudioTrack = -1
+                autoPlay: true
+                onPositionChanged: value => {
+                    if (value > 0 && playing)
+                        pause()
+                }
+            }
+        }
     }
 
     Rectangle {
@@ -142,6 +170,10 @@ Item {
         border.color: ValoraTheme.borderStrong
         opacity: root.entered ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: ValoraMotion.mediumDuration } }
+        scale: root.entered || !root.motionAllowed ? 1 : 0.955
+        anchors.verticalCenterOffset: root.entered || !root.motionAllowed ? 0 : 24
+        Behavior on scale { enabled: root.visible; NumberAnimation { duration: 490; easing.type: Easing.OutCubic } }
+        Behavior on anchors.verticalCenterOffset { enabled: root.visible; NumberAnimation { duration: 430; easing.type: Easing.OutCubic } }
 
         Loader {
             active: !root.compact
@@ -309,7 +341,19 @@ Item {
                     layer.effect: MultiEffect { maskEnabled: true; maskSource: avatarMask }
                 }
                 Rectangle { id: avatarMask; anchors.fill: avatar; radius: width / 2; visible: false; layer.enabled: avatar.status === Image.Ready }
-                ValoraIcon { anchors.centerIn: parent; visible: avatar.status !== Image.Ready; text: "account_circle"; fill: 1; iconSize: parent.width * 0.64; color: ValoraTheme.accent }
+                ValoraDesktopVelaWidget {
+                    anchors.centerIn: parent
+                    visible: avatar.status !== Image.Ready
+                    width: 154
+                    height: 138
+                    scale: parent.width / 212
+                    flutter: arrival.running
+                    Timer {
+                        id: arrival
+                        running: root.entered && root.motionAllowed && avatar.status !== Image.Ready
+                        interval: 3800
+                    }
+                }
             }
             Caption {
                 Layout.alignment: Qt.AlignHCenter
@@ -476,7 +520,7 @@ Item {
         function onShowFailureChanged(): void {
             if (!root.context.showFailure)
                 return
-            if (root.failureMotionAllowed)
+            if (root.motionAllowed)
                 failureAnimation.restart()
             else
                 failureTranslate.x = 0

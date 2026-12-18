@@ -293,7 +293,7 @@ Scope {
                         identityText: root.profileDisplayName.length > 0
                             ? root.profileDisplayName : root.systemIdentity
                         timeText: Qt.formatTime(root.now, "HH:mm")
-                        dateText: Qt.formatDate(root.now, "ddd, d MMM") + (ValoraWeather.available ? " · " + ValoraWeather.temperature : "")
+                        dateText: root.now.toLocaleDateString(Qt.locale(ValoraI18n.language), "ddd, d MMM") + (ValoraWeather.available ? " · " + ValoraWeather.temperature : "")
 
                         onLauncherRequested: panelWindow.openSurface("launcher")
                         onSettingsRequested: panelWindow.openSurface("settings")
@@ -362,6 +362,7 @@ Scope {
                                     screen: panelWindow.screen
                                     tileColumns: 2
                                     drawer: !root.expanded
+                                    showTileLabels: root.panelHeight >= 610
                                     onPickerModeChanged: panelScroll.contentY = 0
                                     onPasswordRequested: Qt.callLater(() => {
                                         if (quickControls.pickerMode === "wifi")
@@ -431,7 +432,7 @@ Scope {
                             Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1
                             Layout.preferredWidth: root.compactPanel ? -1 : 280
                             Layout.fillHeight: !root.compactPanel || !root.expanded
-                            Layout.preferredHeight: !root.expanded ? 172 : root.compactPanel ? 260 : 520
+                            Layout.preferredHeight: !root.expanded ? (root.panelHeight < 610 ? 86 : 156) : root.compactPanel ? 260 : 520
                             Layout.minimumWidth: 0
                         }
                     }

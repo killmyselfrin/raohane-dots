@@ -36,8 +36,6 @@ Variants {
             && backgroundWindow.activeWorkspaceFullscreen
 
         readonly property string requestedPath: {
-            if (ValoraState.screenLocked && ValoraConfig.lockWallpaperPath.length > 0)
-                return ValoraConfig.lockWallpaperPath
             if (ValoraConfig.wallpaperPreview && ValoraWallpapers.previewPath.length > 0
                     && (ValoraWallpapers.previewScreenName.length === 0
                         || ValoraWallpapers.previewScreenName === String(modelData.name)))

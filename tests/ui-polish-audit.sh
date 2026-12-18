@@ -18,7 +18,6 @@ settings_control='modules/valora/ValoraSettingsControlRow.qml'
 settings_search='modules/valora/ValoraSettingsSearch.qml'
 settings_home='modules/valora/ValoraSettingsHome.qml'
 settings_about='modules/valora/ValoraSettingsAbout.qml'
-settings_graphics='modules/valora/ValoraSettingsGraphics.qml'
 control='modules/valora/ValoraControlCenter.qml'
 control_header='modules/valora/ValoraControlCenterHeader.qml'
 control_footer='modules/valora/ValoraControlCenterFooter.qml'
@@ -44,7 +43,7 @@ workspaces='modules/valora/ValoraWorkspaces.qml'
 for file in \
   "$wallpaper_studio" "$wallpaper_selector" \
   "$settings" "$settings_v3" "$settings_navigation" "$settings_header" \
-  "$settings_section" "$settings_control" "$settings_search" "$settings_home" "$settings_about" "$settings_graphics" \
+  "$settings_section" "$settings_control" "$settings_search" "$settings_home" "$settings_about" \
   "$control" "$control_header" "$control_footer" "$control_status" "$control_actions" "$control_media" \
   "$quick" "$quick_tile" "$device_picker" "$bluetooth" "$context" "$context_island" "$performance" "$notifications" \
   "$osd" "$systray" "$adaptive_icon" "$icon_resolver" "$workspaces"; do
@@ -124,7 +123,7 @@ done
 # Read-only hardware metadata can be much longer than its left-hand label.
 # Both specialized pages reserve label space on compact logical outputs and
 # use the same subtle Valora Flow glass material as Settings Home.
-for page in "$settings_about" "$settings_graphics"; do
+for page in "$settings_about"; do
   for contract in \
     'Layout.minimumWidth: 0' \
     'width < 600' \
@@ -138,8 +137,6 @@ for page in "$settings_about" "$settings_graphics"; do
 done
 rg -Fq 'Layout.preferredWidth: systemRow.width < 600' "$settings_about" \
   || fail 'About hardware values can crowd their labels'
-rg -Fq 'Layout.preferredWidth: hardwareRow.width < 600' "$settings_graphics" \
-  || fail 'Graphics hardware values can crowd their labels'
 
 
 # Multiline diagnostics and graphics update descriptions must not be
@@ -154,15 +151,7 @@ for contract in \
   rg -Fq "$contract" "$settings_about" \
     || fail "About information rail lost adaptive content height: $contract"
 done
-for contract in \
-  'columns: root.compactLayout ? 2 : 3' \
-  'Layout.row: root.compactLayout ? 1 : 0' \
-  'Layout.column: root.compactLayout ? 0 : 2' \
-  'Layout.columnSpan: root.compactLayout ? 2 : 1' \
-  'Layout.minimumWidth: 0'; do
-  rg -Fq "$contract" "$settings_graphics" \
-    || fail "Graphics update controls lost compact row layout: $contract"
-done
+
 
 
 # Control Center is a wide glass dashboard with one Quick Controls path,
@@ -197,7 +186,7 @@ for contract in \
   'Layout.preferredWidth: root.compactPanel ? -1 : (visible ? 300 : 0)' \
   'Layout.columnSpan: root.dashboardColumns === 2 ? 2 : 1' \
   'Layout.preferredWidth: root.compactPanel ? -1 : 280' \
-  'Layout.preferredHeight: !root.expanded ? 172 : root.compactPanel ? 260 : 520' \
+  'Layout.preferredHeight: !root.expanded ? (root.panelHeight < 610 ? 86 : 156) : root.compactPanel ? 260 : 520' \
   'idleColor: ValoraTheme.surfaceRaised' \
   'showSheen: root.expanded' \
   'showInnerRim: root.expanded'; do
@@ -458,7 +447,7 @@ done
 # The Notification Center keeps notification-service ownership while sharing
 # the same quiet glass material and compact list presentation.
 for contract in \
-  'idleColor: ValoraTheme\.surfaceSubtle' \
+  'idleColor: notifications.length .* ValoraTheme\.surfaceSubtle' \
   'showInnerRim: true' \
   'stateRailWidth: 2' \
   'delegate: Item[[:space:]]*\{' \

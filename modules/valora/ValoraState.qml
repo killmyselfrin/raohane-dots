@@ -13,7 +13,6 @@ QtObject {
     property bool mediaOverlayOpen: false
     property bool calendarOpen: false
     property bool wallpaperSelectorOpen: false
-    property string wallpaperSelectorTarget: "wallpaper"
     property bool overviewOpen: false
 
     property bool barOpen: true
@@ -47,7 +46,6 @@ QtObject {
     property bool oskOpen: false
     property bool settingsOpen: false
     property bool displaySettingsOpen: false
-    property bool welcomeOpen: false
     property bool sessionOpen: false
     property bool taskManagerOpen: false
     property bool osdOpen: false

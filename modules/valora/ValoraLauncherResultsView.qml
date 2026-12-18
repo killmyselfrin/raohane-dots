@@ -111,6 +111,16 @@ Flickable {
 
         required property var resultData
         required property int rowIndex
+        property bool revealed: false
+        Component.onCompleted: Qt.callLater(() => row.revealed = true)
+        opacity: revealed || !ValoraMotion.panelMotionEnabled ? 1 : 0
+        Behavior on opacity {
+            enabled: ValoraMotion.panelMotionEnabled
+            SequentialAnimation {
+                PauseAnimation { duration: Math.min(5, row.rowIndex) * 18 }
+                NumberAnimation { duration: ValoraMotion.shortDuration; easing.type: Easing.OutQuad }
+            }
+        }
         property bool selected: false
 
         Layout.preferredHeight: 48

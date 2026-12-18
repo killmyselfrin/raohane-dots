@@ -34,11 +34,13 @@ Scope {
         id: lockSurfaceComponent
 
         WlSessionLockSurface {
+            id: lockWindow
             color: "transparent"
 
             ValoraLockSurface {
                 anchors.fill: parent
                 context: lockContext
+                outputName: lockWindow.screen?.name ?? ""
             }
         }
     }

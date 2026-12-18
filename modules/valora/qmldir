@@ -13,7 +13,6 @@ singleton ValoraSettingsPageRegistry 1.0 ValoraSettingsPageRegistry.qml
 singleton ValoraSettingsSectionRegistry 1.0 ValoraSettingsSectionRegistry.qml
 singleton ValoraSettingsRouter 1.0 ValoraSettingsRouter.qml
 singleton ValoraState 1.0 ValoraState.qml
-singleton ValoraOnboardingState 1.0 ValoraOnboardingState.qml
 singleton ValoraStartupState 1.0 ValoraStartupState.qml
 singleton ValoraSeasonalEvents 1.0 ValoraSeasonalEvents.qml
 singleton ValoraPrivacy 1.0 ValoraPrivacy.qml
@@ -85,11 +84,9 @@ ValoraNotificationCard 1.0 ValoraNotificationCard.qml
 ValoraNotificationCenter 1.0 ValoraNotificationCenter.qml
 ValoraSettings 1.0 ValoraSettings.qml
 ValoraDisplaySettings 1.0 ValoraDisplaySettings.qml
-ValoraWelcome 1.0 ValoraWelcome.qml
 ValoraIntro 1.0 ValoraIntro.qml
 ValoraNewYearCelebration 1.0 ValoraNewYearCelebration.qml
 ValoraLanguageWelcome 1.0 ValoraLanguageWelcome.qml
-ValoraOnboarding 1.0 ValoraOnboarding.qml
 ValoraSettingsSearch 1.0 ValoraSettingsSearch.qml
 ValoraSettingsContentV3 1.0 ValoraSettingsContentV3.qml
 ValoraSettingsNavigation 1.0 ValoraSettingsNavigation.qml
@@ -101,7 +98,6 @@ ValoraSettingsControlRow 1.0 ValoraSettingsControlRow.qml
 ValoraSettingsPreferences 1.0 ValoraSettingsPreferences.qml
 ValoraSettingsScenes 1.0 ValoraSettingsScenes.qml
 ValoraSettingsLanguage 1.0 ValoraSettingsLanguage.qml
-ValoraSettingsGraphics 1.0 ValoraSettingsGraphics.qml
 ValoraSettingsHome 1.0 ValoraSettingsHome.qml
 ValoraStyleProfiles 1.0 ValoraStyleProfiles.qml
 ValoraWidgetStudio 1.0 ValoraWidgetStudio.qml

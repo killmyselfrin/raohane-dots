@@ -31,7 +31,6 @@ QtObject {
         { key: "wellbeing", name: qsTr("Screen time"), icon: "timelapse", group: qsTr("SYSTEM"), subtitle: qsTr("App focus time in this session"), source: "ValoraSettingsSectionPage.qml" },
         { key: "idle", name: qsTr("Idle"), icon: "bedtime", group: qsTr("SYSTEM"), subtitle: qsTr("Automatic keep awake"), source: "ValoraSettingsSectionPage.qml" },
         { key: "hyprland", name: qsTr("Hyprland"), icon: "select_window_2", group: qsTr("SYSTEM"), subtitle: qsTr("Compositor-facing behavior and interaction boundaries"), source: "ValoraSettingsSectionPage.qml" },
-        { key: "graphics", name: qsTr("Graphics & Drivers"), icon: "video_settings", group: qsTr("SYSTEM"), subtitle: qsTr("GPU detection, active drivers and safe update checks"), source: "ValoraSettingsGraphics.qml" },
         { key: "preferences", name: qsTr("Keyboard & Motion"), icon: "keyboard", group: qsTr("SYSTEM"), subtitle: qsTr("Shortcuts, application bindings and animation behavior"), source: "ValoraSettingsPreferences.qml" },
         { key: "services", name: qsTr("Integrations"), icon: "hub", group: qsTr("SYSTEM"), subtitle: qsTr("External commands and native system helpers"), source: "ValoraSettingsSectionPage.qml" },
         { key: "about", name: qsTr("About"), icon: "info", group: qsTr("SYSTEM"), subtitle: qsTr("Version, runtime and system information"), source: "ValoraSettingsAbout.qml" }
@@ -44,12 +43,6 @@ QtObject {
         "display": "displays",
         "monitor": "displays",
         "monitors": "displays",
-        "graphics": "graphics",
-        "gpu": "graphics",
-        "driver": "graphics",
-        "drivers": "graphics",
-        "graphics driver": "graphics",
-        "graphics drivers": "graphics",
         "bar & dock": "bar",
         "dock": "bar",
         "quick controls": "quick",
@@ -146,7 +139,6 @@ QtObject {
             title: qsTr("Lock screen"),
             description: qsTr("Preview the background without locking your session."),
             entries: [
-                { type: "text", key: "lockWallpaperPath", label: qsTr("Lock wallpaper"), detail: qsTr("Local image path. Leave blank to use the desktop wallpaper.") },
                 { type: "number", key: "lockWallpaperDim", label: qsTr("Dimming"), detail: qsTr("Darken the background behind the clock"), min: 0, max: 0.9, step: 0.05 }
             ]
         },
@@ -275,7 +267,6 @@ QtObject {
         { section: "widgets", key: "desktopWidgetComposition", label: qsTr("Widget positions"), detail: qsTr("Desktop Widgets") },
         { section: "preferences", key: "keybinds", label: qsTr("Keyboard shortcuts"), detail: qsTr("Keyboard & Motion") },
         { section: "preferences", key: "motion", label: qsTr("Motion & animations"), detail: qsTr("Keyboard & Motion") },
-        { section: "graphics", key: "graphics", label: qsTr("Graphics driver health"), detail: qsTr("Graphics & Drivers") },
         { section: "backup", key: "backup", label: qsTr("Backup & Restore"), detail: qsTr("System") },
         { section: "language", key: "language", label: qsTr("Interface language"), detail: qsTr("System") }
     ]

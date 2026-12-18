@@ -21,7 +21,6 @@ Singleton {
     property string lastHyprlandSignature: ""
 
     property string wallpaperPath: ""
-    property string lockWallpaperPath: ""
     property string wallpaperDirectory: ""
     property bool wallpaperPreview: true
     property int wallpaperColumns: 4
@@ -623,6 +622,20 @@ Singleton {
         return result
     }
 
+    // Only migrate retired files inside the bundled collection. Personal
+    // SVGs and external directories must survive a shell update unchanged.
+    function restoredWallpaper(value): string {
+        const path = String(value ?? "")
+        const prefix = ValoraPaths.bundledWallpaperDirectory + "/"
+        if (!path.startsWith(prefix))
+            return path
+        const local = path.slice(prefix.length)
+        if (/^(01-nocturne|02-cedar|03-solstice)\.svg$/.test(local)
+                || /^(anime|abstract)\/[0-9]{2}-[a-z0-9-]+\.svg$/.test(local))
+            return ValoraPaths.defaultWallpaperPath
+        return path
+    }
+
     function sanitizeWallpaperMonitors(value): var {
         const result = {}
         if (!value || typeof value !== "object" || Array.isArray(value))
@@ -631,7 +644,7 @@ Singleton {
             const path = String(value[name] ?? "")
             if (name.length > 0 && name.length < 128 && !["__proto__", "constructor", "prototype"].includes(name)
                     && path.startsWith("/") && path.length <= 4096)
-                result[name] = path
+                result[name] = root.restoredWallpaper(path)
         }
         return result
     }
@@ -691,7 +704,6 @@ Singleton {
             schemaVersion: root.schemaVersion,
             wallpaper: {
                 path: root.wallpaperPath,
-                lockPath: root.lockWallpaperPath,
                 directory: root.wallpaperDirectory,
                 preview: root.wallpaperPreview,
                 columns: root.wallpaperColumns,
@@ -905,8 +917,7 @@ Singleton {
         const animations = document?.animations ?? root.defaultAnimations()
         const style = document?.style ?? root.defaultStyle()
 
-        root.assignIfPresent(wallpaper, "path", value => root.wallpaperPath = String(value ?? ""))
-        root.assignIfPresent(wallpaper, "lockPath", value => root.lockWallpaperPath = String(value ?? ""))
+        root.assignIfPresent(wallpaper, "path", value => root.wallpaperPath = root.restoredWallpaper(value))
         root.assignIfPresent(wallpaper, "directory", value => root.wallpaperDirectory = String(value ?? ""))
         root.assignIfPresent(wallpaper, "preview", value => root.wallpaperPreview = Boolean(value))
         root.assignIfPresent(wallpaper, "columns", value => root.wallpaperColumns = Math.max(2, Math.min(8, Number(value) || 4)))
@@ -1151,7 +1162,6 @@ Singleton {
     }
 
     onWallpaperPathChanged: scheduleSave()
-    onLockWallpaperPathChanged: scheduleSave()
     onWallpaperDirectoryChanged: scheduleSave()
     onWallpaperPreviewChanged: scheduleSave()
     onWallpaperColumnsChanged: scheduleSave()

@@ -13,7 +13,6 @@ singleton ValoraWallpapers 1.0 ValoraWallpapers.qml
 singleton ValoraSession 1.0 ValoraSession.qml
 singleton ValoraSessionWarnings 1.0 ValoraSessionWarnings.qml
 singleton ValoraSystemInfo 1.0 ValoraSystemInfo.qml
-singleton ValoraGraphics 1.0 ValoraGraphics.qml
 singleton ValoraSearch 1.0 ValoraSearch.qml
 singleton ValoraProcesses 1.0 ValoraProcesses.qml
 singleton ValoraIdle 1.0 ValoraIdle.qml

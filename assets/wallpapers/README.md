@@ -1,41 +1,21 @@
-# Valora wallpaper collections
+# Valora wallpapers
 
-The main collection is 20 anime images, 20 nature landscapes and 20 abstract
-wallpapers. Nature contains 20 photographs, including forests, mountains, coasts and lakes.
+The offline gallery includes 20 nature photographs, 20 abstractions and 20
+anime-inspired fantasy illustrations. No account or network access is needed.
+The nature collection opens first. Path is the default desktop background.
 
-- `nature/`: 9 unmodified KDE photographs and 11 masterbutler photographs from Linux Mint Maya, with original credits and licenses.
-- `abstract/`: 12 unmodified KDE artworks and 8 original Valora SVG compositions.
-- Online anime: 20 mixed character/scenery images curated from
-  `orangci/walls-catppuccin-mocha`. `online-anime.json` pins the original URLs and
-  SHA-256 hashes. They are downloaded into a user's own collection, not bundled
-  or relicensed as Valora source. The collector does not supply individual
-  artist licenses; original artwork rights remain with their creators.
-- `anime/`: 20 additional original vector illustrations for an offline fallback,
-  mixing original characters and scenery. These are not the downloaded anime set.
-- The three SVG files at the root are the earlier starter backgrounds. Empty
-  wallpaper settings now fall back to the bundled forest photograph Path; saved
-  paths are preserved. The gallery defaults to the Nature collection.
+[The catalog](catalog.json) lists the author, source URL, licence and SHA-256
+of every bundled still. The [licences](licenses/) apply per image.
 
-To import the internet anime set into an existing installation:
+- Nature and the first twelve abstractions come from KDE and Linux Mint.
+- The illustrations are hand-painted [Pepper & Carrot](https://www.peppercarrot.com/en/license/index.html)
+  wallpapers by David Revoy, CC BY 4.0.
+- Eight abstractions come from [GNOME 3.38](https://github.com/GNOME/gnome-backgrounds/blob/3.38.0/AUTHORS).
+  Jakub Steiner's six designs are CC BY-SA 3.0. Acrylic by Steve Johnson
+  and LightWaves by Skitterphoto are CC0.
+- Files marked modified were resized proportionally and encoded as JPEGs
+  for distribution. The catalogue hashes refer to those shipped copies.
+- The motion folder contains two separate procedural Valora ribbon loops
+  and their posters. They are outside the still gallery.
 
-```bash
-python3 scripts/import-anime-wallpapers.py \
-  --output "$HOME/.local/share/valora/wallpapers/anime" \
-  --register-config "$HOME/.config/valora/native.json"
-```
-
-The config argument is optional and requires an existing config. Registration
-adds a named collection, preserving other preferences. Existing files with
-unexpected hashes are never overwritten. Downloads use TLS, pinned hashes,
-image decoding and a minimum Full HD size check. Theme settings' Anime category
-uses the registered collection when present, otherwise the offline illustrations.
-
-Per-file provenance for the bundled artwork is in `catalog.json`; original KDE
-license texts are under `licenses/`. KDE images retain CC-BY-SA-4.0, CC-BY-2.0 or LGPLv3
-as declared per file. Original Valora vectors use GPL-3.0-or-later. They contain
-no external resources, fonts, scripts or third-party franchise characters.
-`sources/generate-originals.py` reproduces the original vector collection.
-
-Verify the bundled pack with `python3 tests/wallpaper-pack-audit.py`.
-
-The optional gallery fallback in `motion/` contains two original Valora procedural ribbon loops, Aurora and Ember (H.264, 1280×720, 24 fps), and their JPEG posters. They are separate from the still collections.
+Run `python3 tests/wallpaper-pack-audit.py` with Pillow to verify the pack.

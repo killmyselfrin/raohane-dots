@@ -91,7 +91,7 @@ Item {
             asynchronous: true
             sourceSize.width: 960
             fillMode: Image.PreserveAspectCrop
-            source: parent.visible ? ValoraConfig.lockWallpaperPath || ValoraConfig.wallpaperPath || ValoraPaths.defaultWallpaperUrl : ""
+            source: parent.visible ? ValoraConfig.wallpaperPath || ValoraPaths.defaultWallpaperUrl : ""
         }
         Rectangle {
             anchors.fill: parent

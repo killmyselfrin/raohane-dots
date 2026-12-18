@@ -46,7 +46,6 @@ Item {
     implicitHeight: Math.max(640, studioColumn.implicitHeight + 32)
 
     function chooseWallpaper(): void {
-        ValoraState.wallpaperSelectorTarget = "wallpaper"
         ValoraState.setPrimaryOpen("wallpaper", true)
     }
 

@@ -14,6 +14,7 @@ Item {
     property string pickerMode: ""
     property int tileColumns: 2
     property bool drawer: false
+    property bool showTileLabels: true
     signal passwordRequested()
     readonly property bool pickerOpen: root.pickerMode.length > 0
     readonly property var brightnessMonitor: ValoraDisplay.getMonitorForScreen(screen)
@@ -124,7 +125,8 @@ Item {
             id: toggleGrid
             visible: !root.pickerOpen
             Layout.fillWidth: true
-            columns: root.drawer ? Math.max(1, Math.min(root.tileLayout.length, Math.floor((root.width + columnSpacing) / (58 + columnSpacing)))) : Math.min(Math.max(1, root.tileColumns), Math.max(1, Math.floor((root.width + columnSpacing) / (184 + columnSpacing))))
+            readonly property bool detailedDrawer: root.drawer && root.showTileLabels && root.width >= 368
+            columns: root.drawer ? (detailedDrawer ? 2 : Math.max(1, Math.min(root.tileLayout.length, Math.floor((root.width + columnSpacing) / (58 + columnSpacing))))) : Math.min(Math.max(1, root.tileColumns), Math.max(1, Math.floor((root.width + columnSpacing) / (184 + columnSpacing))))
             columnSpacing: ValoraTheme.spacingSmall
             rowSpacing: ValoraTheme.spacingSmall
 
@@ -137,7 +139,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.minimumWidth: 0
-                    iconOnly: root.drawer
+                    iconOnly: root.drawer && !toggleGrid.detailedDrawer
                     tileId: String(modelData)
                     pickerMode: root.pickerMode
                     onPickerRequested: mode => root.togglePicker(mode)

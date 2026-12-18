@@ -40,11 +40,9 @@ Scope {
     ValoraPanelLoader { surfaceId: "radioPanel"; component: ValoraRadioPanel {} }
     ValoraPanelLoader { surfaceId: "settings"; component: ValoraSettings {} }
     ValoraPanelLoader { surfaceId: "displaySettings"; component: ValoraDisplaySettings {} }
-    ValoraPanelLoader { surfaceId: "welcome"; component: ValoraWelcome {} }
     ValoraPanelLoader { component: ValoraIntro {} }
     ValoraPanelLoader { component: ValoraNewYearCelebration {} }
     ValoraPanelLoader { component: ValoraLanguageWelcome {} }
-    ValoraPanelLoader { component: ValoraOnboarding {} }
     ValoraPanelLoader { surfaceId: "mediaOverlay"; component: ValoraMediaOverlay {} }
     ValoraPanelLoader { surfaceId: "calendar"; component: ValoraDayPanel {} }
     ValoraPanelLoader { surfaceId: "wallpaper"; component: ValoraWallpaperSelector {} }

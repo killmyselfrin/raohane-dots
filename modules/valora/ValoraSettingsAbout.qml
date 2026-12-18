@@ -379,13 +379,13 @@ Item {
             InfoRail {
                 icon: "waving_hand"
                 title: qsTr("Welcome to Valora")
-                detail: qsTr("Replay the animated welcome and guided interface tour from the beginning.")
+                detail: qsTr("Replay the butterfly intro.")
 
                 ActionButton {
                     icon: "replay"
                     label: qsTr("Show again")
                     emphasized: true
-                    onClicked: ValoraOnboardingState.reset()
+                    onClicked: ValoraStartupState.replayIntro()
                 }
             }
 

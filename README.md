@@ -105,6 +105,8 @@ Captured in Quickshell on an isolated Sway test desktop. The forecast uses sampl
 
 Feature availability depends on installed optional packages and the current desktop session. See the relevant documentation before relying on hardware-specific behavior.
 
+See [data flows and local history](docs/PRIVACY.md) before sharing diagnostics.
+
 ## Installation
 
 ### Arch Linux and derivatives

@@ -141,7 +141,7 @@ Singleton {
     }
 
     function saveHistory(): void {
-        historyFile.setText(JSON.stringify(root.list.map(root.serializable), null, 2))
+        historyFile.setText(JSON.stringify(root.list.filter(entry => !entry.isTransient).map(root.serializable), null, 2))
     }
 
     function refresh(): void {

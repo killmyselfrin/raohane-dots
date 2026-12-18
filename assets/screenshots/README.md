@@ -45,7 +45,7 @@ included in [the bundled collection](../wallpapers/README.md).
 
 Other wallpaper thumbnails retain their individual source credits in that
 catalog. The Settings anime thumbnail comes from the optional personal
-collection listed in [online-anime.json](../wallpapers/online-anime.json);
+collection used before the current offline pack was introduced;
 original artwork rights remain with their creators.
 
 The feather-nova emblem is AI-generated Valora artwork. Its simplified SVG

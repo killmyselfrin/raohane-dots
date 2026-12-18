@@ -72,7 +72,7 @@ rg -q '^[[:space:]]*auth[[:space:]]+required[[:space:]]+pam_fprintd\.so([[:space
 rg -q '^fprintd$' "$features" \
   || fail 'fingerprint-capable native lock is missing fprintd from the feature manifest'
 
-for symbol in 'ValoraConfig\.lockWallpaperPath' 'ValoraPaths\.defaultWallpaperUrl' 'ValoraSession\.suspend' 'ValoraSession\.poweroff'; do
+for symbol in 'wallpaperPathForScreen' 'ValoraPaths\.defaultWallpaperPath' 'ValoraWallpapers\.generatedVideoPosterUrl' 'activeAudioTrack: -1' 'ValoraSession\.suspend' 'ValoraSession\.poweroff'; do
   rg -q "$symbol" "$surface" || fail "ValoraLockSurface lost native dependency: $symbol"
 done
 

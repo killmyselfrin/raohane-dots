@@ -80,12 +80,13 @@ Reference: https://github.com/ilyamiro/serpantinum/tree/master/config/sddm/theme
 The optional category collection under `assets/wallpapers` includes 21 unchanged
 wallpapers from KDE Plasma Workspace Wallpapers and 11 photographs by
 masterbutler from the Linux Mint Maya collection. Per-file authors, licenses,
-commit-pinned source links and SHA-256 hashes are in `assets/wallpapers/catalog.json`.
+source links and SHA-256 hashes are in `assets/wallpapers/catalog.json`.
 These assets retain their individual CC-BY-SA-4.0, CC-BY-2.0 or LGPLv3 licenses, not a blanket
 relicensing as Valora code. Full license texts are in `assets/wallpapers/licenses`.
-The 20 original anime-inspired vector illustrations, eight original abstractions,
-three legacy starter landscapes and butterfly brand assets were created for Valora
-and use the repository's GPL-3.0-or-later license. No third-party anime characters
-or franchise artwork are included.
+The collection also includes 20 Pepper & Carrot wallpapers by David Revoy
+(CC BY 4.0) and eight GNOME 3.38 works by Jakub Steiner (CC BY-SA 3.0),
+Steve Johnson and Skitterphoto (CC0). Those files were resized and encoded as
+JPEGs. See [the catalogue](../../assets/wallpapers/catalog.json) for each
+source and the [licence texts](../../assets/wallpapers/licenses/).
 
 The butterfly marks in `assets/icons/` are original SVG designs for this shell.
