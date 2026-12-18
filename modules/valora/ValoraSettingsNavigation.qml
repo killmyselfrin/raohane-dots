@@ -14,9 +14,8 @@ Item {
     property int currentPage: 0
     property bool compact: false
     property bool detailed: false
-    readonly property var secondary: ["sound", "backup", "profile", "themes", "screenshot", "quick", "scenes", "graphics", "services", "hyprland",
-        "wellbeing", "idle", "general", "about", "weather", "desktop", "lockscreen"]
-
+    readonly property var primaryPages: ["interface", "wallpapers", "bar", "widgets", "preferences",
+        "hyprland", "lockscreen", "services", "about"]
 
     signal pageRequested(int index)
 
@@ -49,7 +48,7 @@ Item {
     }
 
     function focusPage(index: int): void {
-        if (root.secondary.includes(root.pages[index]?.key)) root.detailed = true
+        if (!root.primaryPages.includes(root.pages[index]?.key)) root.detailed = true
         root.expandPage(index)
         const item = navRepeater.itemAt(Math.max(0, Math.min(root.pages.length - 1, index)))
         if (item)
@@ -234,7 +233,7 @@ Item {
                             width: navColumn.width
                             readonly property bool folded: !root.compact && (root.detailed
                                 ? Boolean(root.collapsed[modelData.group])
-                                : !selected && root.secondary.includes(modelData.key))
+                                : !selected && !root.primaryPages.includes(modelData.key))
                             readonly property bool heading: root.detailed && !root.compact && firstInGroup
                             visible: heading || !folded
                             height: (heading ? 34 : 0) + (folded ? 0 : 34)

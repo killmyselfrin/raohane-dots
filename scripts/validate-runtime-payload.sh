@@ -35,9 +35,9 @@ required=(
   assets/wallpapers/motion/Ember.mp4
   assets/wallpapers/motion/Ember.jpg
   assets/wallpapers/licenses/CC-BY-SA-4.0.txt
-  assets/wallpapers/01-nocturne.svg
-  assets/wallpapers/02-cedar.svg
-  assets/wallpapers/03-solstice.svg
+  assets/wallpapers/licenses/CC-BY-4.0.txt
+  assets/wallpapers/licenses/CC-BY-SA-3.0.txt
+  assets/wallpapers/licenses/CC0-1.0.txt
   translations
   defaults/native.json
   install/arch/required.txt
@@ -61,17 +61,17 @@ required=(
   modules/valora/ValoraDesktopWidgetStyleStudio.qml
   modules/valora/ValoraTaskManager.qml
   modules/valora/ValoraOverlay.qml
-  modules/valora/ValoraSettingsGraphics.qml
   modules/valora/ValoraSettingsScenes.qml
   modules/valora/services/ValoraProcesses.qml
   modules/valora/services/ValoraLyrics.qml
   modules/valora/services/ValoraCoverAccent.qml
   modules/valora/services/ValoraUpdater.qml
-  modules/valora/services/ValoraGraphics.qml
   modules/valora/services/ValoraScenes.qml
   modules/valora/services/ValoraRecorder.qml
   panelFamilies/ValoraFamily.qml
   scripts/autostart.sh
+  scripts/uninstall.py
+  scripts/lock-metrics.py
   scripts/install-deps.sh
   scripts/prune-runtime.sh
   scripts/validate-runtime-payload.sh

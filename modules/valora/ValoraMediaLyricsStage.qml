@@ -6,6 +6,7 @@ import QtQuick.Layouts
 Item {
     id: root
 
+    property real playbackPosition: 0
     property bool focusMode: false
     property url artUrl: ""
     property color accent: ValoraTheme.accent
@@ -90,6 +91,7 @@ Item {
                 visible: !root.lyricsLoading && root.lyricsAvailable && !root.instrumental
 
                 lines: root.lines
+                playbackPosition: root.playbackPosition
                 focusMode: root.focusMode
                 syncedAvailable: root.syncedAvailable
                 syncedIndex: root.syncedIndex

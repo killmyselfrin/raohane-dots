@@ -17,7 +17,7 @@ ValoraSurface {
     raised: false
     showSheen: true
     showInnerRim: true
-    idleColor: ValoraTheme.surfaceSubtle
+    idleColor: notifications.length ? ValoraTheme.surfaceSubtle : ValoraTheme.surfaceRaised
     idleBorderColor: ValoraTheme.borderFaint
     clip: true
     showStateRail: false
@@ -103,6 +103,16 @@ ValoraSurface {
             }
 
             Item { Layout.fillWidth: true }
+
+            ActionButton {
+                icon: active ? "timer_off" : "timer"
+                active: ValoraNotifications.focusActive
+                tooltip: active ? qsTr("End focus") : qsTr("Focus for 25 minutes")
+                onTriggered: {
+                    ValoraState.focusRemaining = 1500
+                    ValoraState.focusDeadline = active ? 0 : Date.now() + 1500000
+                }
+            }
 
             ActionButton {
                 icon: ValoraNotifications.silent ? "notifications_off" : "notifications_active"
@@ -212,6 +222,7 @@ ValoraSurface {
                 Text {
                     font.family: ValoraTheme.interfaceFont
                     anchors.horizontalCenter: parent.horizontalCenter
+                    visible: parent.parent.height >= 48
                     text: qsTr("New activity will appear here")
                     color: ValoraTheme.textFaint
                     font.pixelSize: ValoraTheme.typeMicro

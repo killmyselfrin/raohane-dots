@@ -129,9 +129,9 @@ Scope {
 
         SequentialAnimation {
             id: reveal
-            NumberAnimation { target: window; property: "logoOpacity"; from: 0; to: 1; duration: 1200; easing.type: Easing.InOutSine }
+            NumberAnimation { target: window; property: "logoOpacity"; from: 0; to: 1; duration: 950; easing.type: Easing.OutCubic }
             NumberAnimation { target: window; property: "wordmarkOpacity"; from: 0; to: 1; duration: 580; easing.type: Easing.OutCubic }
-            PauseAnimation { duration: 1350 }
+            PauseAnimation { duration: 1050 }
             NumberAnimation { target: window.contentItem; property: "opacity"; from: 1; to: 0; duration: 360 }
             onFinished: root.finish()
         }

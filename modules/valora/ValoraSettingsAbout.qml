@@ -305,8 +305,19 @@ Item {
 
                 ValoraSwitch {
                     checked: ValoraUpdater.automaticUpdates
-                    enabled: ValoraUpdater.preferenceReady
+                    enabled: ValoraUpdater.preferenceReady && ValoraUpdater.channel === "main"
                     onToggled: checked => ValoraUpdater.setAutomaticUpdates(checked)
+                }
+            }
+
+            InfoRail {
+                icon: "science"
+                title: qsTr("Experimental channel")
+                detail: qsTr("Preview builds require manual installation. Switching channels disables automatic updates.")
+                ValoraSwitch {
+                    checked: ValoraUpdater.channel === "experimental"
+                    enabled: ValoraUpdater.preferenceReady && !ValoraUpdater.checking && !ValoraUpdater.applying
+                    onToggled: checked => ValoraUpdater.setExperimental(checked)
                 }
             }
 
@@ -379,13 +390,13 @@ Item {
             InfoRail {
                 icon: "waving_hand"
                 title: qsTr("Welcome to Valora")
-                detail: qsTr("Replay the animated welcome and guided interface tour from the beginning.")
+                detail: qsTr("Replay the butterfly intro.")
 
                 ActionButton {
                     icon: "replay"
                     label: qsTr("Show again")
                     emphasized: true
-                    onClicked: ValoraOnboardingState.reset()
+                    onClicked: ValoraStartupState.replayIntro()
                 }
             }
 
@@ -393,7 +404,7 @@ Item {
                 icon: "deployed_code"
                 title: qsTr("Standalone architecture")
                 detail: qsTr("Valora owns its runtime, configuration, dependency graph and update path. No other desktop shell repository is required to install, run or update it.")
-                secondary: qsTr("The updater follows the official Valora main channel and validates the downloaded product payload before installation.")
+                secondary: qsTr("The updater validates the downloaded product payload before installation.")
             }
 
             RowLayout {

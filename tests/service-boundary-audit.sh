@@ -386,4 +386,15 @@ if rg -n '\bValoraLegacyBridge\b' "$FAMILY" modules/valora/qmldir; then
   fail 'active runtime references the retired compatibility bridge'
 fi
 
+
+# Credentials belong on the child pipe. Transient notifications must never
+# be serialized while waiting for the popup timeout.
+network=modules/valora/services/ValoraNetwork.qml
+rg -Fq '"--ask"' "$network" && rg -Fq 'networkConnect.write(secret' "$network" \
+  || fail 'Wi-Fi password must be passed on standard input'
+if rg 'command.push\("password"|connect.*"password", secret' "$network"; then
+  fail 'Wi-Fi secret exposed in process arguments'
+fi
+rg -Fq 'filter(entry => !entry.isTransient).map(root.serializable)' modules/valora/services/ValoraNotifications.qml \
+  || fail 'transient notifications can reach the history file'
 printf 'valora-service-audit: native services, procfs Task Manager, native PipeWire graph ownership, throttled Game Mode state, registry-backed Quick Controls, verified EasyEffects actions, launcher modes, doctor probes, recorder and autostart contracts are valid\n'

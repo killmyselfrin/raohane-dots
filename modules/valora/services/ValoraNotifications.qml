@@ -12,6 +12,7 @@ Singleton {
     id: root
 
     property bool silent: false
+    property bool focusActive: false
     property int unread: 0
     property int defaultTimeout: 7000
     property int nextId: 0
@@ -19,7 +20,7 @@ Singleton {
     property list<NotificationEntry> list: []
 
     readonly property var popupList: root.list.filter(entry => entry.popup)
-    readonly property bool popupInhibited: root.silent
+    readonly property bool popupInhibited: root.silent || root.focusActive
     readonly property string historyPath: ValoraPaths.notificationsFile
     readonly property var latestTimeForApp: root.latestTimesForList(root.list)
     readonly property var groupsByAppName: root.groupsForList(root.list)
@@ -141,7 +142,7 @@ Singleton {
     }
 
     function saveHistory(): void {
-        historyFile.setText(JSON.stringify(root.list.map(root.serializable), null, 2))
+        historyFile.setText(JSON.stringify(root.list.filter(entry => !entry.isTransient).map(root.serializable), null, 2))
     }
 
     function refresh(): void {
@@ -252,7 +253,7 @@ Singleton {
                     identifier: action.identifier,
                     text: action.text
                 })),
-                popup: !root.silent,
+                popup: !root.popupInhibited,
                 isTransient: notification.hints.transient ?? false,
                 appIcon: notification.appIcon ?? "",
                 appName: notification.appName ?? "",

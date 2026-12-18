@@ -2,7 +2,6 @@
   "schemaVersion": 18,
   "wallpaper": {
     "path": "",
-    "lockPath": "",
     "directory": "",
     "preview": true,
     "columns": 4,
@@ -14,6 +13,8 @@
     "transitionMode": "random",
     "transitionEffect": "fade",
     "dim": 0.06,
+    "lockStyle": "dashboard",
+    "lockPrivate": false,
     "lockDim": 0.28,
     "favorites": [],
     "collections": [],

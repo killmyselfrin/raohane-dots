@@ -42,9 +42,7 @@ Scope {
     }
 
     function appliedPath(): string {
-        return ValoraState.wallpaperSelectorTarget === "lockWall"
-            ? ValoraConfig.lockWallpaperPath
-            : ValoraConfig.wallpaperPathForScreen(root.targetScreenName)
+        return ValoraConfig.wallpaperPathForScreen(root.targetScreenName)
     }
 
     function resetPending(): void {
@@ -84,24 +82,16 @@ Scope {
             return
 
         ValoraWallpapers.stopPreview()
-        if (ValoraState.wallpaperSelectorTarget === "lockWall") {
-            ValoraWallpapers.select(path, true, finalPath => {
-                ValoraConfig.lockWallpaperPath = finalPath
-                ValoraState.wallpaperSelectorTarget = "wallpaper"
-                root.close()
-            })
-        } else {
-            // Keep the selector open until the file probe has validated the
-            // chosen path; a bad selection must not close the UI.
-            ValoraWallpapers.select(path, true, finalPath => {
-                // "All monitors" is deliberate: remove per-output overrides
-                // only for this explicit Apply, never for auto-rotation.
-                if (!root.targetScreenName.length)
-                    ValoraConfig.wallpaperMonitors = ({})
-                ValoraWallpapers.apply(finalPath, true, root.targetScreenName)
-                root.close()
-            })
-        }
+        // Keep the selector open until the file probe has validated the
+        // chosen path; a bad selection must not close the UI.
+        ValoraWallpapers.select(path, true, finalPath => {
+            // "All monitors" is deliberate: remove per-output overrides
+            // only for this explicit Apply, never for auto-rotation.
+            if (!root.targetScreenName.length)
+                ValoraConfig.wallpaperMonitors = ({})
+            ValoraWallpapers.apply(finalPath, true, root.targetScreenName)
+            root.close()
+        })
     }
 
     Loader {
@@ -129,7 +119,7 @@ Scope {
                 ValoraWallpapers.load()
                 root.studioExpanded = false
                 ValoraWallpapers.searchQuery = ""
-                ValoraWallpapers.videosOnly = root.isVideo(root.appliedPath()) && ValoraState.wallpaperSelectorTarget !== "lockWall"
+                ValoraWallpapers.videosOnly = root.isVideo(root.appliedPath())
                 root.resetPending()
                 ValoraFocusGrab.addDismissable(panelWindow)
                 selector.entered = false
@@ -276,7 +266,6 @@ Scope {
                             }
 
                             FooterButton {
-                                visible: ValoraState.wallpaperSelectorTarget !== "lockWall"
                                 icon: ValoraWallpapers.videosOnly ? "image" : "movie"
                                 label: ValoraWallpapers.videosOnly ? qsTr("Images") : qsTr("Videos")
                                 accent: ValoraWallpapers.videosOnly
@@ -357,7 +346,6 @@ Scope {
                                 id: targetMonitorChoice
                                 Layout.preferredWidth: 150
                                 Layout.preferredHeight: 30
-                                enabled: ValoraState.wallpaperSelectorTarget !== "lockWall"
                                 model: [qsTr("All monitors")].concat(
                                     Quickshell.screens.map(screen => String(screen.name)))
                                 currentIndex: Math.max(0, model.indexOf(root.targetScreenName.length

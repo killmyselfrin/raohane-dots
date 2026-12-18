@@ -1,0 +1,26 @@
+# Build as an unprivileged user with makepkg -si. Run valora-setup afterwards.
+pkgname=valora-shell-git
+pkgver=2.0.0.r1.gfb0b198
+pkgrel=1
+pkgdesc='Valora Quickshell desktop and per-user setup for Hyprland'
+arch=('any')
+url='https://github.com/killmyselfrin/Velora'
+license=('GPL-3.0-or-later')
+depends=(bash git python rsync jq ripgrep quickshell hyprland)
+optdepends=('cava: fullscreen music visualizer' 'cliphist: clipboard search')
+source=("Valora::git+$url.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/Valora" || return 1
+    printf '%s.r%s.g%s' "$(cut -d- -f1 VERSION)" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+package() {
+    cd "$srcdir/Valora" || return 1
+    install -d "$pkgdir/usr/share/valora" "$pkgdir/usr/bin"
+    git archive HEAD | tar -xf - -C "$pkgdir/usr/share/valora" || return 1
+    git rev-parse HEAD > "$pkgdir/usr/share/valora/REVISION"
+    printf '%s\n' '#!/bin/bash' 'exec bash /usr/share/valora/install.sh "$@"' > "$pkgdir/usr/bin/valora-setup"
+    chmod 755 "$pkgdir/usr/bin/valora-setup"
+}

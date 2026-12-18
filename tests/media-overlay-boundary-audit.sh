@@ -42,11 +42,11 @@ for contract in \
   'right: root\.positionRight' \
   'top: root\.positionTop' \
   'bottom: root\.positionBottom' \
-  'left: root\.positionLeft \? 24 : 0' \
-  'right: root\.positionRight \? 24 : 0' \
-  'top: root\.positionTop \? 26 : 0' \
-  'bottom: root\.positionBottom \? 26 : 0' \
-  'implicitWidth: root\.lyricsFocus \? 720' \
+  'left: root\.positionLeft && !root\.lyricsFocus \? 24 : 0' \
+  'right: root\.positionRight && !root\.lyricsFocus \? 24 : 0' \
+  'top: root\.positionTop && !root\.lyricsFocus \? 26 : 0' \
+  'bottom: root\.positionBottom && !root\.lyricsFocus \? 26 : 0' \
+  'implicitWidth: root\.lyricsFocus \? Math.max\(1, screen\?\.width' \
   ': root\.gamingEdgeMode \? 430' \
   ': root\.gamingEdgeMode \? 108' \
   'ValoraMediaPlayerHud[[:space:]]*\{' \

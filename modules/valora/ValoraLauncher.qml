@@ -168,6 +168,8 @@ Scope {
         }
 
         function dismissVisual(): void {
+            if (ValoraSearch.query.trim().startsWith(":"))
+                ValoraSearch.query = ""
             launcherSurface.entered = false
             ValoraFocusGrab.removeDismissable(panelWindow)
             closeHold.restart()
@@ -221,7 +223,8 @@ Scope {
 
             // Animate inside the tight layer bounds instead of translating
             // the card outside the compositor's blur area.
-            scale: entered || !ValoraMotion.panelTransformEnabled ? 1 : 0.985
+            transformOrigin: Item.Top
+            scale: entered || !ValoraMotion.panelTransformEnabled ? 1 : 0.965
             Behavior on scale {
                 enabled: ValoraMotion.panelTransformEnabled
                 NumberAnimation {
@@ -242,6 +245,13 @@ Scope {
 
             ColumnLayout {
                 id: content
+                transform: Translate {
+                    y: launcherSurface.entered || !ValoraMotion.panelTransformEnabled ? 0 : -10
+                    Behavior on y {
+                        enabled: ValoraMotion.panelTransformEnabled
+                        NumberAnimation { duration: ValoraMotion.panelEnterDuration; easing.type: Easing.OutCubic }
+                    }
+                }
 
                 anchors {
                     left: parent.left

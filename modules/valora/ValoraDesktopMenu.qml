@@ -147,7 +147,6 @@ Scope {
                             value: ValoraConfig.wallpaperPath.split("/").pop() || ""
                             detail: qsTr("Browse and preview backgrounds")
                             onTriggered: {
-                                ValoraState.wallpaperSelectorTarget = "wallpaper"
                                 ValoraState.setPrimaryOpen("wallpaper", true)
                             }
                         }

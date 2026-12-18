@@ -129,14 +129,15 @@ Scope {
     PanelWindow {
         id: panelWindow
 
-        visible: ValoraState.mediaOverlayOpen
+        visible: ValoraState.mediaOverlayOpen && !ValoraState.screenLocked
         screen: root.focusedScreen
         exclusiveZone: 0
-        implicitWidth: root.lyricsFocus ? 720
+        exclusionMode: root.lyricsFocus ? ExclusionMode.Ignore : ExclusionMode.Normal
+        implicitWidth: root.lyricsFocus ? Math.max(1, screen?.width ?? 720)
             : root.lyricsOpen ? 620
             : root.gamingEdgeMode ? 430
             : 540
-        implicitHeight: root.lyricsFocus ? 520
+        implicitHeight: root.lyricsFocus ? Math.max(1, screen?.height ?? 520)
             : root.lyricsOpen ? 470
             : root.gamingEdgeMode ? 108
             : 126
@@ -153,10 +154,34 @@ Scope {
             bottom: root.positionBottom
         }
         margins {
-            left: root.positionLeft ? 24 : 0
-            right: root.positionRight ? 24 : 0
-            top: root.positionTop ? 26 : 0
-            bottom: root.positionBottom ? 26 : 0
+            left: root.positionLeft && !root.lyricsFocus ? 24 : 0
+            right: root.positionRight && !root.lyricsFocus ? 24 : 0
+            top: root.positionTop && !root.lyricsFocus ? 26 : 0
+            bottom: root.positionBottom && !root.lyricsFocus ? 26 : 0
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            visible: root.lyricsFocus
+            property color backdrop: root.playerAccent
+            Behavior on backdrop { enabled: ValoraMotion.panelMotionEnabled; ColorAnimation { duration: 650 } }
+            id: songBackground
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.tint("#10121b", Qt.alpha(songBackground.backdrop, 0.33))
+                }
+                GradientStop { position: 1; color: "#090a12" }
+            }
+        }
+
+        ValoraSpectrum {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 8
+            width: Math.min(320, parent.width / 2)
+            height: 22
+            color: root.playerAccent
+            active: panelWindow.visible && root.lyricsFocus && ValoraMedia.isPlaying
+                && ValoraMotion.panelTransformEnabled && !ValoraState.screenLocked
         }
 
         ValoraSurface {
@@ -188,7 +213,9 @@ Scope {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: root.lyricsFocus ? 6 : 9
+                anchors.margins: root.lyricsFocus ? 32 : 9
+                anchors.leftMargin: root.lyricsFocus ? Math.max(20, parent.width * 0.14) : 9
+                anchors.rightMargin: anchors.leftMargin
                 spacing: root.lyricsOpen && !root.lyricsFocus ? 7 : 0
 
                 ValoraMediaLyricsStage {
@@ -197,6 +224,7 @@ Scope {
                     Layout.fillHeight: true
                     visible: root.lyricsOpen
 
+                    playbackPosition: root.lyricsOpen && ValoraLyrics.syncedAvailable ? ValoraMedia.position : 0
                     focusMode: root.lyricsFocus
                     artUrl: ValoraMedia.artUrl
                     accent: root.playerAccent

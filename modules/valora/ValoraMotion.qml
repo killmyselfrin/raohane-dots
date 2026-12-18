@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import Quickshell.Services.UPower
 import qs.modules.valora.services
 
 QtObject {
@@ -22,7 +23,9 @@ QtObject {
     // transforms while still allowing cheap visual feedback to remain useful.
     // Scene cadence does not alter this threshold; Gaming's Game Mode remains
     // responsible for disabling expensive transforms where appropriate.
-    readonly property bool transformMotionEnabled: motionScale > 0.05
+    readonly property bool conserving: UPower.onBattery && UPower.displayDevice.ready
+        && UPower.displayDevice.percentage <= 0.20
+    readonly property bool transformMotionEnabled: motionScale > 0.05 && !conserving && !ValoraPerformance.gameModeActive
 
     readonly property int micro: Math.max(0, Math.round(ValoraTheme.animationFast * sceneDurationFactor))
     readonly property int standard: Math.max(0, Math.round(ValoraTheme.animationDuration * sceneDurationFactor))

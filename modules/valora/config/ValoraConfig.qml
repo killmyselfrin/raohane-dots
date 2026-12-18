@@ -12,6 +12,23 @@ Singleton {
     readonly property string configDirectory: ValoraPaths.configDirectory
     readonly property string filePath: ValoraPaths.nativeConfigFile
 
+    // Keep only one edit in memory. Never undo over a later external change.
+    property var lastControlEdit: null
+    function undoControlEdit(): void {
+        const edit = lastControlEdit
+        lastControlEdit = null
+        if (!edit) return
+        const current = edit.style ? root.style[edit.key] : root[edit.key]
+        if (current !== edit.after) return
+        if (edit.style) {
+            const next = Object.assign({}, root.style)
+            next[edit.key] = edit.before
+            root.style = root.sanitizeStyle(next)
+        } else {
+            root[edit.key] = edit.before
+        }
+    }
+
     property bool ready: false
     property bool loading: false
     property bool writing: false
@@ -21,7 +38,6 @@ Singleton {
     property string lastHyprlandSignature: ""
 
     property string wallpaperPath: ""
-    property string lockWallpaperPath: ""
     property string wallpaperDirectory: ""
     property bool wallpaperPreview: true
     property int wallpaperColumns: 4
@@ -46,6 +62,8 @@ Singleton {
     readonly property var wallpaperEffects: ["fade", "wipe", "circle", "dissolve", "wave", "lens", "blinds", "zoom", "swipe", "paint", "clock", "hex", "ink", "spiral", "curtain", "diamond", "tide", "petals", "prism", "ripple", "shutter", "rain"]
     property string wallpaperTransitionEffect: "fade"
     property real wallpaperDim: 0.06
+    property string lockStyle: "dashboard"
+    property bool lockPrivate: false
     property real lockWallpaperDim: 0.28
 
     property int overviewWorkspaceCount: 6
@@ -623,6 +641,20 @@ Singleton {
         return result
     }
 
+    // Only migrate retired files inside the bundled collection. Personal
+    // SVGs and external directories must survive a shell update unchanged.
+    function restoredWallpaper(value): string {
+        const path = String(value ?? "")
+        const prefix = ValoraPaths.bundledWallpaperDirectory + "/"
+        if (!path.startsWith(prefix))
+            return path
+        const local = path.slice(prefix.length)
+        if (/^(01-nocturne|02-cedar|03-solstice)\.svg$/.test(local)
+                || /^(anime|abstract)\/[0-9]{2}-[a-z0-9-]+\.svg$/.test(local))
+            return ValoraPaths.defaultWallpaperPath
+        return path
+    }
+
     function sanitizeWallpaperMonitors(value): var {
         const result = {}
         if (!value || typeof value !== "object" || Array.isArray(value))
@@ -631,7 +663,7 @@ Singleton {
             const path = String(value[name] ?? "")
             if (name.length > 0 && name.length < 128 && !["__proto__", "constructor", "prototype"].includes(name)
                     && path.startsWith("/") && path.length <= 4096)
-                result[name] = path
+                result[name] = root.restoredWallpaper(path)
         }
         return result
     }
@@ -691,7 +723,6 @@ Singleton {
             schemaVersion: root.schemaVersion,
             wallpaper: {
                 path: root.wallpaperPath,
-                lockPath: root.lockWallpaperPath,
                 directory: root.wallpaperDirectory,
                 preview: root.wallpaperPreview,
                 columns: root.wallpaperColumns,
@@ -712,6 +743,8 @@ Singleton {
                 transitionMode: root.wallpaperTransitionMode,
                 transitionEffect: root.wallpaperTransitionEffect,
                 dim: root.wallpaperDim,
+                lockStyle: root.lockStyle,
+                lockPrivate: root.lockPrivate,
                 lockDim: root.lockWallpaperDim
             },
             overview: {
@@ -905,8 +938,7 @@ Singleton {
         const animations = document?.animations ?? root.defaultAnimations()
         const style = document?.style ?? root.defaultStyle()
 
-        root.assignIfPresent(wallpaper, "path", value => root.wallpaperPath = String(value ?? ""))
-        root.assignIfPresent(wallpaper, "lockPath", value => root.lockWallpaperPath = String(value ?? ""))
+        root.assignIfPresent(wallpaper, "path", value => root.wallpaperPath = root.restoredWallpaper(value))
         root.assignIfPresent(wallpaper, "directory", value => root.wallpaperDirectory = String(value ?? ""))
         root.assignIfPresent(wallpaper, "preview", value => root.wallpaperPreview = Boolean(value))
         root.assignIfPresent(wallpaper, "columns", value => root.wallpaperColumns = Math.max(2, Math.min(8, Number(value) || 4)))
@@ -940,6 +972,9 @@ Singleton {
             root.wallpaperTransitionEffect = root.wallpaperEffects.includes(effect) ? effect : "fade"
         })
         root.assignIfPresent(wallpaper, "dim", value => root.wallpaperDim = Math.max(0, Math.min(0.8, Number(value) || 0)))
+        root.assignIfPresent(wallpaper, "lockStyle", value => root.lockStyle =
+            ["cinematic", "minimal"].includes(value) ? value : "dashboard")
+        root.assignIfPresent(wallpaper, "lockPrivate", value => root.lockPrivate = Boolean(value))
         root.assignIfPresent(wallpaper, "lockDim", value => root.lockWallpaperDim = Math.max(0, Math.min(0.9, Number(value) || 0)))
 
         root.assignIfPresent(overview, "workspaceCount", value => root.overviewWorkspaceCount = Math.max(2, Math.min(12, Number(value) || 6)))
@@ -967,7 +1002,7 @@ Singleton {
         root.assignIfPresent(bar, "verticalModules", value => root.barVerticalModuleLayout = root.sanitizeVerticalBarModuleLayout(value))
         root.assignIfPresent(bar, "stylePreset", value => {
             const requested = String(value ?? "floating")
-            root.barStylePreset = ["silk", "eclipse", "prism", "mosaic", "classic", "floating", "cinematic", "halo", "orbit", "ribbon", "ink", "islands", "compact", "panel", "pill", "flat", "custom"].includes(requested) ? requested : "floating"
+            root.barStylePreset = ["ether", "nova", "minimal", "silk", "eclipse", "prism", "mosaic", "classic", "floating", "cinematic", "halo", "orbit", "ribbon", "ink", "islands", "compact", "panel", "pill", "flat", "custom"].includes(requested) ? requested : "floating"
         })
         root.assignIfPresent(bar, "surfaceStyle", value => {
             const requested = String(value ?? "float")
@@ -1151,7 +1186,6 @@ Singleton {
     }
 
     onWallpaperPathChanged: scheduleSave()
-    onLockWallpaperPathChanged: scheduleSave()
     onWallpaperDirectoryChanged: scheduleSave()
     onWallpaperPreviewChanged: scheduleSave()
     onWallpaperColumnsChanged: scheduleSave()
@@ -1172,6 +1206,8 @@ Singleton {
     onWallpaperTransitionModeChanged: scheduleSave()
     onWallpaperTransitionEffectChanged: scheduleSave()
     onWallpaperDimChanged: scheduleSave()
+    onLockStyleChanged: scheduleSave()
+    onLockPrivateChanged: scheduleSave()
     onLockWallpaperDimChanged: scheduleSave()
     onOverviewWorkspaceCountChanged: scheduleSave()
     onOverviewColumnsChanged: scheduleSave()

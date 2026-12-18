@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "ClipboardPrivacy.js" as ClipboardPrivacy
 import Quickshell
 import Quickshell.Io
 
@@ -89,8 +90,11 @@ Singleton {
 
         if (trimmed.startsWith(":"))
             clipboardDelay.restart()
-        else
+        else {
+            clipboardDelay.stop()
+            clipboardReader.running = false
             root.clipboardEntries = []
+        }
     }
 
     function shellQuote(value): string {
@@ -396,8 +400,12 @@ Singleton {
                 type: qsTr("Clipboard"),
                 comment: entry.slice(0, 220),
                 execute: () => {
-                    const quoted = root.shellQuote(entry)
-                    Quickshell.execDetached(["bash", "-lc", `printf '%s\\n' ${quoted} | cliphist decode | wl-copy`])
+                    const historyId = ClipboardPrivacy.historyId(entry)
+                    if (historyId.length > 0) {
+                        Quickshell.execDetached(["bash", "-c",
+                            "cliphist list | awk -v id=\"$1\" '$1 == id {print; exit}' | cliphist decode | wl-copy",
+                            "valora", historyId])
+                    }
                 }
             }))
     }
@@ -460,7 +468,10 @@ Singleton {
     Process {
         id: clipboardReader
         stdout: StdioCollector {
-            onStreamFinished: root.clipboardEntries = text.split("\n").filter(line => line.trim().length > 0)
+            onStreamFinished: {
+                root.clipboardEntries = root.query.trim().startsWith(":")
+                    ? text.split("\n").filter(line => ClipboardPrivacy.safePreview(line)) : []
+            }
         }
     }
 }

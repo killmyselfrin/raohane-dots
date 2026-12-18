@@ -15,6 +15,19 @@ Scope {
     readonly property bool updaterAutomatic: ValoraUpdater.automaticUpdates
     Binding { target: ValoraFocusTime; property: "locked"; value: ValoraState.screenLocked }
 
+    Binding { target: ValoraNotifications; property: "focusActive"; value: ValoraState.focusDeadline > 0 }
+    Timer {
+        running: ValoraState.focusDeadline > 0
+        repeat: true
+        interval: 1000
+        onTriggered: {
+            if (Date.now() >= ValoraState.focusDeadline) {
+                ValoraState.focusDeadline = 0
+                ValoraState.focusRemaining = 1500
+            }
+        }
+    }
+
     Component.onCompleted: ValoraAutostart.runOnce()
 
     ValoraPanelLoader { component: ValoraRuntimeProbe {} }
@@ -40,11 +53,9 @@ Scope {
     ValoraPanelLoader { surfaceId: "radioPanel"; component: ValoraRadioPanel {} }
     ValoraPanelLoader { surfaceId: "settings"; component: ValoraSettings {} }
     ValoraPanelLoader { surfaceId: "displaySettings"; component: ValoraDisplaySettings {} }
-    ValoraPanelLoader { surfaceId: "welcome"; component: ValoraWelcome {} }
     ValoraPanelLoader { component: ValoraIntro {} }
     ValoraPanelLoader { component: ValoraNewYearCelebration {} }
     ValoraPanelLoader { component: ValoraLanguageWelcome {} }
-    ValoraPanelLoader { component: ValoraOnboarding {} }
     ValoraPanelLoader { surfaceId: "mediaOverlay"; component: ValoraMediaOverlay {} }
     ValoraPanelLoader { surfaceId: "calendar"; component: ValoraDayPanel {} }
     ValoraPanelLoader { surfaceId: "wallpaper"; component: ValoraWallpaperSelector {} }

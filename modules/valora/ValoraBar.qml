@@ -331,7 +331,7 @@ Scope {
                     height: visible ? barWindow.podHeight : 0
                     clip: true
                     surfaceRadius: barWindow.effectiveRadius
-                    opacity: barWindow.haloPreset ? 1 : ValoraConfig.barOpacity
+                    opacity: barWindow.haloPreset ? 1 : Math.max(0.90, ValoraConfig.barOpacity)
                     raised: !barWindow.chromaticFlowEnabled
                         && !barWindow.haloPreset && ValoraConfig.barShadow
                     transparentIdle: barWindow.chromaticFlowEnabled
@@ -419,7 +419,7 @@ Scope {
                     height: visible ? barWindow.podHeight + launcherExtension : 0
                     clip: true
                     surfaceRadius: barWindow.effectiveRadius
-                    opacity: barWindow.haloPreset ? 1 : ValoraConfig.barOpacity
+                    opacity: barWindow.haloPreset ? 1 : Math.max(0.90, ValoraConfig.barOpacity)
                     raised: !barWindow.chromaticFlowEnabled
                         && !barWindow.haloPreset && ValoraConfig.barShadow
                     transparentIdle: barWindow.chromaticFlowEnabled
@@ -505,7 +505,7 @@ Scope {
                     height: visible ? barWindow.podHeight : 0
                     clip: true
                     surfaceRadius: barWindow.effectiveRadius
-                    opacity: barWindow.haloPreset ? 1 : ValoraConfig.barOpacity
+                    opacity: barWindow.haloPreset ? 1 : Math.max(0.90, ValoraConfig.barOpacity)
                     raised: !barWindow.chromaticFlowEnabled
                         && !barWindow.haloPreset && ValoraConfig.barShadow
                     transparentIdle: barWindow.chromaticFlowEnabled
@@ -538,11 +538,15 @@ Scope {
 
                     RowLayout {
                         id: rightRow
-                        anchors {
-                            fill: parent
-                            leftMargin: barWindow.effectivePadding
-                            rightMargin: barWindow.effectivePadding
-                        }
+                        // Keep the outer controls inside the clip even with a
+                        // long SSID, large fonts or a crowded custom tray.
+                        anchors.right: parent.right
+                        anchors.rightMargin: barWindow.effectivePadding
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: parent.height
+                        width: implicitWidth
+                        transformOrigin: Item.Right
+                        scale: Math.min(1, Math.max(0.76, (parent.width - 2 * barWindow.effectivePadding) / Math.max(1, implicitWidth)))
                         spacing: barWindow.effectiveModuleSpacing
 
                         Repeater {

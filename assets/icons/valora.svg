@@ -1,11 +1,14 @@
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="Valora">
   <defs>
-    <linearGradient id="wing" x2="0.35" y2="1">
-      <stop stop-color="#92e5df"/><stop offset="1" stop-color="#9688f0"/>
+    <linearGradient id="sky" x2=".28" y2="1">
+      <stop stop-color="#bff9ef"/><stop offset=".58" stop-color="#82bcff"/><stop offset="1" stop-color="#afa3ff"/>
     </linearGradient>
-    <path id="half" d="M30 37C27 26 19 14 5 9Q2 8 3 14C4 27 9 35 21 36C9 39 10 54 16 54Q26 54 30 37Z"/>
+    <g id="wing">
+      <path d="M37 52C31 33 12 38 6 16Q3 5 14 10C29 16 39 29 37 52Z" fill="url(#sky)"/>
+      <path d="M33 48C23 37 8 40 14 57Q17 69 25 65L36 56Z" fill="#b9a6f6"/>
+      <path d="M14 18Q28 25 33 39Q22 32 14 18" fill="#fff" opacity=".58"/>
+      <circle cx="21" cy="54" r="3" fill="#f3edff"/>
+    </g>
   </defs>
-  <g fill="url(#wing)">
-    <use xlink:href="#half"/><use xlink:href="#half" transform="translate(64 0) scale(-1 1)"/>
-  </g>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(80 0) scale(-1 1)"/>
 </svg>

@@ -45,7 +45,7 @@ for path in "${required[@]}"; do
 done
 
 product_properties=(
-  wallpaperPath lockWallpaperPath wallpaperDirectory wallpaperPreview wallpaperColumns
+  wallpaperPath wallpaperDirectory wallpaperPreview wallpaperColumns
   wallpaperChangeInterval wallpaperHideWhenFullscreen wallpaperTransitionDuration wallpaperDim lockWallpaperDim
   overviewWorkspaceCount overviewColumns dockEnabled dockAutoHide dockPinned dockExclusiveZone dockHeight dockIconSize
   dockBottomMargin dockPinnedApps barBottom barVertical barAutoHide barAutoHidePushWindows barShowOnSuper
@@ -101,7 +101,7 @@ for registration in \
 done
 rg -q 'ValoraSurface[[:space:]]*\{' "$launcher" || fail 'active Launcher is not consuming Valora common widgets'
 
-for surface_id in launcher wallpaper overview controlCenter overlay screenTranslator settings displaySettings welcome session taskManager desktopMenu mediaOverlay regionSelector osk osd; do
+for surface_id in launcher wallpaper overview controlCenter overlay screenTranslator settings displaySettings session taskManager desktopMenu mediaOverlay regionSelector osk osd; do
   rg -q "\"${surface_id}\"[[:space:]]*:" "$surface_registry" || fail "surface registry lost product surface: $surface_id"
 done
 for contract in primarySurfaceIds transientSurfaceIds actionAliases normalizeId definition stateProperty isPrimary isTransient; do

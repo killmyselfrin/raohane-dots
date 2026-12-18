@@ -11,7 +11,17 @@ ValoraSurface {
     // their original material and urgent state emphasis.
     property bool chromaticBackground: false
     property bool integratedBackground: false
-    readonly property bool condensed: densityMode !== "full"
+    readonly property bool nova: ValoraConfig.barStylePreset === "nova"
+    readonly property bool condensed: densityMode !== "full" || (nova && mediaMode && !trackPeek.running)
+    Timer { id: trackPeek; interval: 3400 }
+    Connections {
+        target: ValoraMedia
+        enabled: root.nova && root.visible
+        function onTitleChanged(): void {
+            if (ValoraMedia.title.length && !ValoraState.screenLocked)
+                trackPeek.restart()
+        }
+    }
     readonly property bool iconOnly: densityMode === "icon"
     readonly property var styleConfig: ValoraConfig.style ?? ({})
     readonly property real islandScale: Number(styleConfig.contextIslandScale ?? 1.0)

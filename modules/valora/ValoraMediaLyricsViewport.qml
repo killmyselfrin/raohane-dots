@@ -6,6 +6,7 @@ ListView {
     id: root
 
     property var lines: []
+    property real playbackPosition: 0
     property bool focusMode: false
     property int lineSize: 10
     property bool softenEdges: false
@@ -25,6 +26,10 @@ ListView {
     currentIndex: root.syncedAvailable ? root.syncedIndex : -1
     clip: true
     spacing: root.focusMode ? 9 : 4
+    topMargin: root.focusMode && root.syncedAvailable ? height / 2 : 0
+    bottomMargin: topMargin
+    onHeightChanged: Qt.callLater(() => root.centerCurrentLine(false))
+    onFocusModeChanged: Qt.callLater(() => root.centerCurrentLine(false))
     boundsBehavior: Flickable.StopAtBounds
     flickDeceleration: 2200
     cacheBuffer: root.focusMode ? height * 1.5 : 0
@@ -40,8 +45,8 @@ ListView {
             return
         }
 
-        const maxContentY = root.originY + Math.max(0, root.contentHeight - root.height)
-        const targetContentY = Math.max(root.originY, Math.min(maxContentY,
+        const maxContentY = root.originY + Math.max(0, root.contentHeight - root.height + root.bottomMargin)
+        const targetContentY = Math.max(root.originY - root.topMargin, Math.min(maxContentY,
             item.y + item.height / 2 - root.height / 2))
 
         if (animated && ValoraMotion.enabled) {
@@ -77,6 +82,7 @@ ListView {
         lineSize: root.lineSize
         lineData: modelData
         current: root.syncedAvailable && index === root.syncedIndex
+        playbackPosition: current ? root.playbackPosition : 0
         focusMode: root.focusMode
         seekEnabled: root.syncedAvailable
             && Number(modelData.time) >= 0

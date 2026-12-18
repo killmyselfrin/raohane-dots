@@ -91,7 +91,7 @@ Item {
             asynchronous: true
             sourceSize.width: 960
             fillMode: Image.PreserveAspectCrop
-            source: parent.visible ? ValoraConfig.lockWallpaperPath || ValoraConfig.wallpaperPath || ValoraPaths.defaultWallpaperUrl : ""
+            source: parent.visible ? ValoraConfig.wallpaperPath || ValoraPaths.defaultWallpaperUrl : ""
         }
         Rectangle {
             anchors.fill: parent
@@ -102,13 +102,13 @@ Item {
             spacing: 6
             ValoraIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "lock"
+                text: ValoraConfig.lockPrivate || ValoraConfig.lockStyle === "minimal" ? "shield" : "lock"
                 iconSize: 20
                 color: "white"
             }
             Text {
                 text: Qt.formatTime(new Date(), ValoraConfig.barClock24Hour ? "HH:mm" : "h:mm AP")
-                font.pixelSize: 40
+                font.pixelSize: ValoraConfig.lockStyle === "cinematic" ? 56 : 40
                 font.weight: Font.DemiBold
                 color: "white"
                 style: Text.Raised

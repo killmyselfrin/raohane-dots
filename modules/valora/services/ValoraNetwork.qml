@@ -140,8 +140,14 @@ Singleton {
         const command = ["nmcli", "--wait", "15", "device", "wifi", "connect", cleanSsid]
         const secret = String(password ?? "")
         if (secret.length > 0)
-            command.push("password", secret)
+            command.splice(1, 0, "--ask")
+        // Keep credentials out of argv and the process environment.
+        networkConnect.stdinEnabled = secret.length > 0
         networkConnect.exec(command)
+        if (secret.length > 0) {
+            networkConnect.write(secret + "\n")
+            networkConnect.stdinEnabled = false
+        }
     }
 
     function finishProbeCycle(): void {

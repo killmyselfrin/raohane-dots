@@ -104,7 +104,8 @@ for property_name in \
   sessionOpen osdOpen screenLocked superDown desktopMenuOpen; do
   rg -q "property bool ${property_name}:" "$state" || fail "ValoraState missing runtime property: $property_name"
 done
-rg -q 'property string wallpaperSelectorTarget:' "$state" || fail 'ValoraState missing wallpaper target routing property'
+if rg -q "wallpaperSelectorTarget|lockWallpaperPath" "$state" "$config"; then fail "Retired lock wallpaper override is still active"; fi
+rg -q "function wallpaperPathForScreen" "$config" || fail "Per-output wallpaper routing is missing"
 if rg -n '^[[:space:]]*property string settingsPage:|ValoraState\.settingsPage' modules/valora; then
   fail 'Settings page routing leaked back into global ValoraState'
 fi

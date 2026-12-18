@@ -7,8 +7,6 @@ import Quickshell.Io
 import qs.modules.valora.config
 import qs.modules.valora.services
 
-// Owns the ordering of shell intro and first-run setup. Welcome completion,
-// language selection and the optional guided tour remain separate state.
 Singleton {
     id: root
 
@@ -17,7 +15,6 @@ Singleton {
     property bool introSeen: false
     property bool introEnabled: true
     property bool started: false
-    property bool stateFileMissing: false
 
     readonly property string statePath: ValoraPaths.join(ValoraPaths.stateDirectory, "startup-v1.state")
 
@@ -29,12 +26,8 @@ Singleton {
 
     function tryStart(): void {
         if (!root.ready || root.started || !ValoraConfig.ready
-                || !ValoraI18n.ready || !ValoraOnboardingState.ready)
+                || !ValoraI18n.ready)
             return
-        if (root.stateFileMissing && ValoraOnboardingState.completed) {
-            root.introSeen = true
-            root.persist()
-        }
         root.started = true
         if (ValoraState.screenLocked) {
             root.waitingForUnlock = true
@@ -65,14 +58,6 @@ Singleton {
             root.introSeen = true
             root.persist()
         }
-        root.allowWelcome()
-    }
-
-    function allowWelcome(): void {
-        if (ValoraState.screenLocked)
-            return
-        ValoraOnboardingState.startupAllowed = true
-        ValoraOnboardingState.maybeShowWelcome()
     }
 
     function persist(): void {
@@ -89,8 +74,6 @@ Singleton {
     function replayIntro(): void {
         if (!root.started || ValoraState.screenLocked)
             return
-        ValoraOnboardingState.startupAllowed = false
-        ValoraState.setPrimaryOpen("welcome", false)
         root.introSeen = false
         root.persist()
         root.introVisible = true
@@ -126,7 +109,6 @@ Singleton {
         onLoaded: {
             if (!root.stateDirectoryReady)
                 return
-            root.stateFileMissing = false
             root.parseState(stateFile.text())
             root.ready = true
             root.tryStart()
@@ -134,9 +116,7 @@ Singleton {
         onLoadFailed: error => {
             if (!root.stateDirectoryReady)
                 return
-            if (error === FileViewError.FileNotFound)
-                root.stateFileMissing = true
-            else
+            if (error !== FileViewError.FileNotFound)
                 console.warn("[ValoraStartup] Could not read startup state:", error)
             root.parseState("")
             root.ready = true
@@ -150,10 +130,6 @@ Singleton {
     }
     Connections {
         target: ValoraI18n
-        function onReadyChanged(): void { root.tryStart() }
-    }
-    Connections {
-        target: ValoraOnboardingState
         function onReadyChanged(): void { root.tryStart() }
     }
     Connections {
@@ -188,8 +164,6 @@ Singleton {
                 root.waitingForUnlock = false
                 if (!root.introSeen && root.introEnabled)
                     root.presentIntroOrContinue()
-                else
-                    root.allowWelcome()
             }
         }
     }

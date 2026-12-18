@@ -62,7 +62,6 @@ Singleton {
     readonly property string notificationsFile: root.join(root.configDirectory, "notifications.json")
 
     readonly property string stateDirectory: root.join(root.stateRoot, "valora")
-    readonly property string welcomeStateFile: root.join(root.stateDirectory, "welcome-v2.state")
     readonly property string sceneStateFile: root.join(root.stateDirectory, "scenes.json")
     readonly property string cacheDirectory: root.join(root.cacheRoot, "valora")
     readonly property string wallpaperCacheDirectory: root.join(root.cacheDirectory, "wallpapers")

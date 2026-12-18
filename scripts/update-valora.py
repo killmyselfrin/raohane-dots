@@ -136,7 +136,7 @@ def _latest_revision() -> str:
                 revision = fields[0].lower()
                 if SHA_RE.fullmatch(revision):
                     return revision
-        last_error = "GitHub returned an invalid main revision"
+        last_error = "GitHub returned an invalid channel revision"
         if attempt < REVISION_ATTEMPTS:
             time.sleep(attempt)
 
@@ -419,11 +419,14 @@ def apply(revision: str) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Valora standalone updater")
+    parser.add_argument("--channel", choices=("main", "experimental"), default="main")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check")
     apply_parser = sub.add_parser("apply")
     apply_parser.add_argument("--revision", required=True)
     args = parser.parse_args()
+    global BRANCH
+    BRANCH = args.channel
 
     if args.command == "check":
         return check()
