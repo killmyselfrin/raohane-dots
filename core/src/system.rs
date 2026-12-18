@@ -86,12 +86,9 @@ impl System {
             .leases
             .lock()
             .map_err(|_| fdo::Error::Failed("sampling lease registry is unavailable".into()))?;
-        let grant = leases
-            .acquire(&owner, &group, interval_ms, std::time::Instant::now())
-            .map_err(|error| fdo::Error::Failed(error.to_string()))?;
-        let effective_interval_ms = leases.effective_interval(crate::leases::MetricGroup::Cpu);
-        drop(leases);
-        self.publish_sampling_plan(effective_interval_ms);
+        let result = leases.acquire(&owner, &group, interval_ms, std::time::Instant::now());
+        self.publish_sampling_plan(&leases);
+        let grant = result.map_err(|error| fdo::Error::Failed(error.to_string()))?;
         Ok((grant.lease_id, grant.effective_interval_ms))
     }
 
@@ -108,12 +105,9 @@ impl System {
             .leases
             .lock()
             .map_err(|_| fdo::Error::Failed("sampling lease registry is unavailable".into()))?;
-        let grant = leases
-            .renew(&owner, &lease_id, interval_ms, std::time::Instant::now())
-            .map_err(|error| fdo::Error::Failed(error.to_string()))?;
-        let effective_interval_ms = leases.effective_interval(crate::leases::MetricGroup::Cpu);
-        drop(leases);
-        self.publish_sampling_plan(effective_interval_ms);
+        let result = leases.renew(&owner, &lease_id, interval_ms, std::time::Instant::now());
+        self.publish_sampling_plan(&leases);
+        let grant = result.map_err(|error| fdo::Error::Failed(error.to_string()))?;
         Ok((grant.lease_id, grant.effective_interval_ms))
     }
 
@@ -129,12 +123,9 @@ impl System {
             .leases
             .lock()
             .map_err(|_| fdo::Error::Failed("sampling lease registry is unavailable".into()))?;
-        let released = leases
-            .release(&owner, &lease_id, std::time::Instant::now())
-            .map_err(|error| fdo::Error::Failed(error.to_string()))?;
-        let effective_interval_ms = leases.effective_interval(crate::leases::MetricGroup::Cpu);
-        drop(leases);
-        self.publish_sampling_plan(effective_interval_ms);
+        let result = leases.release(&owner, &lease_id, std::time::Instant::now());
+        self.publish_sampling_plan(&leases);
+        let released = result.map_err(|error| fdo::Error::Failed(error.to_string()))?;
         Ok(released)
     }
 
@@ -159,8 +150,17 @@ impl System {
         self.sampling_plan.subscribe()
     }
 
-    fn publish_sampling_plan(&self, interval_ms: Option<u32>) {
-        self.sampling_plan.send_replace(interval_ms);
+    // Publish while holding the registry lock so concurrent mutations cannot
+    // overwrite a newer plan. Unchanged intervals must not restart the timer.
+    fn publish_sampling_plan(&self, leases: &LeaseRegistry) {
+        let interval = leases.effective_interval(crate::leases::MetricGroup::Cpu);
+        self.sampling_plan.send_if_modified(|current| {
+            if *current == interval {
+                return false;
+            }
+            *current = interval;
+            true
+        });
     }
 
     /// Reads aggregate CPU counters from procfs without holding the lease lock.
@@ -177,9 +177,7 @@ impl System {
             .lock()
             .map_err(|_| "sampling lease registry is unavailable".to_owned())?;
         let removed = leases.remove_owner(owner);
-        let interval = leases.effective_interval(crate::leases::MetricGroup::Cpu);
-        drop(leases);
-        self.publish_sampling_plan(interval);
+        self.publish_sampling_plan(&leases);
         Ok(removed)
     }
 
@@ -194,9 +192,7 @@ impl System {
             .lock()
             .map_err(|_| "sampling lease registry is unavailable".to_owned())?;
         let expired = leases.expire(now);
-        let interval = leases.effective_interval(crate::leases::MetricGroup::Cpu);
-        drop(leases);
-        self.publish_sampling_plan(interval);
+        self.publish_sampling_plan(&leases);
         Ok(expired)
     }
 }
@@ -321,6 +317,27 @@ mod tests {
             disconnected_unique_owner("org.example.Client", true, false),
             None
         );
+    }
+
+    #[test]
+    fn unchanged_sampling_plan_does_not_notify_receivers() {
+        let system = super::System::default();
+        let mut plan = system.subscribe_sampling_plan();
+        let mut leases = system.leases.lock().unwrap();
+        let now = std::time::Instant::now();
+        leases.acquire(":1.42", "cpu", 500, now).unwrap();
+        system.publish_sampling_plan(&leases);
+        assert!(plan.has_changed().unwrap());
+        assert_eq!(*plan.borrow_and_update(), Some(500));
+
+        leases.acquire(":1.43", "cpu", 1_000, now).unwrap();
+        system.publish_sampling_plan(&leases);
+        assert!(!plan.has_changed().unwrap());
+
+        leases.remove_owner(":1.42");
+        system.publish_sampling_plan(&leases);
+        assert!(plan.has_changed().unwrap());
+        assert_eq!(*plan.borrow_and_update(), Some(1_000));
     }
 
     #[test]
