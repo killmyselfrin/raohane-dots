@@ -139,6 +139,12 @@ QtObject {
             title: qsTr("Lock screen"),
             description: qsTr("Preview the background without locking your session."),
             entries: [
+                { type: "choice", key: "lockStyle", label: qsTr("Lock layout"), detail: qsTr("Use the desktop wallpaper on each display"), options: [
+                    { label: qsTr("Dashboard"), value: "dashboard" },
+                    { label: qsTr("Cinematic"), value: "cinematic" },
+                    { label: qsTr("Minimal"), value: "minimal" }
+                ] },
+                { type: "toggle", key: "lockPrivate", label: qsTr("Private lock screen"), detail: qsTr("Hide profile, location, apps and media while locked") },
                 { type: "number", key: "lockWallpaperDim", label: qsTr("Dimming"), detail: qsTr("Darken the background behind the clock"), min: 0, max: 0.9, step: 0.05 }
             ]
         },

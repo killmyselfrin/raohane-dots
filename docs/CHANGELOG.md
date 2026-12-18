@@ -1,5 +1,12 @@
 # Valora changelog
 
+## 2.0.0-dev — Éther
+
+- Add four panel designs, a private lock layout switch, fullscreen timed lyrics and optional CAVA output.
+- Keep per-monitor wallpapers across locking, simplify first run and group routine settings.
+- Integrate the focus timer with notifications, filter common secret previews and remove credentials from Wi-Fi command arguments.
+- Bundle attributed wallpapers, add an experimental update channel and include a draft Arch package.
+
 ## 1.3.0-dev — Media experience
 
 - Start the 1.3 feature cycle from stable 1.2.1 with a dedicated media/player redesign instead of extending the old stacked-card composition.

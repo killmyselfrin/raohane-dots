@@ -17,7 +17,10 @@ Item {
     property date now: new Date()
     property bool entered: false
 
-    readonly property bool compact: width < 920 || height < 650
+    readonly property bool cinema: ValoraConfig.lockStyle === "cinematic"
+    readonly property bool minimal: ValoraConfig.lockStyle === "minimal"
+    readonly property bool privateMode: ValoraConfig.lockPrivate || minimal
+    readonly property bool compact: privateMode || cinema || width < 920 || height < 650
     readonly property bool motionAllowed: ValoraMotion.transformMotionEnabled
         && !ValoraPerformance.gameModeActive
     property string outputName: ""
@@ -67,7 +70,7 @@ Item {
     Image {
         anchors.fill: parent
         layer.enabled: !ValoraPerformance.gameModeActive && GraphicsInfo.api !== GraphicsInfo.Software
-        layer.effect: MultiEffect { blurEnabled: true; blur: 0.46; blurMax: 36 }
+        layer.effect: MultiEffect { blurEnabled: true; blur: root.cinema ? 0.12 : 0.46; blurMax: 36 }
         source: root.videoWallpaper ? root.poster : ValoraPaths.fileUrl(root.wallpaperSource)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
@@ -164,9 +167,9 @@ Item {
         id: stage
         anchors.centerIn: parent
         width: Math.min(root.width - 36, root.compact ? 410 : 1216)
-        height: root.compact ? Math.max(168, Math.min(460, root.height - 112)) : Math.min(520, root.height - 132)
+        height: root.compact ? Math.max(168, Math.min(root.minimal ? 298 : 460, root.height - 112)) : Math.min(520, root.height - 132)
         radius: 28
-        color: Qt.alpha(ValoraTheme.surfaceDeep, 0.94)
+        color: Qt.alpha(ValoraTheme.surfaceDeep, root.cinema ? 0.75 : 0.94)
         border.color: ValoraTheme.borderStrong
         opacity: root.entered ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: ValoraMotion.mediumDuration } }
@@ -323,7 +326,7 @@ Item {
             width: root.compact ? stage.width - 36 : (stage.width - 100) / 3
             spacing: 12
             Rectangle {
-                visible: stage.height >= 368
+                visible: stage.height >= 368 && !root.minimal
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: Math.min(142, stage.height - 263)
                 Layout.preferredHeight: Layout.preferredWidth
@@ -334,7 +337,7 @@ Item {
                     id: avatar
                     anchors.fill: parent
                     anchors.margins: 4
-                    source: ValoraPaths.fileUrl(ValoraConfig.profileAvatarPath)
+                    source: root.privateMode ? "" : ValoraPaths.fileUrl(ValoraConfig.profileAvatarPath)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     layer.enabled: status === Image.Ready
@@ -347,7 +350,7 @@ Item {
                     width: 154
                     height: 138
                     scale: parent.width / 212
-                    flutter: arrival.running
+                    flutter: arrival.running || (root.motionAllowed && root.context.currentText.length > 0)
                     Timer {
                         id: arrival
                         running: root.entered && root.motionAllowed && avatar.status !== Image.Ready
@@ -359,7 +362,7 @@ Item {
                 Layout.alignment: Qt.AlignHCenter
                 visible: stage.height >= 240
                 text: Qt.formatTime(root.now, "HH:mm")
-                font.pixelSize: 42; font.weight: Font.DemiBold
+                font.pixelSize: root.cinema && stage.height >= 420 ? 66 : 42; font.weight: root.cinema ? Font.Light : Font.DemiBold
             }
             Caption {
                 visible: stage.height >= 280
@@ -368,6 +371,7 @@ Item {
                 color: ValoraTheme.textMuted
             }
             RowLayout {
+                visible: !root.privateMode
                 Layout.fillWidth: true
                 Tile {
                     Layout.fillWidth: true; Layout.preferredWidth: 1; Layout.preferredHeight: 38

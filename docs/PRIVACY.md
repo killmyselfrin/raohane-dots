@@ -23,3 +23,10 @@ Wi-Fi credentials go to nmcli over standard input when a password is entered.
 NetworkManager may save credentials according to its connection settings.
 Do not share config, clipboard databases, screenshots or logs without checking
 for personal information. See [security reporting](../.github/SECURITY.md).
+
+Use the private lock layout to hide identifying details on the lock dashboard.
+Clipboard search excludes some common token formats, private key headers and
+short numeric codes. This is a display filter. It cannot recognize every secret
+or prevent an external clipboard manager from recording it. If installed,
+CAVA reads the local PulseAudio output monitor for fullscreen lyrics. It
+runs only during playback while visual motion is enabled and Valora is unlocked.

@@ -12,6 +12,23 @@ Singleton {
     readonly property string configDirectory: ValoraPaths.configDirectory
     readonly property string filePath: ValoraPaths.nativeConfigFile
 
+    // Keep only one edit in memory. Never undo over a later external change.
+    property var lastControlEdit: null
+    function undoControlEdit(): void {
+        const edit = lastControlEdit
+        lastControlEdit = null
+        if (!edit) return
+        const current = edit.style ? root.style[edit.key] : root[edit.key]
+        if (current !== edit.after) return
+        if (edit.style) {
+            const next = Object.assign({}, root.style)
+            next[edit.key] = edit.before
+            root.style = root.sanitizeStyle(next)
+        } else {
+            root[edit.key] = edit.before
+        }
+    }
+
     property bool ready: false
     property bool loading: false
     property bool writing: false
@@ -45,6 +62,8 @@ Singleton {
     readonly property var wallpaperEffects: ["fade", "wipe", "circle", "dissolve", "wave", "lens", "blinds", "zoom", "swipe", "paint", "clock", "hex", "ink", "spiral", "curtain", "diamond", "tide", "petals", "prism", "ripple", "shutter", "rain"]
     property string wallpaperTransitionEffect: "fade"
     property real wallpaperDim: 0.06
+    property string lockStyle: "dashboard"
+    property bool lockPrivate: false
     property real lockWallpaperDim: 0.28
 
     property int overviewWorkspaceCount: 6
@@ -724,6 +743,8 @@ Singleton {
                 transitionMode: root.wallpaperTransitionMode,
                 transitionEffect: root.wallpaperTransitionEffect,
                 dim: root.wallpaperDim,
+                lockStyle: root.lockStyle,
+                lockPrivate: root.lockPrivate,
                 lockDim: root.lockWallpaperDim
             },
             overview: {
@@ -951,6 +972,9 @@ Singleton {
             root.wallpaperTransitionEffect = root.wallpaperEffects.includes(effect) ? effect : "fade"
         })
         root.assignIfPresent(wallpaper, "dim", value => root.wallpaperDim = Math.max(0, Math.min(0.8, Number(value) || 0)))
+        root.assignIfPresent(wallpaper, "lockStyle", value => root.lockStyle =
+            ["cinematic", "minimal"].includes(value) ? value : "dashboard")
+        root.assignIfPresent(wallpaper, "lockPrivate", value => root.lockPrivate = Boolean(value))
         root.assignIfPresent(wallpaper, "lockDim", value => root.lockWallpaperDim = Math.max(0, Math.min(0.9, Number(value) || 0)))
 
         root.assignIfPresent(overview, "workspaceCount", value => root.overviewWorkspaceCount = Math.max(2, Math.min(12, Number(value) || 6)))
@@ -978,7 +1002,7 @@ Singleton {
         root.assignIfPresent(bar, "verticalModules", value => root.barVerticalModuleLayout = root.sanitizeVerticalBarModuleLayout(value))
         root.assignIfPresent(bar, "stylePreset", value => {
             const requested = String(value ?? "floating")
-            root.barStylePreset = ["silk", "eclipse", "prism", "mosaic", "classic", "floating", "cinematic", "halo", "orbit", "ribbon", "ink", "islands", "compact", "panel", "pill", "flat", "custom"].includes(requested) ? requested : "floating"
+            root.barStylePreset = ["ether", "nova", "minimal", "silk", "eclipse", "prism", "mosaic", "classic", "floating", "cinematic", "halo", "orbit", "ribbon", "ink", "islands", "compact", "panel", "pill", "flat", "custom"].includes(requested) ? requested : "floating"
         })
         root.assignIfPresent(bar, "surfaceStyle", value => {
             const requested = String(value ?? "float")
@@ -1182,6 +1206,8 @@ Singleton {
     onWallpaperTransitionModeChanged: scheduleSave()
     onWallpaperTransitionEffectChanged: scheduleSave()
     onWallpaperDimChanged: scheduleSave()
+    onLockStyleChanged: scheduleSave()
+    onLockPrivateChanged: scheduleSave()
     onLockWallpaperDimChanged: scheduleSave()
     onOverviewWorkspaceCountChanged: scheduleSave()
     onOverviewColumnsChanged: scheduleSave()

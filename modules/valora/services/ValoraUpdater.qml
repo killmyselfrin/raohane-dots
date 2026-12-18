@@ -28,7 +28,18 @@ Singleton {
     readonly property string currentShortRevision: root.currentRevision.length >= 7 ? root.currentRevision.slice(0, 7) : root.currentRevision
     readonly property string latestShortRevision: root.latestRevision.length >= 7 ? root.latestRevision.slice(0, 7) : root.latestRevision
 
+    function setExperimental(value: bool): void {
+        if (!root.preferenceReady || root.checking || root.applying) return
+        root.automaticUpdates = false
+        root.channel = value ? "experimental" : "main"
+        root.updateAvailable = false
+        root.latestRevision = ""
+        preferenceFile.setText(value ? "experimental\n" : "manual\n")
+        root.checkNow(false)
+    }
+
     function setAutomaticUpdates(value: bool): void {
+        if (root.channel !== "main") return
         root.automaticUpdates = value
         if (root.preferenceReady)
             preferenceFile.setText(value ? "automatic\n" : "manual\n")
@@ -59,6 +70,7 @@ Singleton {
             `--unit=valora-update-${transactionId}`,
             "python3",
             root.updaterScript,
+            "--channel", root.channel,
             "apply",
             "--revision",
             root.latestRevision
@@ -109,6 +121,7 @@ Singleton {
 
         onLoaded: {
             root.preferenceReady = true
+            root.channel = preferenceFile.text().trim() === "experimental" ? "experimental" : "main"
             root.automaticUpdates = preferenceFile.text().trim() === "automatic"
         }
 
@@ -139,7 +152,7 @@ Singleton {
 
     Process {
         id: checkProcess
-        command: ["python3", root.updaterScript, "check"]
+        command: ["python3", root.updaterScript, "--channel", root.channel, "check"]
 
         stdout: StdioCollector {
             onStreamFinished: root.consumeCheckPayload(text)

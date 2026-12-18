@@ -1,11 +1,13 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "ValoraLyricTiming.js" as Timing
 
 ValoraSurface {
     id: root
 
     required property var lineData
+    property real playbackPosition: 0
     property bool current: false
     property bool focusMode: false
     property int lineSize: 10
@@ -46,7 +48,7 @@ ValoraSurface {
 
         ValoraMediaLyricEffect {
             anchors.fill: parent
-            lineText: lyricText.text
+            lineText: String(root.lineData?.text ?? "")
             lyricFont: lyricText.font
             active: root.current && root.lyricEffectActive
             focusMode: root.focusMode
@@ -64,12 +66,15 @@ ValoraSurface {
             leftMargin: root.focusMode ? 24 : 14
             rightMargin: root.focusMode ? 24 : 14
         }
-        textFormat: Text.PlainText
-        text: String(root.lineData?.text ?? "")
+        readonly property bool timed: root.current && (root.lineData?.words?.length ?? 0) > 0
+        textFormat: timed ? Text.StyledText : Text.PlainText
+        text: timed ? Timing.highlight(root.lineData, root.playbackPosition, root.accent.toString())
+                    : String(root.lineData?.text ?? "")
+        opacity: !root.focusMode || root.current ? 1 : 0.60
         color: root.focusMode
             ? (root.current ? root.focusActive : root.focusSecondary)
             : (root.current ? ValoraTheme.text : ValoraTheme.textMuted)
-        font.pixelSize: root.focusMode ? 15 : root.lineSize
+        font.pixelSize: root.focusMode ? Math.max(17, Math.min(34, width / 28)) : root.lineSize
         font.weight: root.current ? Font.DemiBold : root.focusMode ? Font.Medium : Font.Normal
         wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignHCenter

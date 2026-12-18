@@ -19,7 +19,7 @@ Item {
     readonly property bool desktopEditActive: root.shown && !ValoraState.screenLocked
         && ValoraState.desktopWidgetEditMode
         && ValoraState.desktopWidgetEditScreenName === root.monitorName
-    readonly property bool flying: root.shown && ValoraConfig.desktopWidgetVela
+    readonly property bool flying: root.shown && !ValoraState.screenLocked && ValoraConfig.desktopWidgetVela
         && !root.desktopEditActive && ValoraMotion.transformMotionEnabled
     Loader {
         active: root.flying
@@ -83,14 +83,23 @@ Item {
             }
 
             FrameAnimation {
-                running: sky.visible
-                onTriggered: sky.fly(Math.min(0.05, frameTime))
+                running: sky.visible && !perch.running
+                onTriggered: {
+                    sky.fly(Math.min(0.05, frameTime))
+                    if (sky.rest > 0 && Math.hypot(sky.vx, sky.vy) < 20)
+                        perch.start()
+                }
+            }
+            Timer {
+                id: perch
+                interval: 6000
+                onTriggered: sky.rest = 0
             }
             ValoraDesktopVelaWidget {
                 id: insect
                 width: 154
                 height: 138
-                flutter: true
+                flutter: !perch.running
                 airborne: true
                 gliding: sky.glide > 0
                 resting: sky.rest > 0

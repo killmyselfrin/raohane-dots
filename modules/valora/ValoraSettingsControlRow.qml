@@ -39,7 +39,15 @@ ValoraSurface {
         : entry.style ? ValoraConfig.style[entry.key] : ValoraConfig[entry.key]
 
     function writeValue(value): void {
-        if (!entry) return
+        if (!entry || value === root.currentValue) return
+        const prior = ValoraConfig.lastControlEdit
+        const now = Date.now()
+        const sameGesture = entry.type === "number" && prior?.key === entry.key
+            && prior.after === root.currentValue && now - prior.time < 450
+        ValoraConfig.lastControlEdit = {
+            key: entry.key, style: Boolean(entry.style), time: now,
+            before: sameGesture ? prior.before : root.currentValue, after: value
+        }
         if (entry.style) {
             const next = Object.assign({}, ValoraConfig.style)
             next[entry.key] = value

@@ -168,6 +168,8 @@ Scope {
         }
 
         function dismissVisual(): void {
+            if (ValoraSearch.query.trim().startsWith(":"))
+                ValoraSearch.query = ""
             launcherSurface.entered = false
             ValoraFocusGrab.removeDismissable(panelWindow)
             closeHold.restart()

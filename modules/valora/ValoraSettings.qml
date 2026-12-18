@@ -228,6 +228,18 @@ Scope {
                 onDoubleClicked: { workspace.dx = 0; workspace.dy = 0 }
             }
 
+            ValoraIconButton {
+                z: 50
+                anchors { top: parent.top; right: parent.right; topMargin: 17; rightMargin: 52 }
+                buttonSize: 28
+                iconSize: 16
+                icon: "undo"
+                Accessible.name: qsTr("Undo last control change")
+                transparentIdle: true
+                enabled: ValoraConfig.lastControlEdit !== null
+                onClicked: ValoraConfig.undoControlEdit()
+            }
+
             ValoraSettingsSearch {
                 id: settingsSearch
                 visible: true
@@ -239,7 +251,7 @@ Scope {
                     top: parent.top
                     right: parent.right
                     topMargin: 15
-                    rightMargin: 58
+                    rightMargin: 92
                 }
                 opacity: workspace.entered ? 1 : 0
 

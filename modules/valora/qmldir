@@ -117,6 +117,7 @@ ValoraBackupSettings 1.0 ValoraBackupSettings.qml
 ValoraHyprlandPreferences 1.0 ValoraHyprlandPreferences.qml
 ValoraPreferencesHub 1.0 ValoraPreferencesHub.qml
 ValoraMediaOverlay 1.0 ValoraMediaOverlay.qml
+ValoraSpectrum 1.0 ValoraSpectrum.qml
 ValoraMediaStudio 1.0 ValoraMediaStudio.qml
 ValoraMediaPlayerHud 1.0 ValoraMediaPlayerHud.qml
 ValoraMediaLyricLine 1.0 ValoraMediaLyricLine.qml

@@ -105,6 +105,16 @@ ValoraSurface {
             Item { Layout.fillWidth: true }
 
             ActionButton {
+                icon: active ? "timer_off" : "timer"
+                active: ValoraNotifications.focusActive
+                tooltip: active ? qsTr("End focus") : qsTr("Focus for 25 minutes")
+                onTriggered: {
+                    ValoraState.focusRemaining = 1500
+                    ValoraState.focusDeadline = active ? 0 : Date.now() + 1500000
+                }
+            }
+
+            ActionButton {
                 icon: ValoraNotifications.silent ? "notifications_off" : "notifications_active"
                 active: ValoraNotifications.silent
                 tooltip: ValoraNotifications.silent

@@ -1,6 +1,6 @@
 # Valora roadmap — stabilization and design polish
 
-This document tracks stabilization and product work for the current `1.3.0-dev`
+This document tracks stabilization and product work for the current `2.0.0-dev`
 development line. `VERSION` is authoritative; see [CHANGELOG](CHANGELOG.md)
 for the committed feature history. The development build is not a validated
 stable release.

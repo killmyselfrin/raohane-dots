@@ -89,8 +89,11 @@ Singleton {
 
         if (trimmed.startsWith(":"))
             clipboardDelay.restart()
-        else
+        else {
+            clipboardDelay.stop()
+            clipboardReader.running = false
             root.clipboardEntries = []
+        }
     }
 
     function shellQuote(value): string {
@@ -384,6 +387,15 @@ Singleton {
         }]
     }
 
+    // Exclude common secret formats before exposing any preview to QML.
+    // The external cliphist store still belongs to the user.
+    function safePreview(entry: string): bool {
+        const value = entry.replace(/^\d+\s+/, "").trim()
+        return /^\d+\s/.test(entry) && value.length > 0
+            && !/^(?:\d[ -]?){4,8}$/.test(value)
+            && !/(?:password|passphrase|пароль|secret|api[_-]?key|token)\s*[:=]|bearer\s+|-----BEGIN .*PRIVATE KEY|github_pat_|gh[pousr]_|sk-[A-Za-z0-9_-]{16,}/i.test(value)
+    }
+
     function clipboardResults(needle: string): var {
         return root.clipboardEntries
             .filter(entry => needle.length === 0 || root.normalized(entry).includes(needle))
@@ -396,8 +408,9 @@ Singleton {
                 type: qsTr("Clipboard"),
                 comment: entry.slice(0, 220),
                 execute: () => {
-                    const quoted = root.shellQuote(entry)
-                    Quickshell.execDetached(["bash", "-lc", `printf '%s\\n' ${quoted} | cliphist decode | wl-copy`])
+                    const id = entry.match(/^\d+/)?.[0]
+                    if (id)
+                        Quickshell.execDetached(["bash", "-c", 'cliphist list | awk -v id="$1" \'$1 == id {print; exit}\' | cliphist decode | wl-copy', "valora", id])
                 }
             }))
     }
@@ -460,7 +473,8 @@ Singleton {
     Process {
         id: clipboardReader
         stdout: StdioCollector {
-            onStreamFinished: root.clipboardEntries = text.split("\n").filter(line => line.trim().length > 0)
+            onStreamFinished: root.clipboardEntries = root.query.trim().startsWith(":")
+                ? text.split("\n").filter(line => root.safePreview(line)) : []
         }
     }
 }

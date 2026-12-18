@@ -8,6 +8,27 @@ A Quickshell desktop for **Hyprland**. Match the interface to your wallpaper, pl
 
 [English](README.md) · [Русский](docs/README.ru.md) · [Installation](#installation) · [Music player](#music-player) · [Documentation](#documentation)
 
+**Éther · 2.0 development preview** · [Watch the 12-second desktop tour](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-Ether.mp4)
+
+The tour uses a Sway test session with sample weather and lyrics. Valora targets Hyprland. The wallpaper is Ian Hex’s [Evening Glow](assets/wallpapers/catalog.json), LGPLv3.
+
+</div>
+
+### Try Éther
+
+- Open **Bar & Dock** to compare Éther, Silk, Nova and Minimal. Nova expands on track changes. Existing layouts stay untouched until you select a preset.
+- Choose **Dashboard**, **Cinematic** or **Minimal** under Lock screen. Private mode omits the profile, weather, app names and media. Use **More settings** to show every page.
+- Start a 25-minute focus session from the notification header. The timer temporarily pauses popups and preserves your manual Do Not Disturb preference.
+- Open lyrics and select fullscreen. Click the view to exit. Local enhanced LRC files can highlight individual words. Optional CAVA uses the PulseAudio monitor during fullscreen playback.
+- **About** offers the main and experimental update channels. Experimental updates require manual approval. Switching channels turns off automatic installation.
+
+<details><summary>Test the Arch package locally</summary>
+
+The [PKGBUILD](install/aur/PKGBUILD) is a draft for local builds. Review it in a clean Arch environment, run `makepkg -si` from its directory, then run `valora-setup` as your regular user. The package installs the setup files. Each profile is managed separately by the installer.
+
+</details>
+
+<div align="center">
 [![Valora desktop, lyrics and wallpaper transitions](assets/showcase/valora/preview.gif)](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-After-Rain.mp4)
 
 **[▶ Watch Valora — After Rain with sound](https://raw.githubusercontent.com/killmyselfrin/Velora/main/docs/media/Valora-After-Rain.mp4)** · Staind — Raining Again · 0:57 · MP4 · 720p
@@ -229,7 +250,7 @@ For existing Arch installations without Matugen, run `sudo pacman -S --needed ma
 
 ## Project status and validation
 
-**Current source version:** `1.3.0-dev` ([VERSION](VERSION)).
+**Current source version:** `2.0.0-dev` ([VERSION](VERSION)).
 
 Valora is actively developed. Automated audits validate source boundaries, configuration contracts, localization and selected integration invariants. They do **not** prove that every feature works correctly on every Hyprland/GPU combination.
 

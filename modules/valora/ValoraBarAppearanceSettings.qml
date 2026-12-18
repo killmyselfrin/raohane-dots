@@ -13,9 +13,9 @@ Item {
 
     readonly property var presets: [
         {
-            id: "silk", label: qsTr("Silk"), detail: qsTr("Three floating groups with a centered clock"),
-            surface: "float", group: "pills", height: 42, radius: 21,
-            opacity: 0.94, margin: 14, spacing: 6, padding: 10, background: true, shadow: true
+            id: "silk", label: qsTr("Silk"), detail: qsTr("A slim continuous panel"),
+            surface: "panel", group: "transparent", height: 38, radius: 0,
+            opacity: 0.92, margin: 0, spacing: 6, padding: 8, background: true, shadow: false
         },
         {
             id: "eclipse", label: qsTr("Eclipse"), detail: qsTr("A low profile bottom panel with central workspaces"),
@@ -31,6 +31,21 @@ Item {
             id: "mosaic", label: qsTr("Mosaic"), detail: qsTr("Compact modules with a two-line clock"),
             surface: "hug", group: "segmented", height: 44, radius: 7,
             opacity: 1, margin: 0, spacing: 5, padding: 6, background: true, shadow: false
+        },
+        {
+            id: "ether", label: "Éther", detail: qsTr("Floating glass with a centered clock"),
+            surface: "float", group: "pills", height: 46, radius: 23,
+            opacity: 0.92, margin: 16, spacing: 8, padding: 12, background: true, shadow: true
+        },
+        {
+            id: "nova", label: "Nova", detail: qsTr("Expand the island on track changes"),
+            surface: "float", group: "pills", height: 48, radius: 20,
+            opacity: 0.97, margin: 12, spacing: 6, padding: 9, background: true, shadow: true
+        },
+        {
+            id: "minimal", label: qsTr("Minimal"), detail: qsTr("Workspaces, clock and essential controls"),
+            surface: "panel", group: "transparent", height: 36, radius: 0,
+            opacity: 1, margin: 0, spacing: 4, padding: 5, background: true, shadow: false
         },
         {
             id: "classic", label: qsTr("Classic"), detail: qsTr("Calm edge-hugging groups with consistent spacing"),
@@ -168,6 +183,15 @@ Item {
             }[preset.id]
             ValoraConfig.barClockShowSeconds = false
             ValoraConfig.barClockDateFormat = "compact"
+        }
+        if (["ether", "nova", "minimal"].includes(preset.id)) {
+            ValoraConfig.barVertical = false
+            ValoraConfig.barBottom = false
+            ValoraConfig.barModuleLayout = {
+                ether: { left: ["launcher", "workspaces"], center: ["clock"], right: ["network", "bluetooth", "audio", "control"] },
+                nova: { left: ["launcher", "workspaces"], center: ["context"], right: ["audio", "clock", "control"] },
+                minimal: { left: ["workspaces"], center: ["clock"], right: ["audio", "control"] }
+            }[preset.id]
         }
         if (preset.id === "mosaic") {
             ValoraConfig.barVertical = false
