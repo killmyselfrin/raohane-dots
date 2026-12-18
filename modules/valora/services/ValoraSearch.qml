@@ -400,9 +400,12 @@ Singleton {
                 type: qsTr("Clipboard"),
                 comment: entry.slice(0, 220),
                 execute: () => {
-                    const id = entry.split("\t", 1)[0]
-                    if (/^\d+$/.test(id))
-                        Quickshell.execDetached(["bash", "-c", 'cliphist list | awk -v id="$1" \'$1 == id {print; exit}\' | cliphist decode | wl-copy', "valora", id])
+                    const historyId = ClipboardPrivacy.historyId(entry)
+                    if (historyId.length > 0) {
+                        Quickshell.execDetached(["bash", "-c",
+                            "cliphist list | awk -v id=\"$1\" '$1 == id {print; exit}' | cliphist decode | wl-copy",
+                            "valora", historyId])
+                    }
                 }
             }))
     }
@@ -465,8 +468,10 @@ Singleton {
     Process {
         id: clipboardReader
         stdout: StdioCollector {
-            onStreamFinished: root.clipboardEntries = root.query.trim().startsWith(":")
-                ? text.split("\n").filter(line => ClipboardPrivacy.safePreview(line)) : []
+            onStreamFinished: {
+                root.clipboardEntries = root.query.trim().startsWith(":")
+                    ? text.split("\n").filter(line => ClipboardPrivacy.safePreview(line)) : []
+            }
         }
     }
 }

@@ -10,3 +10,6 @@ for (const value of ["123456", "Password: example", "пароль=пример",
 assert.equal(preview("1\tЗаписаться к врачу"), true)
 assert.equal(preview("2\thttps://example.org"), true)
 assert.equal(preview("invalid"), false)
+const historyId = vm.runInNewContext(script + "\nhistoryId")
+assert.equal(historyId("42\tprivate text"), "42")
+assert.equal(historyId("nonnumeric\tprivate text"), "")
