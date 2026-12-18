@@ -21,7 +21,7 @@ assert 'compact: privateMode || cinema' in lock and lock.count('active: !root.co
 assert 'visible: !root.privateMode' in lock and 'source: root.privateMode ? ""' in lock
 assert 'popup: !root.popupInhibited' in (qml / 'services/ValoraNotifications.qml').read_text()
 assert 'root.silent || root.focusActive' in (qml / 'services/ValoraNotifications.qml').read_text()
-assert 'root.safePreview(line)' in (qml / 'services/ValoraSearch.qml').read_text()
+assert 'ClipboardPrivacy.safePreview(line)' in (qml / 'services/ValoraSearch.qml').read_text()
 for channel in ['main', 'experimental', 'other']:
     proc = subprocess.run([sys.executable, repo / 'scripts/update-valora.py', '--channel', channel,
                            'check', '--help'], capture_output=True)

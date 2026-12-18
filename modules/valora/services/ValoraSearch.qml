@@ -2,6 +2,7 @@ pragma Singleton
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "ClipboardPrivacy.js" as ClipboardPrivacy
 import Quickshell
 import Quickshell.Io
 
@@ -387,15 +388,6 @@ Singleton {
         }]
     }
 
-    // Exclude common secret formats before exposing any preview to QML.
-    // The external cliphist store still belongs to the user.
-    function safePreview(entry: string): bool {
-        const value = entry.replace(/^\d+\s+/, "").trim()
-        return /^\d+\s/.test(entry) && value.length > 0
-            && !/^(?:\d[ -]?){4,8}$/.test(value)
-            && !/(?:password|passphrase|пароль|secret|api[_-]?key|token)\s*[:=]|bearer\s+|-----BEGIN .*PRIVATE KEY|github_pat_|gh[pousr]_|sk-[A-Za-z0-9_-]{16,}/i.test(value)
-    }
-
     function clipboardResults(needle: string): var {
         return root.clipboardEntries
             .filter(entry => needle.length === 0 || root.normalized(entry).includes(needle))
@@ -408,8 +400,8 @@ Singleton {
                 type: qsTr("Clipboard"),
                 comment: entry.slice(0, 220),
                 execute: () => {
-                    const id = entry.match(/^\d+/)?.[0]
-                    if (id)
+                    const id = entry.split("\t", 1)[0]
+                    if (/^\d+$/.test(id))
                         Quickshell.execDetached(["bash", "-c", 'cliphist list | awk -v id="$1" \'$1 == id {print; exit}\' | cliphist decode | wl-copy', "valora", id])
                 }
             }))
@@ -474,7 +466,7 @@ Singleton {
         id: clipboardReader
         stdout: StdioCollector {
             onStreamFinished: root.clipboardEntries = root.query.trim().startsWith(":")
-                ? text.split("\n").filter(line => root.safePreview(line)) : []
+                ? text.split("\n").filter(line => ClipboardPrivacy.safePreview(line)) : []
         }
     }
 }
