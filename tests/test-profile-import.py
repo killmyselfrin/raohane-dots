@@ -38,4 +38,22 @@ with tempfile.TemporaryDirectory() as tmp:
     (target / "native.json").write_text("{}")
     api["migrate"](config, state, profile)
     assert (target / "native.json").read_text() == "{}"
+with tempfile.TemporaryDirectory() as tmp:
+    home = Path(tmp)
+    config, state = home / "config", home / "state"
+    old = config / "raohane"
+    module = config / "quickshell/raohane/modules/raohane"
+    unit = config / "systemd/user/raohane.service"
+    for folder in (old, module, unit.parent):
+        folder.mkdir(parents=True)
+    (old / "native.json").write_text('{"schemaVersion": 18, "language": "ru"}')
+    (module / "RaohaneDesktopWidgetHost.qml").touch()
+    start = f"ExecStart={home}/.local/bin/raohane run\n"
+    unit.write_text("Description=Custom user service\n" + start)
+    assert not api["managed_profile"](config, home)
+    unit.write_text("Description=Raohane shell for Hyprland\n" + start)
+    assert api["managed_profile"](config, home) == "raohane"
+    api["migrate"](config, state, "raohane")
+    assert (config / "valora/native.json").is_file()
+    assert (old / "native.json").is_file()
 print("Valora profile migration passed")

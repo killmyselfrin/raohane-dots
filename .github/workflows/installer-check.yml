@@ -5,6 +5,7 @@ on:
     paths:
       - "install-valora.sh"
       - 'install.sh'
+      - 'install-online.sh'
       - 'install/install-valora.sh'
       - 'install/bootstrap.sh'
       - 'install/menu.py'
@@ -19,6 +20,7 @@ on:
     paths:
       - "install-valora.sh"
       - 'install.sh'
+      - 'install-online.sh'
       - 'install/install-valora.sh'
       - 'install/bootstrap.sh'
       - 'install/menu.py'
@@ -45,6 +47,7 @@ jobs:
         run: |
           bash -n install/bootstrap.sh
           bash -n install.sh
+          bash -n install-online.sh
           bash -n install-valora.sh
           bash -n install/install-valora.sh
           bash -n scripts/hyprland-config-mode.sh

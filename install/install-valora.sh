@@ -569,7 +569,9 @@ lines = path.read_text(encoding="utf-8").splitlines()
 managed = {source_line, old_autostart, "# Valora shell"}
 previous = sys.argv[4]
 if previous:
-    managed.update({f"source = ~/.config/hypr/{previous}.conf", f"# {previous.capitalize()} shell"})
+    managed.update({f"source = ~/.config/hypr/{previous}.conf",
+                    f"source = ~/.config/hypr/{previous}-autostart.conf",
+                    f"# {previous.capitalize()} shell"})
 lines = [line for line in lines if line.strip() not in managed]
 content = "\n".join(lines).rstrip() + "\n\n# Valora shell\n" + source_line + "\n"
 tmp = path.with_suffix(path.suffix + ".tmp")

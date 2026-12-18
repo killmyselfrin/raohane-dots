@@ -7,12 +7,29 @@ import Quickshell.Wayland
 import qs.modules.valora.config
 import qs.modules.valora.models
 import qs.modules.valora.services
+import "ValoraPanelPlacement.js" as Placement
 
 Scope {
     id: root
 
     readonly property var focusedScreen: Quickshell.screens.find(screen => screen.name === Hyprland.focusedMonitor?.name)
         ?? Quickshell.screens[0]
+    readonly property var monitor: focusedScreen ? Hyprland.monitorFor(focusedScreen) : null
+    readonly property bool dockedToIsland: {
+        if (!focusedScreen || !ValoraState.barOpen || ValoraState.screenLocked)
+            return false
+        if (monitor?.activeWorkspace?.hasFullscreen && !monitor?.lastIpcObject?.specialWorkspace?.name)
+            return false
+        const screens = ValoraBarModuleRegistry.selectBarScreens(
+            Quickshell.screens, ValoraConfig.barScreenList, Hyprland.focusedMonitor?.name ?? "")
+        const center = ValoraBarModuleRegistry.sanitizeLayout(ValoraConfig.barModuleLayout, "horizontal").center
+        return screens.some(screen => screen.name === focusedScreen.name)
+            && Placement.launcherCanDock(ValoraConfig.barVertical, ValoraConfig.barBottom,
+                ValoraConfig.barSurfaceStyle, ValoraConfig.barStylePreset, ValoraConfig.barShowBackground, center)
+    }
+    readonly property real barScale: Number(ValoraConfig.style?.barScale ?? 1)
+    readonly property var dockGeometry: Placement.horizontalBar(ValoraConfig.barHeight,
+        barScale, ValoraConfig.barSurfaceStyle)
     readonly property bool browsing: ValoraSearch.query.trim().length === 0
     readonly property var results: {
         if (!browsing) return ValoraSearch.results.slice(0, ValoraConfig.launcherResults)
@@ -111,11 +128,15 @@ Scope {
 
         visible: heldVisible
         screen: root.focusedScreen
+        exclusionMode: root.dockedToIsland ? ExclusionMode.Ignore : ExclusionMode.Normal
         exclusiveZone: 0
-        implicitWidth: ValoraConfig.launcherWidth + 36
+        // Compositor blur follows the layer window, not the card's QML
+        // bounds. Keep those bounds identical so no blur spills onto the desktop.
+        implicitWidth: Math.max(1, Math.min(ValoraConfig.launcherWidth,
+            (root.focusedScreen?.width ?? 1024) - 2 * ValoraTheme.panelPadding))
         readonly property int usableHeight: Math.min(690,
             Math.max(0, (root.focusedScreen?.height ?? 768) - margins.top - ValoraTheme.panelPadding))
-        implicitHeight: Math.max(1, Math.min(usableHeight, launcherSurface.implicitHeight + 22))
+        implicitHeight: Math.max(1, Math.min(usableHeight, launcherSurface.implicitHeight))
         color: "transparent"
 
         WlrLayershell.namespace: "quickshell:valora-launcher"
@@ -124,12 +145,10 @@ Scope {
             ? WlrKeyboardFocus.Exclusive
             : WlrKeyboardFocus.None
 
-        anchors {
-            top: true
-            left: true
-            right: true
-        }
-        margins.top: ValoraTheme.barHeight + ValoraTheme.spacingSmall
+        // With only the top edge anchored, layer-shell centers horizontally.
+        anchors.top: true
+        margins.top: root.dockedToIsland ? root.dockGeometry.launcherTop
+            : ValoraTheme.barHeight + ValoraTheme.spacingSmall
 
         function present(): void {
             closeHold.stop()
@@ -187,12 +206,11 @@ Scope {
             id: launcherSurface
             property bool entered: false
 
-            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.fill: parent
             readonly property int inset: ValoraTheme.panelPadding + ValoraTheme.spacingTiny
-            readonly property int bodyBudget: Math.max(0, panelWindow.usableHeight - 22 - 2 * inset
+            readonly property int bodyBudget: Math.max(0, panelWindow.usableHeight - 2 * inset
                 - searchBar.implicitHeight - modeBar.implicitHeight - footer.implicitHeight - 3 * content.spacing)
 
-            width: Math.max(0, Math.min(ValoraConfig.launcherWidth, parent.width - 2 * ValoraTheme.panelPadding))
             implicitHeight: content.implicitHeight + 2 * inset
             surfaceRadius: ValoraTheme.radiusLarge
             raised: true
@@ -201,15 +219,15 @@ Scope {
             clip: true
             opacity: entered ? 1 : 0
 
-            transform: Translate {
-                y: launcherSurface.entered || !ValoraMotion.panelTransformEnabled ? 0 : -8
-                Behavior on y {
-                    enabled: ValoraMotion.panelTransformEnabled
-                    NumberAnimation {
-                        duration: launcherSurface.entered
-                            ? ValoraMotion.panelEnterDuration : ValoraMotion.panelExitDuration
-                        easing.type: launcherSurface.entered ? ValoraMotion.easeEnter : ValoraMotion.easeExit
-                    }
+            // Animate inside the tight layer bounds instead of translating
+            // the card outside the compositor's blur area.
+            scale: entered || !ValoraMotion.panelTransformEnabled ? 1 : 0.985
+            Behavior on scale {
+                enabled: ValoraMotion.panelTransformEnabled
+                NumberAnimation {
+                    duration: launcherSurface.entered
+                        ? ValoraMotion.panelEnterDuration : ValoraMotion.panelExitDuration
+                    easing.type: launcherSurface.entered ? ValoraMotion.easeEnter : ValoraMotion.easeExit
                 }
             }
 

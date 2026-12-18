@@ -206,6 +206,23 @@ rg -Fq 'chromaticBackground: root.chromaticBackground' "$module_host" \
 rg -Fq 'transparentIdle: (root.haloStyle || root.chromaticBackground || root.integratedBackground)' modules/valora/ValoraContextIsland.qml \
   || fail 'chromatic context island still masks the two-tone material'
 
+# Grouped pods own the backdrop for regular context content in all three zones.
+[[ "$(rg -Fc 'zoneBackgroundVisible: barWindow.zoneBackgroundVisible' "$bar")" -eq 2 ]] \
+  || fail 'one or more horizontal zones can draw an extra pill behind context'
+rg -Fq 'integratedBackground: !root.showBackground || root.zoneBackgroundVisible' "$module_host" \
+  || fail 'context does not reuse the visible pod backdrop'
+rg -Fq '&& !root.priorityMode' modules/valora/ValoraContextIsland.qml \
+  || fail 'shared backdrop suppressed priority context styling'
+
+rg -Fq 'zoneBackgroundVisible: centerIsland.ownsBackdrop' "$bar" \
+  || fail 'center context does not share the extending island backdrop'
+rg -Fq 'bottomMargin: centerIsland.launcherExtension' "$bar" \
+  || fail 'the extending island moves its controls'
+rg -Fq ': dockGeometry.baseHeight' "$bar" \
+  || fail 'the launcher extension changes the bar reservation'
+rg -Fq 'autoHide && (!normalReveal || !ValoraConfig.barAutoHidePushWindows)' "$bar" \
+  || fail 'opening the search can push windows on an auto-hidden bar'
+
 # The color field must actually travel: opposite hues swap their
 # positions halfway through the cycle; phase=1 returns to the identical
 # first frame for a seamless repeat. At no sampled point is the complete

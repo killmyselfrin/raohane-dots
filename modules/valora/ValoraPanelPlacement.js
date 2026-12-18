@@ -22,3 +22,23 @@ function systemPanel(screenWidth, screenHeight, vertical, barRight, barBottom, b
         enterY: vertical ? 0 : (barBottom ? 8 : -8)
     }
 }
+
+// Use the same logical coordinates for the top bar and the launcher layer.
+function horizontalBar(height, scale, surface) {
+    const podHeight = Math.max(34, Math.min(64, Math.round(height * scale)))
+    const outerGap = surface === "hug" || surface === "panel" ? 0 : 6
+    const baseHeight = Math.max(40, podHeight + 2 * outerGap)
+    const launcherStretch = 9
+    return {
+        podHeight: podHeight,
+        outerGap: outerGap,
+        baseHeight: baseHeight,
+        launcherStretch: launcherStretch,
+        launcherTop: Math.ceil(outerGap + (baseHeight + podHeight) / 2) + launcherStretch + 6
+    }
+}
+
+function launcherCanDock(vertical, bottom, surface, preset, showBackground, centeredModules) {
+    return !vertical && !bottom && surface !== "panel" && preset !== "halo"
+        && preset !== "orbit" && showBackground && centeredModules.includes("context")
+}
