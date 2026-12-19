@@ -67,6 +67,8 @@ The recording uses a test MPRIS player and original sample lyrics. The cover is 
 
 ## Settings and wallpapers
 
+Replay the butterfly intro from **Settings → About → Introduction → Show again**. The first-run animation settles into a still image and waits for a key or click.
+
 Drag the title to the left of the search box to move Settings. Double-click the title to recenter it. **More settings** reveals secondary pages. At the bottom of **Appearance → Window material**, choose Solid, Blur, Liquid glass, Satin or Prism. Adjust blur and tint, then tune refraction and highlights for glass. The effect samples the current monitor’s wallpaper only. Game Mode turns it off. Software rendering and power saving use a softened background without refraction.
 
 Under **Bar & Dock → Presets**, try **Silk** for floating groups, **Eclipse** for a bottom bar or **Prism** for separate tiles around the player. These presets change the module order.
@@ -87,6 +89,10 @@ For an existing Arch installation, add the same font families as the full instal
 sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jetbrains-mono ttf-lato ttf-roboto ttf-ubuntu-font-family \
   ttf-fira-code ttf-0xproto-nerd ttf-agave-nerd ttf-inconsolata-go-nerd ttf-daddytime-mono-nerd otf-comicshanns-nerd otf-opendyslexic-nerd
 ```
+
+## Optional Fish theme
+
+Valora Nocturne highlights commands, shortens paths and shows Git status, failed exit codes and slow command durations. Install Fish separately. Try the theme with `valora fish preview`, enable it with `valora fish enable` or remove it with `valora fish disable`. Open a new Fish session after changing it. The CLI manages a single link in Fish’s `conf.d` directory. It leaves `config.fish` and your login shell unchanged. A prompt defined later in your own config takes precedence.
 
 ## Widget editor
 

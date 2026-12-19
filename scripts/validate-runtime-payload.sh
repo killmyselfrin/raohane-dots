@@ -72,6 +72,7 @@ required=(
   panelFamilies/ValoraFamily.qml
   scripts/autostart.sh
   scripts/uninstall.py
+  scripts/valora-nocturne.fish
   scripts/lock-metrics.py
   scripts/install-deps.sh
   scripts/prune-runtime.sh

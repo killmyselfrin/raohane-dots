@@ -47,10 +47,10 @@ Window {
                 const layout = actions.children.find(child => child.objectName === "controlCenterLayout")
                 const settings = actions.children.find(child => child.objectName === "controlCenterSettings")
                 const power = actions.children.find(child => child.objectName === "controlCenterPower")
+                tile.check(!power, "duplicate power action in header")
                 tile.check(search.width >= 36, "search hit target")
-                tile.check(search.x + search.width <= layout.x && layout.x + layout.width <= settings.x
-                      && settings.x + settings.width <= power.x, "header actions overlap at " + header.width)
-                const right = power.mapToItem(header, power.width, power.height)
+                tile.check(search.x + search.width <= layout.x && layout.x + layout.width <= settings.x, "header actions overlap at " + header.width)
+                const right = settings.mapToItem(header, settings.width, settings.height)
                 tile.check(right.x <= header.width && right.y <= header.height, "header clipping at " + header.width)
                 const top = actions.mapToItem(header, 0, 0)
                 tile.check(header.width < 780 && !(header.drawer && header.width >= 340) ? top.y >= 38 : top.y < 38, "action row reflow at " + header.width)

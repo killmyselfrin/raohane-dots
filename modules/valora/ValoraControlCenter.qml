@@ -297,7 +297,6 @@ Scope {
 
                         onLauncherRequested: panelWindow.openSurface("launcher")
                         onSettingsRequested: panelWindow.openSurface("settings")
-                        onPowerRequested: powerStrip.focusActions()
                     }
 
                     GridLayout {

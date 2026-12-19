@@ -25,6 +25,11 @@ rg -Fq 'root.ready = true' "$i18n" || fail 'localization readiness is not publis
 if rg -ni '(<script|ShaderEffect|Infinite|https?://)' "$intro"; then
   fail 'startup intro must stay local, finite and shader-free'
 fi
+rg -Fq 'onClicked: root.dismiss()' "$intro" || fail 'intro cannot be dismissed by click'
+rg -Fq 'Keys.onPressed:' "$intro" || fail 'intro cannot be dismissed by key'
+if sed -n '/id: reveal/,/id: fade/p' "$intro" | rg -q 'finishIntro|dismiss\(|fade\.start'; then
+  fail 'intro exits on its own after the reveal'
+fi
 rg -Fq 'Click or press any key to continue' "$intro" || fail 'intro skip hint is missing'
 rg -Fq '!ValoraI18n.ready' "$startup" || fail 'intro must wait for localization'
 rg -Fq 'ValoraDesktopVelaWidget' "$intro" || fail 'missing animated butterfly'
