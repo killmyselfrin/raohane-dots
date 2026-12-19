@@ -14,7 +14,6 @@ Item {
     signal layoutRequested()
     signal launcherRequested()
     signal settingsRequested()
-    signal powerRequested()
 
     property bool drawer: false
     readonly property bool singleRow: drawer && width >= 340
@@ -212,14 +211,6 @@ Item {
                 icon: "settings"
                 Accessible.name: qsTr("Settings")
                 onClicked: root.settingsRequested()
-            }
-
-            HeaderButton {
-                objectName: "controlCenterPower"
-                icon: "power_settings_new"
-                emphasized: true
-                Accessible.name: qsTr("Power")
-                onClicked: root.powerRequested()
             }
         }
     }

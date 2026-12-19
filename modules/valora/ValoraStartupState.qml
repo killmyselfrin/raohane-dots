@@ -42,7 +42,6 @@ Singleton {
         if (!root.ready || !root.started || ValoraState.screenLocked)
             return
         if (root.introEnabled && !root.introSeen
-                && ValoraMotion.enabled && ValoraMotion.transformMotionEnabled
                 && !ValoraPerformance.gameModeActive) {
             root.introVisible = true
             return
@@ -131,24 +130,6 @@ Singleton {
     Connections {
         target: ValoraI18n
         function onReadyChanged(): void { root.tryStart() }
-    }
-    Connections {
-        target: ValoraMotion
-        function onEnabledChanged(): void {
-            if (root.introVisible && !ValoraMotion.enabled)
-                root.finishIntro()
-        }
-        function onTransformMotionEnabledChanged(): void {
-            if (root.introVisible && !ValoraMotion.transformMotionEnabled)
-                root.finishIntro()
-        }
-    }
-    Connections {
-        target: ValoraPerformance
-        function onGameModeActiveChanged(): void {
-            if (root.introVisible && ValoraPerformance.gameModeActive)
-                root.finishIntro()
-        }
     }
     Connections {
         target: ValoraState

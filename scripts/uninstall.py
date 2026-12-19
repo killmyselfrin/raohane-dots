@@ -31,6 +31,9 @@ def main():
     hypr = cfg / 'hypr'
     files = []
     changes = {}
+    fish = cfg / 'fish/conf.d/valora-nocturne.fish'
+    if fish.is_symlink() and fish.readlink() == runtime / 'scripts/valora-nocturne.fish':
+        files.append(fish)
 
     def owned(path, marker):
         if path.is_symlink():

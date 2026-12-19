@@ -243,6 +243,9 @@ for contract in \
     || fail "Control Center footer lost bounded compact layout: $contract"
 done
 
+if rg -q 'powerRequested|power_settings_new|controlCenterPower' "$control_header"; then
+  fail 'Control Center header duplicates the lower power actions'
+fi
 # Header/footer are presentation-only and emit intents back to the coordinator.
 for contract in \
   'required property string identityText' \
@@ -250,7 +253,7 @@ for contract in \
   'required property string dateText' \
   'signal launcherRequested\(\)' \
   'signal settingsRequested\(\)' \
-  'signal powerRequested\(\)'; do
+  'signal layoutRequested\(\)'; do
   rg -q "$contract" "$control_header" \
     || fail "Control Center header lost presentation contract: ${contract}"
 done
