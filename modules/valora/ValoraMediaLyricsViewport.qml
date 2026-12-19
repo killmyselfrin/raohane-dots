@@ -28,8 +28,9 @@ ListView {
     spacing: root.focusMode ? 9 : 4
     topMargin: root.focusMode && root.syncedAvailable ? height / 2 : 0
     bottomMargin: topMargin
-    onHeightChanged: Qt.callLater(() => root.centerCurrentLine(false))
-    onFocusModeChanged: Qt.callLater(() => root.centerCurrentLine(false))
+    Timer { id: recenter; interval: 0; onTriggered: root.centerCurrentLine(false) }
+    onHeightChanged: recenter.restart()
+    onFocusModeChanged: recenter.restart()
     boundsBehavior: Flickable.StopAtBounds
     flickDeceleration: 2200
     cacheBuffer: root.focusMode ? height * 1.5 : 0

@@ -117,6 +117,12 @@ Item {
         }
     }
 
+    function showFish(): void {
+        themeFlick.contentY = Math.max(0, Math.min(themeFlick.contentHeight - themeFlick.height,
+            fishCard.mapToItem(content, 0, 0).y - 16))
+        fishCard.forceActiveFocus()
+    }
+
     Flickable {
         id: themeFlick
         anchors.fill: parent
@@ -589,6 +595,11 @@ Item {
                             }
                         }
                     }
+                }
+                ValoraFishTheme {
+                    id: fishCard
+                    visible: root.appearanceOnly
+                    Layout.fillWidth: true
                 }
                 StyleToggle {
                     visible: root.appearanceOnly

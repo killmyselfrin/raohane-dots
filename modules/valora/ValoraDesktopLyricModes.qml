@@ -13,7 +13,7 @@ RowLayout {
         { key: "focus", icon: "center_focus_strong", title: qsTr("Focus"),
           detail: qsTr("Show one large line at a time.") },
         { key: "karaoke", icon: "mic", title: qsTr("Karaoke"),
-          detail: qsTr("Follow line progress and highlight words when timing is available.") }
+          detail: qsTr("Highlight words using their timestamps or estimate them from the line duration.") }
     ]
     readonly property var selected: options.find(option => option.key === ValoraConfig.widgetLyricMode) ?? options[0]
     readonly property string currentTitle: selected.title

@@ -16,7 +16,7 @@ Usage: valora <command> [args]
 Shell:
   run | start | stop | restart | status | logs
   uninstall | deinstall [--dry-run | --yes]
-  fish [preview|enable|disable]
+  fish [preview|enable|disable|status]
   launcher | control | settings | media | desktop | session | translate
   wallpaper [toggle|random]
   theme [list|import FILE|remove ID|export ID FILE]
@@ -533,35 +533,7 @@ recover_audio() {
 
 case "${1:-help}" in
   fish)
-    theme="$RUNTIME/scripts/valora-nocturne.fish"
-    link="$CONFIG_HOME/fish/conf.d/valora-nocturne.fish"
-    action="${2:-preview}"
-    if [[ "$action" != disable ]]; then
-      command -v fish >/dev/null || { echo 'Install fish first.' >&2; exit 1; }
-      [[ -f "$theme" ]] || { echo 'Missing Valora Fish theme.' >&2; exit 1; }
-    fi
-    case "$action" in
-      preview)
-        VALORA_FISH_PREVIEW=1 fish --no-config -c 'source "$argv[1]"; fish_prompt; echo "git status"; false; fish_prompt; echo' "$theme"
-        ;;
-      enable)
-        mkdir -p -- "$(dirname -- "$link")"
-        if [[ "$(readlink -- "$link" || true)" != "$theme" ]]; then
-          ln -sT -- "$theme" "$link"
-        fi
-        echo 'Valora Nocturne enabled. Open a new Fish session.'
-        ;;
-      disable)
-        if [[ -L "$link" && "$(readlink -- "$link")" == "$theme" ]]; then
-          unlink -- "$link"
-        elif [[ -e "$link" || -L "$link" ]]; then
-          echo "Unmanaged file left unchanged: $link" >&2
-          exit 1
-        fi
-        echo 'Valora Nocturne disabled. Open a new Fish session.'
-        ;;
-      *) usage >&2; exit 2 ;;
-    esac
+    exec bash "$RUNTIME/scripts/fish-theme.sh" "${2:-preview}"
     ;;
   uninstall|deinstall)
     shift

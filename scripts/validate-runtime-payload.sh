@@ -55,6 +55,7 @@ required=(
   modules/valora/ValoraBarChromaticWash.qml
   modules/valora/shaders/reveal.frag.qsb
   modules/valora/ValoraGlassBackdrop.qml
+  modules/valora/ValoraFishTheme.qml
   modules/valora/shaders/liquid.frag.qsb
   modules/valora/ValoraDesktopClockStyles.qml
   modules/valora/ValoraDesktopMediaStyles.qml
@@ -72,6 +73,7 @@ required=(
   panelFamilies/ValoraFamily.qml
   scripts/autostart.sh
   scripts/uninstall.py
+  scripts/fish-theme.sh
   scripts/valora-nocturne.fish
   scripts/lock-metrics.py
   scripts/install-deps.sh

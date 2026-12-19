@@ -16,7 +16,7 @@ Item {
     readonly property int index: ValoraLyrics.syncedAvailable ? Timing.indexAt(rows, cursor) : -1
     readonly property var line: rows[index] ?? null
     readonly property bool karaoke: mode === "karaoke" && line !== null
-    readonly property bool timedWords: karaoke && (line?.words?.length ?? 0) > 0
+    readonly property var sung: karaoke ? Timing.karaokeLine(line, end) : null
     readonly property real end: line && line.end > line.time ? line.end : ValoraMedia.length
     readonly property real progress: line && end > line.time
         ? Math.max(0, Math.min(1, (cursor - line.time) / (end - line.time))) : 0
@@ -34,16 +34,16 @@ Item {
                 if (row.time > cursor) { next = row.time; break }
             }
         }
-        if (timedWords && line?.words) {
-            for (const word of line.words) {
+        if (sung?.words) {
+            for (const word of sung.words) {
                 if (word.time > cursor) { next = Math.min(next, word.time); break }
             }
         }
         if (motion && karaoke && !singleLine && cursor < end)
             next = Math.min(next, cursor + 0.08)
         const delay = (next - cursor) / ValoraMedia.playbackRate
-        if (delay > 0 && delay < 0.55) {
-            wake.interval = Math.max(16, Math.ceil(delay * 1000))
+        if (delay > 0 && isFinite(delay)) {
+            wake.interval = Math.max(16, Math.ceil(Math.min(1, delay) * 1000))
             wake.start()
         }
     }
@@ -53,6 +53,7 @@ Item {
         if (!playing) settle()
         Qt.callLater(sync)
     }
+    onEndChanged: Qt.callLater(sync)
     onRowsChanged: Qt.callLater(sync)
     onModeChanged: {
         settle()
@@ -70,6 +71,9 @@ Item {
         anchors.fill: parent
         active: root.list && root.visible
         sourceComponent: ValoraMediaLyricsViewport {
+            id: viewport
+            // Destroy the pending scroll with the list when switching modes.
+            Timer { id: scrollLater; interval: 0; onTriggered: viewport.follow() }
             lineSize: 13
             softenEdges: true
             lines: root.rows
@@ -87,10 +91,10 @@ Item {
                 if (root.rows.length && root.cursor < root.rows[0].time)
                     positionViewAtBeginning()
             }
-            onSyncedIndexChanged: Qt.callLater(follow)
-            onLinesChanged: Qt.callLater(follow)
-            onHeightChanged: Qt.callLater(follow)
-            Component.onCompleted: Qt.callLater(follow)
+            onSyncedIndexChanged: scrollLater.restart()
+            onLinesChanged: scrollLater.restart()
+            onHeightChanged: scrollLater.restart()
+            Component.onCompleted: scrollLater.restart()
         }
     }
 
@@ -101,10 +105,11 @@ Item {
             id: phrase
             anchors.centerIn: parent
             width: parent.width
-            textFormat: root.timedWords ? Text.StyledText : Text.PlainText
-            text: !root.line ? "♪" : root.timedWords
-                ? Timing.highlight(root.line, root.cursor, ValoraTheme.accent.toString()) : root.line.text
-            color: root.timedWords || !root.line ? ValoraTheme.textMuted
+            textFormat: root.karaoke ? Text.StyledText : Text.PlainText
+            text: !root.line ? "♪" : root.karaoke
+                ? Timing.highlight(root.sung, root.cursor, ValoraTheme.accent.toString()) : root.line.text
+            color: root.karaoke ? Qt.rgba(ValoraTheme.textMuted.r, ValoraTheme.textMuted.g, ValoraTheme.textMuted.b, 0.65)
+                : !root.line ? ValoraTheme.textMuted
                 : root.singleLine ? ValoraTheme.accent : ValoraTheme.text
             font.family: ValoraTheme.interfaceFont
             font.weight: Font.DemiBold
