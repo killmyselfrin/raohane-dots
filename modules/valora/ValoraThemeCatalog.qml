@@ -16,7 +16,7 @@ Item {
     property bool advancedOpen: false
     readonly property string animeCollectionPath: ValoraConfig.wallpaperCollections.find(item => item.name === "Valora Anime")?.path ?? ""
     readonly property var starterWallpapers: [
-        {file: root.animeCollectionPath.length ? "01-girl-stars.png" : "anime/01-lantern-girl.svg", directory: root.animeCollectionPath, folder: "anime", title: qsTr("Anime · 20")},
+        {file: root.animeCollectionPath.length ? "01-girl-stars.png" : "anime/01-running-on-snow.jpg", directory: root.animeCollectionPath, folder: "anime", title: qsTr("Anime · 20")},
         {file: "nature/01-bythewater.jpg", folder: "nature", title: qsTr("Nature · 20")},
         {file: "abstract/01-cascade.png", folder: "abstract", title: qsTr("Abstract · 20")}
     ]
@@ -69,6 +69,26 @@ Item {
         for (const name in current)
             next[name] = current[name]
         next[key] = value
+        ValoraConfig.style = ValoraConfig.sanitizeStyle(next)
+    }
+
+    readonly property string material: !ValoraConfig.style.frostedWallpaper ? "off"
+        : !ValoraConfig.style.liquidGlass ? "blur" : ValoraConfig.style.glassFinish ?? "clear"
+
+    function chooseMaterial(mode: string): void {
+        ValoraConfig.style = ValoraConfig.sanitizeStyle(Object.assign({}, ValoraConfig.style, {
+            frostedWallpaper: mode !== "off",
+            liquidGlass: mode !== "off" && mode !== "blur",
+            glassFinish: mode === "satin" || mode === "prism" ? mode : "clear"
+        }))
+    }
+
+    function resetMaterial(): void {
+        const defaults = ValoraConfig.defaultStyle()
+        const next = Object.assign({}, ValoraConfig.style)
+        for (const key of ["frostedWallpaper", "liquidGlass", "glassFinish", "glassOpacity",
+                           "glassBlur", "glassDepth", "glassGloss", "glassTint"])
+            next[key] = defaults[key]
         ValoraConfig.style = ValoraConfig.sanitizeStyle(next)
     }
 
@@ -580,15 +600,6 @@ Item {
                 }
 
                 StyleSlider { icon: "rounded_corner"; Layout.fillWidth: true; title: qsTr("Corner radius"); detail: qsTr("Global roundness without changing layout"); value: Number(root.styleValue("radiusScale", 1.0)); minimum: 0.7; maximum: 1.4; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("radiusScale", value) }
-                StyleSlider { icon: "opacity"; Layout.fillWidth: true; title: qsTr("Glass opacity"); detail: qsTr("How solid the frosted surfaces feel"); value: Number(root.styleValue("glassOpacity", 1.0)); minimum: 0.55; maximum: 1.0; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("glassOpacity", value) }
-                StyleToggle {
-                    Layout.fillWidth: true
-                    chooseMaterial: true
-                    title: qsTr("Wallpaper background")
-                    detail: qsTr("Show the wallpaper inside Settings")
-                    checked: Boolean(root.styleValue("frostedWallpaper", false))
-                    onUserToggled: value => root.setStyle("frostedWallpaper", value)
-                }
                 StyleSlider { icon: "motion_photos_on"; Layout.fillWidth: true; title: qsTr("Motion"); detail: qsTr("0 disables shared motion"); value: Number(root.styleValue("motionScale", 1.0)); minimum: 0.0; maximum: 1.4; step: 0.1; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("motionScale", value) }
             }
 
@@ -983,6 +994,127 @@ Item {
                 }
             }
 
+            SectionHeader {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                title: qsTr("Window material")
+                detail: ValoraPerformance.gameModeActive ? qsTr("Effects pause in game mode")
+                    : GraphicsInfo.api === GraphicsInfo.Software || ValoraMotion.conserving
+                        ? qsTr("Reduced effects on this device")
+                        : qsTr("Uses the wallpaper on this display")
+                actionText: qsTr("Reset")
+                onAction: root.resetMaterial()
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                columns: width < 565 ? 2 : 5
+                columnSpacing: 6
+                rowSpacing: 6
+                Repeater {
+                    model: [
+                        { id: "off", label: qsTr("Solid"), icon: "layers" },
+                        { id: "blur", label: qsTr("Blur"), icon: "blur_on" },
+                        { id: "clear", label: qsTr("Liquid glass"), icon: "water_drop" },
+                        { id: "satin", label: qsTr("Satin"), icon: "grain" },
+                        { id: "prism", label: qsTr("Prism"), icon: "flare" }
+                    ]
+                    delegate: Button {
+                        id: modeButton
+                        required property var modelData
+                        readonly property bool selected: root.material === modelData.id
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.minimumWidth: 0
+                        Layout.preferredHeight: 68
+                        Accessible.name: modelData.label
+                        Accessible.checkable: true
+                        Accessible.checked: selected
+                        onClicked: root.chooseMaterial(modelData.id)
+                        contentItem: ColumnLayout {
+                            spacing: 3
+                            ValoraIcon {
+                                Layout.alignment: Qt.AlignHCenter
+                                text: modeButton.modelData.icon
+                                iconSize: 20
+                                color: modeButton.selected ? ValoraTheme.onAccent : ValoraTheme.accent
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                                text: modeButton.modelData.label
+                                color: modeButton.selected ? ValoraTheme.onAccent : ValoraTheme.text
+                                font.family: ValoraTheme.interfaceFont
+                                font.pixelSize: ValoraTheme.typeBody
+                                elide: Text.ElideRight
+                            }
+                        }
+                        background: Rectangle {
+                            radius: ValoraTheme.radius
+                            color: modeButton.selected ? ValoraTheme.accent
+                                : modeButton.hovered ? ValoraTheme.surfaceHover : ValoraTheme.surfaceRaised
+                            border.color: modeButton.visualFocus ? ValoraTheme.text : ValoraTheme.borderFaint
+                            Behavior on color { enabled: ValoraMotion.panelMotionEnabled; ColorAnimation { duration: ValoraMotion.micro } }
+                        }
+                    }
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 16
+                Layout.rightMargin: 16
+                spacing: 4
+                StyleSlider { icon: "opacity"; Layout.fillWidth: true; title: qsTr("Glass opacity"); detail: qsTr("How solid the frosted surfaces feel"); value: Number(root.styleValue("glassOpacity", 1.0)); minimum: 0.55; maximum: 1.0; step: 0.05; multiplier: 100; suffix: "%"; onUserChanged: value => root.setStyle("glassOpacity", value) }
+                StyleSlider {
+                    Layout.fillWidth: true
+                    visible: ValoraConfig.style.frostedWallpaper
+                    icon: "blur_on"
+                    title: qsTr("Blur strength")
+                    detail: qsTr("Soften wallpaper details")
+                    value: Number(root.styleValue("glassBlur", 0.56))
+                    minimum: 0; maximum: 1; step: 0.02
+                    multiplier: 100; suffix: "%"
+                    onUserChanged: value => root.setStyle("glassBlur", value)
+                }
+                StyleSlider {
+                    Layout.fillWidth: true
+                    visible: ValoraConfig.style.frostedWallpaper
+                    icon: "contrast"
+                    title: qsTr("Tint")
+                    detail: qsTr("Control contrast behind text")
+                    value: Number(root.styleValue("glassTint", 0.44))
+                    minimum: 0.2; maximum: 0.88; step: 0.02
+                    multiplier: 100; suffix: "%"
+                    onUserChanged: value => root.setStyle("glassTint", value)
+                }
+                StyleSlider {
+                    Layout.fillWidth: true
+                    visible: ValoraConfig.style.liquidGlass && ValoraConfig.style.frostedWallpaper
+                    icon: "waves"
+                    title: qsTr("Refraction")
+                    detail: qsTr("Bend the background near the edges")
+                    value: Number(root.styleValue("glassDepth", 0.64))
+                    minimum: 0; maximum: 1; step: 0.02
+                    multiplier: 100; suffix: "%"
+                    onUserChanged: value => root.setStyle("glassDepth", value)
+                }
+                StyleSlider {
+                    Layout.fillWidth: true
+                    visible: ValoraConfig.style.liquidGlass && ValoraConfig.style.frostedWallpaper
+                    icon: "flare"
+                    title: qsTr("Highlights")
+                    detail: qsTr("Adjust the light along the rim")
+                    value: Number(root.styleValue("glassGloss", 0.7))
+                    minimum: 0; maximum: 1; step: 0.02
+                    multiplier: 100; suffix: "%"
+                    onUserChanged: value => root.setStyle("glassGloss", value)
+                }
+            }
+
             ValoraThemePresetManager {
                 visible: !root.appearanceOnly
                 Layout.fillWidth: true
@@ -1080,7 +1212,6 @@ Item {
         required property string title
         required property string detail
         property bool checked: false
-        property bool chooseMaterial: false
         signal userToggled(bool value)
 
         Layout.preferredHeight: 54
@@ -1128,39 +1259,6 @@ Item {
                     color: ValoraTheme.textMuted
                     font.pixelSize: 8
                     elide: Text.ElideRight
-                }
-            }
-
-            RowLayout {
-                visible: toggle.chooseMaterial
-                spacing: 2
-                Repeater {
-                    model: toggle.chooseMaterial ? [qsTr("Blur"), qsTr("Liquid glass")] : []
-                    delegate: Button {
-                        required property int index
-                        required property string modelData
-                        readonly property bool selected: Boolean(root.styleValue("liquidGlass", false)) === (index === 1)
-                        implicitHeight: 30
-                        implicitWidth: label.implicitWidth + 18
-                        Accessible.name: modelData
-                        contentItem: Text {
-                            id: label
-                            text: parent.modelData
-                            font.family: ValoraTheme.interfaceFont
-                            font.pixelSize: 11
-                            color: parent.selected ? ValoraTheme.onAccent : ValoraTheme.text
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        background: Rectangle {
-                            radius: 8
-                            color: parent.selected ? ValoraTheme.accent : ValoraTheme.surfaceDeep
-                        }
-                        onClicked: {
-                            root.setStyle("liquidGlass", index === 1)
-                            if (!toggle.checked) toggle.userToggled(true)
-                        }
-                    }
                 }
             }
 

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import qs.modules.valora.services
 import Quickshell
 import Quickshell.Hyprland
@@ -140,35 +139,12 @@ Scope {
                 id: wallpaperBackdrop
                 anchors.fill: parent
                 anchors.margins: 1
-                active: ValoraConfig.style.frostedWallpaper === true
-                    && !ValoraPerformance.gameModeActive && GraphicsInfo.api !== GraphicsInfo.Software
-                sourceComponent: Image {
-                    readonly property string path: ValoraConfig.wallpaperPath || ValoraPaths.defaultWallpaperPath
-                    source: ValoraWallpapers.isVideo(path)
-                        ? ValoraWallpapers.generatedVideoPosterUrl(path) : ValoraPaths.fileUrl(path)
-                    sourceSize.width: 640
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    opacity: 0.32
-                    layer.enabled: true
-                    layer.effect: ValoraConfig.style.liquidGlass ? liquid : frost
-                }
-                Component {
-                    id: liquid
-                    ShaderEffect {
-                        property real aspect: width / Math.max(1, height)
-                        property variant source
-                        fragmentShader: Qt.resolvedUrl("shaders/liquid.frag.qsb")
-                    }
-                }
-                Component {
-                    id: frost
-                    MultiEffect {
-                        blurEnabled: true
-                        blur: 1
-                        blurMax: 48
-                        autoPaddingEnabled: false
-                    }
+                active: ValoraConfig.style.frostedWallpaper === true && !ValoraPerformance.gameModeActive
+                sourceComponent: ValoraGlassBackdrop {
+                    outputName: panelWindow.screen?.name ?? ""
+                    offset: Qt.point(workspace.x + 1, workspace.y + 1)
+                    viewport: Qt.size(panelWindow.width, panelWindow.height)
+                    paneRadius: Math.max(1, workspace.surfaceRadius - 1)
                 }
             }
 
@@ -195,7 +171,7 @@ Scope {
 
             ValoraSettingsContentV3 {
                 id: settingsContent
-                wallpaperVisible: wallpaperBackdrop.active && wallpaperBackdrop.item?.status === Image.Ready
+                wallpaperVisible: wallpaperBackdrop.active && wallpaperBackdrop.item?.ready === true
                 anchors.fill: parent
                 anchors.topMargin: 52
             }
