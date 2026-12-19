@@ -63,6 +63,7 @@ Scope {
             if (visible) {
                 if (animate)
                     flight = titleProgress = spread = 0
+                contentItem.opacity = 1
                 Qt.callLater(window.present)
             } else {
                 reveal.stop()
@@ -84,106 +85,115 @@ Scope {
                 }
             }
 
-            // Draw the wing contours only when the size or palette changes.
-            // Animate the cached texture as a whole, then let the scene rest.
-            Loader {
-                active: window.visible
-                anchors.fill: parent
-                sourceComponent: Canvas {
-                    canvasSize: Qt.size(Math.min(1600, width), Math.min(1000, height))
-                    readonly property color ink: ValoraTheme.accent
-                    readonly property color edge: ValoraTheme.accentBlue
-                    onInkChanged: requestPaint()
-                    onEdgeChanged: requestPaint()
-                    onCanvasSizeChanged: requestPaint()
+            // Keep the illustration, flight path and typography in one coordinate
+            // system. The screen only changes the scale, never the aspect ratio.
+            Item {
+                id: scene
+                anchors.centerIn: parent
+                width: 640
+                height: 480
+                scale: Math.min(1.65, parent.width / 700, parent.height / 560)
+
+                Loader {
+                    active: window.visible
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: -76
+                    width: 920
+                    height: 520
                     opacity: window.spread
-                    scale: 1.16 - window.spread * 0.16
-                    onPaint: {
-                        const ctx = getContext("2d")
-                        const w = canvasSize.width, h = canvasSize.height
-                        ctx.reset()
-                        ctx.translate(w / 2, h * 0.43)
-                        const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, h * 0.55)
-                        halo.addColorStop(0, ink)
-                        halo.addColorStop(1, "transparent")
-                        ctx.globalAlpha = 0.23
-                        ctx.fillStyle = halo
-                        ctx.fillRect(-w / 2, -h / 2, w, h * 1.1)
-                        for (let side = 0; side < 2; ++side) {
-                            ctx.scale(-1, 1)
-                            for (let i = 0; i < 44; ++i) {
-                                const f = i / 43
-                                ctx.strokeStyle = i < 28 ? ink : edge
-                                ctx.globalAlpha = 0.035 + 0.13 * Math.sin(Math.PI * f)
-                                ctx.lineWidth = i % 8 === 0 ? 1.3 : 0.65
-                                ctx.beginPath()
-                                ctx.moveTo(w * 0.055, 0)
-                                ctx.bezierCurveTo(w * 0.21, -h * (0.03 + f * 0.72),
-                                    w * (0.32 + f * 0.26), h * (0.47 - f * 0.46),
-                                    w * 0.57, -h * (0.24 + f * 0.25))
-                                ctx.stroke()
-                                ctx.beginPath()
-                                ctx.moveTo(w * 0.087, h * 0.07)
-                                ctx.bezierCurveTo(w * 0.29, h * (0.12 + f * 0.47),
-                                    w * (0.4 - f * 0.24), h * (0.24 - f * 0.38),
-                                    w * 0.54, h * (0.06 + f * 0.5))
-                                ctx.stroke()
+                    scale: 0.83 + window.spread * 0.17
+                    sourceComponent: Canvas {
+                        readonly property color ink: ValoraTheme.accent
+                        readonly property color edge: ValoraTheme.accentBlue
+                        onInkChanged: requestPaint()
+                        onEdgeChanged: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d")
+                            ctx.reset()
+                            ctx.translate(width / 2, height / 2)
+                            const aura = ctx.createRadialGradient(0, 0, 0, 0, 0, 250)
+                            aura.addColorStop(0, ink)
+                            aura.addColorStop(1, Qt.rgba(ink.r, ink.g, ink.b, 0))
+                            ctx.fillStyle = aura
+                            ctx.globalAlpha = 0.22
+                            ctx.fillRect(-250, -250, 500, 500)
+                            for (let side = 0; side < 2; side++) {
+                                ctx.scale(-1, 1)
+                                for (let i = 0; i < 32; i++) {
+                                    const f = i / 31
+                                    ctx.beginPath()
+                                    ctx.moveTo(32, -6)
+                                    ctx.bezierCurveTo(120, -116 - 90 * f, 246 + 150 * f, -138, 202 + 94 * f, -92 + 35 * f)
+                                    ctx.bezierCurveTo(157, 17 + 27 * f, 91, 24 - 22 * f, 32, -6)
+                                    ctx.moveTo(30, 8)
+                                    ctx.bezierCurveTo(144, -5, 221 + 26 * f, 38 + 65 * f, 128, 69 + 40 * f)
+                                    ctx.bezierCurveTo(82, 98, 63, 45, 30, 8)
+                                    ctx.strokeStyle = i < 16 ? ink : edge
+                                    ctx.globalAlpha = 0.05 + 0.17 * Math.sin(Math.PI * f)
+                                    ctx.lineWidth = 0.8
+                                    ctx.stroke()
+                                }
                             }
-                        }
-                        ctx.fillStyle = ink
-                        for (let i = 1; i <= 420; ++i) {
-                            ctx.globalAlpha = 0.07 + (i % 7) * 0.045
-                            const size = i % 17 === 0 ? 2 : 1
-                            ctx.fillRect(w * (Math.sin(i * 19) * 0.5), h * (Math.cos(i * 7.3) * 0.5 + 0.07), size, size)
+                            ctx.fillStyle = ink
+                            for (let i = 1; i < 230; ++i) {
+                                const angle = i * 2.4
+                                const r = Math.sqrt(i / 230)
+                                const x = 440 * r * Math.cos(angle)
+                                const y = 224 * r * Math.sin(angle)
+                                if (y > 115 && Math.abs(x) < 200) continue
+                                ctx.globalAlpha = (1 - r) * 0.78
+                                const size = i % 9 ? 1.4 : 3
+                                ctx.fillRect(x, y, size, size)
+                            }
                         }
                     }
                 }
-            }
-
-            Column {
-                anchors.centerIn: parent
-                spacing: 12
-                scale: Math.min(1, parent.height / 390, parent.width / 350)
 
                 ValoraDesktopVelaWidget {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    enabled: false
+                    y: 115
                     width: 154
                     height: 138
                     flutter: reveal.running && window.animate
                     airborne: window.flight < 0.96
                     opacity: Math.min(1, window.flight * 3)
-                    scale: 0.45 + window.flight * 0.55
+                    scale: 0.52 + window.flight * 0.48
                     rotation: -22 * Math.sin(window.flight * Math.PI)
                     transform: Translate {
-                        x: -window.width * 0.36 * (1 - window.flight)
-                        y: window.height * 0.105 * Math.sin(window.flight * 6.283)
+                        x: -250 * (1 - window.flight)
+                        y: 61 * Math.sin(window.flight * 2 * Math.PI)
                     }
                 }
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    y: 296
+                    width: 450
+                    height: 68
                     text: "VALORA"
                     color: ValoraTheme.text
                     font.family: ValoraTheme.interfaceFont
-                    font.pixelSize: Math.min(48, Math.max(32, window.width * 0.035))
+                    font.pixelSize: 44
                     font.weight: Font.DemiBold
-                    font.letterSpacing: 8 + 14 * (1 - window.titleProgress)
+                    font.letterSpacing: 8 + 10 * (1 - window.titleProgress)
+                    fontSizeMode: Text.Fit
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
                     opacity: window.titleProgress
-                }
-
-                Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 56 * window.titleProgress
-                    height: 1
-                    color: ValoraTheme.accent
                 }
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
+                    y: 370
+                    width: 490
+                    height: 44
                     text: qsTr("Welcome to Valora")
                     color: ValoraTheme.textMuted
                     font.family: ValoraTheme.interfaceFont
-                    font.pixelSize: 15
+                    font.pixelSize: 16
+                    fontSizeMode: Text.Fit
+                    horizontalAlignment: Text.AlignHCenter
                     opacity: window.titleProgress
                 }
             }
@@ -192,6 +202,9 @@ Scope {
                 anchors.bottom: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottomMargin: Math.min(42, parent.height * 0.08)
+                width: Math.max(1, parent.width - 36)
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
                 text: qsTr("Click or press any key to continue")
                 color: ValoraTheme.textMuted
                 font.family: ValoraTheme.interfaceFont

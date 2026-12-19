@@ -109,6 +109,7 @@ ValoraBarPreview 1.0 ValoraBarPreview.qml
 ValoraDockPreview 1.0 ValoraDockPreview.qml
 ValoraBarStudioShell 1.0 ValoraBarStudioShell.qml
 ValoraThemeCatalog 1.0 ValoraThemeCatalog.qml
+ValoraFishTheme 1.0 ValoraFishTheme.qml
 ValoraThemePresetManager 1.0 ValoraThemePresetManager.qml
 ValoraShellColors 1.0 ValoraShellColors.qml
 ValoraThemeStudio 1.0 ValoraThemeStudio.qml

@@ -78,3 +78,19 @@ function highlight(line, position, color) {
     return '<font color="' + color + '">' + escapeText(line.text.slice(0, end))
         + '</font>' + escapeText(line.text.slice(end))
 }
+
+// Standard LRC supplies only the interval of a phrase. Weight word starts by
+// character count and keep the provider's timestamps intact on enhanced LRC.
+function karaokeLine(line, end) {
+    if (!line || line.words?.length || !(end > line.time)) return line
+    const words = []
+    const tokens = /\S+/g
+    let token
+    while ((token = tokens.exec(line.text)) !== null) {
+        words.push({
+            start: token.index,
+            time: line.time + (end - line.time) * token.index / line.text.length
+        })
+    }
+    return { text: line.text, time: line.time, end: end, words: words }
+}
