@@ -133,7 +133,7 @@ Item {
                 sideTone.r,
                 sideTone.g,
                 sideTone.b,
-                root.wallpaperVisible ? 0.62 : 1
+                root.wallpaperVisible ? 0.34 : 1
             )
 
             ValoraSettingsNavigation {
@@ -169,7 +169,7 @@ Item {
                 ValoraTheme.background.r,
                 ValoraTheme.background.g,
                 ValoraTheme.background.b,
-                root.wallpaperVisible ? 0.48 : 1
+                root.wallpaperVisible ? 0.22 : 1
             )
 
             ColumnLayout {

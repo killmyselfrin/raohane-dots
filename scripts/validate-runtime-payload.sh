@@ -54,6 +54,7 @@ required=(
   modules/valora/ValoraWallpaperCinema.qml
   modules/valora/ValoraBarChromaticWash.qml
   modules/valora/shaders/reveal.frag.qsb
+  modules/valora/ValoraGlassBackdrop.qml
   modules/valora/shaders/liquid.frag.qsb
   modules/valora/ValoraDesktopClockStyles.qml
   modules/valora/ValoraDesktopMediaStyles.qml

@@ -277,6 +277,13 @@
   },
   "style": {
     "interfaceFont": "",
+    "frostedWallpaper": false,
+    "liquidGlass": false,
+    "glassBlur": 0.56,
+    "glassTint": 0.44,
+    "glassDepth": 0.64,
+    "glassGloss": 0.7,
+    "glassFinish": "clear",
     "glassOpacity": 1,
     "borderStrength": 1,
     "radiusScale": 1,

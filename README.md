@@ -67,7 +67,7 @@ The recording uses a test MPRIS player and original sample lyrics. The cover is 
 
 ## Settings and wallpapers
 
-Drag the title to the left of the search box to move Settings. Double-click the title to recenter it. **More settings** reveals secondary pages. In **Appearance → Wallpaper background**, select **Blur** or **Liquid glass**. Game Mode and Qt software rendering disable both effects.
+Drag the title to the left of the search box to move Settings. Double-click the title to recenter it. **More settings** reveals secondary pages. At the bottom of **Appearance → Window material**, choose Solid, Blur, Liquid glass, Satin or Prism. Adjust blur and tint, then tune refraction and highlights for glass. The effect samples the current monitor’s wallpaper only. Game Mode turns it off. Software rendering and power saving use a softened background without refraction.
 
 Under **Bar & Dock → Presets**, try **Silk** for floating groups, **Eclipse** for a bottom bar or **Prism** for separate tiles around the player. These presets change the module order.
 

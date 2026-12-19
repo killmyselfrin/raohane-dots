@@ -82,6 +82,7 @@ ValoraRadioPanel 1.0 ValoraRadioPanel.qml
 ValoraDevicePicker 1.0 ValoraDevicePicker.qml
 ValoraNotificationCard 1.0 ValoraNotificationCard.qml
 ValoraNotificationCenter 1.0 ValoraNotificationCenter.qml
+ValoraGlassBackdrop 1.0 ValoraGlassBackdrop.qml
 ValoraSettings 1.0 ValoraSettings.qml
 ValoraDisplaySettings 1.0 ValoraDisplaySettings.qml
 ValoraIntro 1.0 ValoraIntro.qml

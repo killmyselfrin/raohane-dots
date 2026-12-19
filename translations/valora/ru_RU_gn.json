@@ -3,7 +3,7 @@
   "Game Mode": "Игровой режим",
   "Gamma": "Гамма",
   "Glass highlight": "Блик стекла",
-  "Glass opacity": "Прозрачность стекла",
+  "Glass opacity": "Плотность стекла",
   "Global material, geometry and motion. Every value is saved in native.json.": "Общие материал, геометрия и анимация. Все значения сохраняются в native.json.",
   "Global roundness without changing layout": "Общее скругление без изменения компоновки",
   "Hairline contrast around cards and islands": "Контраст тонких границ вокруг карточек и островов",
