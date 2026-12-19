@@ -256,6 +256,7 @@ QtObject {
     })
 
     readonly property var searchOnlyEntries: [
+        { section: "interface", key: "cursor", label: qsTr("Mouse cursor"), detail: "Iris · Frost · Ink", description: "cursor pointer", icon: "mouse" },
         { section: "interface", key: "fish", label: qsTr("Fish terminal theme"), detail: "Valora Nocturne", icon: "terminal" },
         { section: "bar", key: "barAutoHide", label: qsTr("Auto-hide bar"), detail: qsTr("Bar Studio") },
         { section: "bar", key: "barShowDate", label: qsTr("Show date"), detail: qsTr("Bar Studio") },

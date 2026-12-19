@@ -19,7 +19,7 @@ fi
 case "$action" in
     status) echo disabled; exit 2 ;;
     preview)
-        VALORA_FISH_PREVIEW=1 fish --no-config -c 'source "$argv[1]"; fish_prompt; echo "git status"; false; fish_prompt; echo' "$theme"
+        VALORA_FISH_PREVIEW=1 fish --no-config -c 'source "$argv[1]"; fish_greeting; fish_prompt; echo "git status"; false; fish_prompt; echo' "$theme"
         ;;
     enable)
         mkdir -p -- "$(dirname -- "$link")"

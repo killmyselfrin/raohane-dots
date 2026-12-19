@@ -1,4 +1,5 @@
 module qs.modules.valora
+singleton ValoraDesktopStyle 1.0 ValoraDesktopStyle.qml
 singleton ValoraTheme 1.0 ValoraTheme.qml
 singleton ValoraThemeLibrary 1.0 ValoraThemeLibrary.qml
 singleton ValoraMotion 1.0 ValoraMotion.qml
@@ -109,6 +110,7 @@ ValoraBarPreview 1.0 ValoraBarPreview.qml
 ValoraDockPreview 1.0 ValoraDockPreview.qml
 ValoraBarStudioShell 1.0 ValoraBarStudioShell.qml
 ValoraThemeCatalog 1.0 ValoraThemeCatalog.qml
+ValoraCursorPicker 1.0 ValoraCursorPicker.qml
 ValoraFishTheme 1.0 ValoraFishTheme.qml
 ValoraThemePresetManager 1.0 ValoraThemePresetManager.qml
 ValoraShellColors 1.0 ValoraShellColors.qml

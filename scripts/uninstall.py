@@ -31,6 +31,10 @@ def main():
     hypr = cfg / 'hypr'
     files = []
     changes = {}
+    for name in ("Valora-Iris", "Valora-Frost", "Valora-Ink"):
+        link = home / ".icons" / name
+        if link.is_symlink() and link.readlink() == runtime / "assets/cursors" / name:
+            files.append(link)
     fish = cfg / 'fish/conf.d/valora-nocturne.fish'
     if fish.is_symlink() and fish.readlink() == runtime / 'scripts/valora-nocturne.fish':
         files.append(fish)

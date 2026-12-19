@@ -1,4 +1,8 @@
 {
+  "Mouse cursor": "Курсор мыши",
+  "Cursor size": "Размер курсора",
+  "System cursor": "Системный",
+  "Could not apply the cursor. Check Hyprland and the theme links in ~/.icons.": "Не удалось сменить курсор. Проверьте Hyprland и ссылки на темы в ~/.icons.",
   "Window material": "Материал окна",
   "Effects pause in game mode": "Эффекты приостановлены в игровом режиме",
   "Reduced effects on this device": "Включён упрощённый режим эффектов",

@@ -47,6 +47,7 @@ ValoraSurface {
         spacing: 9
         RowLayout {
             Layout.fillWidth: true
+            ValoraIcon { text: "terminal"; iconSize: 20; color: ValoraTheme.accent }
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 2
@@ -77,19 +78,53 @@ ValoraSurface {
         }
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: 40
+            implicitHeight: 108
             radius: 8
             color: ValoraTheme.surfaceDeep
-            Text {
-                anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
-                verticalAlignment: Text.AlignVCenter
-                font.family: "monospace"
-                font.pixelSize: 12
-                color: ValoraTheme.text
-                textFormat: Text.StyledText
-                elide: Text.ElideRight
-                text: '<font color="' + ValoraTheme.accent + '">◢◣</font>  ~/Valora  ·  main   <font color="'
-                    + ValoraTheme.accentBlue + '">❯ git</font> status'
+            RowLayout {
+                anchors { fill: parent; margins: 12 }
+                spacing: 18
+                Text {
+                    visible: card.width > 330
+                    font.family: "JetBrainsMono Nerd Font"
+                    font.pixelSize: 15
+                    color: ValoraTheme.accent
+                    text: "⢀⣀⠀⠀⠀⠀⠀⠀⣀⡀\n⠸⣿⣿⣦⡀⢀⣴⣿⣿⠇\n⠀⠙⢿⣿⣷⣾⣿⡿⠋⠀\n⠀⢀⣾⡿⢹⡏⢿⣷⡀⠀\n⠀⠘⠋⠀⠀⠀⠀⠙⠃⠀"
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text {
+                        color: ValoraTheme.text
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 12
+                        text: "  Fish      Linux"
+                    }
+                    Row {
+                        spacing: 6
+                        Repeater {
+                            model: [ValoraTheme.accent, ValoraTheme.accentSecondary, ValoraTheme.success,
+                                ValoraTheme.error, ValoraTheme.textMuted]
+                            delegate: Rectangle {
+                                required property color modelData
+                                width: 10
+                                height: width
+                                radius: 5
+                                color: modelData
+                            }
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        color: ValoraTheme.text
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 12
+                        textFormat: Text.StyledText
+                        elide: Text.ElideRight
+                        text: '<font color="' + ValoraTheme.accent + '">  ~/Valora</font>   main<br><font color="'
+                            + ValoraTheme.success + '">❯ git</font> status'
+                    }
+                }
             }
         }
     }

@@ -28,6 +28,9 @@ required=(
   assets
   assets/icons/valora-logo.svg
   assets/icons/valora.svg
+  assets/cursors/Valora-Iris/cursors/left_ptr
+  assets/cursors/Valora-Frost/cursors/left_ptr
+  assets/cursors/Valora-Ink/cursors/left_ptr
   assets/wallpapers/nature/08-path.jpg
   assets/wallpapers/catalog.json
   assets/wallpapers/motion/Aurora.mp4
@@ -56,6 +59,8 @@ required=(
   modules/valora/shaders/reveal.frag.qsb
   modules/valora/ValoraGlassBackdrop.qml
   modules/valora/ValoraFishTheme.qml
+  modules/valora/ValoraCursorPicker.qml
+  modules/valora/ValoraDesktopStyle.qml
   modules/valora/shaders/liquid.frag.qsb
   modules/valora/ValoraDesktopClockStyles.qml
   modules/valora/ValoraDesktopMediaStyles.qml
@@ -75,6 +80,7 @@ required=(
   scripts/uninstall.py
   scripts/fish-theme.sh
   scripts/valora-nocturne.fish
+  scripts/cursor-theme.py
   scripts/lock-metrics.py
   scripts/install-deps.sh
   scripts/prune-runtime.sh
