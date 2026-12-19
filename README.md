@@ -90,7 +90,13 @@ sudo pacman -S --needed inter-font ttf-dejavu ttf-fira-sans ttf-ibm-plex ttf-jet
   ttf-fira-code ttf-0xproto-nerd ttf-agave-nerd ttf-inconsolata-go-nerd ttf-daddytime-mono-nerd otf-comicshanns-nerd otf-opendyslexic-nerd
 ```
 
+## Mouse cursors
+
+Open **Settings → Appearance → Mouse cursor** or search for **cursor**. Pick Iris, Frost or Ink and choose 24, 32, 40 or 48 px. Valora requests the change through Hyprland and remembers successful selections. **System cursor** uses the session environment, falling back to Adwaita at 24 px. The bundled themes provide arrow, link, text and crosshair shapes and inherit the remaining shapes from Adwaita. Applications that draw their own pointers can differ.
+
 ## Optional Fish theme
+
+New interactive sessions use the current Valora palette, including Matugen colors when enabled. The greeting shows Vela, your local system information and a color strip. Use a Nerd Font such as JetBrainsMono Nerd Font in your terminal for the icons. Compact terminals get a shorter greeting. No Fastfetch or Starship dependency is required.
 
 Valora Nocturne highlights commands, shortens paths and shows Git status, failed exit codes and slow command durations. Install Fish separately. Search Settings for **Fish** or open **Appearance → Fish terminal theme** below Interface font. Try the theme with `valora fish preview`, enable it with `valora fish enable` or remove it with `valora fish disable`. Open a new Fish session after changing it. The CLI manages a single link in Fish’s `conf.d` directory. It leaves `config.fish` and your login shell unchanged. A prompt defined later in your own config takes precedence.
 

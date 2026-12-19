@@ -117,10 +117,11 @@ Item {
         }
     }
 
-    function showFish(): void {
+    function showIntegration(key: string): void {
+        const target = key === "cursor" ? cursorCard : fishCard
         themeFlick.contentY = Math.max(0, Math.min(themeFlick.contentHeight - themeFlick.height,
-            fishCard.mapToItem(content, 0, 0).y - 16))
-        fishCard.forceActiveFocus()
+            target.mapToItem(content, 0, 0).y - 16))
+        target.forceActiveFocus()
     }
 
     Flickable {
@@ -595,6 +596,11 @@ Item {
                             }
                         }
                     }
+                }
+                ValoraCursorPicker {
+                    id: cursorCard
+                    visible: root.appearanceOnly
+                    Layout.fillWidth: true
                 }
                 ValoraFishTheme {
                     id: fishCard

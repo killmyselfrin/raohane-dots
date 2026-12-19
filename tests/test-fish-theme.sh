@@ -15,6 +15,11 @@ if ! command -v fish >/dev/null; then
     export PATH="$tmp:$PATH"
 else
     fish -n scripts/valora-nocturne.fish
+    mkdir -p "$XDG_CONFIG_HOME/valora"
+    echo 'abc123 123abc 543210 abcdef 000000 123456 789abc' > "$XDG_CONFIG_HOME/valora/fish.palette"
+    fish --no-config -c 'set -g VALORA_FISH_PREVIEW 1; source "$argv[1]"; test "$fish_color_command[1]" = 123abc' "$VALORA_RUNTIME/scripts/valora-nocturne.fish"
+    echo 'abc123 123abc 543210 abcdef invalid 123456 789abc' > "$XDG_CONFIG_HOME/valora/fish.palette"
+    fish --no-config -c 'set -g VALORA_FISH_PREVIEW 1; source "$argv[1]"; test "$fish_color_command[1]" = 96d9f3' "$VALORA_RUNTIME/scripts/valora-nocturne.fish"
     preview="$(bash scripts/valora fish preview)"
     [[ "$preview" == *'× 1'* && ! -e "$link" ]]
     bash scripts/valora fish enable

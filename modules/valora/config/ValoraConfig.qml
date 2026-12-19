@@ -193,6 +193,8 @@ Singleton {
     property string widgetLyricMode: "flow"
     property string lyricEffectMode: "gentle"
     property bool integrationMode: true
+    property string cursorTheme: "system"
+    property int cursorSize: 24
     property string themePreset: "valora-dark"
 
     property var keybinds: root.defaultKeybinds()
@@ -912,6 +914,8 @@ Singleton {
                 widgetLyricMode: root.sanitizeWidgetLyricMode(root.widgetLyricMode),
                 lyricEffectMode: root.sanitizeLyricEffectMode(root.lyricEffectMode),
                 integrationMode: root.integrationMode,
+                cursorTheme: root.cursorTheme,
+                cursorSize: root.cursorSize,
                 themePreset: root.themePreset
             },
             keybinds: root.sanitizeKeybinds(root.keybinds),
@@ -1140,6 +1144,10 @@ Singleton {
         root.assignIfPresent(features, "widgetLyricMode", value => root.widgetLyricMode = root.sanitizeWidgetLyricMode(value))
         root.assignIfPresent(features, "lyricEffectMode", value => root.lyricEffectMode = root.sanitizeLyricEffectMode(value))
         root.assignIfPresent(features, "integrationMode", value => root.integrationMode = Boolean(value))
+        root.assignIfPresent(features, "cursorTheme", value => root.cursorTheme =
+            ["Iris", "Frost", "Ink"].includes(value) ? value : "system")
+        root.assignIfPresent(features, "cursorSize", value => root.cursorSize =
+            [24, 32, 40, 48].includes(value) ? value : 24)
         root.assignIfPresent(features, "themePreset", value => root.themePreset = String(value || "valora-dark"))
 
         root.keybinds = root.sanitizeKeybinds(keybinds)
@@ -1337,6 +1345,8 @@ Singleton {
     onWidgetLyricModeChanged: scheduleSave()
     onLyricEffectModeChanged: scheduleSave()
     onIntegrationModeChanged: scheduleSave()
+    onCursorThemeChanged: scheduleSave()
+    onCursorSizeChanged: scheduleSave()
     onThemePresetChanged: scheduleSave()
     onKeybindsChanged: {
         scheduleSave()

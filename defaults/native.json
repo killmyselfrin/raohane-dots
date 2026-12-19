@@ -231,6 +231,8 @@
     "widgetLyricMode": "flow",
     "lyricEffectMode": "gentle",
     "integrationMode": true,
+    "cursorTheme": "system",
+    "cursorSize": 24,
     "themePreset": "valora-dark"
   },
   "keybinds": {
